@@ -11,6 +11,7 @@ Output: docs/CoolCairo_Methodology_Report.pdf (figures in docs/report/figures).
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -47,6 +48,8 @@ from compute import Results, compute  # noqa: E402
 from figures import all_figures  # noqa: E402
 
 from coolcairo.config import REPO_ROOT  # noqa: E402
+from coolcairo.enmap_materials import plan_figures  # noqa: E402
+from coolcairo.interventions import high_performance_extra_delta  # noqa: E402
 
 OUT_PDF = REPO_ROOT / "docs" / "CoolCairo_Methodology_Report.pdf"
 FIG_DIR = REPO_ROOT / "docs" / "report" / "figures"
@@ -103,6 +106,8 @@ LINKS = {
     "hendel2024": "https://arxiv.org/abs/2409.12242",
     "green1988": "https://doi.org/10.1109/36.3001",
     "kraut1999": "https://doi.org/10.1109/78.782198",
+    "kruse1993": "https://doi.org/10.1016/0034-4257(93)90013-N",
+    "heinz2001": "https://doi.org/10.1109/36.911111",
     "roberts2017": "https://doi.org/10.1111/ecog.02881",
     "stehman2019": "https://doi.org/10.1016/j.rse.2019.05.018",
     "bland1986": "https://doi.org/10.1016/S0140-6736(86)90837-8",
@@ -273,6 +278,17 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     rob_co = pd.read_csv(rob_dir / "coefficients.csv", index_col="feature")
     val = json.loads((REPO_ROOT / "docs" / "validity" / "summary.json").read_text(encoding="utf-8"))
     fail = json.loads((REPO_ROOT / "docs" / "validity" / "failures.json").read_text(encoding="utf-8"))
+    refi = json.loads((REPO_ROOT / "docs" / "refinement" / "summary.json").read_text(encoding="utf-8"))
+    sam_sum = json.loads((REPO_ROOT / "docs" / "spectral_library" / "sam" / "summary.json")
+                         .read_text(encoding="utf-8"))
+    unmix_sum = json.loads((REPO_ROOT / "docs" / "spectral_library" / "unmixing" / "summary.json")
+                           .read_text(encoding="utf-8"))
+    en_blocks = pd.DataFrame({re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower(): v
+                              for k, v in r.district["blocks"].items()})
+    hp_extra = high_performance_extra_delta(cfg)
+    en_coated = dict(en, coolRoofPaleDeltaC=en["coolRoofPaleDeltaC"] + hp_extra,
+                     coolRoofDustyDeltaC=en["coolRoofDustyDeltaC"] + hp_extra)
+    en_plan_hp = plan_figures(cfg, en_blocks, en_coated, r.district["model"]["heatReferenceC"])
     gr, gcfg = r.growth, cfg["growth"]
     g0, g1 = gr["first"], gr["last"]
     gam, gad = gr["area_model"], gr["area_display"]
@@ -326,7 +342,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               ["Challenge", "813 Challenge: Urban Expansion, Land Use Change &amp; Heat Risk"],
               ["Team", "Team 46: Dr. Liquaa Mahmoud (team lead), Eng. Mohamed Esmat (technical lead), "
                "Eng. Mahmoud Mostafa (data & hyperspectral analyst)"],
-              ["Deliverables", "Windows desktop app, reproducible Python analysis (notebooks 00–06), "
+              ["Deliverables", "Windows desktop app, reproducible Python analysis (notebooks 00–08), "
                                "this report, slides, demo video (youtu.be/jkDC3HfMiQc)"],
               ["Report built", f"{date.today():%d %B %Y} from commit {git_commit()}"],
           ], [0.2, 0.8], shade_first_col=True),
@@ -349,16 +365,28 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "linear model links block temperature to materials and building height; published "
             "albedo physics and our model give the effect of four cooling measures. A Windows "
             "desktop app shows the district in 3D and lets a planner paint measures onto blocks "
-            "and read the result live. We also tested whether EnMAP hyperspectral data adds value."),
+            "and read the result live. We also tested whether EnMAP hyperspectral data adds value. "
+            "After the NSA Space Academy hyperspectral course (November 2026) the app's model runs "
+            "on EnMAP material fractions instead of Sentinel-2 classes (Section 5.7), and the "
+            "course's refinement checks are in Section 6.4."),
           p("<b>Key results</b>"),
           bullets([
-              f"<b>Heat model:</b> spatially cross-validated R² <b>{f.r2_spatial_cv:.2f}</b>, mean "
+              f"<b>App's heat model since November 2026 (EnMAP materials, Section 5.7):</b> spatial "
+              f"R² <b>{en['r2Enmap']:.2f}</b> against {en['r2Sentinel2']:.2f} for Sentinel-2 on the "
+              f"same blocks and tiles. EnMAP measured the roofs as already fairly bright (albedo "
+              f"{en['albedoDustyRoof']:.2f}–{en['albedoPaleRoof']:.2f}) and a third of the district as "
+              f"asphalt, so the targeted plan became cool roofs + street trees + cool pavements: "
+              f"<b>−{-en['targetedPct']:.0f}%</b> heat exposure (2,000 Monte Carlo reruns: "
+              f"−{refi['monte_carlo']['pct_removed']['all data sources']['targeted']['p5']:.0f} to "
+              f"−{refi['monte_carlo']['pct_removed']['all data sources']['targeted']['p95']:.0f}%).",
+              f"<b>Heat model (Sentinel-2, the proof of concept this report was built on):</b> "
+              f"spatially cross-validated R² <b>{f.r2_spatial_cv:.2f}</b>, mean "
               f"absolute error ±{f.mae_spatial_cv:.1f} °C, {f.n_blocks:,} urban blocks, 1 km tiles "
               "held out together.",
               f"<b>Heat risk, Nasr City display district:</b> {e.residents:,.0f} residents and "
               f"{e.exposure_person_degC:,.0f} person·°C of heat exposure above the east-Cairo urban "
               f"median ({r.reference_c:.1f} °C).",
-              f"<b>Cooling measures at full adoption</b> cut that exposure by "
+              f"<b>Cooling measures at full adoption (Sentinel-2 model)</b> cut that exposure by "
               f"{-e.cool_roofs_pct:.0f}% (cool roofs), {-e.street_trees_pct:.0f}% (street trees), "
               f"{-e.cool_pavements_pct:.0f}% (cool pavements) and {-e.pocket_parks_pct:.0f}% "
               f"(pocket parks). Targeting cool roofs and pocket parks at the riskiest third of "
@@ -833,6 +861,95 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "are left out of the growth classes. The test cities have no material spot check or "
             "local validation yet.")]
 
+    # ---------------------------------------------------------------- 5.7 EnMAP model
+    enc = pd.read_csv(REPO_ROOT / "docs" / "spectral_library" / "unmixing" / "coefficients.csv",
+                      index_col=0).iloc[:, 0]
+    samc = sam_sum["comparison"]
+    pc = unmix_sum["pixel_checks"]
+    vcont = val["continuous"]
+    loa = {k: (v["loa_high"] - v["loa_low"]) / 2 for k, v in vcont.items()}
+    roof_share = pc["osm_roof_mean_fractions"]["Pale roof"] + pc["osm_roof_mean_fractions"]["Dusty roof"]
+    s += [CondPageBreak(90 * mm), p("5.7  The app's model after the course: EnMAP materials", H2),
+          p("In November 2026 the team took the NSA Space Academy hyperspectral course and applied "
+            "its methods to the EnMAP scene of 22 April 2025. Since 19 November the app's heat "
+            "model takes its materials from EnMAP instead of the Sentinel-2 rule of Section 4.3. "
+            "Every step is reproduced in notebooks 07 and 08 from saved results, because the EnMAP "
+            "licence does not allow sharing the imagery."),
+          bullets([
+              f"<b>Spectral library checked by eye.</b> Candidate pixels for sand, pale roof, dusty "
+              f"roof, asphalt and vegetation were each confirmed on high-resolution imagery; "
+              f"{sum(sam_sum['library_pixels'].values())} passed "
+              f"(<i>docs/spectral_library/README.md</i>).",
+              f"<b>Material discrimination.</b> The spectral angle ({cite('Kruse et al. 1993', 'kruse1993')}) "
+              "alone confuses pale roofs, dusty sand and paving, which have similar shapes. Adding "
+              "brightness and continuum-removed absorption depths (1730 and 2310 nm for bitumen, "
+              "2340 nm for carbonate) raised leave-one-out accuracy from "
+              f"{samc['angle']['leave_one_out_accuracy']:.0%} to "
+              f"{samc['angle_brightness_depths']['leave_one_out_accuracy']:.0%}, OSM roofs classed as "
+              f"roof from {samc['angle']['osm_roof_as_roof_class']:.0%} to "
+              f"{samc['angle_brightness_depths']['osm_roof_as_roof_class']:.0%}, and cut unclassified "
+              f"pixels from {samc['angle']['unclassified_share']:.0%} to "
+              f"{samc['angle_brightness_depths']['unclassified_share']:.0%}.",
+              f"<b>Fully constrained unmixing</b> ({cite('Heinz &amp; Chang 2001', 'heinz2001')}) splits "
+              "each 30 m pixel into six fractions (the five classes plus shade), each ≥ 0 and summing "
+              f"to 1; median residual RMSE {pc['residual_rmse_median']:.4f} reflectance. Pixels under "
+              f"OSM roofs come out {roof_share:.0%} roof on average, open ground "
+              f"{pc['open_ground_mean_fractions']['Sand / bare ground']:.0%} sand. "
+              "Fractions are averaged to the 90 m blocks.",
+              "<b>Heat model.</b> The same linear model and spatial test as Section 4.6, with the six "
+              "EnMAP fractions (sand as reference) plus building cover and height.",
+          ]),
+          table([
+              ["Same 12,451 blocks, 1 km tiles held out", "Sentinel-2 classes", "EnMAP fractions (app)",
+               "EnMAP spectra + our features"],
+              ["Spatial R²", m(en["r2Sentinel2"]), m(en["r2Enmap"]),
+               m(val["split_r2"]["Our features + EnMAP spectra"]["1 km tiles"])],
+              ["Mean absolute error, °C", m(en["maeSentinel2"]), m(en["maeEnmap"]),
+               m(vcont["Heat model: Our features + EnMAP spectra"]["mae"])],
+              ["95% limits of agreement, ± °C",
+               m(loa["Heat model: Sentinel-2 materials + buildings"], 1),
+               m(loa["Heat model: EnMAP materials + buildings"], 1),
+               m(loa["Heat model: Our features + EnMAP spectra"], 1)],
+              ["Random 5-fold R² (optimism)",
+               m(val["split_r2"]["Sentinel-2 materials + buildings"]["random 5-fold"]),
+               m(val["split_r2"]["EnMAP materials + buildings"]["random 5-fold"]),
+               m(val["split_r2"]["Our features + EnMAP spectra"]["random 5-fold"])],
+          ], [0.34, 0.2, 0.22, 0.24]),
+          p("<b>Table 10.</b> Heat model with each material source. The app uses the EnMAP "
+            "fractions model: a plan changes what a block is made of, and only a fractions model "
+            "can take that as input; the spectra model shows how much more the full spectrum "
+            "explains (Section 5.4).", CAPTION),
+          table([["EnMAP fraction", "°C if the whole block were this material, vs sand"]]
+                + [[k, m(v)] for k, v in enc.items() if k not in ("roof_frac", "mean_height_m")],
+                [0.4, 0.6]),
+          p("<b>Table 11.</b> EnMAP heat-model coefficients. Pale roofs are not cooler than sand, "
+            "an open question (Section 7); the cool-roof effect therefore comes from albedo physics, "
+            "as in Section 4.7.", CAPTION),
+          p(f"<b>Measured albedo changes the measures.</b> Broadband albedo computed from the library "
+            f"spectra is {en['albedoPaleRoof']:.2f} for pale roofs, {en['albedoDustyRoof']:.2f} for "
+            f"dusty roofs and {en['albedoAsphalt']:.2f} for asphalt; the proof of concept assumed "
+            f"{cr['albedo_dark_roof']} for dark roofs. With {m(cr['dts_per_albedo'], 1)} K per unit "
+            f"albedo ({cite('Wang et al. 2020', 'wang2020')}), coating to {cr['albedo_after']:.2f} gives "
+            f"{m(en['coolRoofPaleDeltaC'])} °C (pale) and {m(en['coolRoofDustyDeltaC'])} °C (dusty) per "
+            f"unit roof area; cool pavement on asphalt {m(en['coolPavementDeltaC'])} °C; a street tree "
+            f"on asphalt {m(en['treesDeltaC'])} °C (vegetation minus asphalt in Table 11). Roofs sit "
+            f"in building footprints, split into pale and dusty in EnMAP's proportions; trees and "
+            f"pavements act on asphalt outside footprints."),
+          p(f"<b>The plan.</b> EnMAP sees asphalt, not sand, as the largest open hot surface, so the "
+            f"targeted plan changed from cool roofs + pocket parks to <b>{en['targetedMeasures']}</b> on "
+            f"the riskiest third of blocks ({en['targetedBlocks']} blocks): heat exposure "
+            f"<b>−{-en['targetedPct']:.0f}%</b>, {en['targetedResidentsCooled']:,.0f} residents in "
+            f"cooled blocks. One measure everywhere: cool roofs −{-en['pctCoolRoofs']:.0f}%, street "
+            f"trees −{-en['pctStreetTrees']:.0f}%, cool pavements −{-en['pctCoolPavements']:.0f}%, pocket "
+            f"parks −{-en['pctPocketParks']:.0f}%."),
+          p(f"<b>High-performance coating (app v1.3).</b> The app's ROOF COAT switch compares the "
+            f"standard white coating ({cr['albedo_after']:.2f}) with a radiative-cooling paint "
+            f"({cr['albedo_high_performance']:.2f}): {m(cr['dts_per_albedo'], 1)} × "
+            f"({cr['albedo_high_performance']:.2f} − {cr['albedo_after']:.2f}) = {m(hp_extra, 1)} °C more per "
+            f"unit roof area, counting only the extra sunlight reflected. The targeted plan then "
+            f"reaches −{-en_plan_hp['targetedPct']:.0f}%. It is a sensitivity test: Cairo dust lowers "
+            "any coating's albedo, and the published figures use the standard coating.")]
+
     # ---------------------------------------------------------------- 6 quality
     s += [p("6  Quality control and validation", H1),
           bullets([
@@ -1055,6 +1172,45 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                  "spectrum (red) against the checked library's class means. Titles: measured "
                  "Landsat temperature, the model's held-out prediction and the difference.")]
 
+    # ---------------------------------------------------------------- 6.4 refinement
+    mc = refi["monte_carlo"]["pct_removed"]
+    ts = refi["threshold_sensitivity"]
+    co = refi["coregistration"]
+    sh = co["heat_model_shift_test"]
+    s += [CondPageBreak(80 * mm), p("6.4  Refinement checks (course week 4)", H2),
+          p("Checks from the course's advanced-analytics session on the app's EnMAP model "
+            "(<i>analysis/make_refinement.py</i>, <i>docs/refinement/</i>, notebook 07 §6)."),
+          bullets([
+              f"<b>How many blocks to treat.</b> Heat exposure counts only degrees above the "
+              f"reference ({ts['reference_c']:.2f} °C), so it sits in the "
+              f"{ts['blocks_hotter_than_reference']} blocks hotter than that. Treating the riskiest "
+              f"15% already removes {-ts['plan_targeted_pct']:.0f}%; the plan's third cools more "
+              "blocks but cannot remove more exposure as defined (Figure 10).",
+              f"<b>Monte Carlo, {refi['monte_carlo']['draws']:,} draws.</b> Heat-model coefficients "
+              "refitted on resampled 1 km tiles, albedos from resampled library pixels, and block "
+              "temperature noise of a three-summer composite: the plan removes "
+              f"{mc['all data sources']['targeted']['median']:.1f}% (90% range "
+              f"{mc['all data sources']['targeted']['p5']:.1f}–{mc['all data sources']['targeted']['p95']:.1f}%). "
+              "Also drawing the cool-roof sensitivity from its published range (−4 to −8 K per unit "
+              f"albedo) widens it to {mc['all + cool-roof range']['targeted']['p5']:.1f}–"
+              f"{mc['all + cool-roof range']['targeted']['p95']:.1f}% (Figure 11). Block material "
+              "fractions and the population grid are held fixed.",
+              f"<b>Masks.</b> The scene metadata report 0% cloud, haze, cirrus and snow; the land/water "
+              f"layer removes {refi['masks']['removed_as_water']} of "
+              f"{refi['masks']['pixels_on_grid']:,} pixels as water.",
+              f"<b>Co-registration.</b> Phase correlation against the Sentinel-2 composite finds "
+              f"EnMAP offset by about {co['tile_shift_m_median']:.0f} m (median of "
+              f"{co['tiles']} tiles). Correcting it moves the heat model's R² from "
+              f"{sh['as delivered']['r2_spatial_cv']:.2f} to {sh['measured shift (interpolated)']['r2_spatial_cv']:.2f}, "
+              f"but smoothing alone, with no net shift, gives {sh['smoothing only (no net shift)']['r2_spatial_cv']:.2f}; "
+              "the gain is mostly smoothing, so the app keeps the scene as delivered.",
+          ]),
+          figure(REPO_ROOT / "docs" / "refinement" / "plan_curve.png", TEXT_W * 0.8,
+                 "<b>Figure 10.</b> Heat exposure removed against the share of blocks treated "
+                 "(cool roofs + street trees + cool pavements, riskiest blocks first)."),
+          figure(REPO_ROOT / "docs" / "refinement" / "monte_carlo.png", TEXT_W * 0.8,
+                 "<b>Figure 11.</b> Monte Carlo spread of the targeted plan, by uncertainty source.")]
+
     # ---------------------------------------------------------------- 7 limitations
     s += [p("7  Limitations and other measures considered", H1),
           bullets([
@@ -1177,6 +1333,12 @@ def story(r: Results, figs: dict[str, Path]) -> list:
         ref("Kraut, S. &amp; Scharf, L. L. (1999). The CFAR adaptive subspace detector is a "
             "scale-invariant GLRT. <i>IEEE Transactions on Signal Processing</i> 47(9), 2538–2541.",
             "kraut1999"),
+        ref("Kruse, F. A. et al. (1993). The spectral image processing system (SIPS): interactive "
+            "visualization and analysis of imaging spectrometer data. <i>Remote Sensing of "
+            "Environment</i> 44(2–3), 145–163.", "kruse1993"),
+        ref("Heinz, D. C. &amp; Chang, C.-I. (2001). Fully constrained least squares linear spectral "
+            "mixture analysis method for material quantification in hyperspectral imagery. <i>IEEE "
+            "Transactions on Geoscience and Remote Sensing</i> 39(3), 529–545.", "heinz2001"),
         ref("Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, "
             "spatial, hierarchical, or phylogenetic structure. <i>Ecography</i> 40(8), 913–929.",
             "roberts2017"),
