@@ -544,25 +544,61 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "built-up east Cairo therefore count zero, and the indicator rises with both heat and "
             "people."),
           p("4.6  Heat model", H2),
-          p("Modelling urban land surface temperature from the fractions of the surfaces in each "
-            "area is an established approach: vegetation fraction from spectral unmixing explains "
-            "LST better than a vegetation index ("
-            + cite("Weng, Lu &amp; Schubring 2004", "weng2004") + "). "
-            "Block LST is modelled by ordinary least squares on six features: the shares of "
-            "vegetation, dark roof, dark ground, bare sand and all roofs, and mean building height. "
-            "Only urban blocks (≥ "
-            f"{cfg['min_building_coverage']:.0%} roof cover, valid LST) are used, n = {f.n_blocks:,}. "
-            "Pale ground is the reference category, so each coefficient is the change in LST when "
-            "a whole block switched from pale ground to that surface. A linear model was chosen on "
-            "purpose: the app evaluates measures as a weighted sum in real time, and every "
+          p("<b>What the model is.</b> The heat model explains each block's summer surface "
+            "temperature from what the block is made of. Modelling urban land surface temperature "
+            "from the fractions of the surfaces in each area is an established approach: vegetation "
+            "fraction from spectral unmixing explains LST better than a vegetation index ("
+            + cite("Weng, Lu &amp; Schubring 2004", "weng2004") + "). We fit a linear model by "
+            "ordinary least squares: block LST = intercept + one coefficient × each surface share "
+            "+ one coefficient × mean building height. Each coefficient is the change in LST when a "
+            "whole block switches from the reference surface to that surface. Only urban blocks (≥ "
+            f"{cfg['min_building_coverage']:.0%} roof cover, valid LST) are used. A linear model was "
+            "chosen on purpose: the app evaluates measures as a weighted sum in real time, and every "
             "coefficient can be read and checked."),
-          p(f"Neighbouring blocks share heat, so random cross-validation would leak and inflate R². "
-            f"We report <b>spatial cross-validation</b>: blocks are grouped into "
+          p("<b>How it is scored.</b> Neighbouring blocks share heat, so random cross-validation "
+            "would leak and inflate R² (" + cite("Roberts et al. 2017", "roberts2017") + "). We "
+            f"report <b>spatial cross-validation</b>: blocks are grouped into "
             f"{f.cv_tile_size_m / 1000:.0f} km tiles and whole tiles are held out "
-            f"({f.cv_folds}-fold GroupKFold)."),
-          p("The model and the hidden-tile test are worked through by hand, with every formula, on "
-            "six real blocks in the heat model workbook ("
+            f"({f.cv_folds}-fold GroupKFold). R² is the share of block-to-block variation explained "
+            "in tiles the model never saw. The model and the hidden-tile test are worked through by "
+            "hand, with every formula, on six real blocks in the heat model workbook ("
             + cite("docs/CoolCairo_Heat_Model_Workbook.pdf", "workbook") + ")."),
+          p("<b>How the model was built, step by step.</b> The form of the model never changed; "
+            "each step gave it better inputs, and each was scored with the same spatial test."),
+          table([
+              ["Step", "What changed", "Urban blocks", "Spatial R²"],
+              ["1 · Proof of concept (Oct 2026)",
+               "Materials from Sentinel-2 (Section 4.3); buildings from OpenStreetMap only", "2,538", "0.25"],
+              ["2 · Fill OpenStreetMap's gaps",
+               "Google and Microsoft building outlines added (Section 4.4); materials still Sentinel-2",
+               f"{f.n_blocks:,}", m(f.r2_spatial_cv)],
+              ["3 · EnMAP materials (the app today)",
+               "Sentinel-2 classes replaced by EnMAP material fractions from fully constrained "
+               "unmixing (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2Enmap", float("nan")))],
+              ["Reference · full EnMAP spectrum",
+               "203 EnMAP bands + our features, ridge regression (Section 4.8); explains more but "
+               "cannot take a plan as input", f"{f.n_blocks:,}", m(h.loc["Our features + EnMAP", 1000])],
+          ], [0.24, 0.5, 0.12, 0.14]),
+          p("<b>Heat model, step by step.</b> Spatial R² with 1 km tiles held out.", CAPTION),
+          bullets([
+              "<b>Step 1.</b> OpenStreetMap maps only part of Cairo's buildings (3.4% of east Cairo "
+              "is roof with its footprints alone), so many built-up blocks looked like open ground "
+              "and only 2,538 blocks passed the urban filter. The model learned from a thin, uneven "
+              "sample.",
+              f"<b>Step 2.</b> Machine-learned outlines fill the gaps. The urban sample grows to "
+              f"{f.n_blocks:,} blocks, roofs are counted where they really are, and R² rises to "
+              f"{m(f.r2_spatial_cv)}. The six features are the shares of vegetation, dark roof, dark "
+              "ground, bare sand and all roofs, plus mean building height, with pale ground as the "
+              "reference; this is the model of Sections 5.1–5.3.",
+              f"<b>Step 3.</b> Sentinel-2's few bands confuse pale roofs, dusty sand and paving. "
+              "EnMAP's ~200 bands, unmixed with a spectral library checked by eye, give each block "
+              "six fractions (sand, pale roof, dusty roof, asphalt, vegetation, shade; sand is the "
+              f"reference). On the same blocks and tiles R² rises to {m(en.get('r2Enmap', float('nan')))}. "
+              "This is the model the app uses since November 2026 (Section 5.7).",
+              f"<b>Reference.</b> Using the full EnMAP spectrum directly reaches "
+              f"{m(h.loc['Our features + EnMAP', 1000])}, but a planner cannot change band values, "
+              "only what a block is made of, so the app uses the step-3 model.",
+          ]),
           p("4.7  Cooling measures", H2),
           p("Landsat LST of a block is close to the area-weighted mean of its surfaces, so each "
             "measure's effect is a <i>per-unit-area</i> temperature change times the share of block "
