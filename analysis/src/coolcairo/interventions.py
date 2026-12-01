@@ -51,6 +51,21 @@ def cool_roof_surface_deltas(cfg: Config, fit: FitResult) -> CoolRoofDeltas:
     return CoolRoofDeltas(dark=dark, pale=pale)
 
 
+def high_performance_extra_delta(cfg: Config) -> float:
+    """Extra surface cooling (deg C) per unit of roof area coated with a high-performance
+    (radiative-cooling) paint instead of the standard 0.70 white coating.
+
+    dTs/d(albedo) x (albedo_high_performance - albedo_after) = -8 x (0.90 - 0.70) = -1.6.
+    A sensitivity test, added to both the dark (dusty) and pale roof effects: it counts only the
+    extra sunlight reflected, not the paints' extra infrared emission, and assumes the coating
+    keeps 0.90 although dust lowers it in Cairo. The app's ROOF COAT switch
+    (InterventionModel.CoatingExtraDelta) uses the same arithmetic; the published figures use
+    the standard coating.
+    """
+    cr = cfg["cool_roof"]
+    return cr["dts_per_albedo"] * (cr["albedo_high_performance"] - cr["albedo_after"])
+
+
 def cool_roof_delta(
     deltas: CoolRoofDeltas,
     dark_roof_coated: pd.Series | float,

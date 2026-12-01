@@ -44,9 +44,17 @@ namespace CoolCairo
             }
             else
             {
+                // `-demoview coating`: the same plan with the high-performance roof paint;
+                // `coatingrow`: the same, with the panel closed so the ROOF COAT row shows.
+                if (view.StartsWith("coating"))
+                {
+                    district.Model.Coating = RoofCoating.HighPerformance;
+                    var brush = FindFirstObjectByType<InterventionBrush>();
+                    if (brush != null) brush.Tool = Intervention.CoolRoof;
+                }
                 district.SetMode(ViewMode.Risk);
                 district.Model.ApplyTargetedPlan();
-                FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
+                if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in
             ScreenCapture.CaptureScreenshot(path);

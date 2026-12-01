@@ -20,6 +20,14 @@ namespace CoolCairo
     //              Footprints still say where roofs are; EnMAP says what they are made of.
     public enum MaterialSource { Sentinel2, Enmap }
 
+    // Which white coating the cool-roof tool applies:
+    //   Standard         albedo 0.70, the cool-roof value every published figure uses.
+    //   HighPerformance  albedo 0.90, a sensitivity test for radiative-cooling paints. Only the
+    //                    extra sunlight reflected is modelled (same dTs per unit albedo), not their
+    //                    extra infrared emission; dust lowers any coating's albedo in Cairo, so it
+    //                    is an "if it keeps 0.90" scenario, not a measured result.
+    public enum RoofCoating { Standard, HighPerformance }
+
     // C# port of analysis/src/coolcairo/interventions.py. Keep the two in sync.
     // Pure arithmetic on precomputed coefficients from district.json: no model solving at runtime.
     // All temperatures are land SURFACE temperature (Landsat LST), not air temperature.
@@ -69,6 +77,34 @@ namespace CoolCairo
 
         public bool UsesEnmap => _source == MaterialSource.Enmap;
 
+        // Keep in sync with aoi.yaml cool_roof (dts_per_albedo, albedo_after,
+        // albedo_high_performance) and interventions.high_performance_extra_delta.
+        public const float DtsPerAlbedo = -8f;
+        public const float StandardCoatingAlbedo = 0.70f;
+        public const float HighPerformanceCoatingAlbedo = 0.90f;
+
+        RoofCoating _coating = RoofCoating.Standard;
+
+        // Switching keeps the plan and re-evaluates the cool roofs with the other coating.
+        public RoofCoating Coating
+        {
+            get => _coating;
+            set
+            {
+                if (value == _coating) return;
+                _coating = value;
+                Version++;
+                Changed?.Invoke();
+            }
+        }
+
+        public float CoatingAlbedo =>
+            _coating == RoofCoating.HighPerformance ? HighPerformanceCoatingAlbedo : StandardCoatingAlbedo;
+
+        // Extra surface cooling per unit roof area coated, on top of the standard 0.70 coating:
+        // -8 K per unit albedo x (0.90 - 0.70) = -1.6 deg C. Zero for the standard coating.
+        public float CoatingExtraDelta => DtsPerAlbedo * (CoatingAlbedo - StandardCoatingAlbedo);
+
         // ---------- treatable areas (block-area shares) for the current source ----------
         // Keep in sync with analysis enmap_materials.treatable_areas (EnMAP) and
         // interventions.py (Sentinel-2).
@@ -98,8 +134,10 @@ namespace CoolCairo
             ? Math.Min(_d.blocks.enmapSand[block], Ground(block)) : _d.blocks.soilFrac[block];
 
         // Effects per unit block area treated, for the current source.
-        public float CoolRoofDarkDelta => UsesEnmap ? _d.enmap.coolRoofDustyDeltaC : _d.model.coolRoofDarkDeltaC;
-        public float CoolRoofPaleDelta => UsesEnmap ? _d.enmap.coolRoofPaleDeltaC : _d.model.coolRoofPaleDeltaC;
+        public float CoolRoofDarkDelta =>
+            (UsesEnmap ? _d.enmap.coolRoofDustyDeltaC : _d.model.coolRoofDarkDeltaC) + CoatingExtraDelta;
+        public float CoolRoofPaleDelta =>
+            (UsesEnmap ? _d.enmap.coolRoofPaleDeltaC : _d.model.coolRoofPaleDeltaC) + CoatingExtraDelta;
         public float TreesDelta => UsesEnmap ? _d.enmap.treesDeltaC : _d.model.vegFrac - _d.model.darkGroundFrac;
         public float CoolPavementDelta => UsesEnmap ? _d.enmap.coolPavementDeltaC : _d.model.coolPavementDeltaC;
         public float PocketParkDelta => UsesEnmap ? _d.enmap.pocketParkDeltaC : _d.model.pocketParkDeltaC;

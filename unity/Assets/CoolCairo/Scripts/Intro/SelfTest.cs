@@ -663,6 +663,32 @@ namespace CoolCairo
             Check("enmap: cool roofs only where footprints are (no roofs mapped, nothing to coat)",
                   valid.Where(i => b.roofFrac[i] <= 0f).All(i => model.MeasureDelta(Intervention.CoolRoof, i) == 0f));
 
+            // Roof coating switch: the high-performance paint adds -8 x (0.90 - 0.70) = -1.6 deg C per
+            // unit of roof area, lowers exposure further, says it is a sensitivity test; and back.
+            float standardExposure = model.TotalExposure();
+            float standardDusty = model.CoolRoofDarkDelta, standardPale = model.CoolRoofPaleDelta;
+            Check("coating: standard white (0.70) is the default and gives the analysis's roof effects",
+                  model.Coating == RoofCoating.Standard && Mathf.Abs(standardDusty - e.coolRoofDustyDeltaC) < 1e-4f,
+                  $"{model.Coating}, {standardDusty:0.000}");
+            Button(DistrictUI.CoatingButtonPrefix + RoofCoating.HighPerformance).onClick.Invoke();
+            FindFirstObjectByType<InterventionBrush>().Tool = Intervention.CoolRoof;
+            yield return null;
+            yield return null;
+            Check("coating: high-performance paint adds −1.6 °C per unit roof area and lowers exposure",
+                  model.Coating == RoofCoating.HighPerformance &&
+                  Mathf.Abs(model.CoolRoofDarkDelta - standardDusty + 1.6f) < 1e-4f &&
+                  Mathf.Abs(model.CoolRoofPaleDelta - standardPale + 1.6f) < 1e-4f &&
+                  model.TotalExposure() < standardExposure - 1f,
+                  $"{model.CoolRoofDarkDelta:0.000} / {model.CoolRoofPaleDelta:0.000}, {model.TotalExposure():N1} vs {standardExposure:N1}");
+            Check("coating: the cool-roof hint names 0.90 and calls it a sensitivity test",
+                  Text(HudStyle.ToolHint).Contains("0.90") && Text(HudStyle.ToolHint).Contains("Sensitivity test"),
+                  Text(HudStyle.ToolHint));
+            Button(DistrictUI.CoatingButtonPrefix + RoofCoating.Standard).onClick.Invoke();
+            yield return null;
+            Check("coating: switching back restores the standard plan exactly",
+                  model.Coating == RoofCoating.Standard && Mathf.Abs(model.TotalExposure() - standardExposure) < 1e-3f,
+                  $"{model.TotalExposure():N1} vs {standardExposure:N1}");
+
             // The switch: same plan, other materials and effects; and back.
             float withEnmap = model.TotalExposure();
             int probe = valid.OrderByDescending(i => b.enmapShade[i]).First();

@@ -15,6 +15,7 @@ from coolcairo.interventions import (
     CoolRoofDeltas,
     cool_roof_delta,
     cool_roof_surface_deltas,
+    high_performance_extra_delta,
     plausibility_warnings,
     tree_delta,
 )
@@ -614,3 +615,22 @@ def test_stable_target_noise_removes_weather_offset():
     assert s["offset"] == pytest.approx(3.0, abs=0.05)
     assert s["resid_sd"] == pytest.approx(0.5, abs=0.03)
     assert s["threshold_95"] == pytest.approx(1.96 * 0.5, abs=0.06)
+
+
+def test_high_performance_coating_matches_app():
+    """The app's ROOF COAT switch uses the same constants as the config (keep in sync)."""
+    import re
+    from pathlib import Path
+
+    cfg = load_config()
+    assert high_performance_extra_delta(cfg) == pytest.approx(-1.6)
+    cs = (Path(__file__).resolve().parents[2]
+          / "unity/Assets/CoolCairo/Scripts/InterventionModel.cs").read_text(encoding="utf-8")
+
+    def const(name: str) -> float:
+        return float(re.search(rf"{name} = (-?[0-9.]+)f;", cs).group(1))
+
+    cr = cfg["cool_roof"]
+    assert const("DtsPerAlbedo") == cr["dts_per_albedo"]
+    assert const("StandardCoatingAlbedo") == cr["albedo_after"]
+    assert const("HighPerformanceCoatingAlbedo") == cr["albedo_high_performance"]

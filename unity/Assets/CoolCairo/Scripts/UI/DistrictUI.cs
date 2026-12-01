@@ -56,6 +56,13 @@ namespace CoolCairo
         GameObject _legendSource;
         Intervention _shownTool = (Intervention)(-1);
 
+        // Cool-roof coating switch (built at runtime like the source row): standard white 0.70 or a
+        // high-performance (radiative-cooling) paint at 0.90, as a sensitivity test.
+        public const string CoatingRow = "LegendCoating";
+        public const string CoatingButtonPrefix = "CoatingButton";
+        readonly Dictionary<RoofCoating, Button> _coatingButtons = new Dictionary<RoofCoating, Button>();
+        RoofCoating _shownCoating = (RoofCoating)(-1);
+
         // Analysis maps popup
         Button _figuresButton, _figurePrev, _figureNext, _undoButton;
         GameObject _figurePopup;
@@ -145,7 +152,8 @@ namespace CoolCairo
             _legendSwatches = Find<RectTransform>(HudStyle.LegendSwatches).gameObject;
             _legendPalettes = Find<RectTransform>(HudStyle.LegendPalettes).gameObject;
             BuildSourceRow();
-            _tooltip = Find<RectTransform>(HudStyle.Tooltip);
+            BuildCoatingRow();
+            _tooltip =Find<RectTransform>(HudStyle.Tooltip);
             _tooltipTitle = Find<TextMeshProUGUI>(HudStyle.TooltipTitle);
             _tooltipBody = Find<TextMeshProUGUI>(HudStyle.TooltipBody);
             _tooltipBody.richText = true;
@@ -182,6 +190,7 @@ namespace CoolCairo
             // Plan results panel (built at runtime in the same style); P opens it too.
             var controls = Find<TextMeshProUGUI>(HudStyle.Controls);
             controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
+            controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / high-perf.";
             gameObject.AddComponent<PlanDashboard>().Init(district, _legendTitle.font, _tooltipBody.font,
                                                           Find<RectTransform>(HudStyle.KpiDelta));
         }
@@ -195,6 +204,7 @@ namespace CoolCairo
         {
             _exitLabel.text = QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT";
             if (district.Model.Source != _shownSource) ShowSource();
+            if (district.Model.Coating != _shownCoating) ShowCoating();
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
             if (district.Mode != _shownMode || district.Palette != _shownPalette) ShowView(district.Mode);
             if (brush.Tool != _shownTool) ShowTool(brush.Tool);
@@ -204,6 +214,9 @@ namespace CoolCairo
                 if (Input.GetKeyDown(KeyCode.RightArrow)) ShowFigure(_figureIndex + 1);
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) ShowFigure(_figureIndex - 1);
             }
+            else if (Input.GetKeyDown(KeyCode.C))
+                district.Model.Coating = district.Model.Coating == RoofCoating.Standard
+                    ? RoofCoating.HighPerformance : RoofCoating.Standard;
             else if (Input.GetKeyDown(KeyCode.Z) &&
                      (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) ||
                       Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand)))
@@ -236,6 +249,41 @@ namespace CoolCairo
                 _sourceButtons[source] = b;
             }
             _legendSource.SetActive(district.Data.HasEnmap);
+        }
+
+        // ---------- cool-roof coating (standard / high-performance) ----------
+
+        void BuildCoatingRow()
+        {
+            var row = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
+            row.name = CoatingRow;
+            row.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
+            var label = row.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel");
+            label.text = "ROOF COAT";
+            var buttons = row.GetComponentsInChildren<Button>(true);
+            var coatings = new[]
+            {
+                (RoofCoating.Standard, $"White {InterventionModel.StandardCoatingAlbedo:0.00}"),
+                (RoofCoating.HighPerformance, $"High-perf. {InterventionModel.HighPerformanceCoatingAlbedo:0.00}"),
+            };
+            for (int k = 0; k < buttons.Length; k++)
+            {
+                if (k >= coatings.Length) { Destroy(buttons[k].gameObject); continue; }
+                var (coating, text) = coatings[k];
+                var b = buttons[k];
+                b.name = CoatingButtonPrefix + coating;
+                b.onClick.RemoveAllListeners();
+                b.onClick.AddListener(() => district.Model.Coating = coating);
+                b.GetComponentInChildren<TextMeshProUGUI>().text = text;
+                _coatingButtons[coating] = b;
+            }
+        }
+
+        void ShowCoating()
+        {
+            _shownCoating = district.Model.Coating;
+            foreach (var kv in _coatingButtons) Highlight(kv.Value, kv.Key == _shownCoating);
+            ShowTool(brush.Tool);
         }
 
         // The source changed (button or code): every text and key that names materials follows.
@@ -379,9 +427,12 @@ namespace CoolCairo
             // How to use it first, then what it does.
             _toolHint.text = "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color> " + (model.UsesEnmap ? tool switch
             {
+                Intervention.CoolRoof when model.Coating == RoofCoating.HighPerformance =>
+                    $"Coat every roof with high-performance paint (albedo {model.CoatingAlbedo:0.00}): {Minus(model.CoolRoofDarkDelta)} °C per unit of area on dusty roofs, " +
+                    $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs." + CoatingNote(model),
                 Intervention.CoolRoof =>
-                    $"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(e.coolRoofDustyDeltaC)} °C on dusty roofs, " +
-                    $"{Minus(e.coolRoofPaleDeltaC)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → 0.70).",
+                    $"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dusty roofs, " +
+                    $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → {model.CoatingAlbedo:0.00}).",
                 Intervention.Trees =>
                     $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model).",
                 Intervention.CoolPavement =>
@@ -391,7 +442,8 @@ namespace CoolCairo
             } : tool switch
             {
                 Intervention.CoolRoof =>
-                    $"Coat every roof in a block white. Per unit of area coated: {Minus(m.coolRoofDarkDeltaC)} °C on dark roofs, {Minus(m.coolRoofPaleDeltaC)} °C on pale roofs (published values).",
+                    $"Coat every roof in a block white. Per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dark roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs (published values, coating albedo {model.CoatingAlbedo:0.00})." +
+                    CoatingNote(model),
                 Intervention.Trees =>
                     $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data.",
                 Intervention.CoolPavement =>
@@ -400,6 +452,12 @@ namespace CoolCairo
                     $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(m.pocketParkDeltaC)} °C per unit of area greened (our own data).",
             });
         }
+
+        // Shown only with the high-performance coating: what the scenario assumes.
+        static string CoatingNote(InterventionModel model) =>
+            model.Coating == RoofCoating.HighPerformance
+                ? " <color=#FF8A3D>Sensitivity test:</color> assumes it stays at 0.90; Cairo dust lowers it."
+                : "";
 
         // How many blocks one dab covers away from the edges (1, 5, 13, 29, ...).
         void ShowBrush()

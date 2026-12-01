@@ -75,6 +75,10 @@ cool_roof:
   albedo_pale_roof: 0.25
   # Cool-roof albedo of Wang et al. (2020) Case 4.
   albedo_after: 0.70
+  # High-performance (radiative-cooling) paint for the app's ROOF COAT switch: a sensitivity
+  # test only (interventions.high_performance_extra_delta). Counts the extra sunlight reflected,
+  # not the extra infrared emission; dust lowers any coating's albedo in Cairo.
+  albedo_high_performance: 0.90
   # "regression" only replaces the dark-roof term; pale roofs are the model's reference
   # category, so their effect always comes from the literature values above.
 
