@@ -61,6 +61,7 @@ namespace CoolCairo
         readonly List<(Button button, TextMeshProUGUI text)> _riskRows = new List<(Button, TextMeshProUGUI)>();
         readonly List<int> _riskBlocks = new List<int>();
         float[] _everywherePct;
+        (MaterialSource, RoofCoating) _everywhereKey;
         bool _riskiestShown;
         float _fade;
 
@@ -236,9 +237,12 @@ namespace CoolCairo
                 Bar(_measureBars[k], pct / 100f, removed[k] > 0.5f ? $"−{removed[k]:N0}" : "–");
             }
 
-            if (_everywherePct == null)   // fixed: depends only on today's data
-                _everywherePct = Kinds.Select(k =>
-                    before > 0f ? 100f * (before - model.ExposureIfEverywhere(k)) / before : 0f).ToArray();
+            // Depends only on today's data and the effects in use: recompute when the material
+            // source or the roof coating changes.
+            var key = (model.Source, model.Coating);
+            if (_everywherePct == null || key != _everywhereKey)
+                (_everywherePct, _everywhereKey) = (Kinds.Select(k =>
+                    before > 0f ? 100f * (before - model.ExposureIfEverywhere(k)) / before : 0f).ToArray(), key);
             for (int k = 0; k < Kinds.Length; k++) Bar(_compareBars[k], _everywherePct[k] / 100f, $"−{_everywherePct[k]:0}%");
             Bar(_compareBars[4], RemovedPct / 100f, plan ? $"−{RemovedPct:0}%" : "0%");
 
