@@ -107,6 +107,8 @@ LINKS = {
     "green1988": "https://doi.org/10.1109/36.3001",
     "kraut1999": "https://doi.org/10.1109/78.782198",
     "kruse1993": "https://doi.org/10.1016/0034-4257(93)90013-N",
+    "weng2004": "https://doi.org/10.1016/j.rse.2003.11.005",
+    "hoerl1970": "https://doi.org/10.1080/00401706.1970.10488634",
     "heinz2001": "https://doi.org/10.1109/36.911111",
     "roberts2017": "https://doi.org/10.1111/ecog.02881",
     "stehman2019": "https://doi.org/10.1016/j.rse.2019.05.018",
@@ -542,7 +544,11 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "built-up east Cairo therefore count zero, and the indicator rises with both heat and "
             "people."),
           p("4.6  Heat model", H2),
-          p("Block LST is modelled by ordinary least squares on six features: the shares of "
+          p("Modelling urban land surface temperature from the fractions of the surfaces in each "
+            "area is an established approach: vegetation fraction from spectral unmixing explains "
+            "LST better than a vegetation index ("
+            + cite("Weng, Lu &amp; Schubring 2004", "weng2004") + "). "
+            "Block LST is modelled by ordinary least squares on six features: the shares of "
             "vegetation, dark roof, dark ground, bare sand and all roofs, and mean building height. "
             "Only urban blocks (≥ "
             f"{cfg['min_building_coverage']:.0%} roof cover, valid LST) are used, n = {f.n_blocks:,}. "
@@ -609,7 +615,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "balanced class weights (EnMAP compressed to 20 components by standardised PCA: "
               "every band scaled to unit variance first), balanced accuracy.",
               "<b>Block heat.</b> Mean spectrum per block as predictors of block LST, alone and "
-              "added to our model features; ridge regression with the penalty chosen by inner "
+              "added to our model features; ridge regression (" + cite("Hoerl &amp; Kennard 1970", "hoerl1970") + ") with the penalty chosen by inner "
               "cross-validation; spatial R² with 1, 2 and 3 km held-out tiles.",
               "<b>Compression check.</b> Both tests repeated with EnMAP compressed by "
               "standardised PCA or by Minimum Noise Fraction (MNF; "
@@ -1333,6 +1339,11 @@ def story(r: Results, figs: dict[str, Path]) -> list:
         ref("Kraut, S. &amp; Scharf, L. L. (1999). The CFAR adaptive subspace detector is a "
             "scale-invariant GLRT. <i>IEEE Transactions on Signal Processing</i> 47(9), 2538–2541.",
             "kraut1999"),
+        ref("Weng, Q., Lu, D. &amp; Schubring, J. (2004). Estimation of land surface "
+            "temperature–vegetation abundance relationship for urban heat island studies. "
+            "<i>Remote Sensing of Environment</i> 89(4), 467–483.", "weng2004"),
+        ref("Hoerl, A. E. &amp; Kennard, R. W. (1970). Ridge regression: biased estimation for "
+            "nonorthogonal problems. <i>Technometrics</i> 12(1), 55–67.", "hoerl1970"),
         ref("Kruse, F. A. et al. (1993). The spectral image processing system (SIPS): interactive "
             "visualization and analysis of imaging spectrometer data. <i>Remote Sensing of "
             "Environment</i> 44(2–3), 145–163.", "kruse1993"),
