@@ -2,6 +2,8 @@
 
 Written by `analysis/run_example.py` from `data/sample_input/blocks_east_cairo.csv` (offline). Surface temperature, not air temperature.
 
+These are the Sentinel-2 proof-of-concept numbers (the example data has no EnMAP, for licence reasons). The app uses the EnMAP materials model since v1.3: R² 0.42 and a targeted plan of cool roofs + street trees + cool pavements, −93 % heat exposure (README, section 8).
+
 ## Heat model (east-Cairo urban blocks)
 - Spatial cross-validated R² **0.34**, mean error ±1.2 °C, 12,451 blocks, 5 folds of 1 km tiles. Coefficients: `model_fit.json`.
 

@@ -137,6 +137,8 @@ def write_summary(out: dict, effects: pd.DataFrame) -> None:
         "Written by `analysis/run_example.py` from `data/sample_input/blocks_east_cairo.csv` "
         "(offline). Surface temperature, not air temperature.",
         "",
+        "These are the Sentinel-2 proof-of-concept numbers (the example data has no EnMAP, for licence reasons). The app uses the EnMAP materials model since v1.3: R² 0.42 and a targeted plan of cool roofs + street trees + cool pavements, −93 % heat exposure (README, section 8).",
+        "",
         "## Heat model (east-Cairo urban blocks)",
         f"- Spatial cross-validated R² **{m['r2_spatial_cv']:.2f}**, mean error "
         f"±{m['mae_spatial_cv']:.1f} °C, {m['n_blocks']:,} blocks, {m['cv_folds']} folds of "
