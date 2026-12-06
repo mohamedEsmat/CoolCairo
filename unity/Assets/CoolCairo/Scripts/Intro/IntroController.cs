@@ -294,13 +294,14 @@ namespace CoolCairo
             var syncs = _syncs ?? new List<SourceSync>();
             bool hasEnmap = syncs.Any(s => s.Source.satellite == "EnMAP");
             int rows = syncs.Count + (hasEnmap ? 0 : 1) + 4;
-            float h = Mathf.Min(Screen.height - 32f, 214f + rows * 62f);
+            float h = Mathf.Min(Screen.height - 32f, 262f + rows * 62f);
             var panel = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
             Panel(panel);
 
             GUILayout.BeginArea(new Rect(panel.x + 28, panel.y + 22, w - 56, h - 44));
             GUILayout.Label($"[ COOLCAIRO <color=#4FD6FF>//</color> {_data.name.ToUpperInvariant()} ]", _title);
             GUILayout.Label($"Urban heat decision support  ·  {(CityCatalog.CairoSelected ? "East Cairo" : _data.CityName)}", _subtitle);
+            GUILayout.Label(_data.TrustLine, _small);
             GUILayout.Space(14);
             GUILayout.Label("01 // SATELLITE ARCHIVE AND DATA FOR THIS CITY", _section);
             GUILayout.Space(6);
@@ -452,7 +453,7 @@ namespace CoolCairo
             if (GUI.Button(exit, QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT", _exitStyle)) QuitGuard.Press();
 
             // City list: live districts first, then where the method scales next.
-            var list = new Rect(Screen.width - 376, 16, 360, 50 + Cities.Length * 28);
+            var list = new Rect(Screen.width - 456, 16, 440, 50 + Cities.Length * 28);
             Panel(list);
             GUI.Label(new Rect(list.x + 16, list.y + 12, 320, 22), "01 // CITIES", _section);
             for (int i = 0; i < Cities.Length; i++)
@@ -461,7 +462,9 @@ namespace CoolCairo
                 var c = Cities[i];
                 var prev = GUI.contentColor;
                 GUI.contentColor = c.Live ? new Color(1f, 0.6f, 0.3f) : SoonColor;
-                if (GUI.Button(row, $"{(c.Live ? "●" : "○")}  {c.Label}   {(c.Live ? "LIVE" : "coming soon")}", _body) && !globeCamera.Busy)
+                var cd = c.Live ? CityCatalog.Data(c, districtJson) : null;
+                string tag = cd != null ? $"<color={cd.TrustColor}>{cd.TrustLabel}</color>" : c.Live ? "LIVE" : "coming soon";
+                if (GUI.Button(row, $"{(c.Live ? "●" : "○")}  {c.Label}   {tag}", _body) && !globeCamera.Busy)
                     OnCityChosen(i);
                 GUI.contentColor = prev;
             }

@@ -590,6 +590,14 @@ namespace CoolCairo
             var top = Find(HudStyle.TopBar).GetComponentsInChildren<TextMeshProUGUI>().First(t => t.name == "Title").text;
             Check("cities: the top bar and subtitle name the new district and city",
                   top.Contains("HAY MOHAMMADI") && Text(HudStyle.Subtitle).StartsWith("CASABLANCA"), top + " | " + Text(HudStyle.Subtitle));
+            Check("trust: Casablanca says CHECKS PENDING (Sentinel-2 only); the borrowed-library cities too",
+                  !d.Data.Tested && Text(HudStyle.Subtitle).Contains("CHECKS PENDING") &&
+                  Text(HudStyle.ModelText).Contains("Sentinel-2 materials only") &&
+                  new[] { "algiers", "dubai", "riyadh" }.All(k =>
+                  {
+                      var cd = DistrictData.FromJson(Resources.Load<TextAsset>("Districts/" + k).text);
+                      return cd.HasEnmap && !cd.Tested && cd.TrustReason.Contains("borrowed from Cairo") && cd.enmap.HasRanges;
+                  }), Text(HudStyle.Subtitle));
             d.SetMode(ViewMode.Heat);
             yield return null;
             var mapsButton = Find(HudStyle.FiguresButton);
@@ -677,6 +685,10 @@ namespace CoolCairo
                   Mathf.Abs(dash.RangeWeakPct + weakPct) < 0.1f && ExposureSub().Contains(" to "),
                   $"{dash.RangeWeakPct:0.0}, '{ExposureSub()}'");
             dash.SetOpen(false);
+            Check("trust: Cairo is TESTED, its subtitle and model notes say so",
+                  d.Data.Tested && Text(HudStyle.Subtitle).Contains("TESTED") && Text(HudStyle.ModelText).Contains("materials checked by eye"),
+                  Text(HudStyle.Subtitle));
+
             Check("enmap: cool roofs only where footprints are (no roofs mapped, nothing to coat)",
                   valid.Where(i => b.roofFrac[i] <= 0f).All(i => model.MeasureDelta(Intervention.CoolRoof, i) == 0f));
 

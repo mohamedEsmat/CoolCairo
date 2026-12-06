@@ -176,7 +176,8 @@ namespace CoolCairo
             var d = district.Data;
             bool cairo = CityCatalog.CairoSelected;
             Find<TextMeshProUGUI>(HudStyle.Subtitle).text =
-                $"{(cairo ? "EAST CAIRO" : d.CityName.ToUpperInvariant())} · {d.rows}×{d.cols} BLOCKS @ {d.blockSize:0} M · SUMMER 2023–25";
+                $"{(cairo ? "EAST CAIRO" : d.CityName.ToUpperInvariant())} · {d.rows}×{d.cols} BLOCKS @ {d.blockSize:0} M · SUMMER 2023–25" +
+                $" · <color={d.TrustColor}>{d.TrustLabel}</color>";
             // Top bar title names the district shown (built as "[ COOLCAIRO // NASR CITY ]").
             var title = FindIn<TextMeshProUGUI>(Find<RectTransform>(HudStyle.TopBar), "Title");
             if (title != null) title.text = $"[ COOLCAIRO <color=#4FD6FF>//</color> {d.name.ToUpperInvariant()} ]";
@@ -856,6 +857,7 @@ namespace CoolCairo
             else
                 text = $"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, " +
                        $"error ±{m.maeSpatialCv:0.0} °C, {m.nBlocks:N0} urban blocks.";
+            text = d.TrustLine + "\n" + text;
             var h = d.hyperspectral;
             if (h != null && h.available == 1)
                 text += h.r2SpectraFull > 0f

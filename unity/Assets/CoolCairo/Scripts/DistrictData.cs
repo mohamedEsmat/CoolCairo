@@ -43,6 +43,21 @@ namespace CoolCairo
 
         public bool ResidentsFromGhsl => populationSource == "ghs_pop";
 
+        // How far this city's results are checked (app v1.4 trust badge). Tested: its own
+        // materials library checked by eye, the heat model tested on hidden areas and on real
+        // change 2016–2023 (Cairo). Checks pending: the pipeline runs and the model is scored on
+        // hidden areas, but the materials are not checked by eye in this city.
+        public bool Tested => HasEnmap && enmap.LibraryCheckedHere;
+        public string TrustLabel => Tested ? "TESTED" : "CHECKS PENDING";
+        public string TrustColor => Tested ? "#4CD08A" : "#FFB547";
+        public float ModelR2 => HasEnmap ? enmap.r2Enmap : model.r2SpatialCv;
+        public string TrustReason => Tested
+            ? "materials checked by eye, model tested on hidden areas and on 2016–2023 change"
+            : HasEnmap ? "materials library borrowed from Cairo, not yet checked by eye here"
+                       : "no usable EnMAP scene: Sentinel-2 materials only";
+        public string TrustLine =>
+            $"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas";
+
         // EnMAP fractions for every block and the heat model built on them (a confirmed library).
         public bool HasEnmap => enmap != null && enmap.available == 1 && blocks.enmapSand != null
                                 && blocks.enmapSand.Length == BlockCount;

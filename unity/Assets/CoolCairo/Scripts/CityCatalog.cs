@@ -43,6 +43,20 @@ namespace CoolCairo
         public static string Json(City city, TextAsset cairo) =>
             city.Key == "cairo" ? cairo.text : Resources.Load<TextAsset>("Districts/" + city.Key)?.text;
 
+        // Each live city's district, parsed once, for its trust badge on the globe.
+        static readonly System.Collections.Generic.Dictionary<string, DistrictData> _parsed =
+            new System.Collections.Generic.Dictionary<string, DistrictData>();
+
+        public static DistrictData Data(City city, TextAsset cairo)
+        {
+            if (!city.Live) return null;
+            if (_parsed.TryGetValue(city.Key, out var d)) return d;
+            var json = Json(city, cairo);
+            d = json == null ? null : DistrictData.FromJson(json);
+            _parsed[city.Key] = d;
+            return d;
+        }
+
         public static void Select(City city, string json)
         {
             Selected = city;
