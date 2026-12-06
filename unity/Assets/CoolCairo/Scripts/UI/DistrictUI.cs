@@ -20,6 +20,16 @@ namespace CoolCairo
         public static bool PointerOverUI =>
             EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
+        // True while a text field (the ASK box) has the keyboard: the key shortcuts stand down.
+        public static bool Typing
+        {
+            get
+            {
+                var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+                return sel != null && sel.GetComponent<TMP_InputField>() != null;
+            }
+        }
+
         readonly Dictionary<ViewMode, Button> _viewButtons = new Dictionary<ViewMode, Button>();
         readonly Dictionary<Intervention, Button> _toolButtons = new Dictionary<Intervention, Button>();
         readonly Dictionary<HeatPalette, Button> _paletteButtons = new Dictionary<HeatPalette, Button>();
@@ -195,8 +205,10 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>H         </color>hide / show all panels";
             controls.text += "\n<color=#E6F1FF>B          </color>before / after view";
             controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
-            gameObject.AddComponent<PlanDashboard>().Init(district, _legendTitle.font, _tooltipBody.font,
-                                                          Find<RectTransform>(HudStyle.KpiDelta));
+            var dash = gameObject.AddComponent<PlanDashboard>();
+            dash.Init(district, _legendTitle.font, _tooltipBody.font, Find<RectTransform>(HudStyle.KpiDelta));
+            // ASK: offline questions about the district, the plan and the app (rule-based, no AI model).
+            gameObject.AddComponent<AssistantPanel>().Init(district, dash, this, brush);
             // Before/after: today or a saved plan beside the plan on screen (rows on the colour key).
             gameObject.AddComponent<SwipeView>().Init(district, Find<RectTransform>(HudStyle.Legend), _tooltipBody.font,
                                                       GetComponent<CanvasScaler>());
@@ -225,6 +237,7 @@ namespace CoolCairo
                 if (Input.GetKeyDown(KeyCode.RightArrow)) ShowFigure(_figureIndex + 1);
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) ShowFigure(_figureIndex - 1);
             }
+            else if (Typing) { }
             else if (Input.GetKeyDown(KeyCode.C))
                 district.Model.Coating = district.Model.Coating == RoofCoating.Standard
                     ? RoofCoating.HighPerformance : RoofCoating.Standard;

@@ -64,7 +64,8 @@ namespace CoolCairo
                 pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * orbitSpeed, 15f, 89f);
             }
             // Keys, for touchpads without a middle button.
-            float turn = (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f);
+            bool keys = !DistrictUI.Typing;   // typing in the ASK box moves nothing
+            float turn = keys ? (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f) : 0f;
             yaw += turn * keyTurnDegreesPerSecond * Time.deltaTime;
 
             var flatRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
@@ -72,8 +73,9 @@ namespace CoolCairo
             float panScale = distance * 0.001f * panSpeed;
             if (Input.GetMouseButton(2) && Input.GetKey(KeyCode.LeftShift))
                 _target -= (flatRight * Input.GetAxis("Mouse X") + flatForward * Input.GetAxis("Mouse Y")) * panScale * 20f;
-            _target += (flatRight * Input.GetAxis("Horizontal") + flatForward * Input.GetAxis("Vertical"))
-                       * panScale * 600f * Time.deltaTime;
+            if (keys)
+                _target += (flatRight * Input.GetAxis("Horizontal") + flatForward * Input.GetAxis("Vertical"))
+                           * panScale * 600f * Time.deltaTime;
 
             float scroll = Input.mouseScrollDelta.y;
             if (scroll != 0f && !DistrictUI.PointerOverUI)

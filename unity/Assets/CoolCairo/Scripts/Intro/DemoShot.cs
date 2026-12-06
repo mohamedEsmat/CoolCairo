@@ -143,6 +143,18 @@ namespace CoolCairo
                     else swipe.SetMode(view == "swipeflip" ? SwipeMode.Flip
                                      : view == "swipe2up" ? SwipeMode.TwoUp : SwipeMode.Curtain);
                 }
+                // `ask`: the ASK chat after two questions about the targeted plan on the map;
+                // `askopen`: just opened, with its greeting.
+                else if (view.StartsWith("ask"))
+                {
+                    var ask = FindFirstObjectByType<AssistantPanel>();
+                    ask.SetOpen(true);
+                    if (view == "ask")
+                    {
+                        ask.Ask("Where should we act first?");
+                        ask.Ask("What does my plan do?");
+                    }
+                }
                 else if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in

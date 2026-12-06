@@ -102,7 +102,7 @@ namespace CoolCairo
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.P)) SetOpen(!Open);
+            if (Input.GetKeyDown(KeyCode.P) && !DistrictUI.Typing) SetOpen(!Open);
             if (_fade < 1f && _panelGroup != null)
             {
                 _fade = Mathf.Min(1f, _fade + Time.unscaledDeltaTime / 0.18f);
@@ -513,7 +513,7 @@ namespace CoolCairo
             return rt;
         }
 
-        void Tab(Button b, bool selected)
+        internal void Tab(Button b, bool selected)
         {
             b.targetGraphic.color = selected ? HudStyle.Accent : HudStyle.Button;
             var label = b.GetComponentInChildren<TextMeshProUGUI>();
@@ -522,7 +522,7 @@ namespace CoolCairo
 
         // ---------- primitives (as HudBuilder's, at runtime) ----------
 
-        RectTransform Glass(Transform parent, string name)
+        internal RectTransform Glass(Transform parent, string name)
         {
             var img = Img(parent, name, HudStyle.Glass, _solid);
             img.raycastTarget = true;   // no painting through the panel
@@ -544,7 +544,7 @@ namespace CoolCairo
             return img.rectTransform;
         }
 
-        Image Img(Transform parent, string name, Color color, Sprite sprite = null)
+        internal Image Img(Transform parent, string name, Color color, Sprite sprite = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
@@ -556,7 +556,7 @@ namespace CoolCairo
             return img;
         }
 
-        Button MakeButton(Transform parent, string name, string text, float size, out TextMeshProUGUI label)
+        internal Button MakeButton(Transform parent, string name, string text, float size, out TextMeshProUGUI label)
         {
             var img = Img(parent, name, HudStyle.Button);
             img.raycastTarget = true;
@@ -585,7 +585,7 @@ namespace CoolCairo
             return b;
         }
 
-        TextMeshProUGUI Label(Transform parent, string name, string text, float size, Color color,
+        internal TextMeshProUGUI Label(Transform parent, string name, string text, float size, Color color,
                               bool mono = false, bool bold = false, bool wrap = false,
                               TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft)
         {
@@ -605,16 +605,16 @@ namespace CoolCairo
             return t;
         }
 
-        void Section(Transform parent, string text)
+        internal void Section(Transform parent, string text)
         {
             var t = Label(parent, "Section", text, 10, HudStyle.ChromeBright, mono: true, bold: true);
             t.characterSpacing = 2;
             Fixed(t.gameObject, -1, 16);
         }
 
-        void Divider(Transform parent) => Fixed(Img(parent, "Divider", HudStyle.Divider).gameObject, -1, 1);
+        internal void Divider(Transform parent) => Fixed(Img(parent, "Divider", HudStyle.Divider).gameObject, -1, 1);
 
-        static RectTransform Row(Transform parent, string name, float height, float spacing)
+        internal static RectTransform Row(Transform parent, string name, float height, float spacing)
         {
             var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
@@ -629,7 +629,7 @@ namespace CoolCairo
             return rt;
         }
 
-        static void Column(GameObject go, RectOffset padding, float spacing, bool fit)
+        internal static void Column(GameObject go, RectOffset padding, float spacing, bool fit)
         {
             var v = go.AddComponent<VerticalLayoutGroup>();
             v.padding = padding;
@@ -640,7 +640,7 @@ namespace CoolCairo
             if (fit) go.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
 
-        static void Overlay(RectTransform rt)
+        internal static void Overlay(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
@@ -648,16 +648,16 @@ namespace CoolCairo
             Layout(rt.gameObject).ignoreLayout = true;
         }
 
-        static void Fixed(GameObject go, float width, float height)
+        internal static void Fixed(GameObject go, float width, float height)
         {
             var le = Layout(go);
             if (width >= 0) { le.preferredWidth = width; le.minWidth = width; }
             if (height >= 0) { le.preferredHeight = height; le.minHeight = height; }
         }
 
-        static void Flex(GameObject go) => Layout(go).flexibleWidth = 1;
+        internal static void Flex(GameObject go) => Layout(go).flexibleWidth = 1;
 
-        static LayoutElement Layout(GameObject go)
+        internal static LayoutElement Layout(GameObject go)
         {
             var le = go.GetComponent<LayoutElement>();
             return le != null ? le : go.AddComponent<LayoutElement>();

@@ -64,7 +64,7 @@ namespace CoolCairo
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.H)) SetHudHidden(!HudHidden);
+            if (Input.GetKeyDown(KeyCode.H) && !DistrictUI.Typing) SetHudHidden(!HudHidden);
             if (_hint != null)
             {
                 // "H · show panels" stays a few seconds after hiding, then fades to a faint reminder.
@@ -139,7 +139,7 @@ namespace CoolCairo
                     var t = card.Find(name);
                     if (t != null) hidden.Add(t.gameObject);
                 }
-            var movers = new[] { PlanDashboard.ToggleName, PlanDashboard.PanelName }
+            var movers = new[] { PlanDashboard.ToggleName, PlanDashboard.PanelName, AssistantPanel.ToggleName, AssistantPanel.PanelName }
                 .Select(n => transform.Find(n) as RectTransform).Where(t => t != null)
                 .Select(t => (rt: t, home: t.anchoredPosition)).ToArray();
             Add(ResultsFold, kpis, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-8, 0), folded =>

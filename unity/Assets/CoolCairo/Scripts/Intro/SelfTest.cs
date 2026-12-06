@@ -61,6 +61,7 @@ namespace CoolCairo
             yield return PlanPanel(district);
             yield return PlannerTools(district);
             yield return Swipe(district);
+            yield return Assistant(district, ui);
             yield return LiveHud(district, ui, brush);
             yield return FrameTime(district);
             Unchanged(district);
@@ -615,6 +616,104 @@ namespace CoolCairo
                   !Active(SwipeView.KnobName) && !Active(SwipeView.LeftRow) && shimmer.enabled && !LeftRingsShown(),
                   $"main {cam.rect}, global {Global()}");
 
+            while (model.Undo()) { }
+            model.ResetAll();
+            yield return null;
+        }
+
+        // ---------- 4c. ASK (offline assistant) ----------
+
+        IEnumerator Assistant(DistrictView d, DistrictUI ui)
+        {
+            var ask = FindFirstObjectByType<AssistantPanel>();
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            var model = d.Model;
+            var legend = Find(HudStyle.Legend);
+            model.ResetAll();
+            ui.Unpin();
+            yield return null;
+
+            var routes = new (string q, string topic)[]
+            {
+                ("Tell me about this district", "overview"), ("Where should we act first?", "riskiest"),
+                ("Which measure works best?", "best"), ("How accurate is this?", "accuracy"),
+                ("how many people live here", "residents"), ("What does my plan do?", "plan"),
+                ("How much would it cost?", "cost"), ("tell me about street trees", "measure_trees"),
+                ("Tell me about cool roofs", "measure_roof"), ("Surface vs air temperature?", "surface_air"),
+                ("Which blocks are hottest?", "hottest"), ("Where does the data come from?", "sources"),
+                ("Compare plan A and B", "compare"), ("How do I use before/after?", "howto_swipe"),
+                ("how do I export a pdf", "howto_export"), ("can I analyse another city", "howto_analyze"),
+                ("What is heat exposure?", "exposure"), ("are you an AI?", "whoami"), ("hello", "greet"),
+                ("About this district", "overview"), ("Where to act first?", "riskiest"), ("Which measure is best?", "best"),
+                ("Which data is used?", "sources"), ("What are surfaces made of?", "materials"), ("What is EnMAP?", "enmap"),
+                ("What can I ask?", "help"), ("How do I paint measures?", "howto_paint"), ("How do I undo?", "howto_undo"),
+                ("purple elephants dancing", "fallback"),
+            };
+            var wrong = routes.Where(r => AssistantBrain.TopicOf(r.q) != r.topic)
+                              .Select(r => $"{r.q} -> {AssistantBrain.TopicOf(r.q)}").ToList();
+            Check("ask: questions reach the right topic", wrong.Count == 0, string.Join("; ", wrong));
+
+            Button(AssistantPanel.ToggleName).onClick.Invoke();
+            yield return null;
+            Check("ask: ASK opens the chat over the colour key with a greeting and suggestions",
+                  ask.Open && !dash.Open && !legend.activeInHierarchy && ask.Messages == 1 && ask.ChipTexts.Count() == 4,
+                  $"open {ask.Open}, plan {dash.Open}, legend {legend.activeInHierarchy}, messages {ask.Messages}");
+            dash.SetOpen(true);
+            yield return null;
+            bool planWins = !ask.Open && dash.Open;
+            Button(AssistantPanel.ToggleName).onClick.Invoke();
+            yield return null;
+            Check("ask: ASK and PLAN RESULTS take turns in the same place", planWins && ask.Open && !dash.Open,
+                  $"plan opened: ask {!planWins}; ask reopened: plan {dash.Open}");
+
+            float res = model.TotalResidents();
+            ask.Ask("how many people live here");
+            Check("ask: residents answer uses the district's figure", ask.LastAnswer.Text.Contains($"{res:N0}") && ask.Messages == 3,
+                  ask.LastAnswer.Text);
+
+            float before = model.TotalExposure(false);
+            var mask = new bool[4];
+            foreach (var k in model.TargetedMeasures) mask[(int)k] = true;
+            var p = model.Preview(mask, RankBy.HeatRisk, 1f / 3f, 1f);
+            ask.Ask("What does my plan do?");
+            Check("ask: with no plan it offers the targeted plan's live result",
+                  ask.LastAnswer.Text.Contains("no plan yet") && ask.LastAnswer.Text.Contains($"{100f * (before - p.exposure) / before:0}%"),
+                  ask.LastAnswer.Text);
+            model.ApplyTargetedPlan();
+            yield return null;
+            var s = PlanSummary.Of(model, "x");
+            ask.Ask("What does my plan do?");
+            Check("ask: the plan answer follows the plan on the map",
+                  ask.LastAnswer.Text.Contains(s.PctText) && ask.LastAnswer.Text.Contains($"{s.TreatedBlocks} blocks"),
+                  ask.LastAnswer.Text);
+
+            int risky = model.RiskiestBlocks(1)[0];
+            ask.Ask("Where should we act first?");
+            bool chip = ask.ChipTexts.Contains(AssistantPanel.ShowBlockChip);
+            ask.ShowBlock(ask.LastAnswer.Block);
+            Check("ask: riskiest answer names the riskiest block and can pin it",
+                  ask.LastAnswer.Block == risky && chip && ui.PinnedBlock == risky, $"answer {ask.LastAnswer.Block}, riskiest {risky}, pinned {ui.PinnedBlock}");
+            ui.Unpin();
+
+            int b = Enumerable.Range(0, d.Data.BlockCount).First(i => model.IsValid(i) && model.Residents(i) > 1f);
+            ask.Ask($"tell me about block R{b / d.Data.cols} C{b % d.Data.cols}");
+            Check("ask: a block named as R/C gets that block's card",
+                  ask.LastAnswer.Topic == "block" && ask.LastAnswer.Block == b && ask.LastAnswer.Text.Contains($"{model.BaselineLst(b):0.0} °C"),
+                  ask.LastAnswer.Text);
+
+            ask.Ask("How accurate is this?");
+            Check("ask: accuracy answer quotes the model's R²",
+                  ask.LastAnswer.Text.Contains($"R² {d.Data.model.r2SpatialCv:0.00}"), ask.LastAnswer.Text);
+
+            var input = Find(AssistantPanel.InputName);
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(input);
+            bool typing = DistrictUI.Typing;
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+            Check("ask: key shortcuts stand down while typing in the box", typing && !DistrictUI.Typing);
+
+            ask.SetOpen(false);
+            yield return null;
+            Check("ask: closing brings the colour key back", !ask.Open && legend.activeInHierarchy);
             while (model.Undo()) { }
             model.ResetAll();
             yield return null;
