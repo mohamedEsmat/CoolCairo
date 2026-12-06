@@ -205,6 +205,7 @@ namespace CoolCairo
         public float pctPocketParks;
         public int targetedBlocks;
         public int targetedParks;        // 1: pocket parks are part of the targeted plan (Riyadh)
+        public string targetedMeasures;  // "cool roofs + street trees + ..."
         public float targetedExposureAfter;
         public float targetedPct;
         public float targetedPctWeak;    // every effect at its weak end

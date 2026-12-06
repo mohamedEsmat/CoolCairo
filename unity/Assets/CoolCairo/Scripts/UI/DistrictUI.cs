@@ -336,13 +336,64 @@ namespace CoolCairo
 
         // Cairo's analysis maps come with the scene (the report's figures); every other city has
         // its own set in Resources/Districts/<key>/, drawn by the same code (city_figures.py).
-        AnalysisFigure[] _cityFigures;
+        AnalysisFigure[] _cityFigures, _cairoFigures;
 
+        // Maps drawn with both models come in twins, "<name>" (Sentinel-2) and "<name>_enmap"
+        // (v1.4): each shows only while the materials button is on its model.
         List<AnalysisFigure> FiguresFor(ViewMode mode)
         {
-            var all = CityCatalog.CairoSelected ? figures ?? new AnalysisFigure[0]
+            var all = CityCatalog.CairoSelected ? _cairoFigures ??= WithEnmapTwins(figures ?? new AnalysisFigure[0], "cairo", district.Data)
                     : _cityFigures ??= CityFigures(CityCatalog.Selected, district.Data);
-            return all.Where(f => f.view == mode && f.image != null).ToList();
+            bool enmap = district.Model.UsesEnmap;
+            var names = new HashSet<string>(all.Where(f => f.image != null).Select(f => f.image.name));
+            bool Shown(AnalysisFigure f)
+            {
+                string n = f.image.name;
+                if (n.EndsWith(EnmapSuffix)) return enmap;
+                return !(enmap && names.Contains(n + EnmapSuffix));
+            }
+            return all.Where(f => f.view == mode && f.image != null && Shown(f)).ToList();
+        }
+
+        public const string EnmapSuffix = "_enmap";
+
+        // The EnMAP model's model-fit and measures maps (report/enmap_figures.py), each placed
+        // right after its Sentinel-2 twin.
+        public static AnalysisFigure[] WithEnmapTwins(AnalysisFigure[] list, string key, DistrictData d)
+        {
+            if (!d.HasEnmap) return list;
+            var e = d.enmap;
+            Texture2D Img(string file) => Resources.Load<Texture2D>($"Districts/{key}/{file}");
+            string borrowed = e.LibraryCheckedHere ? $"its own library of {e.libraryPixels} pixels, each checked by eye"
+                                                   : $"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)";
+            var twins = new Dictionary<string, AnalysisFigure>
+            {
+                ["fig3_model_fit"] = new AnalysisFigure
+                {
+                    view = ViewMode.Heat, image = Img("fig3_model_fit_enmap"),
+                    title = "Heat model v2 (EnMAP): tested on areas it never saw",
+                    caption = "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned. " +
+                              "Inputs: EnMAP material fractions and three SWIR absorption depths, seen through Landsat's ~100 m " +
+                              $"thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the " +
+                              $"Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. " +
+                              $"Contains modified EnMAP data © DLR [{e.acquired.Substring(0, 4)}].",
+                },
+                ["fig5_interventions"] = new AnalysisFigure
+                {
+                    view = ViewMode.Risk, image = Img("fig5_interventions_enmap"),
+                    title = "What each cooling measure would do (EnMAP model)",
+                    caption = $"Change in {d.name}'s heat exposure with the EnMAP model. Blue: each measure at full adoption in " +
+                              $"every block. Orange: {e.targetedMeasures} on only the riskiest third of blocks; the black line " +
+                              "runs from weak to strong evidence (every effect at the low and the high end of its range).",
+                },
+            };
+            var result = new List<AnalysisFigure>();
+            foreach (var f in list)
+            {
+                result.Add(f);
+                if (f.image != null && twins.TryGetValue(f.image.name, out var t) && t.image != null) result.Add(t);
+            }
+            return result.ToArray();
         }
 
         public static AnalysisFigure[] CityFigures(CityCatalog.City city, DistrictData d)
@@ -382,7 +433,7 @@ namespace CoolCairo
                 list.Add(F(ViewMode.Growth, "fig6_growth", $"Urban growth {d.growth.firstYear}–{d.growth.lastYear}",
                     "From Google Open Buildings Temporal: (a) block classes, same colours as this view; (b) building " +
                     "footprint area per year; (c) mean summer surface temperature of blocks built before, built since and still open."));
-            return list.Where(f => f.image != null).ToArray();
+            return WithEnmapTwins(list.Where(f => f.image != null).ToArray(), city.Key, d);
         }
 
         void OpenFigures()

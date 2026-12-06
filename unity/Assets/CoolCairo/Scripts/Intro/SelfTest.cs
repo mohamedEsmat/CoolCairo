@@ -211,6 +211,25 @@ namespace CoolCairo
             yield return null;
             Check("popup: × closes it", !popup.activeSelf);
 
+            // v1.4: model-fit and measures maps follow the materials button (EnMAP or Sentinel-2).
+            var figuresFor = typeof(DistrictUI).GetMethod("FiguresFor", BindingFlags.NonPublic | BindingFlags.Instance);
+            List<string> Names(ViewMode m) => ((List<AnalysisFigure>)figuresFor.Invoke(ui, new object[] { m })).Select(f => f.image.name).ToList();
+            var heatEnmap = Names(ViewMode.Heat);
+            var riskEnmap = Names(ViewMode.Risk);
+            d.Model.Source = MaterialSource.Sentinel2;
+            yield return null;
+            var heatS2 = Names(ViewMode.Heat);
+            var riskS2 = Names(ViewMode.Risk);
+            d.Model.Source = MaterialSource.Enmap;
+            yield return null;
+            Check("figures: with EnMAP the heat and risk maps are the EnMAP model's; with Sentinel-2 the first model's",
+                  heatEnmap.Contains("fig3_model_fit_enmap") && !heatEnmap.Contains("fig3_model_fit") &&
+                  riskEnmap.Contains("fig5_interventions_enmap") && !riskEnmap.Contains("fig5_interventions") &&
+                  heatS2.Contains("fig3_model_fit") && !heatS2.Contains("fig3_model_fit_enmap") &&
+                  riskS2.Contains("fig5_interventions") && !riskS2.Contains("fig5_interventions_enmap") &&
+                  heatEnmap.Count == 3 && heatS2.Count == 3,
+                  $"EnMAP {string.Join(",", heatEnmap)} | {string.Join(",", riskEnmap)}; S2 {string.Join(",", heatS2)} | {string.Join(",", riskS2)}");
+
             d.SetMode(ViewMode.Growth);
             yield return null;
             Check("figures button: singular label for Growth (1 map)",
@@ -652,7 +671,7 @@ namespace CoolCairo
                 int maps = DistrictUI.CityFigures(city, d).Length;
                 if (d.CityName != city.Name || d.name != city.District || valid < 100 || d.buildings.count < 100 ||
                     d.model.r2SpatialCv <= 0f || d.sources == null || d.sources.Length == 0 || !d.HasHeightSources || !d.HasQuality ||
-                    maps != 5 + (d.HasGrowth ? 1 : 0) + (d.hyperspectral != null && d.hyperspectral.available == 1 ? 1 : 0))
+                    maps != 5 + (d.HasGrowth ? 1 : 0) + (d.hyperspectral != null && d.hyperspectral.available == 1 ? 1 : 0) + (d.HasEnmap ? 2 : 0))
                     bad.Add($"{city.Name} ({d.CityName}/{d.name}, {valid} blocks, {d.buildings.count} buildings, " +
                             $"R² {d.model.r2SpatialCv:0.00}, {maps} analysis maps)");
             }
