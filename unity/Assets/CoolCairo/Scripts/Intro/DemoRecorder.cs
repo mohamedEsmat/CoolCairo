@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -106,22 +105,22 @@ namespace CoolCairo
             district.SetMode(ViewMode.Risk);
             yield return Hold(a3 * 0.30f);
 
-            // A4: paint the targeted plan block by block: cool roofs, then pocket parks, on the
-            // riskiest third of populated blocks, ranked as in the report (ties by temperature).
-            var ranked = Enumerable.Range(0, district.Data.BlockCount)
-                .Where(model.IsValid).OrderByDescending(b => model.Exposure(b, false))
-                .ThenByDescending(model.BaselineLst).ToList();
-            var plan = ranked.Take(ranked.Count / 3).ToList();
+            // A4: paint the app's targeted plan block by block, one measure after the other (with
+            // EnMAP materials cool roofs, street trees, cool pavements; with Sentinel-2 cool roofs,
+            // pocket parks), on the same riskiest third of blocks as the plan builder.
+            var plan = model.TargetedPlanBlocks();
+            var measures = model.TargetedMeasures;
             float a4 = _plan["A4"];
             Begin("A4");
             brush.Radius = 0;
             yield return Hold(0.8f);
-            brush.Tool = Intervention.CoolRoof;
-            yield return Paint(brush, plan, a4 * 0.45f);
-            brush.Tool = Intervention.PocketPark;
-            yield return Hold(0.4f);
-            yield return Paint(brush, plan, a4 * 0.35f);
-            yield return Hold(Mathf.Max(0f, a4 * 0.20f - 1.2f));
+            for (int m = 0; m < measures.Length; m++)
+            {
+                brush.Tool = measures[m];
+                if (m > 0) yield return Hold(0.4f);
+                yield return Paint(brush, plan, a4 * 0.80f / measures.Length);
+            }
+            yield return Hold(Mathf.Max(0f, a4 * 0.20f - 0.4f * (measures.Length - 1)));
 
             // A5: the result cards settle, then the Materials view with the coated roofs and rings.
             float a5 = _plan["A5"];
