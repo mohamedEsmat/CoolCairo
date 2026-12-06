@@ -72,6 +72,12 @@ namespace CoolCairo
         public const string ClassRow = "LegendClasses", ClassButtonPrefix = "Classes_", ClassKeys = "RiskClassKeys";
         readonly Dictionary<RiskClassing, Button> _classButtons = new Dictionary<RiskClassing, Button>();
         GameObject _classRow, _classKeys;
+        public const string DaysRow = "LegendDays", DaysButtonPrefix = "Days_", SpreadPlot = "SpreadPlot";
+        readonly Button[] _daysButtons = new Button[2];
+        GameObject _daysRow;
+        bool _shownHotDays;
+        RectTransform _spread, _spreadWhisker, _spreadBox, _spreadMedian, _spreadP95, _spreadShown;
+        float _spreadLo, _spreadHi;
         RiskClassing _shownClassing;
         public const string CoatingButtonPrefix = "CoatingButton";
         readonly Dictionary<RoofCoating, Button> _coatingButtons = new Dictionary<RoofCoating, Button>();
@@ -168,10 +174,12 @@ namespace CoolCairo
             BuildSourceRow();
             BuildCoatingRow();
             BuildClassRow();
+            BuildDaysRow();
             _tooltip =Find<RectTransform>(HudStyle.Tooltip);
             _tooltipTitle = Find<TextMeshProUGUI>(HudStyle.TooltipTitle);
             _tooltipBody = Find<TextMeshProUGUI>(HudStyle.TooltipBody);
             _tooltipBody.richText = true;
+            BuildSpreadPlot();
 
             _rampTex = new Texture2D(256, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             _legendRamp.texture = _rampTex;
@@ -234,6 +242,7 @@ namespace CoolCairo
             if (district.Model.Source != _shownSource) ShowSource();
             if (district.Model.Coating != _shownCoating) ShowCoating();
             if (district.Classing != _shownClassing || _classKeys == null) ShowClasses();
+            if (district.HotDays != _shownHotDays) ShowDays();
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
             if (district.Mode != _shownMode || district.Palette != _shownPalette) ShowView(district.Mode);
             if (brush.Tool != _shownTool) ShowTool(brush.Tool);
@@ -303,6 +312,103 @@ namespace CoolCairo
                 _classButtons[c] = b;
             }
             _classRow.SetActive(false);
+        }
+
+        // Typical (median) or hottest days (95th percentile) in the Surface heat view.
+        void BuildDaysRow()
+        {
+            _daysRow = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
+            _daysRow.name = DaysRow;
+            _daysRow.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex() + 1);
+            _daysRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = "DAYS";
+            var buttons = _daysRow.GetComponentsInChildren<Button>(true);
+            int pct = district.Data.hotDays?.percentile ?? 95;
+            var options = new[] { (false, "Typical"), (true, $"Hottest {100 - pct}%") };
+            for (int k = 0; k < buttons.Length; k++)
+            {
+                if (k >= options.Length) { Destroy(buttons[k].gameObject); continue; }
+                var (hot, text) = options[k];
+                var b = buttons[k];
+                b.name = DaysButtonPrefix + (hot ? "Hottest" : "Typical");
+                b.onClick.RemoveAllListeners();
+                b.onClick.AddListener(() => district.SetHotDays(hot));
+                b.GetComponentInChildren<TextMeshProUGUI>().text = text;
+                _daysButtons[k] = b;
+            }
+            _daysRow.SetActive(false);
+        }
+
+        void ShowDays()
+        {
+            _shownHotDays = district.HotDays;
+            Highlight(_daysButtons[0], !_shownHotDays);
+            Highlight(_daysButtons[1], _shownHotDays);
+            ShowLegend(district.Mode);
+        }
+
+        // A small box plot in the block card: the block's temperature across the summer scenes
+        // (whiskers min–max, box the middle half, white tick the median, orange the hottest days)
+        // on the district's own scale.
+        void BuildSpreadPlot()
+        {
+            var d = district.Data;
+            if (!d.HasHotDays) return;
+            var lo = new List<float>();
+            var hi = new List<float>();
+            for (int i = 0; i < d.BlockCount; i++)
+                if (district.Model.IsValid(i) && d.blocks.lstMinC[i] > -100f) { lo.Add(d.blocks.lstMinC[i]); hi.Add(d.blocks.lstMaxC[i]); }
+            lo.Sort(); hi.Sort();
+            _spreadLo = Mathf.Floor(lo[(int)(0.02f * (lo.Count - 1))]);
+            _spreadHi = Mathf.Ceil(hi[(int)(0.98f * (hi.Count - 1))]);
+            var solid = _tooltip.GetComponent<Image>().sprite;
+            RectTransform Bar(Transform parent, string name, Color c)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(parent, false);
+                var img = go.GetComponent<Image>();
+                img.sprite = solid;
+                img.type = Image.Type.Simple;
+                img.color = c;
+                img.raycastTarget = false;
+                return (RectTransform)go.transform;
+            }
+            _spread = Bar(_tooltip, SpreadPlot, new Color(1f, 1f, 1f, 0.06f));
+            var le = _spread.gameObject.AddComponent<LayoutElement>();
+            le.preferredHeight = le.minHeight = 14;
+            _spreadWhisker = Bar(_spread, "Whisker", new Color(0.56f, 0.64f, 0.75f));
+            _spreadBox = Bar(_spread, "Box", new Color(0.31f, 0.84f, 1f, 0.55f));
+            _spreadMedian = Bar(_spread, "Median", Color.white);
+            _spreadP95 = Bar(_spread, "Hottest", new Color(1f, 0.54f, 0.24f));
+            _spreadShown = Bar(_spread, "Shown", new Color(1f, 1f, 1f, 0f));
+        }
+
+        void PlaceSpread(RectTransform r, float a, float b, float y0, float y1)
+        {
+            float u0 = Mathf.InverseLerp(_spreadLo, _spreadHi, a), u1 = Mathf.InverseLerp(_spreadLo, _spreadHi, b);
+            if (u1 - u0 < 0.008f) { float m = (u0 + u1) / 2f; u0 = m - 0.004f; u1 = m + 0.004f; }
+            r.anchorMin = new Vector2(u0, y0);
+            r.anchorMax = new Vector2(u1, y1);
+            r.offsetMin = r.offsetMax = Vector2.zero;
+        }
+
+        // The card's spread line (text) and box plot, or nothing without per-scene data.
+        public string SpreadText(int h)
+        {
+            var d = district.Data;
+            bool has = d.HasHotDays && d.blocks.lstP95C[h] > -100f;
+            if (_spread != null) _spread.gameObject.SetActive(has);
+            if (!has) return "";
+            var b = d.blocks;
+            float shift = district.Model.DeltaLst(h);
+            PlaceSpread(_spreadWhisker, b.lstMinC[h], b.lstMaxC[h], 0.45f, 0.55f);
+            PlaceSpread(_spreadBox, b.lstP25C[h], b.lstP75C[h], 0.15f, 0.85f);
+            PlaceSpread(_spreadMedian, b.lstC[h], b.lstC[h], 0f, 1f);
+            PlaceSpread(_spreadP95, b.lstP95C[h], b.lstP95C[h], 0f, 1f);
+            string plan = shift < -0.05f ? $" (before the plan; it cools each day by about {-shift:0.0} °C)" : "";
+            return $"Hottest days <color=#FF8A3D>{b.lstP95C[h]:0.0} °C</color> ({d.hotDays.percentile}th pct. of {b.lstScenes[h]} clear scenes) · " +
+                   $"middle half {b.lstP25C[h]:0.0}–{b.lstP75C[h]:0.0} °C{plan}\n" +
+                   $"<size=85%><color=#8FA3BF>Spread {_spreadLo:0}–{_spreadHi:0} °C: whiskers coolest–hottest scene, box middle half, " +
+                   $"white median, orange hottest days</color></size>";
         }
 
         void ShowClasses()
@@ -718,6 +824,7 @@ namespace CoolCairo
             _growthKeys.SetActive(mode == ViewMode.Growth);
             _confidenceKeys.SetActive(mode == ViewMode.Confidence);
             _legendPalettes.SetActive(mode == ViewMode.Heat);
+            if (_daysRow != null) _daysRow.SetActive(mode == ViewMode.Heat && district.Data.HasHotDays);
             if (mode == ViewMode.Materials)
             {
                 _legendTitle.text = "Surface materials (share per block)";
@@ -746,9 +853,10 @@ namespace CoolCairo
             _rampTex.Apply(false);
             if (mode == ViewMode.Heat)
             {
+                string days = district.HotDays ? $", hottest days ({district.Data.hotDays.percentile}th pct.)" : "";
                 _legendTitle.text = district.Palette == HeatPalette.Report
-                    ? $"Land surface temperature (grey = typical block, {district.Data.model.heatReferenceC:0.0} °C)"
-                    : "Land surface temperature";
+                    ? $"Land surface temperature{days} (grey = typical block, {district.HeatReference:0.0} °C)"
+                    : $"Land surface temperature{days}";
                 _legendMin.text = $"{district.HeatMin:0} °C";
                 _legendMax.text = $"{district.HeatMax:0} °C";
             }
@@ -878,6 +986,9 @@ namespace CoolCairo
             _tooltipBody.text += "\n<size=90%><color=#8FA3BF>Surface, not air, temperature (summer median). " +
                                  "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>";
 
+            // Last in the body, right above its box plot.
+            string spread = SpreadText(h);
+            if (spread.Length > 0) _tooltipBody.text += "\n" + spread;
             if (pinnedCard) _tooltipTitle.text += "   <color=#FF8A3D>PINNED · ESC</color>";
 
             // Follow the mouse (or sit next to the pinned block), flipping sides near the screen edges.

@@ -31,6 +31,10 @@ namespace CoolCairo
         public HeightSources heightSources;   // where the buildings' heights come from
         public string populationSource;  // "worldpop", or "ghs_pop" where WorldPop has no file
         public DataQualityInfo dataQuality;  // confidence label shares and thresholds (quality.py)
+        public HotDaysInfo hotDays;          // per-scene spread and the hottest-days percentile (v1.5)
+
+        public bool HasHotDays => hotDays != null && hotDays.available == 1 && blocks.lstP95C != null &&
+                                  blocks.lstP95C.Length == BlockCount && blocks.lstP25C != null && blocks.lstMaxC != null;
 
         public string CityName => string.IsNullOrEmpty(city) ? "Cairo" : city;
         public bool HasHeightSources => heightSources != null &&
@@ -123,6 +127,26 @@ namespace CoolCairo
         public float[] heightMeasuredShare;
         public float[] heightGhslShare;
         public float[] footprintFilledShare;  // footprint area from Google / Microsoft outlines (Overture)
+        // Per block across the clear summer scenes (make_hot_days.py, app v1.5): the 95th percentile
+        // ("hottest days"), quartiles, min / max (°C, -999 invalid) and how many scenes saw it.
+        public float[] lstP95C;
+        public float[] lstP75C;
+        public float[] lstP25C;
+        public float[] lstMinC;
+        public float[] lstMaxC;
+        public int[] lstScenes;
+    }
+
+    // The scenes behind the hottest-days arrays (make_hot_days.py).
+    [Serializable]
+    public class HotDaysInfo
+    {
+        public int available;
+        public int scenes;
+        public string[] dates;
+        public float[] districtMedianC;
+        public int percentile;
+        public string method;
     }
 
     // How far the district's inputs can be trusted (quality.py summary).

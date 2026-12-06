@@ -66,6 +66,27 @@ namespace CoolCairo
         public HeatPalette Palette { get; private set; } = HeatPalette.Report;
         public float HeatMin { get; private set; }
         public float HeatMax { get; private set; }
+
+        // Hottest days (app v1.5): the Surface heat view shows each block's 95th percentile of the
+        // clear summer scenes instead of the median. Heat exposure and every plan number stay on
+        // the median; painted measures still cool the shown value by the same amount.
+        public bool HotDays { get; private set; }
+        public float HeatReference => HotDays ? _hotReference : Data.model.heatReferenceC;
+        float _hotReference, _medMin, _medMax, _hotMin, _hotMax;
+
+        public void SetHotDays(bool on)
+        {
+            on &= Data.HasHotDays;
+            if (on != HotDays) StartFade();
+            HotDays = on;
+            HeatMin = on ? _hotMin : _medMin;
+            HeatMax = on ? _hotMax : _medMax;
+            Refresh();
+        }
+
+        // The temperature the Surface heat view shows for a block, plan included.
+        public float ShownLst(int block) =>
+            HotDays ? Data.blocks.lstP95C[block] + Model.DeltaLst(block) : Model.Lst(block);
         public float RiskMax { get; private set; }  // Person-degrees at the top of the risk scale.
 
         public event Action Loaded;
@@ -200,7 +221,7 @@ namespace CoolCairo
             // Report: the light-grey middle sits exactly on the typical urban block, so blue means
             // "cooler than typical" and orange "hotter" (the blocks that carry heat risk). The
             // wider side of the range sets the scale, so both sides use the same degrees per colour step.
-            float reference = Data.model.heatReferenceC;
+            float reference = HeatReference;
             float span = Mathf.Max(0.1f, Mathf.Max(reference - HeatMin, HeatMax - reference));
             return ramp.Evaluate(Mathf.Clamp01(0.5f + (lst - reference) / (2f * span)));
         }
@@ -300,8 +321,17 @@ namespace CoolCairo
             values.Sort();
             if (values.Count == 0) { HeatMin = 30f; HeatMax = 50f; return; }
             // 2nd-98th percentile so a few outliers don't wash out the map.
-            HeatMin = values[(int)(0.02f * (values.Count - 1))];
-            HeatMax = values[(int)(0.98f * (values.Count - 1))];
+            HeatMin = _medMin = values[(int)(0.02f * (values.Count - 1))];
+            HeatMax = _medMax = values[(int)(0.98f * (values.Count - 1))];
+            if (!Data.HasHotDays) return;
+            var hot = new System.Collections.Generic.List<float>();
+            for (int i = 0; i < Data.BlockCount; i++)
+                if (Model.IsValid(i) && Data.blocks.lstP95C[i] > -100f) hot.Add(Data.blocks.lstP95C[i]);
+            hot.Sort();
+            if (hot.Count == 0) return;
+            _hotMin = hot[(int)(0.02f * (hot.Count - 1))];
+            _hotMax = hot[(int)(0.98f * (hot.Count - 1))];
+            _hotReference = hot[(hot.Count - 1) / 2];   // the typical block on hottest days
         }
 
         void BuildGround()
@@ -402,7 +432,7 @@ namespace CoolCairo
                 Color roof, walls;
                 if (Mode == ViewMode.Heat)
                 {
-                    roof = Model.IsValid(block) ? HeatColor(Model.Lst(block)) : noData;
+                    roof = Model.IsValid(block) ? HeatColor(ShownLst(block)) : noData;
                     walls = roof * 0.85f;
                 }
                 else if (Mode == ViewMode.Risk)
@@ -462,7 +492,7 @@ namespace CoolCairo
             // Confidence is about the inputs, so it also covers blocks without a temperature.
             if (Mode == ViewMode.Confidence) return BlockConfidenceColor(i);
             if (!Model.IsValid(i)) return noData;
-            if (Mode == ViewMode.Heat) return HeatColor(Model.Lst(i));
+            if (Mode == ViewMode.Heat) return HeatColor(ShownLst(i));
             if (Mode == ViewMode.Risk) return BlockRiskColor(i);
 
             if (Model.UsesEnmap) return EnmapGroundColor(i);

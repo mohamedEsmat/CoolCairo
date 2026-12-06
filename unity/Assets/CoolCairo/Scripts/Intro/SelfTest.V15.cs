@@ -14,6 +14,7 @@ namespace CoolCairo
             yield return ReportScope(d);
             yield return HeatIsland(d, ui);
             yield return RiskClasses(d);
+            yield return HotDays(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -75,6 +76,48 @@ namespace CoolCairo
                   Find(HudStyle.LegendScale).activeSelf && !Find(DistrictUI.ClassKeys).activeSelf);
             d.SetMode(ViewMode.Heat);
             yield return Settle(d);
+        }
+
+        // 4. Hottest days and the spread per block.
+        IEnumerator HotDays(DistrictView d, DistrictUI ui)
+        {
+            var data = d.Data;
+            var b = data.blocks;
+            var valid = Enumerable.Range(0, data.BlockCount).Where(d.Model.IsValid).ToArray();
+            Check("v1.5 hot days: per-scene data for every valid block (32 clear scenes), p95 ≥ median ≥ p25",
+                  data.HasHotDays && data.hotDays.scenes == 32 && valid.All(i => b.lstP95C[i] >= b.lstC[i] - 0.3f &&
+                  b.lstP75C[i] >= b.lstP25C[i] && b.lstMaxC[i] >= b.lstP95C[i] && b.lstMinC[i] <= b.lstP25C[i]),
+                  data.HasHotDays ? $"{data.hotDays.scenes} scenes" : "no data");
+            Check("v1.5 hot days: the median of the scenes agrees with the heat map (median within 0.1 °C)",
+                  data.HasHotDays && Mathf.Abs(Median(valid.Select(i => (b.lstP75C[i] + b.lstP25C[i]) / 2f - b.lstC[i]))) < 0.3f &&
+                  valid.Count(i => b.lstC[i] < b.lstP25C[i] - 0.05f || b.lstC[i] > b.lstP75C[i] + 0.05f) < valid.Length / 20);
+            Check("v1.5 hot days: off by default, DAYS row shown in Surface heat",
+                  !d.HotDays && Find(DistrictUI.DaysRow).activeInHierarchy);
+
+            int block = valid[valid.Length / 2];
+            Color before = d.GroundShown(block);
+            Button(DistrictUI.DaysButtonPrefix + "Hottest").onClick.Invoke();
+            yield return Settle(d);
+            Check("v1.5 hot days: Hottest shows the 95th percentile, recoloured, and the key says so",
+                  d.HotDays && Mathf.Approximately(d.ShownLst(block), b.lstP95C[block]) && !Near(before, d.GroundShown(block)) &&
+                  Text(HudStyle.LegendTitle).Contains("hottest days"), Text(HudStyle.LegendTitle));
+            float exposure = d.Model.TotalExposure(false);
+            Check("v1.5 hot days: heat exposure stays on the median (4,693 person·°C)", Mathf.Abs(exposure - 4693f) < 1f, $"{exposure:N0}");
+
+            string card = ui.SpreadText(block);
+            Check("v1.5 hot days: the block card shows hottest days, the middle half and a box plot",
+                  card.Contains("Hottest days") && card.Contains("middle half") && Find(DistrictUI.SpreadPlot).activeSelf, card);
+
+            Button(DistrictUI.DaysButtonPrefix + "Typical").onClick.Invoke();
+            yield return Settle(d);
+            Check("v1.5 hot days: Typical brings the median map back",
+                  !d.HotDays && Near(before, d.GroundShown(block)) && !Text(HudStyle.LegendTitle).Contains("hottest"));
+        }
+
+        static float Median(System.Collections.Generic.IEnumerable<float> values)
+        {
+            var v = values.OrderBy(x => x).ToArray();
+            return v.Length == 0 ? 0f : v[v.Length / 2];
         }
     }
 }

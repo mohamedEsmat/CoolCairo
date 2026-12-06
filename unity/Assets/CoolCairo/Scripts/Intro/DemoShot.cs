@@ -88,6 +88,20 @@ namespace CoolCairo
                     .OrderByDescending(k => b.population[k]).FirstOrDefault();
                 FindFirstObjectByType<DistrictUI>()?.PinBlock(block);
             }
+            // v1.5: `classes` / `equalcount` the heat-risk view in five classes; `hotdays` the
+            // hottest-days map with the hottest block's card pinned (no plan).
+            else if (view == "classes" || view == "equalcount")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.SetRiskClassing(view == "classes" ? RiskClassing.Fixed : RiskClassing.EqualCount);
+            }
+            else if (view == "hotdays")
+            {
+                district.SetHotDays(true);
+                int block = Enumerable.Range(0, district.Data.BlockCount).Where(district.Model.IsValid)
+                    .OrderByDescending(k => district.Model.Exposure(k, false)).First();
+                FindFirstObjectByType<DistrictUI>()?.PinBlock(block);
+            }
             else
             {
                 // `-demoview coating`: the same plan with the high-performance roof paint;
