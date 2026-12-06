@@ -308,18 +308,9 @@ namespace CoolCairo.EditorTools
             foreach (var (from, name) in copies)
                 File.Copy(from, Path.GetFullPath(Path.Combine(FiguresDir, name)), true);
             AssetDatabase.Refresh();
+            // CityFigureImporter sets the import settings (own size, no mipmaps, BC7 when it can).
             foreach (var (_, name) in copies)
-            {
-                // Sharp, unscaled UI images: no mipmaps, no compression blur, full size up to 2048 px.
-                var path = FiguresDir + "/" + name;
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                importer.textureType = TextureImporterType.Default;
-                importer.mipmapEnabled = false;
-                importer.wrapMode = TextureWrapMode.Clamp;
-                importer.maxTextureSize = 2048;
-                importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.SaveAndReimport();
-            }
+                AssetImporter.GetAtPath(FiguresDir + "/" + name).SaveAndReimport();
             Debug.Log($"Imported analysis maps from {src}");
         }
 

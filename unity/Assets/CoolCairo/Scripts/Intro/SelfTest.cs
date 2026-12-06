@@ -181,6 +181,14 @@ namespace CoolCairo
             Check("figures: images are sharp but not oversized (500-2048 px wide)",
                   figures.All(f => f.image.width >= 500 && f.image.width <= 2048),
                   string.Join(", ", figures.Select(f => f.image.width)));
+            // A power-of-two resize stretched the charts (1939 x 566 became 2048 x 512).
+            bool Pot(int v) => (v & (v - 1)) == 0;
+            Check("figures: kept at their own size, not stretched to powers of two",
+                  figures.All(f => !(Pot(f.image.width) && Pot(f.image.height))),
+                  string.Join(", ", figures.Select(f => $"{f.image.width}x{f.image.height}")));
+            Check("figures: stored block-compressed (BC7), a quarter of the memory",
+                  figures.All(f => f.image.format == TextureFormat.BC7),
+                  string.Join(", ", figures.Select(f => f.image.format).Distinct()));
             Check("figures: every EnMAP map carries the DLR credit",
                   figures.Where(f => f.image.name.Contains("hyperspectral") || f.image.name.Contains("enmap") ||
                                      f.image.name.Contains("material_map")).Count(f => f.caption.Contains("© DLR")) == 3);

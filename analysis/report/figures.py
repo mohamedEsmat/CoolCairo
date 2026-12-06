@@ -13,6 +13,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, ListedColormap, TwoSlopeNorm  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
+from PIL import Image  # noqa: E402
 
 from coolcairo.config import projected_bbox  # noqa: E402
 from coolcairo.pipeline import load_sentinel2  # noqa: E402
@@ -368,7 +369,19 @@ def _save(fig: plt.Figure, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
+    pad_to_4(path)
     return path
+
+
+def pad_to_4(path: Path) -> None:
+    """Pad a PNG on the right and bottom (edge colour, at most 3 px) so both sides are a
+    multiple of 4: the app can then store it block-compressed (BC7), at a quarter of the size."""
+    img = np.asarray(Image.open(path))
+    h, w = img.shape[:2]
+    ph, pw = -h % 4, -w % 4
+    if ph or pw:
+        pad = ((0, ph), (0, pw)) + ((0, 0),) * (img.ndim - 2)
+        Image.fromarray(np.pad(img, pad, mode="edge")).save(path, optimize=True)
 
 
 def all_figures(r, out: Path) -> dict[str, Path]:
