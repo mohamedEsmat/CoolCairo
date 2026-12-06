@@ -37,7 +37,7 @@ namespace CoolCairo
         // Survives returning from the district, so each city's archive sync runs once per launch.
         static readonly Dictionary<string, List<SourceSync>> s_syncs = new Dictionary<string, List<SourceSync>>();
         static bool s_globeSeen;
-        const float MaxArchiveWait = 5f;   // seconds the loading screen waits for the live archive
+        const float MaxArchiveWait = 3f;   // seconds the loading screen waits for the live archive
         // Space skips the rest of the loading screen and fly-in (live demos, Q&A).
         bool _skipIntro;
         List<SourceSync> _syncs;
@@ -142,8 +142,8 @@ namespace CoolCairo
 
             LoadingDone = true;
             // Let the completed list be read.
-            for (float t = 0f; t < 1.2f && !_skipIntro; t += Time.deltaTime) yield return null;
-            for (float t = 1f; t > 0f; t -= Time.deltaTime / (_skipIntro ? 0.15f : 0.35f)) { _panelAlpha = t; yield return null; }
+            for (float t = 0f; t < 0.7f && !_skipIntro; t += Time.deltaTime) yield return null;
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / (_skipIntro ? 0.15f : 0.3f)) { _panelAlpha = t; yield return null; }
             _panelAlpha = 0f;
             while (globeCamera.Busy) yield return null;
             yield return FlyIntoCity(city);
@@ -156,7 +156,7 @@ namespace CoolCairo
             globeCamera.UserControl = false;
             satellites.SetVisible(false);
             // Stage 1: fast approach over the Blue Marble to just above the city.
-            if (!_skipIntro) yield return globeCamera.FlyTo(city.Lat, city.Lon, ApproachDistance, 2.0f);
+            if (!_skipIntro) yield return globeCamera.FlyTo(city.Lat, city.Lon, ApproachDistance, 1.6f);
             FlyInStage = 1;
             // Stage 2: slow descent; the Sentinel-2 close-up is fully visible from the start of it.
             // Markers are ~140 km wide at globe scale, so they would cover the close-up: hide them.
@@ -168,12 +168,12 @@ namespace CoolCairo
             // the whole width (at 11 degrees the soft 500 m Blue Marble still showed at the sides).
             if (!_skipIntro)
             {
-                StartCoroutine(ZoomLens(Camera.main, 60f, 5f, 3.0f));
-                yield return globeCamera.FlyTo(city.Lat, city.Lon, 1.02f, 3.0f);
+                StartCoroutine(ZoomLens(Camera.main, 60f, 5f, 2.6f));
+                yield return globeCamera.FlyTo(city.Lat, city.Lon, 1.02f, 2.6f);
             }
             FlyInStage = 2;
-            if (!_skipIntro) yield return new WaitForSeconds(0.4f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / (_skipIntro ? 0.25f : 0.6f))
+            if (!_skipIntro) yield return new WaitForSeconds(0.25f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / (_skipIntro ? 0.25f : 0.5f))
             {
                 _fadeToBlack = t;
                 yield return null;
