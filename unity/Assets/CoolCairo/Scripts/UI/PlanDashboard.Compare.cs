@@ -10,6 +10,8 @@ using UnityEngine.UI;
 namespace CoolCairo
 {
     // Planner tools (app v1.4), the plan panel's COMPARE page:
+    //   - a locked TODAY column (the district as measured, no measures) next to the saved plans, so
+    //     every plan is read against today, not only against the other plan;
     //   - save the current plan as A or B, see both side by side (exposure removed with its range,
     //     residents, blocks, areas, trees, capital cost from published unit costs), load either back;
     //   - export: a summary CSV (current plan, A, B, unit costs and sources), a per-block CSV of the
@@ -30,7 +32,8 @@ namespace CoolCairo
         RectTransform _comparePage;
         readonly InterventionModel.Snapshot[] _saved = new InterventionModel.Snapshot[2];
         readonly PlanSummary[] _savedSummary = new PlanSummary[2];
-        readonly List<(TextMeshProUGUI a, TextMeshProUGUI b)> _compareCells = new List<(TextMeshProUGUI, TextMeshProUGUI)>();
+        readonly List<(TextMeshProUGUI today, TextMeshProUGUI a, TextMeshProUGUI b)> _compareCells =
+            new List<(TextMeshProUGUI, TextMeshProUGUI, TextMeshProUGUI)>();
         Button _loadA, _loadB, _openFolder;
         TextMeshProUGUI _exportStatus;
 
@@ -48,6 +51,8 @@ namespace CoolCairo
             ("Materials", p => p.Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2"),
             ("Exposure removed", p => p.HasPlan ? $"−{p.Pct:0}%" : "0%"),
             ("  weak – strong", p => p.RangeText),
+            ("Heat exposure", p => $"{p.ExposureAfter:N0}"),
+            ("Mean surface", p => $"{p.MeanAfter:0.0} °C"),
             ("Above-typical heat", p => $"{p.AboveAfter:N0} res."),
             ("Blocks treated", p => $"{p.TreatedBlocks}"),
             ("Roofs coated", p => Area(p.AreaM2[0])),
@@ -58,13 +63,22 @@ namespace CoolCairo
             ("  per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–"),
         };
 
-        // "roofs·trees·parks"; all four do not fit the cell, and the rows below list them anyway.
+        // "roofs·parks"; three or four do not fit the cell ("3 of 4", "all four"): the rows below list them.
         static string MeasuresCell(PlanSummary p)
         {
             if (!p.HasPlan) return "none";
             var used = Enumerable.Range(0, 4).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k]).ToList();
-            return used.Count == 4 ? "all four" : string.Join("·", used);
+            return used.Count == 4 ? "all four" : used.Count == 3 ? "3 of 4" : string.Join("·", used);
         }
+
+        // Rows that have a value today; the rest (what a plan does or costs) read "–" there.
+        static readonly string[] TodayRows = { "Heat exposure", "Mean surface", "Above-typical heat" };
+
+        static string TodayCell(string label, PlanSummary today) =>
+            label == "Measures" ? "none"
+            : label == "Materials" ? "measured"
+            : TodayRows.Contains(label) ? CompareRows.First(r => r.label == label).value(today)
+            : "–";
 
         static string Area(float m2) => m2 < 0.5f ? "–" : m2 >= 1e4f ? $"{m2 / 1e4f:0.0} ha" : $"{m2:N0} m²";
 
@@ -88,8 +102,10 @@ namespace CoolCairo
         void RefreshCompare()
         {
             if (_comparePage == null) return;
+            var today = PlanSummary.Today(_district.Model);
             for (int r = 0; r < CompareRows.Length; r++)
             {
+                _compareCells[r].today.text = TodayCell(CompareRows[r].label, today);
                 _compareCells[r].a.text = _savedSummary[0] != null ? CompareRows[r].value(_savedSummary[0]) : "–";
                 _compareCells[r].b.text = _savedSummary[1] != null ? CompareRows[r].value(_savedSummary[1]) : "–";
             }
@@ -112,7 +128,9 @@ namespace CoolCairo
             b.onClick.AddListener(() => SavePlan(1));
 
             var head = Row(_comparePage, "PlanCompareHead", 16, 6);
-            Fixed(Label(head, "Blank", "", 10, HudStyle.Muted).gameObject, 100, 16);
+            Fixed(Label(head, "Blank", "", 10, HudStyle.Muted).gameObject, 92, 16);
+            var ht = Label(head, "Today", "TODAY", 10, HudStyle.Muted, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
+            Fixed(ht.gameObject, 66, 16);
             var ha = Label(head, "A", "PLAN A", 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
             var hb = Label(head, "B", "PLAN B", 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
             Flex(ha.gameObject); Flex(hb.gameObject);
@@ -120,13 +138,16 @@ namespace CoolCairo
             {
                 var line = Row(_comparePage, CompareRowPrefix + r, 15, 6);
                 var l = Label(line, "Label", CompareRows[r].label, 10, HudStyle.Muted);
-                Fixed(l.gameObject, 100, 15);
-                bool key = r == 2 || r == 10;
+                Fixed(l.gameObject, 92, 15);
+                string label = CompareRows[r].label;
+                bool key = label == "Exposure removed" || label == "Capital cost";
+                var ct = Label(line, "Today", "–", 10, HudStyle.Muted, mono: true, align: TextAlignmentOptions.MidlineRight);
+                Fixed(ct.gameObject, 66, 15);
                 var ca = Label(line, "A", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
                 var cb = Label(line, "B", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
-                if (r == 0) ca.fontSize = cb.fontSize = 9;   // "roofs·trees·roads"
+                if (r == 0 || label == "Capital cost") ca.fontSize = cb.fontSize = 9;   // "roofs·trees", "$13.5–46.6 M"
                 Flex(ca.gameObject); Flex(cb.gameObject);
-                _compareCells.Add((ca, cb));
+                _compareCells.Add((ct, ca, cb));
             }
             row = Row(_comparePage, "PlanLoadRow", 24, 6);
             _loadA = MakeButton(row, LoadA, "Load A", 10, out _);
@@ -148,6 +169,7 @@ namespace CoolCairo
             _exportStatus = Label(_comparePage, "PlanExportStatus", "", 10, HudStyle.Muted, wrap: true);
             var c = UnitCosts.Load();
             Label(_comparePage, "PlanCostNote",
+                  "TODAY is the district as measured, with no measures; it stays fixed. " +
                   $"Capital cost from published unit costs ({c.PriceLabel}), low to high; no maintenance or water. " +
                   "Sources are listed in the CSV and the report. Loading a plan replaces the current one; Undo takes it back.",
                   10, HudStyle.Muted, wrap: true);

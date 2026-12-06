@@ -463,6 +463,26 @@ namespace CoolCairo
                   measures.First(t => t.name == "A").text == "roofs·parks" && measures.First(t => t.name == "B").text == "trees" &&
                   all == "all four" && measures.All(t => !t.isTextOverflowing),
                   $"{measures.First(t => t.name == "A").text} | {measures.First(t => t.name == "B").text} | {all}");
+
+            // TODAY: the measured district, locked; every plan is read against it.
+            string TodayOf(int r) => Find(PlanDashboard.CompareRowPrefix + r).GetComponentsInChildren<TextMeshProUGUI>()
+                                                                          .First(t => t.name == "Today").text;
+            var rows = Enumerable.Range(0, 32).Select(r => Find(PlanDashboard.CompareRowPrefix + r)).TakeWhile(g => g != null).ToList();
+            int expoRow = rows.FindIndex(g => g.GetComponentsInChildren<TextMeshProUGUI>().First(t => t.name == "Label").text == "Heat exposure");
+            string todayExpo = TodayOf(expoRow);
+            Check("compare: TODAY shows the measured district (heat exposure, no measures, nothing removed)",
+                  expoRow >= 0 && todayExpo == $"{model.TotalExposure(false):N0}" && TodayOf(0) == "none" && TodayOf(2) == "–" &&
+                  sa.ExposureBefore > sa.ExposureAfter, $"{todayExpo} vs {model.TotalExposure(false):N0}");
+            Button(PlanDashboard.LoadA).onClick.Invoke();
+            yield return null;
+            panel.ShowCompare();
+            yield return null;
+            bool overflow = rows.SelectMany(g => g.GetComponentsInChildren<TextMeshProUGUI>()).Any(t => t.isTextOverflowing || t.isTextTruncated);
+            Check("compare: TODAY stays fixed when a plan is loaded, and every cell fits",
+                  TodayOf(expoRow) == todayExpo && !overflow,
+                  string.Join(" | ", rows.SelectMany(g => g.GetComponentsInChildren<TextMeshProUGUI>()).Where(t => t.isTextOverflowing || t.isTextTruncated).Select(t => t.text)));
+            model.Undo();
+            yield return null;
             Button(PlanDashboard.LoadA).onClick.Invoke();
             yield return null;
             bool loaded = Mathf.Abs(model.TotalExposure() - sa.ExposureAfter) < 0.5f;

@@ -79,6 +79,20 @@ namespace CoolCairo
                 }
                 // `info`: the same plan with the colour key's (i) card open (panel closed).
                 else if (view == "info") FindFirstObjectByType<LayerInfo>()?.SetOpen(true);
+                // `compare`: the COMPARE page with TODAY, the targeted plan as A and the same blocks
+                // with three measures as B.
+                else if (view == "compare")
+                {
+                    var dash = FindFirstObjectByType<PlanDashboard>();
+                    dash.SetOpen(true);
+                    dash.ShowCompare();
+                    dash.SavePlan(0);
+                    var blocks = district.Model.TargetedPlanBlocks();
+                    district.Model.ResetAll();
+                    foreach (var k in new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement })
+                        foreach (int b in blocks) district.Model.Apply(k, b, 1f);
+                    dash.SavePlan(1);
+                }
                 else if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in

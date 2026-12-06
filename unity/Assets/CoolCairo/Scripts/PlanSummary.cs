@@ -112,6 +112,18 @@ namespace CoolCairo
             return s;
         }
 
+        // The district as measured, with no measures: the locked baseline every plan is read against.
+        // It does not depend on the materials source or a saved plan (surface temperature is measured).
+        public static PlanSummary Today(InterventionModel m)
+        {
+            float e = m.TotalExposure(false), above = m.ResidentsAboveTypical(false), mean = m.MeanLst(false);
+            return new PlanSummary
+            {
+                Name = "Today", Source = m.Source, Coating = m.Coating, HasPlan = false, HasCosts = true,
+                ExposureBefore = e, ExposureAfter = e, AboveBefore = above, AboveAfter = above, MeanBefore = mean, MeanAfter = mean,
+            };
+        }
+
         static float Percent(float before, float after) => before > 0f ? 100f * (before - after) / before : 0f;
 
         public string SourceLabel => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
