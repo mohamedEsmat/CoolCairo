@@ -521,7 +521,8 @@ namespace CoolCairo
             if (plan && model.HasRanges && nowRisk < baseRisk - 0.5f)
             {
                 var (weak, strong) = model.ExposureRange();
-                range = $" ({PlanDashboard.RangeText(baseRisk, weak, strong).Replace("%", "")})";
+                string r = PlanDashboard.RangeText(baseRisk, weak, strong);
+                if (r.Contains(" to ")) range = $" ({r.Replace("%", "")})";   // no range: just the figure
             }
             // With a range the card is full: "person·°C · −94% (−80 to −95)"; else "… vs today".
             _exposure.sub.text = plan ? $"person·°C · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
