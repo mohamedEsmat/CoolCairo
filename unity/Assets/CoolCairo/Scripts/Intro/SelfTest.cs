@@ -685,6 +685,14 @@ namespace CoolCairo
             folds.SetHudHidden(false);
             Check("H: hides every panel and brings them back", gone && hud.alpha == 1f && hud.blocksRaycasts);
 
+            // Block card: vs the typical block, and the rank among this district's blocks.
+            var byLst = Enumerable.Range(0, d.Data.BlockCount).Where(d.Model.IsValid).OrderBy(d.Model.BaselineLst).ToList();
+            string hotCard = ui.CompareText(byLst[byLst.Count - 1]), coolCard = ui.CompareText(byLst[0]);
+            string refText = $"typical block {d.Data.model.heatReferenceC:0.0} °C";
+            Check("block card: the hottest block reads above the typical block, hotter than 99 %",
+                  hotCard.Contains(refText) && hotCard.Contains(">+") && hotCard.Contains("hotter than 99 %"), hotCard);
+            Check("block card: the coolest block reads cooler than 99 %", coolCard.Contains("cooler than 99 %"), coolCard);
+
             // Popup slides in.
             Button(HudStyle.FiguresButton).onClick.Invoke();
             yield return null;

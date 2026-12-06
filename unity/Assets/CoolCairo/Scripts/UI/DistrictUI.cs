@@ -796,7 +796,8 @@ namespace CoolCairo
             _tooltipTitle.text = $"⌜ BLOCK {h:0000} ⌝   R{h / district.Data.cols:00} · C{h % district.Data.cols:00}";
             _tooltipBody.text =
                 $"Surface temperature  <color=#E8EEF6>{temp}</color>\n" +
-                $"Residents  <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color> person·°C\n" +
+                CompareText(h) + "\n" +
+                $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color> person·°C\n" +
                 (model.UsesEnmap
                     ? $"EnMAP: {b.enmapPaleRoof[h]:P0} pale roof, {b.enmapDustyRoof[h]:P0} dusty roof, {b.enmapAsphalt[h]:P0} asphalt\n" +
                       $"{b.enmapSand[h]:P0} sand, {b.enmapVegetation[h]:P0} green, {b.enmapShade[h]:P0} shade · roofs mapped {b.roofFrac[h]:P0}"
@@ -809,6 +810,8 @@ namespace CoolCairo
             if (trust.Length > 0) _tooltipBody.text += "\n" + trust;
             string note = TreatNote(model, district.Data, h);
             if (note.Length > 0) _tooltipBody.text += "\n" + note;
+            _tooltipBody.text += "\n<size=90%><color=#8FA3BF>Surface, not air, temperature (summer median). " +
+                                 "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>";
 
             if (pinnedCard) _tooltipTitle.text += "   <color=#FF8A3D>PINNED · ESC</color>";
 
@@ -824,6 +827,32 @@ namespace CoolCairo
             if (pos.x + tip.x > size.x - 8f) pos.x -= tip.x + 36f;
             if (pos.y - tip.y < 8f) pos.y += tip.y + 36f;
             _tooltip.anchoredPosition = pos;
+        }
+
+        // Block vs the typical block (the heat-exposure reference: median surface temperature of the
+        // area's urban blocks) and its rank among this district's blocks, so 46 °C reads as hot or
+        // not at a glance. With a plan painted, the treated difference follows the arrow.
+        float[] _districtLst;
+        DistrictData _districtLstFor;
+        public string CompareText(int h)
+        {
+            var d = district.Data;
+            var model = district.Model;
+            if (_districtLstFor != d)
+            {
+                _districtLst = Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Select(model.BaselineLst).ToArray();
+                _districtLstFor = d;
+            }
+            float r = d.model.heatReferenceC, t0 = model.BaselineLst(h), t1 = model.Lst(h);
+            static string Diff(float x) =>
+                $"<color={(x > 0.5f ? "#FF8A3D" : x < -0.5f ? "#6FC3FF" : "#E8EEF6")}>{x:+0.0;−0.0;0.0} °C</color>";
+            string diff = Diff(t0 - r);
+            if (t1 < t0 - 0.01f) diff += " → " + Diff(t1 - r);
+            int n = _districtLst.Length, hotter = _districtLst.Count(v => v < t0), cooler = _districtLst.Count(v => v > t0);
+            string rank = hotter >= cooler
+                ? $"hotter than {hotter * 100 / n} %"
+                : $"cooler than {cooler * 100 / n} %";
+            return $"{diff} vs typical block {r:0.0} °C  ·  {rank}";
         }
 
         // A block the four measures can hardly change (under 5% of it is roofs, asphalt or the park
