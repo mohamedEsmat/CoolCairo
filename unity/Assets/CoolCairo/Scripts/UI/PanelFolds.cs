@@ -30,7 +30,6 @@ namespace CoolCairo
 
         readonly Dictionary<string, Fold> _folds = new Dictionary<string, Fold>();
         Button _template;
-        bool _remember;
         CanvasGroup _hudGroup;
         TextMeshProUGUI _hint;
         float _hintUntil;
@@ -42,9 +41,6 @@ namespace CoolCairo
 
         public void Init(Button modelButton, GameObject modelPanel, TMP_FontAsset mono)
         {
-            var args = System.Environment.GetCommandLineArgs();
-            _remember = !DemoRecorder.Recording &&
-                        !args.Any(a => a == "-selftest" || a == "-autotest" || a == "-demoshot" || a == "-screenshots");
             _template = modelButton;
 
             FoldSidebar();
@@ -54,12 +50,12 @@ namespace CoolCairo
             FoldTicker();
 
             // The model notes already fold; remember them too.
-            if (_remember && PlayerPrefs.GetInt(PrefPrefix + NotesPref, 0) == 1 && !modelPanel.activeSelf)
+            if (Remembered(NotesPref) && !modelPanel.activeSelf)
                 modelButton.onClick.Invoke();
             modelButton.onClick.AddListener(() => Save(NotesPref, modelPanel.activeSelf));
 
             foreach (var kv in _folds)
-                Set(kv.Key, _remember && PlayerPrefs.GetInt(PrefPrefix + kv.Key, 0) == 1, save: false);
+                Set(kv.Key, Remembered(kv.Key), save: false);
 
             _hudGroup = GetComponent<CanvasGroup>();
             if (_hudGroup == null) _hudGroup = gameObject.AddComponent<CanvasGroup>();
@@ -96,9 +92,16 @@ namespace CoolCairo
             _hintUntil = Time.unscaledTime + 3f;
         }
 
-        void Save(string id, bool on)
+        // Remembered folds, shared with the globe page. Test, screenshot and recording runs
+        // neither read nor write them, so they always start fully open.
+        static bool Remember => !DemoRecorder.Recording && !System.Environment.GetCommandLineArgs()
+            .Any(a => a == "-selftest" || a == "-autotest" || a == "-demoshot" || a == "-screenshots" || a == "-record");
+
+        public static bool Remembered(string id) => Remember && PlayerPrefs.GetInt(PrefPrefix + id, 0) == 1;
+
+        public static void Save(string id, bool on)
         {
-            if (!_remember) return;
+            if (!Remember) return;
             PlayerPrefs.SetInt(PrefPrefix + id, on ? 1 : 0);
             PlayerPrefs.Save();
         }

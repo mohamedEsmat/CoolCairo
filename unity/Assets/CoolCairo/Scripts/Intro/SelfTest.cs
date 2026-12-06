@@ -765,6 +765,20 @@ namespace CoolCairo
                   r != null && !r.Analysed && r.City?.Key == "doha" && r.Status.Contains("list of next cities"), r?.Status);
             Check("search: the globe turned to the last place found",
                   GlobeSearch.DistanceKm(FindFirstObjectByType<GlobeCamera>().Lat, FindFirstObjectByType<GlobeCamera>().Lon, r.Lat, r.Lon) < 1f);
+
+            // The city list and the search fold to their titles and back; H hides the globe panels.
+            bool list0 = intro.ListFolded, search0 = intro.SearchFolded;
+            intro.ToggleFold(IntroController.ListFold);
+            intro.ToggleFold(IntroController.SearchFold);
+            bool folded = intro.ListFolded && intro.SearchFolded;
+            intro.ToggleFold(IntroController.ListFold);
+            intro.ToggleFold(IntroController.SearchFold);
+            Check("globe: the city list and the search fold with [−]/[+] and come back",
+                  !list0 && !search0 && folded && !intro.ListFolded && !intro.SearchFolded);
+            intro.SetHudHidden(true);
+            bool hidden = intro.HudHidden;
+            intro.SetHudHidden(false);
+            Check("globe: H hides the panels and brings them back", hidden && !intro.HudHidden);
         }
 
         // Frame time in the district with a plan applied and the plan panel open (heat shimmer, trees,

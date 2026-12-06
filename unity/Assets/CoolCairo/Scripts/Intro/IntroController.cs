@@ -55,7 +55,7 @@ namespace CoolCairo
         float _fadeToBlack;
         readonly List<Transform> _markers = new List<Transform>();
         readonly List<Transform> _outlines = new List<Transform>();
-        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder, _skipHint;
+        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder, _skipHint, _fold, _foldHint;
         Texture2D _pixel;
 
         void Start()
@@ -69,6 +69,8 @@ namespace CoolCairo
             Destroy(_pin.GetComponent<Collider>());
             _pin.SetActive(false);
             globeCamera.InputBlocked = () => _phase == Phase.Globe && MouseOverUi();
+            ListFolded = PanelFolds.Remembered(ListFold);
+            SearchFolded = PanelFolds.Remembered(SearchFold);
             // The app opens on the globe: fade in from black on launch, at once when coming back.
             EnterGlobe(immediate: s_globeSeen);
             s_globeSeen = true;
@@ -252,6 +254,8 @@ namespace CoolCairo
             }
             TrackDrag();
             if (Input.GetKeyDown(KeyCode.Space) && GUIUtility.keyboardControl == 0) SkipIntro();
+            // H, unless it is being typed into the search field.
+            if (Input.GetKeyDown(KeyCode.H) && GUIUtility.keyboardControl == 0 && _phase == Phase.Globe) SetHudHidden(!HudHidden);
         }
 
         public void SkipIntro()
@@ -351,15 +355,52 @@ namespace CoolCairo
         }
 
         static Rect HeadRect => new Rect(16, 16, 620, 92);
-        static Rect SearchRect => new Rect(16, 116, 620, 84);
+        Rect SearchRect => new Rect(16, 116, 620, SearchFolded ? FoldedHeight : 84);
         static Rect CardRect => new Rect(16, 208, 620, 132);
-        Rect ListRect => new Rect(Screen.width - 456, 16, 440, 50 + Cities.Length * 28);
-        bool HasCard => LastSearch != null || _searchError != null || _searching;
+        Rect ListRect => new Rect(Screen.width - 456, 16, 440, ListFolded ? FoldedHeight : 50 + Cities.Length * 28);
+        bool HasCard => !SearchFolded && (LastSearch != null || _searchError != null || _searching);
+        static Rect HintRect => new Rect(16, Screen.height - 52, 1060, 36);
 
         bool MouseOverUi()
         {
+            if (HudHidden) return false;
             var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
             return HeadRect.Contains(m) || SearchRect.Contains(m) || ListRect.Contains(m) || (HasCard && CardRect.Contains(m));
+        }
+
+        // ---------- Panel folds (as in the district HUD) ----------
+        // The city list and the search fold to their titles with [−] / [+]; H hides every panel.
+        // Remembered between runs like the district folds (PanelFolds), except in test runs.
+        public const string ListFold = "Globe_Cities", SearchFold = "Globe_Search";
+        const float FoldedHeight = 44f;
+        public bool ListFolded { get; private set; }
+        public bool SearchFolded { get; private set; }
+        public bool HudHidden { get; private set; }
+        float _hiddenAt;
+
+        public void ToggleFold(string id)
+        {
+            if (id == ListFold) PanelFolds.Save(id, ListFolded = !ListFolded);
+            else if (id == SearchFold)
+            {
+                PanelFolds.Save(id, SearchFolded = !SearchFolded);
+                if (SearchFolded) GUIUtility.keyboardControl = 0;   // no typing into a folded field
+            }
+        }
+
+        public void SetHudHidden(bool hidden)
+        {
+            HudHidden = hidden;
+            _hiddenAt = Time.unscaledTime;
+            if (hidden) GUIUtility.keyboardControl = 0;
+        }
+
+        // [−] / [+] in a panel's top-right corner.
+        void FoldButton(Rect panel, string id, bool folded)
+        {
+            var b = new Rect(panel.xMax - 16 - 44, panel.y + 11, 44, 22);
+            Outline(b, new Color(Cyan.r, Cyan.g, Cyan.b, 0.45f));
+            if (GUI.Button(b, folded ? "[+]" : "[−]", _fold)) ToggleFold(id);
         }
 
         void DrawSearch()
@@ -367,6 +408,8 @@ namespace CoolCairo
             var r = SearchRect;
             Panel(r);
             GUI.Label(new Rect(r.x + 16, r.y + 12, 400, 22), "02 // SEARCH A CITY OR COORDINATES", _section);
+            FoldButton(r, SearchFold, SearchFolded);
+            if (SearchFolded) return;
             var field = new Rect(r.x + 16, r.y + 38, r.width - 32 - 112, 32);
             var button = new Rect(field.xMax + 8, field.y, 104, 32);
 
@@ -426,7 +469,20 @@ namespace CoolCairo
             EnsureStyles();
             if (_curtain > 0f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.01f, 0.015f, 0.03f, _curtain));
             if (_phase == Phase.CityLoading || _panelAlpha > 0f) DrawLoading(_panelAlpha);
-            if (_phase == Phase.Globe && _curtain <= 0f) DrawGlobeUI();
+            if (_phase == Phase.Globe && _curtain <= 0f)
+            {
+                if (!HudHidden) DrawGlobeUI();
+                else
+                {
+                    DrawMarkerLabels(new List<Rect>());
+                    // Only a reminder stays: bright for a few seconds, then faint.
+                    float a = Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(_hiddenAt + 3f - Time.unscaledTime));
+                    var prev = GUI.color;
+                    GUI.color = new Color(1, 1, 1, a);
+                    GUI.Label(new Rect(Screen.width / 2f - 200, Screen.height - 42, 400, 24), "H  ·  SHOW PANELS", _foldHint);
+                    GUI.color = prev;
+                }
+            }
             if (_showFlyInCaption && _data.flyIn != null)
                 GUI.Label(new Rect(28, Screen.height - 44, 700, 24),
                           $"Sentinel-2  ·  {_data.flyIn.date}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{_data.flyIn.date.Substring(0, 4)}]", _subtitle);
@@ -609,7 +665,8 @@ namespace CoolCairo
             var list = ListRect;
             Panel(list);
             GUI.Label(new Rect(list.x + 16, list.y + 12, 320, 22), "01 // CITIES", _section);
-            for (int i = 0; i < Cities.Length; i++)
+            FoldButton(list, ListFold, ListFolded);
+            for (int i = 0; i < (ListFolded ? 0 : Cities.Length); i++)
             {
                 var row = new Rect(list.x + 12, list.y + 40 + i * 28, list.width - 24, 26);
                 var c = Cities[i];
@@ -622,13 +679,29 @@ namespace CoolCairo
                 GUI.contentColor = prev;
             }
 
+            var placed = new List<Rect> { HeadRect, SearchRect, ListRect, HintRect };
+            if (HasCard) placed.Add(CardRect);
+            DrawMarkerLabels(placed);
+
+            DrawSearch();
+
+            var hint = HintRect;
+            Panel(hint, brackets: false);
+            GUI.Label(new Rect(hint.x + 16, hint.y + 9, hint.width - 24, 22),
+                      "<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  " +
+                      "<color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  " +
+                      "<color=#E6F1FF>SEARCH</color> any city or lat, lon  ·  <color=#E6F1FF>H</color> hide panels", _section);
+            if (Time.time < _toastUntil)
+                GUI.Label(new Rect(Screen.width / 2f - 320, Screen.height - 90, 640, 40), _toast, _body);
+        }
+
+        // `placed`: the panels, so no label is drawn over them (empty while H hides them).
+        void DrawMarkerLabels(List<Rect> placed)
+        {
             // Labels next to the markers facing the camera. Placed in list order (Cairo first) at
             // the first free spot: right, left, above, below the dot. A label with no free spot
             // is left out (the Gulf cities sit close together); the city list still names it.
             var cam = Camera.main;
-            // Panels count as taken, so no label is drawn over them.
-            var placed = new List<Rect> { HeadRect, SearchRect, ListRect, new Rect(16, Screen.height - 52, 900, 36) };
-            if (HasCard) placed.Add(CardRect);
             for (int i = 0; i < Cities.Length; i++)
             {
                 var p = _markers[i].position;
@@ -653,16 +726,6 @@ namespace CoolCairo
                 GUI.Label(new Rect(r.x + 5, r.y + 1, size.x, size.y), content, style);
             }
 
-            DrawSearch();
-
-            var hint = new Rect(16, Screen.height - 52, 900, 36);
-            Panel(hint, brackets: false);
-            GUI.Label(new Rect(hint.x + 16, hint.y + 9, 880, 22),
-                      "<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  " +
-                      "<color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  " +
-                      "<color=#E6F1FF>SEARCH</color> any city or lat, lon", _section);
-            if (Time.time < _toastUntil)
-                GUI.Label(new Rect(Screen.width / 2f - 320, Screen.height - 90, 640, 40), _toast, _body);
         }
 
         static Rect Grow(Rect r, float by) => new Rect(r.x - by, r.y - by, r.width + 2 * by, r.height + 2 * by);
@@ -731,6 +794,9 @@ namespace CoolCairo
             _placeholder.wordWrap = false;
             _skipHint = Make(13, FontStyle.Bold, new Color(0.66f, 0.72f, 0.80f, 0.85f));
             _skipHint.alignment = TextAnchor.MiddleRight;
+            _fold = new GUIStyle(_section) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            _fold.hover.textColor = Color.white;
+            _foldHint = new GUIStyle(_section) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = 13 };
         }
     }
 }

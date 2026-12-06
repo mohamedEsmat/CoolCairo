@@ -11,6 +11,7 @@ namespace CoolCairo
     // waits for the readouts to settle, saves the screen and quits. Does nothing without the flag.
     // With -demoview confidence: the Data confidence view instead, with the card of the most
     // populated low-confidence block pinned (no plan). With -demoview folded: every panel folded.
+    // -demoview globe / globefolded: the globe page after a search, panels open / folded.
     public class DemoShot : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -30,6 +31,22 @@ namespace CoolCairo
         {
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            // `globe`: the globe page with a search result; `globefolded`: with its panels folded.
+            if (view.StartsWith("globe"))
+            {
+                intro.Search("Jeddah");
+                if (view == "globefolded")
+                {
+                    intro.ToggleFold(IntroController.ListFold);
+                    intro.ToggleFold(IntroController.SearchFold);
+                }
+                yield return new WaitForSeconds(3f);   // the globe turns to the place
+                ScreenCapture.CaptureScreenshot(path);
+                yield return new WaitForSeconds(1.5f);
+                Debug.Log($"[DemoShot] saved {path}");
+                Application.Quit(0);
+                yield break;
+            }
             intro.ChooseCity(0);
             DistrictView district = null;
             while ((district = FindFirstObjectByType<DistrictView>()) == null || district.Model == null) yield return null;
