@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import geopandas as gpd
@@ -17,6 +18,31 @@ from rasterio.features import rasterize
 from coolcairo.config import Config
 
 _NUMBER = re.compile(r"[-+]?\d*\.?\d+")
+
+# The main Overpass server, then a mirror. Both are often at capacity (HTTP 502/504/429), so
+# each is tried a few times with growing waits before giving up. Results are cached by osmnx.
+OVERPASS_URLS = ("https://overpass-api.de/api", "https://overpass.kumi.systems/api")
+OVERPASS_WAITS_S = (0, 30, 90)
+
+
+def _osm_buildings(bbox: tuple[float, float, float, float]) -> gpd.GeoDataFrame:
+    default_url = ox.settings.overpass_url
+    last: Exception | None = None
+    try:
+        for wait in OVERPASS_WAITS_S:
+            for url in OVERPASS_URLS:
+                if wait:
+                    print(f"OpenStreetMap busy; retrying {url} in {wait} s")
+                    time.sleep(wait)
+                ox.settings.overpass_url = url
+                try:
+                    return ox.features_from_bbox(bbox, tags={"building": True})
+                except (ox._errors.ResponseStatusCodeError, ConnectionError, OSError) as err:
+                    last = err
+                    wait = 0   # the mirror right away, then the next round waits
+    finally:
+        ox.settings.overpass_url = default_url
+    raise RuntimeError(f"OpenStreetMap (Overpass) servers are at capacity; try again later. Last error: {last}")
 
 
 def _to_float(value: object) -> float:
@@ -34,7 +60,7 @@ def fetch_buildings(cfg: Config, bbox_wgs84: list[float]) -> gpd.GeoDataFrame:
     heights with Google Open Buildings 2.5D estimates where available.
     """
     min_lon, min_lat, max_lon, max_lat = bbox_wgs84
-    raw = ox.features_from_bbox((min_lon, min_lat, max_lon, max_lat), tags={"building": True})
+    raw = _osm_buildings((min_lon, min_lat, max_lon, max_lat))
     gdf = raw[raw.geometry.geom_type.isin(["Polygon", "MultiPolygon"])].explode(index_parts=False)
     gdf = gdf.reset_index()[["geometry", *[c for c in ("height", "building:levels") if c in gdf]]]
     gdf = gdf.to_crs(cfg.crs)
