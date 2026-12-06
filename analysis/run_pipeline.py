@@ -57,9 +57,13 @@ def main() -> None:
     disp_blocks, disp_buildings = display_subset(cfg, add_growth(cfg, blocks), buildings)
     materials = None
     if hyper and cfg.raw.get("enmap_library", False):
-        # Material fractions from the confirmed library (Cairo's; other cities have none yet).
-        fractions, materials = app_materials(cfg, load_enmap(cfg), disp_blocks,
-                                             REPO_ROOT / "docs" / "spectral_library")
+        # Material fractions from the confirmed library: the city's own (Cairo) or Cairo's
+        # (enmap_library: cairo). The heat model record goes next to district.json.
+        fractions, materials, heat = app_materials(cfg, load_enmap(cfg), disp_blocks, train,
+                                                   REPO_ROOT / "docs" / "spectral_library")
+        EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+        (EXPORT_DIR / "heat_model.json").write_text(json.dumps(heat, indent=1), encoding="utf-8")
+        print("Heat model v2:", json.dumps(heat["scores"]))
         disp_blocks = disp_blocks.join(fractions)
         materials.update(plan_figures(cfg, disp_blocks, materials, reference))
         print("EnMAP materials:", {k: round(v, 3) if isinstance(v, float) else v
