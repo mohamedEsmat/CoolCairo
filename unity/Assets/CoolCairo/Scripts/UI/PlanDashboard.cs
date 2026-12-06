@@ -14,7 +14,7 @@ namespace CoolCairo
     //   RISKIEST 10  the blocks with the most heat exposure right now; a click flies there.
     // Built at runtime from the HUD's own sprites, fonts and colours, so Main.unity needs no rebuild.
     // Every number comes from the live InterventionModel (the same arithmetic as the analysis).
-    public class PlanDashboard : MonoBehaviour
+    public partial class PlanDashboard : MonoBehaviour
     {
         public const string ToggleName = "PlanToggle", PanelName = "PlanPanel", TargetedName = "PlanTargeted";
         public const string TabResults = "PlanTab_Results", TabRiskiest = "PlanTab_Riskiest", TabBuild = "PlanTab_Build";
@@ -38,7 +38,7 @@ namespace CoolCairo
         RectTransform _panel, _resultsPage, _riskPage, _buildPage;
         GameObject _legend;   // the colour key sits under the panel; hidden while the panel is open
         CanvasGroup _panelGroup;
-        Button _toggle, _tabResults, _tabRiskiest, _tabBuild;
+        Button _toggle, _tabResults, _tabRiskiest, _tabBuild, _tabCompare;
 
         // Plan builder: which measures, how many of the ranked blocks, ranked by what, how far.
         // Defaults are the targeted plan for the current source (riskiest third, full adoption); they
@@ -52,7 +52,7 @@ namespace CoolCairo
         Slider _shareSlider, _adoptionSlider;
         TextMeshProUGUI _shareLabel, _adoptionLabel, _previewPct, _previewText;
         public InterventionModel.PlanPreview LastPreview { get; private set; }
-        enum Page { Results, Build, Riskiest }
+        enum Page { Results, Build, Compare, Riskiest }
         Page _page;
         TextMeshProUGUI _toggleLabel, _headline, _headlineSub, _treated, _targetedLabel;
         MaterialSource _builderSource;
@@ -133,13 +133,18 @@ namespace CoolCairo
             _riskiestShown = page == Page.Riskiest;
             _resultsPage.gameObject.SetActive(page == Page.Results);
             _buildPage.gameObject.SetActive(page == Page.Build);
+            _comparePage.gameObject.SetActive(page == Page.Compare);
             _riskPage.gameObject.SetActive(page == Page.Riskiest);
             Tab(_tabResults, page == Page.Results);
             Tab(_tabBuild, page == Page.Build);
+            Tab(_tabCompare, page == Page.Compare);
             Tab(_tabRiskiest, page == Page.Riskiest);
             Refresh();
             if (page == Page.Build) RefreshBuilder();
+            if (page == Page.Compare) RefreshCompare();
         }
+
+        public void ShowCompare() => ShowPage(Page.Compare);
 
         // ---------- plan builder ----------
 
@@ -242,7 +247,8 @@ namespace CoolCairo
                 ? $"<color=#E6F1FF>Residents in above-typical heat: {aboveBefore:N0} → {aboveNow:N0} (−{abovePct:0}%)</color>\n" +
                   $"Treated blocks {cooled.before:0.0} → {cooled.after:0.0} °C (up to {cooled.maxCooling:0.0}) · " +
                   $"district average {model.MeanLst(false):0.00} → {model.MeanLst():0.00} °C\n" +
-                  $"{treated} {(treated == 1 ? "block" : "blocks")} treated · {model.ResidentsInCooledBlocks():N0} residents in cooled blocks"
+                  $"{treated} {(treated == 1 ? "block" : "blocks")} treated · {model.ResidentsInCooledBlocks():N0} residents in cooled blocks" +
+                  CostLine()
                 : $"No plan yet: paint measures, or use the targeted plan above. {aboveBefore:N0} residents live in above-typical heat today.";
 
             var removed = model.ExposureRemovedByMeasure();
@@ -262,6 +268,13 @@ namespace CoolCairo
             Bar(_compareBars[4], RemovedPct / 100f, plan ? $"−{RemovedPct:0}%" : "0%");
 
             if (_riskiestShown) RefreshRiskiest();
+        }
+
+        // "Capital cost $1.2 M – $3.4 M (published unit costs)", or nothing without costs.
+        string CostLine()
+        {
+            var s = PlanSummary.Of(_district.Model, "Current plan");
+            return s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> (published unit costs, see Compare)" : "";
         }
 
         // Heat exposure removed with every effect weak / strong (the self-test reads them).
@@ -324,17 +337,21 @@ namespace CoolCairo
 
             var tabs = Row(_panel, "PlanTabs", 26, 6);
             _tabResults = MakeButton(tabs, TabResults, "Results", 11, out _);
-            _tabBuild = MakeButton(tabs, TabBuild, "Build plan", 11, out _);
-            _tabRiskiest = MakeButton(tabs, TabRiskiest, "Riskiest 10", 11, out _);
+            _tabBuild = MakeButton(tabs, TabBuild, "Build", 11, out _);
+            _tabCompare = MakeButton(tabs, TabCompare, "Compare", 11, out _);
+            _tabRiskiest = MakeButton(tabs, TabRiskiest, "Riskiest", 11, out _);
             Flex(_tabResults.gameObject);
             Flex(_tabBuild.gameObject);
+            Flex(_tabCompare.gameObject);
             Flex(_tabRiskiest.gameObject);
             _tabResults.onClick.AddListener(() => ShowPage(Page.Results));
             _tabBuild.onClick.AddListener(() => ShowPage(Page.Build));
+            _tabCompare.onClick.AddListener(() => ShowPage(Page.Compare));
             _tabRiskiest.onClick.AddListener(() => ShowPage(Page.Riskiest));
 
             BuildResults();
             BuildBuilder();
+            BuildCompare();
             BuildRiskiest();
             BuilderDefaults();
             ShowPage(Page.Results);

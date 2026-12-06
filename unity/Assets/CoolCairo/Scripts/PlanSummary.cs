@@ -1,0 +1,214 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace CoolCairo
+{
+    // Published unit capital costs per measure (Resources/unit_costs.json, with sources).
+    // Low / central / high in US dollars of the given year; trees per tree, the rest per m².
+    [Serializable]
+    public class UnitCosts
+    {
+        [Serializable]
+        public class Item
+        {
+            public string measure;   // Intervention name: CoolRoof, Trees, CoolPavement, PocketPark
+            public string unit;      // "m2" or "tree"
+            public float low, central, high;
+            public int year;         // price year of the source (not inflation-adjusted)
+            public string source, url, note;
+        }
+
+        public string currency = "USD";
+        public string note;
+        public float treeCanopyM2;        // canopy per street tree, to count trees from planted area
+        public string treeCanopySource;
+        public Item[] items;
+
+        static UnitCosts s_loaded;
+
+        public static UnitCosts Load()
+        {
+            if (s_loaded != null) return s_loaded;
+            var text = Resources.Load<TextAsset>("unit_costs");
+            s_loaded = text != null ? JsonUtility.FromJson<UnitCosts>(text.text) : new UnitCosts { items = new Item[0] };
+            return s_loaded;
+        }
+
+        public Item For(Intervention kind) => items?.FirstOrDefault(i => i.measure == kind.ToString());
+        // "USD, 2004–2019 prices": each measure keeps its source's price year.
+        public string PriceLabel => items == null || items.Length == 0 ? currency
+            : $"{currency}, {items.Min(i => i.year)}–{items.Max(i => i.year)} prices";
+
+        public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>().All(k => For(k) != null);
+    }
+
+    // Everything one plan does, in numbers: the plan panel's compare page and the exports read it.
+    public class PlanSummary
+    {
+        public static readonly string[] MeasureNames = { "Cool roofs", "Street trees", "Cool pavements", "Pocket parks" };
+
+        public string Name;
+        public MaterialSource Source;
+        public RoofCoating Coating;
+        public bool HasPlan;
+        public float ExposureBefore, ExposureAfter, Pct, WeakPct, StrongPct;
+        public float AboveBefore, AboveAfter;      // residents in above-typical heat
+        public float MeanBefore, MeanAfter;        // district mean surface temperature
+        public int TreatedBlocks;
+        public float ResidentsInCooled;
+        public float[] AreaM2 = new float[4];      // roofs coated, tree canopy, pavement coated, park greened
+        public float Trees;                        // tree canopy / canopy per tree
+        public float[] CostLow = new float[4], CostCentral = new float[4], CostHigh = new float[4];
+        public bool HasCosts;
+
+        public float TotalLow => CostLow.Sum();
+        public float TotalCentral => CostCentral.Sum();
+        public float TotalHigh => CostHigh.Sum();
+        public float Removed => ExposureBefore - ExposureAfter;   // person·°C
+        public float AboveRemoved => AboveBefore - AboveAfter;
+        // Central cost per person·°C removed and per resident taken out of above-typical heat.
+        public float CostPerExposure => Removed > 0.5f ? TotalCentral / Removed : 0f;
+        public float CostPerResident => AboveRemoved >= 1f ? TotalCentral / AboveRemoved : 0f;
+
+        public string Measures => HasPlan
+            ? string.Join(" + ", Enumerable.Range(0, 4).Where(k => AreaM2[k] > 0.5f).Select(k => MeasureNames[k].ToLowerInvariant()))
+            : "no plan";
+
+        public static PlanSummary Of(InterventionModel m, string name)
+        {
+            var s = new PlanSummary
+            {
+                Name = name, Source = m.Source, Coating = m.Coating, HasPlan = m.HasPlan,
+                ExposureBefore = m.TotalExposure(false), ExposureAfter = m.TotalExposure(),
+                AboveBefore = m.ResidentsAboveTypical(false), AboveAfter = m.ResidentsAboveTypical(),
+                MeanBefore = m.MeanLst(false), MeanAfter = m.MeanLst(),
+                TreatedBlocks = m.TreatedBlocks(), ResidentsInCooled = m.ResidentsInCooledBlocks(),
+                AreaM2 = m.TreatedAreaM2(),
+            };
+            s.Pct = Percent(s.ExposureBefore, s.ExposureAfter);
+            s.WeakPct = s.StrongPct = s.Pct;
+            if (s.HasPlan && m.HasRanges)
+            {
+                var (weak, strong) = m.ExposureRange();
+                s.WeakPct = Percent(s.ExposureBefore, weak);
+                s.StrongPct = Percent(s.ExposureBefore, strong);
+            }
+
+            var costs = UnitCosts.Load();
+            s.HasCosts = costs.Complete;
+            s.Trees = costs.treeCanopyM2 > 0f ? s.AreaM2[(int)Intervention.Trees] / costs.treeCanopyM2 : 0f;
+            for (int k = 0; k < 4; k++)
+            {
+                var item = costs.For((Intervention)k);
+                if (item == null) continue;
+                float qty = item.unit == "tree" ? s.Trees : s.AreaM2[k];
+                s.CostLow[k] = qty * item.low;
+                s.CostCentral[k] = qty * item.central;
+                s.CostHigh[k] = qty * item.high;
+            }
+            return s;
+        }
+
+        static float Percent(float before, float after) => before > 0f ? 100f * (before - after) / before : 0f;
+
+        public string SourceLabel => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
+                                     (Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70");
+
+        public string PctText => !HasPlan ? "0%"
+            : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%"
+            : $"−{Pct:0}% (−{WeakPct:0} to −{StrongPct:0})";
+
+        // "−72 to −83%", or one figure when the evidence gives no range.
+        public string RangeText => !HasPlan ? "–"
+            : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%" : $"−{WeakPct:0} to −{StrongPct:0}%";
+
+        public static string Money(float usd)
+        {
+            if (usd >= 1e6f) return $"${usd / 1e6f:0.0} M";
+            if (usd >= 1e3f) return $"${usd / 1e3f:0} k";
+            return $"${usd:0}";
+        }
+
+        public string CostText => !HasCosts ? "unit costs missing" : !HasPlan ? "–" : MoneyRange(TotalLow, TotalHigh);
+
+        // "$13.8–47.8 M", "$260–1,200 k": one unit for both ends, short enough for a table cell.
+        public static string MoneyRange(float low, float high)
+        {
+            if (high >= 1e6f) return $"${low / 1e6f:0.0}–{high / 1e6f:0.0} M";
+            if (high >= 1e3f) return $"${low / 1e3f:N0}–{high / 1e3f:N0} k";
+            return $"${low:0}–{high:0}";
+        }
+
+        // ---------- CSV ----------
+
+        static string F(float v, string fmt = "0.###") => v.ToString(fmt, CultureInfo.InvariantCulture);
+        static string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+
+        // One row per metric, one column per plan (and the units).
+        public static string SummaryCsv(DistrictData d, params PlanSummary[] plans)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("metric,unit," + string.Join(",", plans.Select(p => Q(p.Name))));
+            void Row(string metric, string unit, Func<PlanSummary, string> value) =>
+                sb.AppendLine($"{Q(metric)},{Q(unit)}," + string.Join(",", plans.Select(p => Q(value(p)))));
+            Row("district", "", _ => $"{d.name}, {d.CityName}");
+            Row("measures", "", p => p.Measures);
+            Row("materials and roof coating", "", p => p.SourceLabel);
+            Row("heat exposure today", "person·°C", p => F(p.ExposureBefore, "0"));
+            Row("heat exposure with plan", "person·°C", p => F(p.ExposureAfter, "0"));
+            Row("heat exposure removed", "%", p => F(p.Pct, "0.0"));
+            Row("removed, weak evidence end", "%", p => F(p.WeakPct, "0.0"));
+            Row("removed, strong evidence end", "%", p => F(p.StrongPct, "0.0"));
+            Row("residents in above-typical heat today", "residents", p => F(p.AboveBefore, "0"));
+            Row("residents in above-typical heat with plan", "residents", p => F(p.AboveAfter, "0"));
+            Row("district mean surface temperature today", "°C", p => F(p.MeanBefore, "0.00"));
+            Row("district mean surface temperature with plan", "°C", p => F(p.MeanAfter, "0.00"));
+            Row("blocks treated", "blocks", p => p.TreatedBlocks.ToString(CultureInfo.InvariantCulture));
+            Row("roofs coated", "m²", p => F(p.AreaM2[0], "0"));
+            Row("tree canopy planted", "m²", p => F(p.AreaM2[1], "0"));
+            Row("street trees", "trees", p => F(p.Trees, "0"));
+            Row("pavement coated", "m²", p => F(p.AreaM2[2], "0"));
+            Row("pocket parks greened", "m²", p => F(p.AreaM2[3], "0"));
+            var c = UnitCosts.Load();
+            Row($"capital cost, low ({c.PriceLabel})", c.currency, p => F(p.TotalLow, "0"));
+            Row($"capital cost, central ({c.PriceLabel})", c.currency, p => F(p.TotalCentral, "0"));
+            Row($"capital cost, high ({c.PriceLabel})", c.currency, p => F(p.TotalHigh, "0"));
+            Row("central cost per person·°C removed", c.currency, p => F(p.CostPerExposure, "0"));
+            Row("central cost per resident out of above-typical heat", c.currency, p => F(p.CostPerResident, "0"));
+            sb.AppendLine();
+            sb.AppendLine("# unit costs (published; capital only, no maintenance or water; each at its source's price year, not inflation-adjusted)");
+            sb.AppendLine("measure,unit,low,central,high,price_year,source,url,note");
+            foreach (var i in c.items ?? new UnitCosts.Item[0])
+                sb.AppendLine($"{Q(i.measure)},{Q(i.unit)},{F(i.low)},{F(i.central)},{F(i.high)},{i.year},{Q(i.source)},{Q(i.url)},{Q(i.note)}");
+            if (c.treeCanopyM2 > 0f) sb.AppendLine($"\"tree canopy per tree\",\"m²\",,{F(c.treeCanopyM2)},,,{Q(c.treeCanopySource)},,");
+            sb.AppendLine("# surface temperature = Landsat land surface temperature, not air temperature. Heat exposure = residents × °C above the typical block.");
+            return sb.ToString();
+        }
+
+        // One row per block for the current plan.
+        public static string BlocksCsv(InterventionModel m, DistrictData d)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("block,row,col,valid,residents,lst_today_c,lst_plan_c,lst_plan_weak_c,lst_plan_strong_c," +
+                          "exposure_today,exposure_plan,share_cool_roof,share_trees,share_cool_pavement,share_pocket_park," +
+                          "roof_coated_m2,tree_canopy_m2,pavement_coated_m2,park_greened_m2");
+            for (int b = 0; b < d.BlockCount; b++)
+            {
+                bool valid = m.IsValid(b);
+                float t0 = m.BaselineLst(b), t1 = m.Lst(b);
+                var (dw, ds) = valid && m.HasRanges ? m.DeltaRange(b) : (t1 - t0, t1 - t0);
+                sb.Append(b).Append(',').Append(b / d.cols).Append(',').Append(b % d.cols).Append(',').Append(valid ? 1 : 0).Append(',')
+                  .Append(F(m.Residents(b), "0.#")).Append(',').Append(F(t0, "0.00")).Append(',').Append(F(t1, "0.00")).Append(',')
+                  .Append(F(t0 + dw, "0.00")).Append(',').Append(F(t0 + ds, "0.00")).Append(',')
+                  .Append(F(m.Exposure(b, false), "0.##")).Append(',').Append(F(m.Exposure(b), "0.##"));
+                foreach (Intervention k in Enum.GetValues(typeof(Intervention))) sb.Append(',').Append(F(m.Share(k, b), "0.###"));
+                foreach (Intervention k in Enum.GetValues(typeof(Intervention))) sb.Append(',').Append(F(m.TreatedAreaM2(k, b), "0.#"));
+                sb.AppendLine();
+            }
+            return sb.ToString();
+        }
+    }
+}

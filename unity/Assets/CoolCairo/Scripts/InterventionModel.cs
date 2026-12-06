@@ -521,6 +521,80 @@ namespace CoolCairo
 
         public float Share(Intervention kind, int block) => _share[(int)kind][block];
 
+        // ---------- treated areas and saved plans (app v1.4 planner tools) ----------
+
+        public float BlockAreaM2 => _d.blockSize * _d.blockSize;
+
+        // Roof area coated in a block (block-area share): all roofs at full adoption.
+        public float RoofCoatedFrac(int block) =>
+            IsValid(block) ? Share(Intervention.CoolRoof, block) * _d.blocks.roofFrac[block] : 0f;
+
+        // Square metres each measure changes in one block: roofs coated, tree canopy planted,
+        // pavement coated, park greened.
+        public float TreatedAreaM2(Intervention kind, int block)
+        {
+            if (!IsValid(block)) return 0f;
+            float frac = kind switch
+            {
+                Intervention.CoolRoof => RoofCoatedFrac(block),
+                Intervention.Trees => TreePlantedFrac(block),
+                Intervention.CoolPavement => PavementCoatedFrac(block),
+                _ => ParkGreenedFrac(block),
+            };
+            return frac * BlockAreaM2;
+        }
+
+        public float[] TreatedAreaM2()
+        {
+            var area = new float[_share.Length];
+            for (int i = 0; i < _d.BlockCount; i++)
+                for (int k = 0; k < area.Length; k++) area[k] += TreatedAreaM2((Intervention)k, i);
+            return area;
+        }
+
+        // A plan to come back to: every share plus the materials and coating it was made with.
+        public class Snapshot
+        {
+            internal float[][] shares;
+            public MaterialSource Source { get; internal set; }
+            public RoofCoating Coating { get; internal set; }
+        }
+
+        public Snapshot Capture()
+        {
+            var copy = new float[_share.Length][];
+            for (int k = 0; k < _share.Length; k++) copy[k] = (float[])_share[k].Clone();
+            return new Snapshot { shares = copy, Source = _source, Coating = _coating };
+        }
+
+        // Back to a saved plan (Undo takes it back).
+        public void Restore(Snapshot s)
+        {
+            if (s == null) return;
+            SaveUndo();
+            for (int k = 0; k < _share.Length; k++) Array.Copy(s.shares[k], _share[k], _share[k].Length);
+            _source = s.Source == MaterialSource.Enmap && !_d.HasEnmap ? MaterialSource.Sentinel2 : s.Source;
+            _coating = s.Coating;
+            Version++;
+            Changed?.Invoke();
+        }
+
+        // Run a figure as if a saved plan were applied, then put the current plan back.
+        public T With<T>(Snapshot s, Func<T> figure)
+        {
+            var keep = Capture();
+            for (int k = 0; k < _share.Length; k++) Array.Copy(s.shares[k], _share[k], _share[k].Length);
+            _source = s.Source == MaterialSource.Enmap && !_d.HasEnmap ? MaterialSource.Sentinel2 : s.Source;
+            _coating = s.Coating;
+            try { return figure(); }
+            finally
+            {
+                for (int k = 0; k < _share.Length; k++) Array.Copy(keep.shares[k], _share[k], _share[k].Length);
+                _source = keep.Source;
+                _coating = keep.Coating;
+            }
+        }
+
         // District mean surface temperature over valid blocks, before or after interventions.
         public float MeanLst(bool withInterventions = true)
         {

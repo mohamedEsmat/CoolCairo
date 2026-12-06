@@ -1,0 +1,40 @@
+{
+  "currency": "USD",
+  "note": "Published capital unit costs, each at its source's price year (not inflation-adjusted). No Egypt, Gulf or North Africa unit costs were found; trees and pavements use hot-arid US Desert Southwest figures. ESMAP (2020, p. 28) notes prices vary greatly in less mature markets. Capital only: no maintenance, water or reapplication. Full notes: docs/unit_costs_sources.md.",
+  "treeCanopyM2": 19.6,
+  "treeCanopySource": "TNC, Planting Healthy Air (2016), p. 109: 5 m canopy diameter per street tree",
+  "items": [
+    {
+      "measure": "CoolRoof",
+      "unit": "m2",
+      "low": 8.61, "central": 12.38, "high": 16.14, "year": 2010,
+      "source": "ESMAP, Primer for Cool Cities (World Bank 2020), Table 5 p. 28, after US DOE 2010",
+      "url": "https://openknowledge.worldbank.org/bitstreams/c47d3b0f-c4e9-5548-bc64-b11b556654b1/download",
+      "note": "Field-applied reflective coating on an existing roof. Central = midpoint of the range. Local lime wash: US$0.75/m2 (Ahmedabad 2018, ESMAP p. 29), reapplied more often."
+    },
+    {
+      "measure": "Trees",
+      "unit": "tree",
+      "low": 130, "central": 190, "high": 950, "year": 2004,
+      "source": "McPherson et al., Desert Southwest Community Tree Guide (USDA Forest Service 2004), p. 77",
+      "url": "https://research.fs.usda.gov/download/treesearch/47703.pdf",
+      "note": "Street tree planted in a hot-arid city (tree, planting, staking, mulch). Establishment pruning about US$10/tree/yr for 5 years not included."
+    },
+    {
+      "measure": "CoolPavement",
+      "unit": "m2",
+      "low": 2.60, "central": 5.98, "high": 11.5, "year": 2019,
+      "source": "Bloomberg Associates, Cool Pavement Research (2019), p. 29; ASCE Civil Engineering (Nov 2021): Phoenix US$5/yd2",
+      "url": "https://www.bbhub.io/dotorg/sites/32/2019/08/20190516_Cool-Pavement-Research-FINAL.pdf",
+      "note": "Reflective coating on existing asphalt. Low: CoolSeal product; central: Phoenix programme; high: Los Angeles pilot (US$150k / 13,000 m2). Reapplied every 3-8 years."
+    },
+    {
+      "measure": "PocketPark",
+      "unit": "m2",
+      "low": 68, "central": 100, "high": 270, "year": 2007,
+      "source": "World Bank, Catalogue of Nature-based Solutions for Urban Resilience (2021), p. 106 (Holden 2007); central: Al-Azhar Park, Cairo (AKDN 2005)",
+      "url": "https://openknowledge.worldbank.org/bitstreams/9cd30338-59f8-5681-991a-c71163b3b003/download",
+      "note": "Vacant land to green space, land not included. Central = Al-Azhar Park, Cairo: US$30M for 30 ha (included rubble removal, so atypical). Maintenance US$0.4-2/m2/yr not included."
+    }
+  ]
+}

@@ -58,6 +58,7 @@ namespace CoolCairo
             district.Model.Source = MaterialSource.Sentinel2;
             yield return null;
             yield return PlanPanel(district);
+            yield return PlannerTools(district);
             yield return LiveHud(district, ui, brush);
             Unchanged(district);
             yield return SecondCity();
@@ -378,6 +379,97 @@ namespace CoolCairo
             Button(PlanDashboard.ToggleName).onClick.Invoke();
             yield return null;
             Check("plan panel: the button closes it again, the colour key comes back", !panel.Open && Find(HudStyle.Legend).activeSelf);
+        }
+
+        // ---------- 4b. planner tools (v1.4): costs, plans A / B, exports ----------
+
+        IEnumerator PlannerTools(DistrictView d)
+        {
+            var panel = FindFirstObjectByType<PlanDashboard>();
+            var model = d.Model;
+            model.ResetAll();
+            var costs = UnitCosts.Load();
+            Check("costs: every measure has a published unit cost with its source and link (low ≤ central ≤ high)",
+                  costs.Complete && costs.treeCanopyM2 > 0f && !string.IsNullOrEmpty(costs.treeCanopySource) &&
+                  costs.items.All(i => i.year >= 2000 && i.low > 0f && i.low <= i.central && i.central <= i.high &&
+                                       !string.IsNullOrEmpty(i.source) && i.url != null && i.url.StartsWith("http")),
+                  string.Join("; ", costs.items?.Select(i => $"{i.measure} {i.low}/{i.central}/{i.high}") ?? new string[0]));
+
+            panel.SetOpen(true);
+            model.ApplyTargetedPlan();
+            yield return null;
+            var a = PlanSummary.Of(model, "A");
+            float roof = Enumerable.Range(0, d.Data.BlockCount).Where(model.IsValid)
+                .Sum(b => model.Share(Intervention.CoolRoof, b) * d.Data.blocks.roofFrac[b]) * d.Data.blockSize * d.Data.blockSize;
+            var rc = costs.For(Intervention.CoolRoof);
+            Check("costs: the targeted plan's roof area, tree count and cost follow from the unit costs",
+                  Mathf.Abs(a.AreaM2[0] - roof) < 1e-4f * roof && roof > 1000f &&
+                  Mathf.Abs(a.Trees - a.AreaM2[1] / costs.treeCanopyM2) < 0.01f &&
+                  Mathf.Abs(a.CostCentral[0] - roof * rc.central) < 1e-4f * roof * rc.central && a.TotalLow <= a.TotalCentral && a.TotalCentral <= a.TotalHigh &&
+                  Text("PlanTreated").Contains("Capital cost"),
+                  $"roof {a.AreaM2[0]:N0} vs {roof:N0} m², trees {a.Trees:N0}, {a.CostText}");
+
+            Button(PlanDashboard.TabCompare).onClick.Invoke();
+            Button(PlanDashboard.SaveA).onClick.Invoke();
+            model.ResetAll();
+            panel.SetBuildMeasure(Intervention.CoolRoof, false);
+            panel.SetBuildMeasure(Intervention.PocketPark, false);
+            panel.SetBuildMeasure(Intervention.CoolPavement, false);
+            panel.SetBuildMeasure(Intervention.Trees, true);
+            Find(PlanDashboard.BuildShare).GetComponent<Slider>().value = 100;
+            panel.ApplyBuilderPlan();
+            yield return null;
+            Button(PlanDashboard.SaveB).onClick.Invoke();
+            yield return null;
+            var sa = panel.SavedA; var sb = panel.SavedB;
+            var row = Find(PlanDashboard.CompareRowPrefix + 2).GetComponentsInChildren<TextMeshProUGUI>();
+            Check("compare: plans A and B side by side (targeted −83% vs trees everywhere)",
+                  sa != null && sb != null && Mathf.RoundToInt(sa.Pct) == 83 && sb.AreaM2[0] < 0.5f && sb.Trees > 0f &&
+                  row.First(t => t.name == "A").text == $"−{sa.Pct:0}%" && row.First(t => t.name == "B").text == $"−{sb.Pct:0}%",
+                  $"A {sa?.Pct:0.0}%, B {sb?.Pct:0.0}%");
+            Button(PlanDashboard.LoadA).onClick.Invoke();
+            yield return null;
+            bool loaded = Mathf.Abs(model.TotalExposure() - sa.ExposureAfter) < 0.5f;
+            Check("compare: Load A brings plan A back, Undo returns to plan B",
+                  loaded && model.Undo() && Mathf.Abs(model.TotalExposure() - sb.ExposureAfter) < 0.5f,
+                  $"{model.TotalExposure():N1} vs B {sb.ExposureAfter:N1}");
+
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "selftest_exports");
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            PlanDashboard.ExportDir = dir;
+            Button(PlanDashboard.ExportCsv).onClick.Invoke();
+            var summary = panel.LastExportSummaryCsv != null && System.IO.File.Exists(panel.LastExportSummaryCsv)
+                ? System.IO.File.ReadAllLines(panel.LastExportSummaryCsv) : new string[0];
+            var blocks = panel.LastExportBlocksCsv != null && System.IO.File.Exists(panel.LastExportBlocksCsv)
+                ? System.IO.File.ReadAllLines(panel.LastExportBlocksCsv) : new string[0];
+            Check("export: the summary CSV has the current plan, A and B with unit-cost sources; the block CSV one row per block",
+                  summary.Length > 20 && summary[0].Contains("\"Current plan\",\"Plan A\",\"Plan B\"") &&
+                  summary.Any(l => l.StartsWith("\"capital cost, central")) && summary.Any(l => l.StartsWith("\"CoolRoof\"")) &&
+                  blocks.Length == d.Data.BlockCount + 1,
+                  $"{summary.Length} summary lines, {blocks.Length} block lines");
+            Button(PlanDashboard.ExportPage).onClick.Invoke();
+            float waited = 0f;
+            yield return null;
+            while (panel.Exporting && waited < 10f) { waited += Time.unscaledDeltaTime; yield return null; }
+            byte[] pdf = panel.LastExportPdf != null && System.IO.File.Exists(panel.LastExportPdf) ? System.IO.File.ReadAllBytes(panel.LastExportPdf) : new byte[0];
+            string head = System.Text.Encoding.ASCII.GetString(pdf.Take(8).ToArray());
+            string tail = System.Text.Encoding.ASCII.GetString(pdf.Skip(System.Math.Max(0, pdf.Length - 7)).ToArray());
+            var png = new Texture2D(2, 2);
+            bool pngOk = panel.LastExportPng != null && System.IO.File.Exists(panel.LastExportPng) &&
+                         png.LoadImage(System.IO.File.ReadAllBytes(panel.LastExportPng)) && png.width == Screen.width && png.height == Screen.height;
+            var hud = panel.GetComponentInParent<Canvas>().rootCanvas;
+            Check("export: the one-page report is saved as PNG (screen size) and PDF; the HUD comes back",
+                  !panel.Exporting && pngOk && head.StartsWith("%PDF-1.4") && tail.Contains("%%EOF") && pdf.Length > 20000 &&
+                  hud.enabled && GameObject.Find("ReportPage") == null,
+                  $"png {png.width}x{png.height}, pdf {pdf.Length} bytes, hud {hud.enabled}");
+            Destroy(png);
+
+            while (model.Undo()) { }
+            model.ResetAll();
+            panel.BuilderDefaults();
+            Button(PlanDashboard.TabResults).onClick.Invoke();
+            panel.SetOpen(false);
+            yield return null;
         }
 
         static bool InvokeAndReturn(System.Action action, System.Func<bool> result)

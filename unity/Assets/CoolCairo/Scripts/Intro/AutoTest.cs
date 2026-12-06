@@ -108,6 +108,27 @@ namespace CoolCairo
             foreach (int b in paved) model.Apply(Intervention.CoolPavement, b, 1f);
             district.SetMode(ViewMode.Materials);
             yield return Shot(folder, "09_materials_after_plan");
+            // Planner tools (v1.4): this plan as A, the targeted plan as B, side by side; then the
+            // one-page report, exported into the same folder.
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            district.SetMode(ViewMode.Risk);
+            dash.SetOpen(true);
+            dash.ShowCompare();
+            model.ResetAll();
+            model.ApplyTargetedPlan();
+            dash.SavePlan(0);
+            model.ResetAll();
+            dash.SetBuildMeasure(Intervention.CoolRoof, false);
+            dash.SetBuildMeasure(Intervention.PocketPark, false);
+            dash.SetBuildMeasure(Intervention.CoolPavement, false);
+            dash.SetBuildMeasure(Intervention.Trees, true);
+            dash.ApplyBuilderPlan();   // street trees on the riskiest third
+            dash.SavePlan(1);
+            yield return Shot(folder, "10_compare");
+            PlanDashboard.ExportDir = folder;
+            FindButton(PlanDashboard.ExportPage)?.onClick.Invoke();
+            yield return null;
+            while (dash.Exporting) yield return null;
             Debug.Log($"[AutoTest] screenshots saved to {folder}");
             Application.Quit();
         }
