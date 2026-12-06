@@ -96,6 +96,15 @@ FOOTPRINT_FWHM_M = 100.0
 DEPTHS = list(lib.ABSORPTIONS)
 BUILDING_FEATURES = ["roof_frac", "mean_height_m"]
 TILES_M = (1000, 2000, 3000)
+# Ranges (app v1.4): each cooling effect gets a weak and a strong value, and the app shows a plan
+# from "every effect weak" to "every effect strong".
+#   cool roofs, cool pavements  dTs per unit albedo over its published range, -4 to -8 K (Wang,
+#                               Huang & Li 2020); the central value is -8, the top of that range
+#   street trees, pocket parks  5th and 95th percentile of the fitted effect when the model is
+#                               refitted on 1 km tiles resampled with replacement (bootstrap)
+DTS_RANGE_DEFAULT = (-4.0, -8.0)  # (weak, strong)
+BOOTSTRAP_DRAWS = 500
+BOOTSTRAP_SEED = 20261206
 
 
 def _nan_blur(a: np.ndarray, sigma_px: float) -> np.ndarray:
@@ -167,11 +176,27 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     scores = {name: {t: _ols_cv(feats[cols].to_numpy(), y, spatial_groups(feats, t),
                                 cfg["cv_folds"]) for t in TILES_M}
               for name, cols in sets.items()}
-    model = LinearRegression().fit(feats[sets["v2"]].to_numpy(), y)
-    coef = {c.removeprefix("enmap: "): float(v)
-            for c, v in zip(sets["v2"], model.coef_, strict=True)}
+    x = feats[sets["v2"]].to_numpy()
+    model = LinearRegression().fit(x, y)
+    names = [c.removeprefix("enmap: ") for c in sets["v2"]]
+    coef = {n: float(v) for n, v in zip(names, model.coef_, strict=True)}
+    # Spatial bootstrap: refit on 1 km tiles drawn with replacement.
+    rng = np.random.default_rng(BOOTSTRAP_SEED)
+    groups = spatial_groups(feats, 1000)
+    tiles = np.unique(groups)
+    rows_of = {t: np.flatnonzero(groups == t) for t in tiles}
+    iv, ia = names.index(lib.VEGETATION), names.index(lib.ASPHALT)
+    trees, parks = [], []
+    for _ in range(BOOTSTRAP_DRAWS):
+        idx = np.concatenate([rows_of[t] for t in rng.choice(tiles, len(tiles))])
+        c = LinearRegression().fit(x[idx], y[idx]).coef_
+        trees.append(c[iv] - c[ia])
+        parks.append(c[iv])
+    pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
     return {"coefficients": coef, "intercept": float(model.intercept_), "blocks": int(len(feats)),
             "footprint_fwhm_m": FOOTPRINT_FWHM_M,
+            "bootstrap": {"draws": BOOTSTRAP_DRAWS, "tile_m": 1000, "tiles": int(len(tiles)),
+                          "trees_delta_p5_p95": pct(trees), "parks_delta_p5_p95": pct(parks)},
             "scores": {n: {str(t): {"r2": round(r, 4), "mae_c": round(m, 4)}
                            for t, (r, m) in s.items()} for n, s in scores.items()}}
 
@@ -217,6 +242,18 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
     if parks >= 0:
         warnings.append("Vegetation is not cooler than sand: pocket-park effect set to 0.")
         parks = 0.0
+
+    def bounds(central: float, p5_p95: list[float]) -> tuple[float, float]:
+        """(weak, strong) of a cooling effect: never above 0, and 0 when the effect is off."""
+        if central == 0.0:
+            return 0.0, 0.0
+        lo, hi = sorted(min(v, 0.0) for v in p5_p95)
+        return hi, lo
+
+    boot = model["bootstrap"]
+    trees_weak, trees_strong = bounds(trees, boot["trees_delta_p5_p95"])
+    parks_weak, parks_strong = bounds(parks, boot["parks_delta_p5_p95"])
+    dts_weak, dts_strong = cr.get("dts_per_albedo_range", DTS_RANGE_DEFAULT)
     info = {
         "available": 1,
         "sceneId": scene,
@@ -247,6 +284,16 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         "coolPavementDeltaC": per_albedo * (cp["albedo_after"] - albedo[lib.ASPHALT]),
         "treesDeltaC": trees,
         "pocketParkDeltaC": parks,
+        # Weak and strong ends of each effect (DTS_RANGE_DEFAULT and the spatial bootstrap).
+        "dtsPerAlbedoWeak": dts_weak, "dtsPerAlbedoStrong": dts_strong,
+        "coolRoofPaleDeltaCWeak": dts_weak * (cr["albedo_after"] - albedo[lib.PALE_ROOF]),
+        "coolRoofPaleDeltaCStrong": dts_strong * (cr["albedo_after"] - albedo[lib.PALE_ROOF]),
+        "coolRoofDustyDeltaCWeak": dts_weak * (cr["albedo_after"] - albedo[lib.DUSTY_ROOF]),
+        "coolRoofDustyDeltaCStrong": dts_strong * (cr["albedo_after"] - albedo[lib.DUSTY_ROOF]),
+        "coolPavementDeltaCWeak": dts_weak * (cp["albedo_after"] - albedo[lib.ASPHALT]),
+        "coolPavementDeltaCStrong": dts_strong * (cp["albedo_after"] - albedo[lib.ASPHALT]),
+        "treesDeltaCWeak": trees_weak, "treesDeltaCStrong": trees_strong,
+        "pocketParkDeltaCWeak": parks_weak, "pocketParkDeltaCStrong": parks_strong,
         # Fitted coefficients vs sand (deg C per unit block fraction), shown in the app.
         "coefPaleRoof": coef[lib.PALE_ROOF],
         "coefDustyRoof": coef[lib.DUSTY_ROOF],
@@ -314,22 +361,38 @@ def plan_figures(cfg: Config, display: pd.DataFrame, info: dict, reference_c: fl
     people = d.population.clip(lower=0)
     base = heat_exposure(d.lst_c, people, reference_c)
     deltas = measure_deltas(cfg, d, info)
-    everywhere = {name: float(100 * (heat_exposure(d.lst_c + deltas[name], people, reference_c).sum()
-                                     - base.sum()) / base.sum()) for name in deltas}
+    everywhere = {name: float(100 * (heat_exposure(d.lst_c + deltas[name], people,
+                                                    reference_c).sum() - base.sum()) / base.sum())
+                  for name in deltas}
     ranked = pd.DataFrame({"exposure": base, "lst": d.lst_c}).sort_values(
         ["exposure", "lst"], ascending=False, kind="stable")
-    plan = pd.Series(0.0, index=d.index)
     chosen = ranked.index[: len(d) // 3]
-    planted = cfg["interventions"]["tree_max_share_of_dark_ground"] * treatable_areas(d).asphalt
-    roofs_trees_pavements = deltas.cool_roofs + deltas.street_trees + info["coolPavementDeltaC"] * (
-        treatable_areas(d).asphalt - planted)
     # `targeted_plan_parks: true` (Riyadh): pocket parks join the plan, on the sand, where open
     # desert inside the district is a large hot surface the street measures do not reach.
     parks = bool(cfg.raw.get("targeted_plan_parks", False))
-    if parks:
-        roofs_trees_pavements = roofs_trees_pavements + deltas.pocket_parks
-    plan[chosen] = roofs_trees_pavements[chosen]
+    planted = cfg["interventions"]["tree_max_share_of_dark_ground"] * treatable_areas(d).asphalt
+
+    def targeted(effects: dict) -> pd.Series:
+        """Per-block delta of the targeted plan with these per-unit effects."""
+        dl = measure_deltas(cfg, d, effects)
+        block = dl.cool_roofs + dl.street_trees + effects["coolPavementDeltaC"] * (
+            treatable_areas(d).asphalt - planted)
+        if parks:
+            block = block + dl.pocket_parks
+        plan = pd.Series(0.0, index=d.index)
+        plan[chosen] = block[chosen]
+        return plan
+
+    def pct(plan: pd.Series) -> float:
+        return float(100 * (heat_exposure(d.lst_c + plan, people, reference_c).sum()
+                            - base.sum()) / base.sum())
+
+    plan = targeted(info)
     after = heat_exposure(d.lst_c + plan, people, reference_c)
+    keys = ["coolRoofPaleDeltaC", "coolRoofDustyDeltaC", "coolPavementDeltaC", "treesDeltaC",
+            "pocketParkDeltaC"]
+    ends = {end: pct(targeted({**info, **{k: info[k + end] for k in keys}}))
+            for end in ("Weak", "Strong") if all(k + end in info for k in keys)}
     return {
         "exposureBefore": float(base.sum()),
         "pctCoolRoofs": everywhere["cool_roofs"],
@@ -342,5 +405,7 @@ def plan_figures(cfg: Config, display: pd.DataFrame, info: dict, reference_c: fl
         "targetedBlocks": len(chosen),
         "targetedExposureAfter": float(after.sum()),
         "targetedPct": float(100 * (after.sum() - base.sum()) / base.sum()),
+        # Range: every effect at its weak end / at its strong end (app_materials).
+        **({"targetedPctWeak": ends["Weak"], "targetedPctStrong": ends["Strong"]} if ends else {}),
         "targetedResidentsCooled": float(people[plan < -0.01].sum()),
     }
