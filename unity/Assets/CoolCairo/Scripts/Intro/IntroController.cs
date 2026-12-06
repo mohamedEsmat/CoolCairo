@@ -55,6 +55,7 @@ namespace CoolCairo
         float _fadeToBlack;
         readonly List<Transform> _markers = new List<Transform>();
         readonly List<Transform> _outlines = new List<Transform>();
+        GUIStyle _rightSmall;
         GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder, _skipHint, _fold, _foldHint;
         Texture2D _pixel;
 
@@ -194,6 +195,16 @@ namespace CoolCairo
             cam.fieldOfView = toFov;
         }
 
+        // A place analysed from the app joined the list: markers again for every city.
+        public void RebuildMarkers()
+        {
+            foreach (var t in _markers) Destroy(t.gameObject);
+            foreach (var t in _outlines) Destroy(t.gameObject);
+            _markers.Clear();
+            _outlines.Clear();
+            CreateMarkers();
+        }
+
         void CreateMarkers()
         {
             foreach (var city in Cities)
@@ -253,6 +264,7 @@ namespace CoolCairo
                 }
             }
             TrackDrag();
+            PollAnalyses();
             if (Input.GetKeyDown(KeyCode.Space) && GUIUtility.keyboardControl == 0) SkipIntro();
             // H, unless it is being typed into the search field.
             if (Input.GetKeyDown(KeyCode.H) && GUIUtility.keyboardControl == 0 && _phase == Phase.Globe) SetHudHidden(!HudHidden);
@@ -339,6 +351,7 @@ namespace CoolCairo
         void ShowResult(GlobeSearch.Result r)
         {
             LastSearch = r;
+            _job = r.Analysed ? null : CityAnalysis.Find(r);   // an analysis already under way here
             // Our own cities have a marker already; anything else gets a cyan pin.
             _pin.SetActive(r.City == null);
             _pin.transform.position = Globe.LatLonToPosition(r.Lat, r.Lon, DotCentre);
@@ -356,7 +369,7 @@ namespace CoolCairo
 
         static Rect HeadRect => new Rect(16, 16, 620, 92);
         Rect SearchRect => new Rect(16, 116, 620, SearchFolded ? FoldedHeight : 84);
-        static Rect CardRect => new Rect(16, 208, 620, 132);
+        Rect CardRect => new Rect(16, 208, 620, CardHeight);
         Rect ListRect => new Rect(Screen.width - 456, 16, 440, ListFolded ? FoldedHeight : 50 + Cities.Length * 28);
         bool HasCard => !SearchFolded && (LastSearch != null || _searchError != null || _searching);
         static Rect HintRect => new Rect(16, Screen.height - 52, 1060, 36);
@@ -450,17 +463,158 @@ namespace CoolCairo
                         : s.Source == "coordinates" ? "coordinates as typed" : "on the CoolCairo city list";
             GUI.Label(new Rect(c.x + 16, c.y + 34, c.width - 32, 20), $"{where}  ·  {from}", _small);
             string color = s.Analysed ? "#4CD08A" : "#FFB547";
-            GUI.Label(new Rect(c.x + 16, c.y + 56, c.width - 32, 40), $"<color={color}>{s.Status}</color>", _body);
+            string status = !s.Analysed && _job?.State == CityAnalysis.Phase.Running
+                ? $"Being analysed on this PC now ({_job.Name}). Nearest analysed district: {s.Nearest.Place} ({s.NearestKm:N0} km)."
+                : s.Status;
+            GUI.Label(new Rect(c.x + 16, c.y + 56, c.width - 32, 40), $"<color={color}>{status}</color>", _body);
             if (s.Analysed)
             {
                 var open = new Rect(c.x + 16, c.yMax - 40, 220, 30);
                 Panel(open, brackets: false);
                 if (GUI.Button(open, "OPEN 3D DISTRICT  ›", _exitStyle) && !globeCamera.Busy) OnCityChosen(s.CityIndex);
             }
-            else
-                GUI.Label(new Rect(c.x + 16, c.yMax - 34, c.width - 32, 22),
-                          "The pipeline runs on any city with Landsat and Sentinel-2 coverage; this one is not run yet.", _small);
+            else DrawAnalysis(c, s);
         }
+
+        // ---------- ANALYZE a place without a district (CityAnalysis) ----------
+
+        CityAnalysis _job;
+        float _nextPoll;
+        public CityAnalysis Job => _job;   // self-test and demo shots
+
+        public void Analyze()
+        {
+            if (LastSearch == null || LastSearch.Analysed) return;
+            _job = CityAnalysis.For(LastSearch);
+            if (_job.State == CityAnalysis.Phase.Idle || _job.State == CityAnalysis.Phase.Checked)
+                StartCoroutine(_job.Check());
+        }
+
+        // Every running analysis reports through its status.json; a finished one becomes a live city.
+        void PollAnalyses()
+        {
+            if (Time.unscaledTime < _nextPoll) return;
+            _nextPoll = Time.unscaledTime + 1f;
+            bool added = false;
+            foreach (var j in CityAnalysis.Jobs)
+            {
+                if (j.State != CityAnalysis.Phase.Running) continue;
+                j.Poll();
+                if (j.State == CityAnalysis.Phase.Done) added = true;
+            }
+            if (!added) return;
+            RebuildMarkers();
+            if (_job != null && _job.State == CityAnalysis.Phase.Done && LastSearch != null && !LastSearch.Analysed)
+                LastSearch.City = _job.Result;
+        }
+
+        float CardHeight
+        {
+            get
+            {
+                if (_searching || _searchError != null || LastSearch == null || LastSearch.Analysed) return 132f;
+                switch (_job?.State ?? CityAnalysis.Phase.Idle)
+                {
+                    case CityAnalysis.Phase.Checking:
+                    case CityAnalysis.Phase.Checked:
+                    case CityAnalysis.Phase.Requested: return 266f;
+                    case CityAnalysis.Phase.Running: return 196f;
+                    case CityAnalysis.Phase.Failed: return 188f;
+                    default: return 170f;
+                }
+            }
+        }
+
+        const string Green = "#4CD08A", Amber = "#FFB547";
+
+        bool CardButton(Rect c, float y, string text, float width = 240f)
+        {
+            var b = new Rect(c.x + 16, c.y + y, width, 30);
+            Panel(b, brackets: false);
+            return GUI.Button(b, text, _exitStyle) && !globeCamera.Busy;
+        }
+
+        void DrawAnalysis(Rect c, GlobeSearch.Result s)
+        {
+            var job = _job;
+            var state = job?.State ?? CityAnalysis.Phase.Idle;
+            float w = c.width - 32;
+            Rect Line(float y, float h = 20) => new Rect(c.x + 16, c.y + y, w, h);
+            switch (state)
+            {
+                case CityAnalysis.Phase.Idle:
+                    GUI.Label(Line(98), job?.CheckError != null ? $"<color={Amber}>{job.CheckError}</color>"
+                        : CityAnalysis.CanRun ? "ANALYZE checks the satellite archive here, then runs the pipeline on this PC."
+                        : "ANALYZE checks the satellite archive here (this build has no pipeline to run it).", _small);
+                    if (CardButton(c, 126, "ANALYZE THIS PLACE  ›")) Analyze();
+                    break;
+
+                case CityAnalysis.Phase.Checking:
+                case CityAnalysis.Phase.Checked:
+                case CityAnalysis.Phase.Requested:
+                    Row(Line(96), "Landsat 8/9 · clear summer scenes, 2023–25", Count(job.Landsat, CityAnalysis.MinScenes, "archive did not answer"));
+                    Row(Line(118), "Sentinel-2 · clear summer scenes, 2023–25", Count(job.Sentinel2, CityAnalysis.MinScenes, "archive did not answer"));
+                    Row(Line(140), "OpenStreetMap buildings in the 2.2 km district", Count(job.Buildings, CityAnalysis.MinBuildings, "not counted (OSM servers busy)"));
+                    Row(Line(162), $"Residents · WorldPop 2024{(job.Iso3 != null ? $" ({job.Iso3})" : "")}",
+                        job.WorldPop == 1 ? $"<color={Green}>✓</color>" : job.WorldPop == 0 ? $"<color={Amber}>GHS-POP 2025 instead</color>"
+                        : job.WorldPop == -2 ? "not checked" : "…");
+                    if (state == CityAnalysis.Phase.Checking) break;
+                    if (state == CityAnalysis.Phase.Requested)
+                    {
+                        GUI.Label(Line(188, 36), $"<color={Green}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: " +
+                                                 $"the command is in {job.Dir}\\request.json", _small);
+                        if (CardButton(c, 226, "OPEN FOLDER  ›", 180)) Application.OpenURL("file:///" + job.Dir.Replace('\\', '/'));
+                        break;
+                    }
+                    if (!job.Ready)
+                    {
+                        GUI.Label(Line(188, 36), $"<color={Amber}>{job.CheckError ?? "Too few clear summer scenes or mapped buildings here for a reliable district."}</color>", _small);
+                        if (job.CheckError != null && CardButton(c, 226, "CHECK AGAIN  ›", 180)) StartCoroutine(job.Check());
+                        break;
+                    }
+                    GUI.Label(Line(188, 36), CityAnalysis.CanRun
+                        ? $"<color={Green}>Ready.</color> The pipeline runs here in the background, about 20–30 min the first time " +
+                          "(it downloads the scenes). You can keep using the app."
+                        : $"<color={Green}>Ready.</color> This build has no pipeline: SAVE REQUEST writes the place and the command " +
+                          "to run on a PC with the CoolCairo repository.", _small);
+                    if (CardButton(c, 226, CityAnalysis.CanRun ? "RUN ANALYSIS  ›" : "SAVE REQUEST  ›")) job.Start();
+                    break;
+
+                case CityAnalysis.Phase.Running:
+                    GUI.Label(Line(96), $"<color=#E6F1FF>STEP {Mathf.Min(job.Step + 1, job.Steps)} / {job.Steps}</color>  ·  {job.Stage}", _small);
+                    var bar = Line(122, 8);
+                    Fill(bar, new Color(0.11f, 0.17f, 0.25f));
+                    float frac = Mathf.Clamp01((job.Step + 0.5f) / job.Steps);
+                    Fill(new Rect(bar.x, bar.y, bar.width * frac, bar.height), new Color(1f, 0.54f, 0.24f));
+                    GUI.Label(Line(136), Trim(job.Detail, 96), _small);
+                    GUI.Label(Line(160, 30), $"{job.ElapsedSeconds / 60} min so far  ·  runs in the background: keep exploring, " +
+                                             "or even close the app; it is picked up again here.", _small);
+                    break;
+
+                case CityAnalysis.Phase.Done:
+                    GUI.Label(Line(98), $"<color={Green}>✓ Analysed</color> in {Mathf.Max(1, job.ElapsedSeconds / 60)} min. The district is on the city list now.", _small);
+                    if (CardButton(c, 126, "OPEN 3D DISTRICT  ›") && job.Result != null)
+                        OnCityChosen(System.Array.IndexOf(CityCatalog.All, job.Result));
+                    break;
+
+                case CityAnalysis.Phase.Failed:
+                    GUI.Label(Line(96, 52), $"<color={Amber}>The analysis stopped.</color> {Trim(job.Detail, 220)}", _small);
+                    if (CardButton(c, 146, "RUN AGAIN  ›", 180)) job.Start();
+                    break;
+            }
+        }
+
+        void Row(Rect r, string label, string value)
+        {
+            GUI.Label(r, label, _small);
+            GUI.Label(new Rect(r.x, r.y, r.width, r.height), value, _rightSmall);
+        }
+
+        static string Count(int n, int min, string failed) =>
+            n == -1 ? "…" : n == -2 ? failed
+            : n >= min ? $"<color={Green}>{n:N0}  ✓</color>" : $"<color={Amber}>{n:N0}  (need {min})</color>";
+
+        static string Trim(string s, int max) => string.IsNullOrEmpty(s) ? "" : s.Length <= max ? s : s.Substring(0, max - 1) + "…";
 
         // ---------- UI ----------
 
@@ -780,6 +934,7 @@ namespace CoolCairo
             _bold = Make(15, FontStyle.Bold, Color.white);
             _exitStyle = new GUIStyle(_bold) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             _small = Make(12, FontStyle.Normal, new Color(0.65f, 0.7f, 0.8f));
+            _rightSmall = new GUIStyle(_small) { alignment = TextAnchor.UpperRight, richText = true };
             _body.hover.textColor = Color.white;
             _marker = Make(13, FontStyle.Normal, new Color(0.80f, 0.82f, 0.86f));
             _marker.wordWrap = false;

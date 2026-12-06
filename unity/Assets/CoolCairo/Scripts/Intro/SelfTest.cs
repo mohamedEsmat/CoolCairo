@@ -37,6 +37,7 @@ namespace CoolCairo
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
             CityFiles();
             yield return Search(intro);
+            yield return Analyze(intro);
             intro.ChooseCity(0);
 
             DistrictView district = null;
@@ -862,7 +863,7 @@ namespace CoolCairo
         void CityFiles()
         {
             var bad = new List<string>();
-            foreach (var city in CityCatalog.All.Where(c => c.Live && c.Key != "cairo"))
+            foreach (var city in CityCatalog.All.Where(c => c.Live && c.Key != "cairo" && c.Dir == null))
             {
                 var text = Resources.Load<TextAsset>("Districts/" + city.Key);
                 if (text == null) { bad.Add(city.Name + " missing"); continue; }
@@ -881,6 +882,74 @@ namespace CoolCairo
 
         // Globe search (v1.4): coordinates and our own city names work offline; a point in a live
         // district opens it, anywhere else says "not analysed yet" and names the nearest district.
+        // ---------- ANALYZE a place without a district ----------
+
+        IEnumerator Analyze(IntroController intro)
+        {
+            var bbox = CityAnalysis.Bbox(30f, 31f, 1.1f);
+            float kmNS = (bbox[3] - bbox[1]) * 111.32f, kmEW = (bbox[2] - bbox[0]) * 111.32f * Mathf.Cos(30f * Mathf.Deg2Rad);
+            Check("analyze: names, country codes and the 2.2 km district box (as analyze_city.py)",
+                  CityAnalysis.Slug(CityAnalysis.ShortName("Jeddah, Saudi Arabia")) == "jeddah" &&
+                  CityAnalysis.Slug("Bab El Oued") == "bab_el_oued" && CityAnalysis.Slug("Sétif") == "setif" &&
+                  CityAnalysis.ToIso3("sa") == "SAU" && CityAnalysis.ToIso3("EG") == "EGY" && CityAnalysis.ToIso3("ma") == "MAR" &&
+                  Mathf.Abs(kmNS - 2.2f) < 0.01f && Mathf.Abs(kmEW - 2.2f) < 0.01f,
+                  $"{CityAnalysis.ToIso3("sa")} {kmNS:0.000}×{kmEW:0.000} km");
+            Check("analyze: this build runs inside the repository, so RUN ANALYSIS can start the pipeline",
+                  CityAnalysis.CanRun && System.IO.File.Exists(System.IO.Path.Combine(CityAnalysis.RepoRoot, "analysis", "analyze_city.py")),
+                  CityAnalysis.RepoRoot ?? "no repository found");
+
+            // A pipeline run, faked through its status file: running -> done -> a live city.
+            CityAnalysis.ResetForTest();
+            int citiesBefore = CityCatalog.All.Length;
+            intro.Search("10.5, 10.5");
+            yield return null;
+            var place = intro.LastSearch;
+            var job = CityAnalysis.For(place);
+            job.Key = "selftest_place";
+            string dir = job.Dir;
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            System.IO.Directory.CreateDirectory(dir);
+            int pid = System.Diagnostics.Process.GetCurrentProcess().Id;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "status.json"),
+                "{\"state\":\"running\",\"step\":1,\"steps\":4,\"stage\":\"Downloading Landsat\",\"detail\":\"[12s] fetching\",\"elapsedSeconds\":125,\"pid\":" + pid + "}");
+            job.State = CityAnalysis.Phase.Running;
+            CityAnalysis.Jobs.Add(job);
+            intro.Search("10.5, 10.5");   // the card now follows the job
+            yield return new WaitForSeconds(1.2f);
+            bool following = intro.Job == job && job.State == CityAnalysis.Phase.Running && job.Stage == "Downloading Landsat" &&
+                             job.ElapsedSeconds == 125 && !place.Analysed;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "district.json"), Resources.Load<TextAsset>("Districts/casablanca").text);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "city.json"),
+                "{\"key\":\"selftest_place\",\"name\":\"Selftestville\",\"district\":\"Selftestville\",\"lat\":10.5,\"lon\":10.5}");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "status.json"),
+                "{\"state\":\"done\",\"step\":4,\"steps\":4,\"elapsedSeconds\":900,\"pid\":" + pid + "}");
+            yield return new WaitForSeconds(1.2f);
+            var city = job.Result;
+            var again = GlobeSearch.Offline("Selftestville");
+            int markers = intro.transform.Cast<Transform>().Count(t => t.name == "Selftestville");
+            Check("analyze: a running analysis shows its stage; when it is done the place is a live city with a marker",
+                  following && job.State == CityAnalysis.Phase.Done && city != null && city.Live && city.Dir == dir &&
+                  CityCatalog.All.Length == citiesBefore + 1 && intro.LastSearch.Analysed && markers == 1 &&
+                  again != null && again.Analysed && CityCatalog.Data(city, null)?.blocks != null,
+                  $"following {following}, state {job.State}, cities {citiesBefore} -> {CityCatalog.All.Length}, markers {markers}");
+
+            // A run whose process is gone (closed, PC restarted) is reported, not followed for ever.
+            var lost = new CityAnalysis { Key = "selftest_lost", Name = "Lost", Lat = -10f, Lon = -10f, State = CityAnalysis.Phase.Running };
+            System.IO.Directory.CreateDirectory(lost.Dir);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(lost.Dir, "status.json"),
+                "{\"state\":\"running\",\"step\":1,\"steps\":4,\"pid\":999999}");
+            lost.Poll();
+            Check("analyze: an analysis whose process is gone says it stopped", lost.State == CityAnalysis.Phase.Failed, lost.Detail);
+
+            CityCatalog.RemoveUser(city);
+            intro.RebuildMarkers();
+            System.IO.Directory.Delete(dir, true);
+            System.IO.Directory.Delete(lost.Dir, true);
+            CityAnalysis.ResetForTest();
+            intro.Search("Cairo");
+            yield return null;
+        }
+
         IEnumerator Search(IntroController intro)
         {
             bool P(string q, float lat, float lon) =>

@@ -9,7 +9,8 @@ using UnityEngine.Networking;
 namespace CoolCairo
 {
     // Globe search (app v1.4): a city name or "lat, lon". Shows the place on the globe and says
-    // whether we have an analysed district there; it never runs the pipeline in the app.
+    // whether we have an analysed district there. For a place without one, the card offers
+    // ANALYZE (CityAnalysis): an archive check, then the pipeline on a PC that has it.
     //   1. "lat, lon" in decimal degrees (also 30.06N 31.34E), parsed here, works offline.
     //   2. A city or district on our list (Cairo, Nasr City, Doha ...), works offline.
     //   3. Anything else: one OpenStreetMap Nominatim lookup (needs internet; one request per
@@ -18,7 +19,7 @@ namespace CoolCairo
     public static class GlobeSearch
     {
         public const float DistrictRadiusKm = 3f;   // a district is ~2.2 km across
-        const string NominatimUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=";
+        const string NominatimUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=";
         const string UserAgent = "CoolCairo/1.4 (urban heat planning tool)";
 
         public class Result
@@ -29,14 +30,15 @@ namespace CoolCairo
             public CityCatalog.City City;  // a city on our list here (live or coming soon), else null
             public CityCatalog.City Nearest;   // nearest live district
             public float NearestKm;
+            public string CountryCode;     // ISO 3166 alpha-2 from OpenStreetMap, when known
             public bool Analysed => City != null && City.Live;
             public int CityIndex => City == null ? -1 : Array.IndexOf(CityCatalog.All, City);
 
             public string Status => Analysed
-                ? $"Analysed: {City.District}, {City.Name}. Open the 3D district to plan cooling."
+                ? $"Analysed: {City.Place}. Open the 3D district to plan cooling."
                 : City != null
-                    ? $"Not analysed yet: {City.Name} is on the list of next cities. Nearest analysed district: {Nearest.District}, {Nearest.Name} ({NearestKm:N0} km)."
-                    : $"Not analysed yet. Nearest analysed district: {Nearest.District}, {Nearest.Name} ({NearestKm:N0} km).";
+                    ? $"Not analysed yet: {City.Name} is on the list of next cities. Nearest analysed district: {Nearest.Place} ({NearestKm:N0} km)."
+                    : $"Not analysed yet. Nearest analysed district: {Nearest.Place} ({NearestKm:N0} km).";
         }
 
         // "30.06, 31.34", "30.06 31.34", "30.06N 31.34E", "33.58° N, 7.56° W".
@@ -93,10 +95,11 @@ namespace CoolCairo
                 return At($"{Math.Abs(lat):0.000}° {(lat >= 0 ? "N" : "S")}, {Math.Abs(lon):0.000}° {(lon >= 0 ? "E" : "W")}", lat, lon, "coordinates");
             var c = MatchCatalog(q);
             if (c == null) return null;
-            return At(c.Live ? $"{c.District}, {c.Name}" : c.Name, c.Lat, c.Lon, "city list", c);
+            return At(c.Live ? c.Place : c.Name, c.Lat, c.Lon, "city list", c);
         }
 
-        [Serializable] class Place { public string lat, lon, display_name; }
+        [Serializable] class Address { public string country_code; }
+        [Serializable] class Place { public string lat, lon, display_name; public Address address; }
         [Serializable] class Places { public Place[] items; }
 
         // One Nominatim lookup. Calls done(result) or fail(message).
@@ -127,7 +130,9 @@ namespace CoolCairo
                 // "Jeddah, Makkah Province, Saudi Arabia": keep the first and last parts.
                 var parts = (p.display_name ?? q).Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToArray();
                 string name = parts.Length > 1 ? $"{parts[0]}, {parts[parts.Length - 1]}" : parts.FirstOrDefault() ?? q;
-                done(At(name, lat, lon, "OpenStreetMap"));
+                var result = At(name, lat, lon, "OpenStreetMap");
+                result.CountryCode = p.address?.country_code;
+                done(result);
             }
         }
     }

@@ -1,0 +1,378 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace CoolCairo
+{
+    // ANALYZE for a searched place that has no district yet, in two steps:
+    //   1. Check (works anywhere, needs internet): how many clear summer Landsat and Sentinel-2
+    //      scenes the archive has over the point (Microsoft Planetary Computer, the pipeline's own
+    //      source), how many OpenStreetMap buildings the ~2.2 km district holds (Overpass), and
+    //      whether WorldPop has the country (else the pipeline uses GHS-POP).
+    //   2. Run (only on a PC with this repository and its Python environment): starts
+    //      analysis/analyze_city.py in the background. It writes the city config, runs the
+    //      pipeline and leaves district.json + city.json in <app data>/Cities/<key>; the app
+    //      follows its status.json and lists the place as analysed when it is done. Elsewhere
+    //      (the judges' build) the button saves a request file with the command to run instead.
+    public class CityAnalysis
+    {
+        public enum Phase { Idle, Checking, Checked, Running, Done, Failed, Requested }
+
+        public const int MinScenes = 8;        // clear summer scenes for a stable median
+        public const int MinBuildings = 200;   // enough footprints for a 3D district
+        const string Stac = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
+        // The main Overpass server, then a mirror: both are often at capacity.
+        static readonly string[] Overpass = { "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter" };
+        const string Reverse = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1";
+        const string UserAgent = "CoolCairo/1.5 (urban heat planning tool)";
+        static readonly int[] Years = { 2023, 2024, 2025 };
+
+        public string Key, Name;
+        public float Lat, Lon;
+        public string Iso2, Iso3, Country;
+        public int Landsat = -1, Sentinel2 = -1, Buildings = -1;   // -1 not checked yet, -2 lookup failed
+        public int WorldPop = -1;                                  // 1 yes, 0 no (GHS-POP instead), -2 unknown
+        public string CheckError;
+        public Phase State;
+        public string Stage = "", Detail = "";
+        public int Step, Steps = 4;
+        public int ElapsedSeconds;
+        public CityCatalog.City Result;   // the analysed city, once done
+
+        public string Dir => Path.Combine(CityCatalog.UserDir, Key);
+        public bool Ready => Landsat >= MinScenes && Sentinel2 >= MinScenes && (Buildings >= MinBuildings || Buildings == -2);
+
+        // Every analysis started this session or left running by an earlier one.
+        public static readonly List<CityAnalysis> Jobs = new List<CityAnalysis>();
+
+        // ---------- the place ----------
+
+        // The job for a searched place: one already under way within a district's radius, else a new one.
+        public static CityAnalysis For(GlobeSearch.Result r)
+        {
+            LoadPending();
+            var near = Jobs.FirstOrDefault(j => GlobeSearch.DistanceKm(j.Lat, j.Lon, r.Lat, r.Lon) <= GlobeSearch.DistrictRadiusKm);
+            if (near != null) return near;
+            var job = new CityAnalysis { Name = ShortName(r.Name), Lat = r.Lat, Lon = r.Lon, Iso2 = r.CountryCode };
+            job.Key = UniqueKey(r.City != null && !r.City.Live ? r.City.Key : Slug(job.Name));
+            return job;
+        }
+
+        public static CityAnalysis Find(GlobeSearch.Result r)
+        {
+            LoadPending();
+            return Jobs.FirstOrDefault(j => GlobeSearch.DistanceKm(j.Lat, j.Lon, r.Lat, r.Lon) <= GlobeSearch.DistrictRadiusKm);
+        }
+
+        // "Jeddah, Saudi Arabia" -> "Jeddah"; typed coordinates keep their text until the reverse lookup names them.
+        public static string ShortName(string name) => (name ?? "").Split(',')[0].Trim();
+
+        public static string Slug(string name)
+        {
+            var sb = new StringBuilder();
+            foreach (char ch in (name ?? "").Normalize(NormalizationForm.FormD).ToLowerInvariant())
+            {
+                if (ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9') sb.Append(ch);
+                else if ((ch == ' ' || ch == '-' || ch == '_' || ch == '.') && sb.Length > 0 && sb[sb.Length - 1] != '_') sb.Append('_');
+            }
+            var s = sb.ToString().Trim('_');
+            return s.Length == 0 ? "place" : s.Length > 40 ? s.Substring(0, 40) : s;
+        }
+
+        static string UniqueKey(string key)
+        {
+            string k = key;
+            for (int n = 2; CityCatalog.All.Any(c => c.Key == k && c.Live) || Directory.Exists(Path.Combine(CityCatalog.UserDir, k)) || Jobs.Any(j => j.Key == k); n++)
+                k = $"{key}_{n}";
+            return k;
+        }
+
+        // "SA" -> "SAU" (WorldPop names its files by ISO 3166 alpha-3).
+        public static string ToIso3(string iso2)
+        {
+            if (string.IsNullOrEmpty(iso2)) return null;
+            try { return new RegionInfo(iso2.ToUpperInvariant()).ThreeLetterISORegionName.ToUpperInvariant(); }
+            catch (ArgumentException) { return null; }
+        }
+
+        // Square of 2 x halfKm around the point: [min lon, min lat, max lon, max lat] (as analyze_city.py).
+        public static float[] Bbox(float lat, float lon, float halfKm)
+        {
+            float dlat = halfKm / 111.32f, dlon = halfKm / (111.32f * Mathf.Cos(lat * Mathf.Deg2Rad));
+            return new[] { lon - dlon, lat - dlat, lon + dlon, lat + dlat };
+        }
+
+        static string F(float v) => v.ToString("0.#####", CultureInfo.InvariantCulture);
+
+        // ---------- step 1: the archive check ----------
+
+        public IEnumerator Check()
+        {
+            State = Phase.Checking;
+            CheckError = null;
+            Landsat = Sentinel2 = Buildings = WorldPop = -1;
+            // Country (for WorldPop) and a proper name for typed coordinates. Nominatim: one request
+            // per second, and the search itself may have just used one.
+            yield return new WaitForSeconds(1.1f);
+            using (var req = UnityWebRequest.Get($"{Reverse}&lat={F(Lat)}&lon={F(Lon)}"))
+            {
+                req.SetRequestHeader("User-Agent", UserAgent);
+                req.SetRequestHeader("Accept-Language", "en");
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success)
+                {
+                    string t = req.downloadHandler.text;
+                    Iso2 = Field(t, "country_code") ?? Iso2;
+                    Country = Field(t, "country");
+                    string place = Field(t, "city") ?? Field(t, "town") ?? Field(t, "municipality") ?? Field(t, "county") ?? Field(t, "state");
+                    if (place != null && Regex.IsMatch(Name ?? "", @"^\s*-?\d")) Name = place;   // typed coordinates
+                }
+            }
+            if (string.IsNullOrEmpty(Iso2))
+            {
+                CheckError = "No internet, or no country at this point (the sea?). The check needs internet.";
+                State = Phase.Idle;
+                yield break;
+            }
+            Iso3 = ToIso3(Iso2);
+
+            int landsat = 0, s2 = 0;
+            bool stacOk = true;
+            foreach (int year in Years)
+            {
+                int n = -1;
+                yield return Scenes("landsat-c2-l2", year, "\"platform\":{\"in\":[\"landsat-8\",\"landsat-9\"]},", c => n = c);
+                if (n < 0) { stacOk = false; break; }
+                landsat += n;
+                Landsat = landsat;
+                yield return Scenes("sentinel-2-l2a", year, "", c => n = c);
+                if (n < 0) { stacOk = false; break; }
+                s2 += n;
+                Sentinel2 = s2;
+            }
+            if (!stacOk)
+            {
+                Landsat = Sentinel2 = -2;
+                CheckError = "The satellite archive (Planetary Computer) did not answer; try again.";
+            }
+
+            var b = Bbox(Lat, Lon, 1.1f);
+            string q = $"[out:json][timeout:25];(way[\"building\"]({F(b[1])},{F(b[0])},{F(b[3])},{F(b[2])});" +
+                       $"relation[\"building\"]({F(b[1])},{F(b[0])},{F(b[3])},{F(b[2])}););out count;";
+            Buildings = -2;
+            foreach (string server in Overpass)
+            {
+                var form = new WWWForm();
+                form.AddField("data", q);
+                using (var req = UnityWebRequest.Post(server, form))
+                {
+                    req.SetRequestHeader("User-Agent", UserAgent);
+                    req.timeout = 30;
+                    yield return req.SendWebRequest();
+                    var m = req.result == UnityWebRequest.Result.Success
+                        ? Regex.Match(req.downloadHandler.text, "\"total\"\\s*:\\s*\"?(\\d+)") : Match.Empty;
+                    if (m.Success) { Buildings = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture); break; }
+                }
+            }
+
+            if (Iso3 == null) WorldPop = 0;
+            else
+                using (var req = UnityWebRequest.Head(WorldPopUrl(Iso3)))
+                {
+                    req.timeout = 15;
+                    yield return req.SendWebRequest();
+                    WorldPop = req.result == UnityWebRequest.Result.Success ? 1
+                             : req.responseCode == 404 ? 0 : -2;
+                }
+            State = Phase.Checked;
+        }
+
+        public static string WorldPopUrl(string iso3) =>
+            $"https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2024/{iso3}/v1/100m/constrained/{iso3.ToLowerInvariant()}_pop_2024_CN_100m_R2025A_v1.tif";
+
+        // Clear (cloud < 10 %, the pipeline's limit) June–August scenes of one year over the point.
+        IEnumerator Scenes(string collection, int year, string extraQuery, Action<int> done)
+        {
+            string body = "{\"collections\":[\"" + collection + "\"]," +
+                          $"\"intersects\":{{\"type\":\"Point\",\"coordinates\":[{F(Lon)},{F(Lat)}]}}," +
+                          $"\"datetime\":\"{year}-06-01T00:00:00Z/{year}-08-31T23:59:59Z\"," +
+                          "\"query\":{" + extraQuery + "\"eo:cloud_cover\":{\"lt\":10}}," +
+                          "\"limit\":500,\"fields\":{\"include\":[\"id\",\"properties.datetime\"],\"exclude\":[\"assets\",\"links\",\"geometry\",\"bbox\"]}}";
+            using (var req = new UnityWebRequest(Stac, "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                req.timeout = 20;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) { done(-1); yield break; }
+                done(Regex.Matches(req.downloadHandler.text, "\"datetime\"\\s*:").Count);
+            }
+        }
+
+        static string Field(string json, string name)
+        {
+            var m = Regex.Match(json, "\"" + Regex.Escape(name) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            return m.Success ? Regex.Unescape(m.Groups[1].Value) : null;
+        }
+
+        // ---------- step 2: the pipeline ----------
+
+        // The repository root when this app runs from inside it (editor, or unity/Builds/...), with
+        // analysis/analyze_city.py and its Python environment; else null.
+        public static string RepoRoot
+        {
+            get
+            {
+                if (s_repoChecked) return s_repo;
+                s_repoChecked = true;
+                var dir = new DirectoryInfo(Application.dataPath);
+                for (int i = 0; i < 6 && dir != null; i++, dir = dir.Parent)
+                {
+                    if (File.Exists(Path.Combine(dir.FullName, "analysis", "analyze_city.py")) &&
+                        File.Exists(PythonIn(dir.FullName)))
+                        return s_repo = dir.FullName;
+                }
+                return null;
+            }
+        }
+        static string s_repo;
+        static bool s_repoChecked;
+
+        static string PythonIn(string repo) => Path.Combine(repo, "analysis", ".venv", "Scripts", "python.exe");
+        public static bool CanRun => RepoRoot != null;
+
+        public string Command(string python, string script) =>
+            $"\"{python}\" \"{script}\" --key {Key} --name \"{Name.Replace("\"", "")}\" " +
+            $"--lat {F(Lat)} --lon {F(Lon)} --iso3 {Iso3 ?? "XXX"} --out \"{Dir}\"";
+
+        // Saves request.json (what to analyse and the command); on a PC with the pipeline, starts it.
+        public void Start()
+        {
+            Directory.CreateDirectory(Dir);
+            string script = CanRun ? Path.Combine(RepoRoot, "analysis", "analyze_city.py") : "analysis/analyze_city.py";
+            string python = CanRun ? PythonIn(RepoRoot) : "analysis/.venv/Scripts/python.exe";
+            var request = new RequestFile
+            {
+                key = Key, name = Name, lat = Lat, lon = Lon, iso3 = Iso3 ?? "", landsatScenes = Landsat,
+                sentinel2Scenes = Sentinel2, buildings = Buildings, command = Command(python, script),
+            };
+            File.WriteAllText(Path.Combine(Dir, "request.json"), JsonUtility.ToJson(request, true));
+            if (!Jobs.Contains(this)) Jobs.Add(this);
+            if (!CanRun) { State = Phase.Requested; return; }
+            File.Delete(Path.Combine(Dir, "status.json"));
+            var args = Command(python, script).Substring(python.Length + 3);   // drop the quoted python
+            var info = new ProcessStartInfo(python, args)
+            {
+                WorkingDirectory = Path.Combine(RepoRoot, "analysis"),
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            try
+            {
+                Process.Start(info);
+                State = Phase.Running;
+                Stage = "Starting the pipeline";
+                Detail = "";
+                Step = 0;
+            }
+            catch (Exception e)
+            {
+                State = Phase.Failed;
+                Detail = "Could not start Python: " + e.Message;
+            }
+        }
+
+        [Serializable]
+        public class RequestFile
+        {
+            public string key, name, iso3, command;
+            public float lat, lon;
+            public int landsatScenes, sentinel2Scenes, buildings;
+        }
+
+        [Serializable]
+        public class StatusFile
+        {
+            public string state, stage, detail;
+            public int step, steps, elapsedSeconds, pid;
+        }
+
+        // Read status.json; on "done" the place joins the city list.
+        public void Poll()
+        {
+            if (State != Phase.Running) return;
+            string path = Path.Combine(Dir, "status.json");
+            StatusFile s = null;
+            try { if (File.Exists(path)) s = JsonUtility.FromJson<StatusFile>(File.ReadAllText(path)); }
+            catch (IOException) { return; }   // being replaced right now: next time
+            if (s == null) return;
+            Stage = s.stage ?? "";
+            Detail = s.detail ?? "";
+            Step = s.step;
+            Steps = Mathf.Max(1, s.steps);
+            ElapsedSeconds = s.elapsedSeconds;
+            if (s.state == "done")
+            {
+                Result = CityCatalog.AddUser(Dir);
+                State = Result != null ? Phase.Done : Phase.Failed;
+                if (Result == null) Detail = "Finished, but the district could not be read: " + Dir;
+            }
+            else if (s.state == "failed") State = Phase.Failed;
+            else if (s.pid > 0 && !Alive(s.pid))
+            {
+                State = Phase.Failed;
+                Detail = "The analysis stopped (closed or the PC restarted). Run it again; downloads are cached.";
+            }
+        }
+
+        static bool Alive(int pid)
+        {
+            try { return !Process.GetProcessById(pid).HasExited; }
+            catch (ArgumentException) { return false; }
+            catch (InvalidOperationException) { return false; }
+        }
+
+        // Analyses started in an earlier session that are not finished: follow them again.
+        static bool s_loaded;
+        public static void LoadPending()
+        {
+            if (s_loaded) return;
+            s_loaded = true;
+            if (!Directory.Exists(CityCatalog.UserDir)) return;
+            foreach (var dir in Directory.GetDirectories(CityCatalog.UserDir))
+            {
+                string req = Path.Combine(dir, "request.json");
+                if (!File.Exists(req) || File.Exists(Path.Combine(dir, "city.json"))) continue;
+                RequestFile r;
+                try { r = JsonUtility.FromJson<RequestFile>(File.ReadAllText(req)); }
+                catch (Exception) { continue; }
+                if (r == null || string.IsNullOrEmpty(r.key)) continue;
+                var job = new CityAnalysis
+                {
+                    Key = r.key, Name = r.name, Lat = r.lat, Lon = r.lon, Iso3 = r.iso3,
+                    Landsat = r.landsatScenes, Sentinel2 = r.sentinel2Scenes, Buildings = r.buildings,
+                    State = File.Exists(Path.Combine(dir, "status.json")) ? Phase.Running : Phase.Requested,
+                };
+                Jobs.Add(job);
+                job.Poll();
+            }
+        }
+
+        // For the self-test: forget every job (files stay).
+        public static void ResetForTest()
+        {
+            Jobs.Clear();
+            s_loaded = true;
+        }
+    }
+}

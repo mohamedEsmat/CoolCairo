@@ -31,6 +31,26 @@ namespace CoolCairo
         {
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            // `analyze`: a searched place without a district, after the ANALYZE archive check;
+            // `analyzeat:<lat>,<lon>`: the card for an analysis under way (or done) at that point.
+            if (view == "analyze" || view.StartsWith("analyzeat:"))
+            {
+                bool check = view == "analyze";
+                intro.Search(check ? "Alexandria" : view.Substring("analyzeat:".Length));
+                float waited = 0f;
+                while ((intro.Searching || intro.LastSearch == null) && waited < 15f) { waited += Time.deltaTime; yield return null; }
+                if (check)
+                {
+                    intro.Analyze();
+                    while (intro.Job != null && intro.Job.State == CityAnalysis.Phase.Checking && waited < 60f) { waited += Time.deltaTime; yield return null; }
+                }
+                yield return new WaitForSeconds(3f);
+                ScreenCapture.CaptureScreenshot(path);
+                yield return new WaitForSeconds(1.5f);
+                Debug.Log($"[DemoShot] saved {path} ({intro.Job?.State})");
+                Application.Quit(0);
+                yield break;
+            }
             // `globe`: the globe page with a search result; `globefolded`: with its panels folded.
             if (view.StartsWith("globe"))
             {
@@ -47,7 +67,16 @@ namespace CoolCairo
                 Application.Quit(0);
                 yield break;
             }
-            intro.ChooseCity(0);
+            // `city:<key>:<view>`: the same views in another city's district (e.g. one analysed
+            // from the app: `city:jeddah:`).
+            int cityIndex = 0;
+            if (view.StartsWith("city:"))
+            {
+                var parts = view.Split(new[] { ':' }, 3);
+                cityIndex = Mathf.Max(0, Array.FindIndex(CityCatalog.All, c => c.Key == parts[1]));
+                view = parts.Length > 2 ? parts[2] : "";
+            }
+            intro.ChooseCity(cityIndex);
             DistrictView district = null;
             while ((district = FindFirstObjectByType<DistrictView>()) == null || district.Model == null) yield return null;
             yield return new WaitForSeconds(1f);
