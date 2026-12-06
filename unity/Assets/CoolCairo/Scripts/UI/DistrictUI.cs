@@ -817,6 +817,7 @@ namespace CoolCairo
             _tooltipBody.text =
                 $"Surface temperature  <color=#E8EEF6>{temp}</color>\n" +
                 CompareText(h) + "\n" +
+                HeatIslandText(h) + "\n" +
                 $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color> person·°C\n" +
                 (model.UsesEnmap
                     ? $"EnMAP: {b.enmapPaleRoof[h]:P0} pale roof, {b.enmapDustyRoof[h]:P0} dusty roof, {b.enmapAsphalt[h]:P0} asphalt\n" +
@@ -873,6 +874,37 @@ namespace CoolCairo
                 ? $"hotter than {hotter * 100 / n} %"
                 : $"cooler than {cooler * 100 / n} %";
             return $"{diff} vs typical block {r:0.0} °C  ·  {rank}";
+        }
+
+        // Heat-island index (app v1.5): how much hotter the block is than the district's own cool
+        // spots, the mean of its coolest tenth of blocks (parks, open ground). Answers "how much
+        // heat island is here" without the city-wide reference.
+        float _coolTenth = float.NaN;
+        DistrictData _coolTenthFor;
+        public float CoolTenthC
+        {
+            get
+            {
+                var d = district.Data;
+                if (_coolTenthFor != d)
+                {
+                    var v = Enumerable.Range(0, d.BlockCount).Where(district.Model.IsValid).Select(district.Model.BaselineLst)
+                                      .OrderBy(x => x).ToArray();
+                    int n = Mathf.Max(1, v.Length / 10);
+                    _coolTenth = v.Length == 0 ? 0f : v.Take(n).Average();
+                    _coolTenthFor = d;
+                }
+                return _coolTenth;
+            }
+        }
+
+        public string HeatIslandText(int h)
+        {
+            var model = district.Model;
+            float c = CoolTenthC, i0 = model.BaselineLst(h) - c, i1 = model.Lst(h) - c;
+            string v = $"<color=#E8EEF6>{i0:+0.0;−0.0;0.0} °C</color>";
+            if (i1 < i0 - 0.05f) v += $" → <color=#4CD08A>{i1:+0.0;−0.0;0.0} °C</color>";
+            return $"Heat-island index {v} over the district's coolest tenth of blocks ({c:0.0} °C)";
         }
 
         // A block the four measures can hardly change (under 5% of it is roofs, asphalt or the park
