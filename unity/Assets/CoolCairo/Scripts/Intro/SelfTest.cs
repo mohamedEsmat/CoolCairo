@@ -693,6 +693,37 @@ namespace CoolCairo
                   hotCard.Contains(refText) && hotCard.Contains(">+") && hotCard.Contains("hotter than 99 %"), hotCard);
             Check("block card: the coolest block reads cooler than 99 %", coolCard.Contains("cooler than 99 %"), coolCard);
 
+            // (i) on the colour key: source, dates, resolution and known error of the shown layer.
+            var info = FindFirstObjectByType<LayerInfo>();
+            var modeBefore = d.Mode;
+            Button(LayerInfo.ButtonName).onClick.Invoke();
+            bool allViews = info.Open;
+            string detail = "";
+            foreach (ViewMode m in Enum.GetValues(typeof(ViewMode)))
+            {
+                if (m == ViewMode.Confidence && !d.Data.HasQuality) continue;
+                d.SetMode(m);
+                yield return null;
+                string body = info.BodyText;
+                bool ok = body.Contains("Source") && body.Contains("Dates") && body.Contains("Resolution") && body.Contains("Known error");
+                if (m == ViewMode.Heat) ok &= body.Contains("Landsat") && body.Contains("0.61 °C");
+                if (m == ViewMode.Materials) ok &= body.Contains(d.Model.UsesEnmap ? "EnMAP" : "Sentinel-2");
+                if (!ok) detail += $"{m}: {body}\n";
+                allViews &= ok;
+            }
+            Check("layer (i): the card shows source, dates, resolution and known error for every view", allViews, detail);
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            dash.SetOpen(true);
+            yield return null;
+            bool closedWithKey = !info.Open;
+            dash.SetOpen(false);
+            d.SetMode(modeBefore);
+            yield return null;
+            Check("layer (i): the card closes when the plan panel hides the colour key", closedWithKey);
+            string strip = LayerInfo.Strip(d.Data, d.Model.UsesEnmap);
+            Check("layer (i): the PDF strip has one line per map layer with its known error",
+                  strip.Split('\n').Length == 4 && strip.Contains("0.61 °C") && strip.Contains("Heat risk"), strip);
+
             // Popup slides in.
             Button(HudStyle.FiguresButton).onClick.Invoke();
             yield return null;

@@ -55,6 +55,11 @@ namespace CoolCairo
                  "Temperatures are land surface temperature from Landsat (satellite, ~10:30 local), not air temperature.",
                  15, HudStyle.Muted, wrap: true);
 
+            // What each map layer is: dates, resolution and known error (the app's (i) cards).
+            Section(root, mono, mx, my + mh + 62, mw, "⌜ LAYERS ⌝");
+            Text(root, sans, mx, my + mh + 86, mw, 104, LayerInfo.Strip(d, cur.Source == MaterialSource.Enmap),
+                 12, HudStyle.Muted, wrap: true);
+
             // The plan in numbers.
             const float rx = 1190, rw = 682;
             float y = 130;

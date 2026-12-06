@@ -77,6 +77,8 @@ namespace CoolCairo
                     var folds = FindFirstObjectByType<PanelFolds>();
                     foreach (var id in folds.Folds.ToList()) folds.Set(id, true, save: false);
                 }
+                // `info`: the same plan with the colour key's (i) card open (panel closed).
+                else if (view == "info") FindFirstObjectByType<LayerInfo>()?.SetOpen(true);
                 else if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in

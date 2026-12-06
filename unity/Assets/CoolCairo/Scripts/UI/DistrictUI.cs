@@ -197,6 +197,8 @@ namespace CoolCairo
                                                           Find<RectTransform>(HudStyle.KpiDelta));
             // Every panel folds to its title with [−] / [+]; H hides them all.
             gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
+            // (i) on the colour key: the shown layer's source, dates, resolution and known error.
+            gameObject.AddComponent<LayerInfo>().Init(district, modelButton, _tooltip, Find<RectTransform>(HudStyle.Legend));
         }
 
         void OnDestroy()
