@@ -454,6 +454,14 @@ namespace CoolCairo
                   sa != null && sb != null && Mathf.RoundToInt(sa.Pct) == 83 && sb.AreaM2[0] < 0.5f && sb.Trees > 0f &&
                   row.First(t => t.name == "A").text == $"−{sa.Pct:0}%" && row.First(t => t.name == "B").text == $"−{sb.Pct:0}%",
                   $"A {sa?.Pct:0.0}%, B {sb?.Pct:0.0}%");
+            var measures = Find(PlanDashboard.CompareRowPrefix + 0).GetComponentsInChildren<TextMeshProUGUI>();
+            var cell = typeof(PlanDashboard).GetMethod("MeasuresCell",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            string all = (string)cell?.Invoke(null, new object[] { new PlanSummary { HasPlan = true, AreaM2 = new[] { 1f, 1f, 1f, 1f } } });
+            Check("compare: the measures cell names them, \"all four\" when every measure is used (fits the cell)",
+                  measures.First(t => t.name == "A").text == "roofs·parks" && measures.First(t => t.name == "B").text == "trees" &&
+                  all == "all four" && measures.All(t => !t.isTextOverflowing),
+                  $"{measures.First(t => t.name == "A").text} | {measures.First(t => t.name == "B").text} | {all}");
             Button(PlanDashboard.LoadA).onClick.Invoke();
             yield return null;
             bool loaded = Mathf.Abs(model.TotalExposure() - sa.ExposureAfter) < 0.5f;

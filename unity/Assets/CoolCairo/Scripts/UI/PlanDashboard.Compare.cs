@@ -44,7 +44,7 @@ namespace CoolCairo
 
         static readonly (string label, Func<PlanSummary, string> value)[] CompareRows =
         {
-            ("Measures", p => p.HasPlan ? string.Join("·", Enumerable.Range(0, 4).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k])) : "none"),
+            ("Measures", MeasuresCell),
             ("Materials", p => p.Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2"),
             ("Exposure removed", p => p.HasPlan ? $"−{p.Pct:0}%" : "0%"),
             ("  weak – strong", p => p.RangeText),
@@ -57,6 +57,14 @@ namespace CoolCairo
             ("Capital cost", p => p.CostText),
             ("  per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–"),
         };
+
+        // "roofs·trees·parks"; all four do not fit the cell, and the rows below list them anyway.
+        static string MeasuresCell(PlanSummary p)
+        {
+            if (!p.HasPlan) return "none";
+            var used = Enumerable.Range(0, 4).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k]).ToList();
+            return used.Count == 4 ? "all four" : string.Join("·", used);
+        }
 
         static string Area(float m2) => m2 < 0.5f ? "–" : m2 >= 1e4f ? $"{m2 / 1e4f:0.0} ha" : $"{m2:N0} m²";
 
@@ -116,7 +124,7 @@ namespace CoolCairo
                 bool key = r == 2 || r == 10;
                 var ca = Label(line, "A", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
                 var cb = Label(line, "B", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
-                if (r == 0) ca.fontSize = cb.fontSize = 9;   // "roofs·trees·roads·parks"
+                if (r == 0) ca.fontSize = cb.fontSize = 9;   // "roofs·trees·roads"
                 Flex(ca.gameObject); Flex(cb.gameObject);
                 _compareCells.Add((ca, cb));
             }
