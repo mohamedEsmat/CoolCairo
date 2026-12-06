@@ -205,6 +205,65 @@ def interventions(r, out: Path) -> Path:
     return _save(fig, out / "fig5_interventions.png")
 
 
+def model_fit_enmap(y: np.ndarray, pred: np.ndarray, r2: float, mae: float, out: Path) -> Path:
+    """fig3 for heat model v2 (EnMAP materials, band depths, thermal footprint)."""
+    fig, ax = plt.subplots(figsize=(3.6, 3.4))
+    hb = ax.hexbin(y, pred, gridsize=38, cmap=FIT_CMAP, mincnt=1, linewidths=0.2,
+                   edgecolors="white")
+    lo, hi = np.floor(min(y.min(), pred.min())), np.ceil(max(y.max(), pred.max()))
+    ax.plot([lo, hi], [lo, hi], color=INK, lw=1, ls="--")
+    ax.text(hi - 1.4, hi - 0.6, "1:1", ha="right", color=MUTED, fontsize=7.5)
+    ax.set_xlim(lo, hi), ax.set_ylim(lo, hi)
+    ax.set_xlabel("Observed block surface temperature (°C)")
+    ax.set_ylabel("Predicted, held-out 1 km tiles (°C)")
+    ax.set_title(f"EnMAP model v2: spatial CV R² {r2:.2f}, MAE {mae:.1f} °C, n = {len(y):,}",
+                 fontsize=8.5)
+    ax.grid(color=GRID, lw=0.5), ax.set_axisbelow(True)
+    cb = fig.colorbar(hb, ax=ax, fraction=0.046, pad=0.02)
+    cb.set_label("blocks per cell", color=MUTED)
+    cb.outline.set_visible(False)
+    return _save(fig, out / "fig3_model_fit_enmap.png")
+
+
+def targeted_range(enmap: dict, pct) -> tuple[float, float] | None:
+    """The targeted plan's (weak, strong) reduction, when district.json has it."""
+    if "targetedPctWeak" not in enmap:
+        return None
+    return pct("targetedPctWeak"), pct("targetedPctStrong")
+
+
+def interventions_enmap(enmap: dict, district: str, out: Path) -> Path:
+    """fig5 with the EnMAP model: each measure everywhere, and the targeted plan with its range
+    (every effect at its weak and strong end), from district.json's `enmap` object."""
+    pct = lambda k: -float(enmap.get(k, 0.0))  # noqa: E731  (reductions, positive)
+    measures = enmap.get("targetedMeasures") or "cool roofs + pocket parks"
+    rows = [("Cool roofs (all roofs coated)", pct("pctCoolRoofs"), BLUE, None),
+            ("Street trees (≤25% of dark ground)", pct("pctStreetTrees"), BLUE, None),
+            ("Cool pavements (all dark ground)", pct("pctCoolPavements"), BLUE, None),
+            ("Pocket parks (≤50% of bare sand)", pct("pctPocketParks"), BLUE, None),
+            (f"Targeted plan: {measures}" + chr(10) + "on the riskiest third of blocks",
+             pct("targetedPct"), ORANGE, targeted_range(enmap, pct)),
+            ][::-1]
+    fig, ax = plt.subplots(figsize=(6.4, 2.6))
+    for i, (name, v, colour, rng) in enumerate(rows):
+        ax.barh(i, v, height=0.6, color=colour)
+        label = f"−{v:.0f}%"
+        if rng is not None and round(rng[0]) != round(rng[1]):
+            ax.plot(rng, [i, i], color=INK, lw=1.2)
+            for x in rng:
+                ax.plot([x, x], [i - 0.16, i + 0.16], color=INK, lw=1.2)
+            label += f" (−{rng[0]:.0f} to −{rng[1]:.0f})"
+        ax.text(max(v, rng[1] if rng else v) + 1, i, label, va="center", fontsize=7.5, color=INK)
+    ax.set_yticks(range(len(rows)), [n for n, *_ in rows])
+    ax.set_xlabel(f"Reduction in heat exposure (%), {district}, EnMAP model, full adoption")
+    ax.set_xlim(0, 100)
+    ax.grid(axis="x", color=GRID, lw=0.5), ax.set_axisbelow(True)
+    ax.tick_params(axis="y", length=0, labelcolor=INK)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    return _save(fig, out / "fig5_interventions_enmap.png")
+
+
 # Same four classes and colours as the app's Growth view (DistrictView.cs).
 GROWTH = [("Still open land", "#a08f6c"), ("Built up before 2016, little change", "#737a8a"),
           ("Denser since 2016", "#f2c14e"), ("New built-up since 2016", "#eb6834")]

@@ -209,14 +209,10 @@ def cairo_library() -> tuple[pd.DataFrame, int]:
     return confirmed_library(refl, REPO_ROOT / "docs" / "spectral_library")
 
 
-def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train: pd.DataFrame,
-                  library_dir: Path) -> tuple[pd.DataFrame, dict, dict]:
-    """EnMAP block fractions for the display blocks, the `enmap` object of district.json and the
-    full model record (fit_heat_model).
-
-    `enmap_library: true` uses the city's own confirmed library (Cairo); `enmap_library: cairo`
-    borrows Cairo's, interpolated to the scene's wavelengths: not checked by eye in that city.
-    """
+def city_endmembers(cfg: Config, refl: xr.DataArray,
+                    library_dir: Path) -> tuple[pd.DataFrame, int, bool]:
+    """The library a city's EnMAP model uses: its own confirmed one (`enmap_library: true`) or
+    Cairo's, interpolated to the scene's wavelengths. Returns (endmembers, pixels, local)."""
     local = cfg.raw.get("enmap_library") is True
     if local:
         endmembers, n_pixels = confirmed_library(refl, library_dir)
@@ -226,6 +222,43 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         endmembers = pd.DataFrame(
             {c: np.interp(wl, cairo.index.to_numpy(float), cairo[c].to_numpy())
              for c in cairo.columns}, index=wl)
+    return endmembers, n_pixels, local
+
+
+def heat_model_cv(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
+                  train: pd.DataFrame, tile_m: int = 1000) -> tuple[np.ndarray, np.ndarray]:
+    """Observed and held-out predicted block temperature for heat model v2 (spatial CV on
+    `tile_m` tiles), on the same blocks fit_heat_model scores; for the model-fit figure."""
+    from sklearn.linear_model import LinearRegression
+    from sklearn.model_selection import GroupKFold
+
+    from coolcairo.model import FEATURES, spatial_groups
+
+    train = train.reset_index(drop=True)
+    v2 = model_features(refl, endmembers, train, cfg.block_size)
+    v1 = block_fractions(refl, endmembers, train, cfg.block_size).add_prefix("v1 ")
+    feats = pd.concat([train, v2, v1], axis=1)
+    classes = [n for n in endmembers.columns if n != lib.SAND]
+    cols = [f"enmap: {n}" for n in classes] + BUILDING_FEATURES + DEPTHS
+    every = cols + [f"v1 {COLUMNS[n][0]}" for n in classes] + FEATURES + ["lst_c"]
+    feats = feats[feats[every].notna().all(axis=1)].reset_index(drop=True)
+    x, y = feats[cols].to_numpy(), feats.lst_c.to_numpy()
+    pred = np.empty_like(y)
+    groups = spatial_groups(feats, tile_m)
+    for tr, te in GroupKFold(n_splits=cfg["cv_folds"]).split(x, y, groups):
+        pred[te] = LinearRegression().fit(x[tr], y[tr]).predict(x[te])
+    return y, pred
+
+
+def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train: pd.DataFrame,
+                  library_dir: Path) -> tuple[pd.DataFrame, dict, dict]:
+    """EnMAP block fractions for the display blocks, the `enmap` object of district.json and the
+    full model record (fit_heat_model).
+
+    `enmap_library: true` uses the city's own confirmed library (Cairo); `enmap_library: cairo`
+    borrows Cairo's, interpolated to the scene's wavelengths: not checked by eye in that city.
+    """
+    endmembers, n_pixels, local = city_endmembers(cfg, refl, library_dir)
     fractions = block_fractions(refl, endmembers, display, cfg.block_size)
     model = fit_heat_model(cfg, refl, endmembers, train)
     coef, sc = model["coefficients"], model["scores"]
