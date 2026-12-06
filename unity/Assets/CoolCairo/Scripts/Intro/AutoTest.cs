@@ -41,6 +41,12 @@ namespace CoolCairo
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
             yield return new WaitForSeconds(1f);
             yield return Shot(folder, "02_globe");
+            // Globe search (v1.4): a city we have not analysed, looked up on OpenStreetMap.
+            intro.Search("Jeddah");
+            yield return null;
+            while (intro.Searching || !intro.ReadyForInput) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot(folder, "02c_search");
 
             intro.ChooseCity(0);
             // Archive sync: shoot while the completed list holds still (1.2 s before it fades).

@@ -15,13 +15,15 @@ namespace CoolCairo
         public bool UserControl { get; set; }
         public float AutoRotateDegPerSec { get; set; }
         public bool Busy { get; private set; }
+        // True while the mouse is over an on-screen panel (e.g. the search box): no drag or zoom.
+        public System.Func<bool> InputBlocked { get; set; }
 
         void LateUpdate()
         {
             if (!Busy)
             {
                 Lon += AutoRotateDegPerSec * Time.deltaTime;
-                if (UserControl)
+                if (UserControl && !(InputBlocked?.Invoke() ?? false))
                 {
                     if (Input.GetMouseButton(0) || Input.GetMouseButton(1))
                     {

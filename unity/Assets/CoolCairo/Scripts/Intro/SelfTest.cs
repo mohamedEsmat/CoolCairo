@@ -36,6 +36,7 @@ namespace CoolCairo
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
             CityFiles();
+            yield return Search(intro);
             intro.ChooseCity(0);
 
             DistrictView district = null;
@@ -565,6 +566,44 @@ namespace CoolCairo
             }
             Check("cities: every live city's district file and analysis maps load (blocks, buildings, model, sources, heights, confidence, maps)",
                   bad.Count == 0, string.Join("; ", bad));
+        }
+
+        // Globe search (v1.4): coordinates and our own city names work offline; a point in a live
+        // district opens it, anywhere else says "not analysed yet" and names the nearest district.
+        IEnumerator Search(IntroController intro)
+        {
+            bool P(string q, float lat, float lon) =>
+                GlobeSearch.TryParseCoordinates(q, out float a, out float o) && Mathf.Abs(a - lat) < 1e-4f && Mathf.Abs(o - lon) < 1e-4f;
+            Check("search: coordinates parse (decimal, N/S/E/W, degree signs) and bad input is refused",
+                  P("30.06, 31.34", 30.06f, 31.34f) && P("30.06 31.34", 30.06f, 31.34f) && P("33.58° N, 7.56° W", 33.58f, -7.56f) &&
+                  P("-33.9,18.4", -33.9f, 18.4f) && P("21.54N 39.17E", 21.54f, 39.17f) &&
+                  !GlobeSearch.TryParseCoordinates("95, 10", out _, out _) && !GlobeSearch.TryParseCoordinates("Jeddah", out _, out _));
+
+            IEnumerator Go(string q)
+            {
+                intro.Search(q);
+                yield return null;
+                float t = 0f;
+                while ((intro.Searching || !intro.ReadyForInput) && t < 10f) { t += Time.deltaTime; yield return null; }
+            }
+            yield return Go("Nasr City");
+            var r = intro.LastSearch;
+            Check("search: \"Nasr City\" finds the Cairo district, ready to open",
+                  r != null && r.Analysed && r.City.Key == "cairo" && r.CityIndex == 0, r?.Status);
+            yield return Go("24.656, 46.73");
+            r = intro.LastSearch;
+            Check("search: a point inside Al Malaz opens Riyadh", r != null && r.Analysed && r.City.Key == "riyadh", r?.Status);
+            yield return Go("40.71, -74.01");
+            r = intro.LastSearch;
+            Check("search: New York's coordinates say not analysed yet, nearest district Casablanca",
+                  r != null && !r.Analysed && r.City == null && r.Nearest.Key == "casablanca" && r.NearestKm > 5000f &&
+                  r.Status.StartsWith("Not analysed yet"), r?.Status);
+            yield return Go("doha");
+            r = intro.LastSearch;
+            Check("search: Doha is on the list of next cities, not analysed",
+                  r != null && !r.Analysed && r.City?.Key == "doha" && r.Status.Contains("list of next cities"), r?.Status);
+            Check("search: the globe turned to the last place found",
+                  GlobeSearch.DistanceKm(FindFirstObjectByType<GlobeCamera>().Lat, FindFirstObjectByType<GlobeCamera>().Lon, r.Lat, r.Lon) < 1f);
         }
 
         // Back to the globe, choose Casablanca: its own district, title and data, no Cairo maps.

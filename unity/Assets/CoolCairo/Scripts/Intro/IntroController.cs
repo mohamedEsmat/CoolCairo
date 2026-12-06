@@ -53,7 +53,7 @@ namespace CoolCairo
         float _fadeToBlack;
         readonly List<Transform> _markers = new List<Transform>();
         readonly List<Transform> _outlines = new List<Transform>();
-        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle;
+        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder;
         Texture2D _pixel;
 
         void Start()
@@ -63,9 +63,14 @@ namespace CoolCairo
             _districtLoad.allowSceneActivation = false;
             satellites.Create(_cairo.sources.Select(s => s.satellite).ToList(), satelliteMaterial);
             CreateMarkers();
+            _pin = MarkerSphere("Search pin", CityCatalog.All[0], DotCentre, PinSize, PinColor);
+            Destroy(_pin.GetComponent<Collider>());
+            _pin.SetActive(false);
+            globeCamera.InputBlocked = () => _phase == Phase.Globe && MouseOverUi();
             // The app opens on the globe: fade in from black on launch, at once when coming back.
             EnterGlobe(immediate: s_globeSeen);
             s_globeSeen = true;
+            _started = true;
         }
 
         void EnterGlobe(bool immediate)
@@ -152,6 +157,7 @@ namespace CoolCairo
             // Stage 2: slow descent; the Sentinel-2 close-up is fully visible from the start of it.
             // Markers are ~140 km wide at globe scale, so they would cover the close-up: hide them.
             foreach (var t in _markers.Concat(_outlines)) t.gameObject.SetActive(false);
+            _pin.SetActive(false);
             _showFlyInCaption = _flyIn != null && _flyIn.Ready;
             // Stop at 1.02 (ground well beyond the near clip plane; closer, the globe vanished) and
             // narrow the field of view like a zoom lens until the ~23 km Sentinel-2 close-up fills
@@ -228,7 +234,7 @@ namespace CoolCairo
                 _outlines[i].position = _markers[i].position.normalized * OutlineCentre(live);
             }
 
-            if (_phase == Phase.Globe && !globeCamera.Busy && Input.GetMouseButtonUp(0) && !_dragged)
+            if (_phase == Phase.Globe && !globeCamera.Busy && Input.GetMouseButtonUp(0) && !_dragged && !MouseOverUi())
             {
                 var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
                 if (Physics.Raycast(ray, out var hit, 10f))
@@ -256,7 +262,8 @@ namespace CoolCairo
         public bool LoadingDone { get; private set; }
         // Fly-in progress for AutoTest: 1 = fast approach done (~760 km up), 2 = descent done, before the fade.
         public int FlyInStage { get; private set; }
-        public bool ReadyForInput => _phase == Phase.Globe && _curtain <= 0f && !globeCamera.Busy;
+        public bool ReadyForInput => _started && _phase == Phase.Globe && _curtain <= 0f && !globeCamera.Busy && globeCamera.UserControl;
+        bool _started;   // Start has run (the phase defaults to Globe before it)
 
         // Index into CityCatalog.All (0 = Cairo).
         public void ChooseCity(int index) => OnCityChosen(index);
@@ -267,6 +274,126 @@ namespace CoolCairo
             var city = Cities[index];
             if (city.Live) StartCoroutine(CityLoading(city));
             else { _toast = $"{city.Name}: coming soon — the pipeline runs on any city with Landsat and Sentinel-2 coverage."; _toastUntil = Time.time + 3.5f; }
+        }
+
+        // ---------- Globe search (app v1.4) ----------
+
+        static readonly Color PinColor = new Color(0.31f, 0.84f, 1f);
+        const float PinSize = 0.016f;
+        GameObject _pin;
+        string _query = "";
+        string _searchError;
+        bool _searching;
+        float _nextOnline;
+        int _searchToken;
+
+        // The last place found (null after a failed search); read by the self-test.
+        public GlobeSearch.Result LastSearch { get; private set; }
+        public bool Searching => _searching;
+        public string SearchError => _searchError;
+
+        // A city name or "lat, lon": show the place and say whether we have a district there.
+        public void Search(string q)
+        {
+            _query = q ?? "";
+            _searchError = null;
+            var r = GlobeSearch.Offline(_query);
+            if (r != null) { ShowResult(r); return; }
+            if (string.IsNullOrWhiteSpace(_query) || _searching) return;
+            // Nominatim asks for at most one request per second.
+            if (Time.time < _nextOnline) { _searchError = "One search per second, please."; return; }
+            _searching = true;
+            _nextOnline = Time.time + 1.1f;
+            StartCoroutine(GlobeSearch.Online(_query,
+                res => { _searching = false; ShowResult(res); },
+                msg => { _searching = false; _searchError = msg; LastSearch = null; _pin.SetActive(false); }));
+        }
+
+        void ShowResult(GlobeSearch.Result r)
+        {
+            LastSearch = r;
+            // Our own cities have a marker already; anything else gets a cyan pin.
+            _pin.SetActive(r.City == null);
+            _pin.transform.position = Globe.LatLonToPosition(r.Lat, r.Lon, DotCentre);
+            StartCoroutine(SearchFly(r, ++_searchToken));
+        }
+
+        // Turn the globe to the place once any flight under way ends; the newest search wins.
+        IEnumerator SearchFly(GlobeSearch.Result r, int token)
+        {
+            // Also wait out the opening flight to the MENA view (user control comes after it).
+            while ((globeCamera.Busy || !globeCamera.UserControl) && _phase == Phase.Globe) yield return null;
+            if (token != _searchToken || _phase != Phase.Globe) yield break;
+            yield return globeCamera.FlyTo(r.Lat, r.Lon, r.City != null ? 1.7f : 1.5f, 1.3f);
+        }
+
+        static Rect HeadRect => new Rect(16, 16, 620, 92);
+        static Rect SearchRect => new Rect(16, 116, 620, 84);
+        static Rect CardRect => new Rect(16, 208, 620, 132);
+        Rect ListRect => new Rect(Screen.width - 456, 16, 440, 50 + Cities.Length * 28);
+        bool HasCard => LastSearch != null || _searchError != null || _searching;
+
+        bool MouseOverUi()
+        {
+            var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+            return HeadRect.Contains(m) || SearchRect.Contains(m) || ListRect.Contains(m) || (HasCard && CardRect.Contains(m));
+        }
+
+        void DrawSearch()
+        {
+            var r = SearchRect;
+            Panel(r);
+            GUI.Label(new Rect(r.x + 16, r.y + 12, 400, 22), "02 // SEARCH A CITY OR COORDINATES", _section);
+            var field = new Rect(r.x + 16, r.y + 38, r.width - 32 - 112, 32);
+            var button = new Rect(field.xMax + 8, field.y, 104, 32);
+
+            var ev = Event.current;
+            if (ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter) &&
+                GUI.GetNameOfFocusedControl() == "GlobeSearch")
+            {
+                Search(_query);
+                ev.Use();
+            }
+            Fill(field, new Color(0.01f, 0.02f, 0.04f, 0.95f));
+            Outline(field, new Color(Cyan.r, Cyan.g, Cyan.b, GUI.GetNameOfFocusedControl() == "GlobeSearch" ? 0.8f : 0.35f));
+            GUI.SetNextControlName("GlobeSearch");
+            _query = GUI.TextField(new Rect(field.x + 4, field.y, field.width - 8, field.height), _query, 80, _input);
+            if (_query.Length == 0 && GUI.GetNameOfFocusedControl() != "GlobeSearch")
+                GUI.Label(new Rect(field.x + 10, field.y + 7, field.width - 20, 22),
+                          "City name or lat, lon   e.g.  Jeddah  ·  21.54, 39.17", _placeholder);
+            Panel(button, brackets: false);
+            if (GUI.Button(button, _searching ? "…" : "SEARCH", _exitStyle)) Search(_query);
+
+            if (!HasCard) return;
+            var c = CardRect;
+            Panel(c);
+            if (_searching)
+            {
+                GUI.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 24), $"Looking up \"{_query.Trim()}\" on OpenStreetMap…", _body);
+                return;
+            }
+            if (_searchError != null)
+            {
+                GUI.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 48), $"<color=#FFB547>{_searchError}</color>", _body);
+                return;
+            }
+            var s = LastSearch;
+            GUI.Label(new Rect(c.x + 16, c.y + 10, c.width - 32, 24), s.Name, _bold);
+            string where = $"{Mathf.Abs(s.Lat):0.000}° {(s.Lat >= 0 ? "N" : "S")}, {Mathf.Abs(s.Lon):0.000}° {(s.Lon >= 0 ? "E" : "W")}";
+            string from = s.Source == "OpenStreetMap" ? "place from OpenStreetMap Nominatim, © OpenStreetMap contributors"
+                        : s.Source == "coordinates" ? "coordinates as typed" : "on the CoolCairo city list";
+            GUI.Label(new Rect(c.x + 16, c.y + 34, c.width - 32, 20), $"{where}  ·  {from}", _small);
+            string color = s.Analysed ? "#4CD08A" : "#FFB547";
+            GUI.Label(new Rect(c.x + 16, c.y + 56, c.width - 32, 40), $"<color={color}>{s.Status}</color>", _body);
+            if (s.Analysed)
+            {
+                var open = new Rect(c.x + 16, c.yMax - 40, 220, 30);
+                Panel(open, brackets: false);
+                if (GUI.Button(open, "OPEN 3D DISTRICT  ›", _exitStyle) && !globeCamera.Busy) OnCityChosen(s.CityIndex);
+            }
+            else
+                GUI.Label(new Rect(c.x + 16, c.yMax - 34, c.width - 32, 22),
+                          "The pipeline runs on any city with Landsat and Sentinel-2 coverage; this one is not run yet.", _small);
         }
 
         // ---------- UI ----------
@@ -442,7 +569,7 @@ namespace CoolCairo
 
         void DrawGlobeUI()
         {
-            var head = new Rect(16, 16, 620, 92);
+            var head = HeadRect;
             Panel(head);
             GUI.Label(new Rect(head.x + 22, head.y + 12, 600, 40), "[ COOLCAIRO <color=#4FD6FF>//</color> MENA ]", _title);
             GUI.Label(new Rect(head.x + 24, head.y + 54, 600, 30), "Urban heat across the Middle East & North Africa", _subtitle);
@@ -453,7 +580,7 @@ namespace CoolCairo
             if (GUI.Button(exit, QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT", _exitStyle)) QuitGuard.Press();
 
             // City list: live districts first, then where the method scales next.
-            var list = new Rect(Screen.width - 456, 16, 440, 50 + Cities.Length * 28);
+            var list = ListRect;
             Panel(list);
             GUI.Label(new Rect(list.x + 16, list.y + 12, 320, 22), "01 // CITIES", _section);
             for (int i = 0; i < Cities.Length; i++)
@@ -473,7 +600,9 @@ namespace CoolCairo
             // the first free spot: right, left, above, below the dot. A label with no free spot
             // is left out (the Gulf cities sit close together); the city list still names it.
             var cam = Camera.main;
-            var placed = new List<Rect>();
+            // Panels count as taken, so no label is drawn over them.
+            var placed = new List<Rect> { HeadRect, SearchRect, ListRect, new Rect(16, Screen.height - 52, 900, 36) };
+            if (HasCard) placed.Add(CardRect);
             for (int i = 0; i < Cities.Length; i++)
             {
                 var p = _markers[i].position;
@@ -498,11 +627,14 @@ namespace CoolCairo
                 GUI.Label(new Rect(r.x + 5, r.y + 1, size.x, size.y), content, style);
             }
 
-            var hint = new Rect(16, Screen.height - 52, 760, 36);
+            DrawSearch();
+
+            var hint = new Rect(16, Screen.height - 52, 900, 36);
             Panel(hint, brackets: false);
-            GUI.Label(new Rect(hint.x + 16, hint.y + 9, 740, 22),
+            GUI.Label(new Rect(hint.x + 16, hint.y + 9, 880, 22),
                       "<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  " +
-                      "<color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district", _section);
+                      "<color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  " +
+                      "<color=#E6F1FF>SEARCH</color> any city or lat, lon", _section);
             if (Time.time < _toastUntil)
                 GUI.Label(new Rect(Screen.width / 2f - 320, Screen.height - 90, 640, 40), _toast, _body);
         }
@@ -562,6 +694,15 @@ namespace CoolCairo
             _body.hover.textColor = Color.white;
             _marker = Make(13, FontStyle.Normal, new Color(0.80f, 0.82f, 0.86f));
             _marker.wordWrap = false;
+            _input = new GUIStyle(GUI.skin.textField)
+            {
+                font = monoFont, fontSize = 15, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(6, 6, 4, 4),
+                normal = { background = null, textColor = Color.white },
+                focused = { background = null, textColor = Color.white },
+                hover = { background = null, textColor = Color.white },
+            };
+            _placeholder = Make(14, FontStyle.Italic, new Color(0.5f, 0.56f, 0.65f));
+            _placeholder.wordWrap = false;
         }
     }
 }
