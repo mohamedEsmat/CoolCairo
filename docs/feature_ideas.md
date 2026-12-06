@@ -57,6 +57,22 @@ guess: **S** about a day, **M** a few days, **L** a week or more.
 - [ ] **More export formats**: PNG snapshot, flythrough video, GeoJSON/GeoTIFF. **M**
 - [ ] **Shade slider** by hour of day over the 3D blocks (deck.gl Radiance). **L**
 
+## Later: local AI agent (offline, no API)
+
+A chat in the app that answers questions about the district and the plan, and can act on request
+("analyse this place", "plant trees on the 20 hottest blocks"). Runs on the PC, offline, no cloud
+API. Until then the app has a rule-based assistant (ASK) that answers from the same live numbers.
+
+- **Engine:** llama.cpp through LLMUnity (MIT), GGUF models, CPU or CUDA.
+- **Grounded answers:** the model calls the app's own functions (block stats, plan summary, model
+  accuracy, apply a measure) and words their results; it never makes up numbers.
+- **Limit:** the chat works offline, but running a new analysis still needs internet (Landsat,
+  Sentinel-2, OSM, WorldPop downloads).
+- **Open decisions:**
+  - [ ] Model size: ~3B (~2 GB, recommended), 1.5B (faster, weaker) or 7B (better, needs a GPU).
+  - [ ] Shipping: one-time download on first use, bundled with the app, or both.
+  - [ ] Powers: answer and act, answer only, or answer and suggest buttons the user clicks.
+
 ## Suggested order
 
 1. **Small, no new data:** PDF scope line, heat-island index, hottest-days (p95) option, spread box
