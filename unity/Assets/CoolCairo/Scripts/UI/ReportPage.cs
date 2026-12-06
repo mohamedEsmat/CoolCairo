@@ -137,6 +137,7 @@ namespace CoolCairo
                  "<color=#E6F1FF>Data:</color> Landsat 8/9 surface temperature (USGS Collection 2), Sentinel-2 (contains modified Copernicus Sentinel data), " +
                  (d.HasEnmap ? "EnMAP (contains modified EnMAP data © DLR), " : "") +
                  "residents WorldPop 2024, buildings OpenStreetMap / Google / Microsoft. Heat exposure = residents × °C above the typical block. " +
+                 "<color=#FFB84D>For screening, not detailed design:</color> 90 m block averages of satellite surface temperature and modelled effects, not site measurements; check a site before you build. " +
                  "Made with CoolCairo v1.4.",
                  13, HudStyle.Muted, wrap: true);
             return go;

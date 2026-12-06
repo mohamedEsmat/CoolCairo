@@ -16,7 +16,7 @@ namespace CoolCairo
     // paint feedback, heat shimmer, ticker, sun, idle drift), logs one "[SelfTest] PASS/FAIL" line per check
     // and a summary, then quits with exit code 0 (all passed) or 1 (any failed).
     // Does nothing unless the flag is present.
-    public class SelfTest : MonoBehaviour
+    public partial class SelfTest : MonoBehaviour
     {
         int _passed, _failed;
         readonly List<string> _failures = new List<string>();
@@ -54,6 +54,7 @@ namespace CoolCairo
             yield return FootprintAndHighlight(district, brush, highlight);
             yield return AnalysisMaps(district, ui);
             yield return DataConfidence(district);
+            yield return V15(district, ui);
             yield return EnmapMaterials(district);
             // The report's figures below are the Sentinel-2 proof of concept.
             district.Model.Source = MaterialSource.Sentinel2;
