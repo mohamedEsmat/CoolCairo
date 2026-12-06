@@ -660,6 +660,23 @@ namespace CoolCairo
                   model.TreatedBlocks() == e.targetedBlocks && Mathf.Abs(model.TotalExposure() - e.targetedExposureAfter) < 1f &&
                   Mathf.Abs(model.ResidentsInCooledBlocks() - e.targetedResidentsCooled) < 1f,
                   $"{model.TreatedBlocks()} blocks, {model.TotalExposure():N1}, {model.ResidentsInCooledBlocks():N0} residents");
+            // Ranges (v1.4): every effect weak / strong gives the analysis's range for this plan.
+            float before0 = model.TotalExposure(false);
+            var (weakX, strongX) = model.ExposureRange();
+            float weakPct = 100f * (weakX - before0) / before0, strongPct = 100f * (strongX - before0) / before0;
+            float centralPct = 100f * (model.TotalExposure() - before0) / before0;
+            Check($"ranges: the targeted plan's range matches the analysis ({e.targetedPctWeak:0} to {e.targetedPctStrong:0}%)",
+                  e.HasRanges && Mathf.Abs(weakPct - e.targetedPctWeak) < 0.1f && Mathf.Abs(strongPct - e.targetedPctStrong) < 0.1f &&
+                  weakPct >= centralPct - 1e-3f && strongPct <= centralPct + 1e-3f,
+                  $"{weakPct:0.00} / {centralPct:0.00} / {strongPct:0.00}");
+            yield return null;
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            dash.SetOpen(true);
+            yield return null;
+            Check("ranges: the plan panel and the exposure card show the range",
+                  Mathf.Abs(dash.RangeWeakPct + weakPct) < 0.1f && ExposureSub().Contains(" to "),
+                  $"{dash.RangeWeakPct:0.0}, '{ExposureSub()}'");
+            dash.SetOpen(false);
             Check("enmap: cool roofs only where footprints are (no roofs mapped, nothing to coat)",
                   valid.Where(i => b.roofFrac[i] <= 0f).All(i => model.MeasureDelta(Intervention.CoolRoof, i) == 0f));
 

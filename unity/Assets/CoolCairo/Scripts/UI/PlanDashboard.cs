@@ -191,7 +191,14 @@ namespace CoolCairo
             float pct = before > 0f ? 100f * (before - LastPreview.exposure) / before : 0f;
             _previewPct.text = $"−{pct:0}%";
             _previewPct.color = pct > 0.5f ? HudStyle.Good : HudStyle.Text;
-            _previewText.text = $"heat exposure {before:N0} → {LastPreview.exposure:N0} person·°C\n" +
+            string range = "";
+            if (model.HasRanges && pct > 0.5f)
+            {
+                float weak = model.AtEnd(EffectEnd.Weak, () => model.Preview(BuildMeasures, BuildRank, BuildShareValue, BuildAdoptionValue).exposure);
+                float strong = model.AtEnd(EffectEnd.Strong, () => model.Preview(BuildMeasures, BuildRank, BuildShareValue, BuildAdoptionValue).exposure);
+                range = $" · range {RangeText(before, weak, strong)}";
+            }
+            _previewText.text = $"heat exposure {before:N0} → {LastPreview.exposure:N0} person·°C{range}\n" +
                                 $"residents in above-typical heat {model.ResidentsAboveTypical(false):N0} → {LastPreview.residentsAboveTypical:N0}\n" +
                                 $"{LastPreview.blocks} blocks · district mean {model.MeanLst(false):0.0} → {LastPreview.meanLst:0.0} °C";
         }
@@ -219,6 +226,14 @@ namespace CoolCairo
             _headline.text = plan ? $"−{RemovedPct:0}%" : "0%";
             _headline.color = RemovedPct > 0.5f ? HudStyle.Good : HudStyle.Text;
             _headlineSub.text = $"of today's heat exposure\n{before:N0} → {now:N0} person·°C";
+            if (plan && model.HasRanges && RemovedPct > 0.5f)
+            {
+                var (weak, strong) = model.ExposureRange();
+                RangeWeakPct = before > 0f ? 100f * (before - weak) / before : 0f;
+                RangeStrongPct = before > 0f ? 100f * (before - strong) / before : 0f;
+                _headlineSub.text += $"\nrange {RangeText(before, weak, strong)}, weak to strong evidence";
+            }
+            else RangeWeakPct = RangeStrongPct = RemovedPct;
             int treated = model.TreatedBlocks();
             var cooled = model.TreatedCooling();
             float aboveBefore = model.ResidentsAboveTypical(false), aboveNow = model.ResidentsAboveTypical();
@@ -247,6 +262,18 @@ namespace CoolCairo
             Bar(_compareBars[4], RemovedPct / 100f, plan ? $"−{RemovedPct:0}%" : "0%");
 
             if (_riskiestShown) RefreshRiskiest();
+        }
+
+        // Heat exposure removed with every effect weak / strong (the self-test reads them).
+        public float RangeWeakPct { get; private set; }
+        public float RangeStrongPct { get; private set; }
+
+        // "−80 to −94%": exposure removed with every effect weak, then strong.
+        public static string RangeText(float before, float weakExposure, float strongExposure)
+        {
+            float w = before > 0f ? 100f * (before - weakExposure) / before : 0f;
+            float s = before > 0f ? 100f * (before - strongExposure) / before : 0f;
+            return Mathf.RoundToInt(w) == Mathf.RoundToInt(s) ? $"−{w:0}%" : $"−{w:0} to −{s:0}%";
         }
 
         void RefreshRiskiest()

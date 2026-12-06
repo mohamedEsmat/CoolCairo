@@ -516,7 +516,14 @@ namespace CoolCairo
 
             float baseRisk = model.TotalExposure(false), nowRisk = model.TotalExposure();
             float pct = baseRisk > 0f ? 100f * (nowRisk - baseRisk) / baseRisk : 0f;
-            _exposure.sub.text = plan ? $"person·°C · {Minus(pct, "0")}% vs today" : "person·°C · no plan yet";
+            string range = "";
+            if (plan && model.HasRanges && nowRisk < baseRisk - 0.5f)
+            {
+                var (weak, strong) = model.ExposureRange();
+                range = $" ({PlanDashboard.RangeText(baseRisk, weak, strong).Replace("%", "")})";
+            }
+            // With a range the card is full: "person·°C · −94% (−80 to −95)"; else "… vs today".
+            _exposure.sub.text = plan ? $"person·°C · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
             Retarget(_exposure, nowRisk, lowerIsBetter: true);
 
             _residents.sub.text = $"of {model.TotalResidents():N0} residents";
@@ -719,7 +726,16 @@ namespace CoolCairo
             var b = district.Data.blocks;
             float t0 = model.BaselineLst(h), t1 = model.Lst(h);
             float e0 = model.Exposure(h, false), e1 = model.Exposure(h);
-            string temp = t1 < t0 - 0.01f ? $"{t0:0.0} °C → <color=#4CD08A>{t1:0.0} °C</color>" : $"{t0:0.0} °C";
+            string temp = $"{t0:0.0} °C";
+            if (t1 < t0 - 0.01f)
+            {
+                temp = $"{t0:0.0} °C → <color=#4CD08A>{t1:0.0} °C</color>";
+                if (model.HasRanges)   // every effect weak – strong
+                {
+                    var (dw, ds) = model.DeltaRange(h);
+                    if (Mathf.Abs(dw - ds) >= 0.05f) temp += $" <color=#8FA3BF>({t0 + dw:0.0}–{t0 + ds:0.0})</color>";
+                }
+            }
             string expo = e1 < e0 - 0.5f ? $"{e0:N0} → <color=#4CD08A>{e1:N0}</color>" : $"{e0:N0}";
             _tooltipTitle.text = $"⌜ BLOCK {h:0000} ⌝   R{h / district.Data.cols:00} · C{h % district.Data.cols:00}";
             _tooltipBody.text =

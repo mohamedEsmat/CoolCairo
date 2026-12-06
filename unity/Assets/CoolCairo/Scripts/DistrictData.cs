@@ -165,6 +165,16 @@ namespace CoolCairo
         public float coolPavementDeltaC;
         public float treesDeltaC;
         public float pocketParkDeltaC;
+        // Weak and strong end of each effect (app v1.4): cool roofs and pavements over the
+        // published -4 to -8 K per unit albedo, trees and parks from a spatial bootstrap.
+        public float dtsPerAlbedoWeak;
+        public float dtsPerAlbedoStrong;
+        public float coolRoofPaleDeltaCWeak, coolRoofPaleDeltaCStrong;
+        public float coolRoofDustyDeltaCWeak, coolRoofDustyDeltaCStrong;
+        public float coolPavementDeltaCWeak, coolPavementDeltaCStrong;
+        public float treesDeltaCWeak, treesDeltaCStrong;
+        public float pocketParkDeltaCWeak, pocketParkDeltaCStrong;
+        public bool HasRanges => dtsPerAlbedoWeak < 0f;
         // Fitted coefficients vs sand (deg C per unit block fraction).
         public float coefPaleRoof;
         public float coefDustyRoof;
@@ -182,6 +192,8 @@ namespace CoolCairo
         public int targetedParks;        // 1: pocket parks are part of the targeted plan (Riyadh)
         public float targetedExposureAfter;
         public float targetedPct;
+        public float targetedPctWeak;    // every effect at its weak end
+        public float targetedPctStrong;  // every effect at its strong end
         public float targetedResidentsCooled;
     }
 

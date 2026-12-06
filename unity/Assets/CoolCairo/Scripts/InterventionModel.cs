@@ -28,6 +28,14 @@ namespace CoolCairo
     //                    is an "if it keeps 0.90" scenario, not a measured result.
     public enum RoofCoating { Standard, HighPerformance }
 
+    // Which end of each cooling effect's evidence to use (app v1.4 ranges):
+    //   Central  the values every published figure uses
+    //   Weak     cool roofs and pavements at -4 K per unit albedo (bottom of the published -4 to
+    //            -8 K; Central is -8), trees and parks at the weak end of their spatial bootstrap
+    //   Strong   the strong end (for roofs and pavements the same as Central)
+    // A plan's range is its result with every effect Weak and with every effect Strong.
+    public enum EffectEnd { Central, Weak, Strong }
+
     // C# port of analysis/src/coolcairo/interventions.py. Keep the two in sync.
     // Pure arithmetic on precomputed coefficients from district.json: no model solving at runtime.
     // All temperatures are land SURFACE temperature (Landsat LST), not air temperature.
@@ -103,7 +111,48 @@ namespace CoolCairo
 
         // Extra surface cooling per unit roof area coated, on top of the standard 0.70 coating:
         // -8 K per unit albedo x (0.90 - 0.70) = -1.6 deg C. Zero for the standard coating.
-        public float CoatingExtraDelta => DtsPerAlbedo * (CoatingAlbedo - StandardCoatingAlbedo);
+        public float CoatingExtraDelta => DtsPerAlbedo * DtsScale * (CoatingAlbedo - StandardCoatingAlbedo);
+
+        // ---------- ranges ----------
+
+        // Bottom of the published range, used for the Sentinel-2 effects' weak end.
+        public const float DtsPerAlbedoWeak = -4f;
+
+        EffectEnd _end = EffectEnd.Central;
+        public EffectEnd End => _end;
+
+        bool EnmapRanges => UsesEnmap && _d.enmap.HasRanges;
+
+        // Ranges exist for EnMAP districts exported by v1.4 and for every Sentinel-2 district.
+        public bool HasRanges => !UsesEnmap || EnmapRanges;
+
+        float Pick(float central, float weak, float strong) =>
+            _end == EffectEnd.Central || !EnmapRanges ? central : _end == EffectEnd.Weak ? weak : strong;
+
+        // Cool-roof and cool-pavement scale for the Sentinel-2 effects and the coating extra.
+        float DtsScale => _end switch
+        {
+            EffectEnd.Weak => (EnmapRanges ? _d.enmap.dtsPerAlbedoWeak : DtsPerAlbedoWeak) / DtsPerAlbedo,
+            EffectEnd.Strong when EnmapRanges => _d.enmap.dtsPerAlbedoStrong / DtsPerAlbedo,
+            _ => 1f,
+        };
+
+        // Any figure computed with every effect at one end, then back to Central.
+        public T AtEnd<T>(EffectEnd end, Func<T> figure)
+        {
+            var keep = _end;
+            _end = end;
+            try { return figure(); }
+            finally { _end = keep; }
+        }
+
+        // The plan's heat exposure with every effect weak, and with every effect strong.
+        public (float weak, float strong) ExposureRange() =>
+            (AtEnd(EffectEnd.Weak, () => TotalExposure()), AtEnd(EffectEnd.Strong, () => TotalExposure()));
+
+        // One block's temperature change with every effect weak / strong.
+        public (float weak, float strong) DeltaRange(int block) =>
+            (AtEnd(EffectEnd.Weak, () => DeltaLst(block)), AtEnd(EffectEnd.Strong, () => DeltaLst(block)));
 
         // ---------- treatable areas (block-area shares) for the current source ----------
         // Keep in sync with analysis enmap_materials.treatable_areas (EnMAP) and
@@ -134,13 +183,23 @@ namespace CoolCairo
             ? Math.Min(_d.blocks.enmapSand[block], Ground(block)) : _d.blocks.soilFrac[block];
 
         // Effects per unit block area treated, for the current source.
-        public float CoolRoofDarkDelta =>
-            (UsesEnmap ? _d.enmap.coolRoofDustyDeltaC : _d.model.coolRoofDarkDeltaC) + CoatingExtraDelta;
-        public float CoolRoofPaleDelta =>
-            (UsesEnmap ? _d.enmap.coolRoofPaleDeltaC : _d.model.coolRoofPaleDeltaC) + CoatingExtraDelta;
-        public float TreesDelta => UsesEnmap ? _d.enmap.treesDeltaC : _d.model.vegFrac - _d.model.darkGroundFrac;
-        public float CoolPavementDelta => UsesEnmap ? _d.enmap.coolPavementDeltaC : _d.model.coolPavementDeltaC;
-        public float PocketParkDelta => UsesEnmap ? _d.enmap.pocketParkDeltaC : _d.model.pocketParkDeltaC;
+        // At the Weak / Strong end (ranges) they move within their evidence; Sentinel-2 trees and
+        // parks have no range (the proof-of-concept model).
+        public float CoolRoofDarkDelta => (UsesEnmap
+            ? Pick(_d.enmap.coolRoofDustyDeltaC, _d.enmap.coolRoofDustyDeltaCWeak, _d.enmap.coolRoofDustyDeltaCStrong)
+            : _d.model.coolRoofDarkDeltaC * DtsScale) + CoatingExtraDelta;
+        public float CoolRoofPaleDelta => (UsesEnmap
+            ? Pick(_d.enmap.coolRoofPaleDeltaC, _d.enmap.coolRoofPaleDeltaCWeak, _d.enmap.coolRoofPaleDeltaCStrong)
+            : _d.model.coolRoofPaleDeltaC * DtsScale) + CoatingExtraDelta;
+        public float TreesDelta => UsesEnmap
+            ? Pick(_d.enmap.treesDeltaC, _d.enmap.treesDeltaCWeak, _d.enmap.treesDeltaCStrong)
+            : _d.model.vegFrac - _d.model.darkGroundFrac;
+        public float CoolPavementDelta => UsesEnmap
+            ? Pick(_d.enmap.coolPavementDeltaC, _d.enmap.coolPavementDeltaCWeak, _d.enmap.coolPavementDeltaCStrong)
+            : _d.model.coolPavementDeltaC * DtsScale;
+        public float PocketParkDelta => UsesEnmap
+            ? Pick(_d.enmap.pocketParkDeltaC, _d.enmap.pocketParkDeltaCWeak, _d.enmap.pocketParkDeltaCStrong)
+            : _d.model.pocketParkDeltaC;
 
         // Adoption caps exported from config (fallbacks for older district.json files).
         public float TreeMaxShare => _d.model.treeMaxShare > 0f ? _d.model.treeMaxShare : 0.25f;
