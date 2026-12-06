@@ -138,3 +138,6 @@ enmap_scene_list: config/enmap_scenes_riyadh.txt
 # No Google Open Buildings 2.5D Temporal tiles here (HDX country lists, 24 Oct 2026):
 # heights from OSM tags, else the default; no urban-growth view.
 open_buildings: false
+
+# EnMAP material fractions (enmap_materials.py) with Cairo's confirmed library: not checked by eye here.
+enmap_library: cairo
