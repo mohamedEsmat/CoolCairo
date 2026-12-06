@@ -323,6 +323,11 @@ def plan_figures(cfg: Config, display: pd.DataFrame, info: dict, reference_c: fl
     planted = cfg["interventions"]["tree_max_share_of_dark_ground"] * treatable_areas(d).asphalt
     roofs_trees_pavements = deltas.cool_roofs + deltas.street_trees + info["coolPavementDeltaC"] * (
         treatable_areas(d).asphalt - planted)
+    # `targeted_plan_parks: true` (Riyadh): pocket parks join the plan, on the sand, where open
+    # desert inside the district is a large hot surface the street measures do not reach.
+    parks = bool(cfg.raw.get("targeted_plan_parks", False))
+    if parks:
+        roofs_trees_pavements = roofs_trees_pavements + deltas.pocket_parks
     plan[chosen] = roofs_trees_pavements[chosen]
     after = heat_exposure(d.lst_c + plan, people, reference_c)
     return {
@@ -331,7 +336,9 @@ def plan_figures(cfg: Config, display: pd.DataFrame, info: dict, reference_c: fl
         "pctStreetTrees": everywhere["street_trees"],
         "pctCoolPavements": everywhere["cool_pavements"],
         "pctPocketParks": everywhere["pocket_parks"],
-        "targetedMeasures": "cool roofs + street trees + cool pavements",
+        "targetedMeasures": "cool roofs + street trees + cool pavements"
+                            + (" + pocket parks" if parks else ""),
+        "targetedParks": int(parks),
         "targetedBlocks": len(chosen),
         "targetedExposureAfter": float(after.sum()),
         "targetedPct": float(100 * (after.sum() - base.sum()) / base.sum()),

@@ -141,3 +141,6 @@ open_buildings: false
 
 # EnMAP material fractions (enmap_materials.py) with Cairo's confirmed library: not checked by eye here.
 enmap_library: cairo
+# The one-click targeted plan adds pocket parks (enmap_materials.plan_figures): Riyadh's hot blocks
+# are open sand the street measures do not reach (parks everywhere -47 % vs trees -14 %).
+targeted_plan_parks: true

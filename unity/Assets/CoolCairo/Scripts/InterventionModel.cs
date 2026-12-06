@@ -340,12 +340,19 @@ namespace CoolCairo
         // The targeted plan's measures for the current source. Sentinel-2: the report's cool roofs +
         // pocket parks. EnMAP: cool roofs + street trees + cool pavements: the roofs, and both street
         // measures on the asphalt EnMAP sees as the large hot surface (a third of the district);
-        // cool pavements cover the asphalt the trees leave (enmap_materials.plan_figures).
+        // cool pavements cover the asphalt the trees leave (enmap_materials.plan_figures). Where the
+        // analysis adds pocket parks (enmap.targetedParks, Riyadh's open sand), they join the plan.
+        bool TargetedParks => UsesEnmap && _d.enmap != null && _d.enmap.targetedParks == 1;
+
         public Intervention[] TargetedMeasures => UsesEnmap
-            ? new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement }
+            ? (TargetedParks
+                ? new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement, Intervention.PocketPark }
+                : new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement })
             : new[] { Intervention.CoolRoof, Intervention.PocketPark };
 
-        public string TargetedPlanName => UsesEnmap ? "roofs + trees + pavements" : "roofs + parks";
+        public string TargetedPlanName => UsesEnmap
+            ? (TargetedParks ? "roofs + trees + pavements + parks" : "roofs + trees + pavements")
+            : "roofs + parks";
 
         // TargetedMeasures on TargetedPlanBlocks, added to the current plan; one undo step.
         public void ApplyTargetedPlan()
