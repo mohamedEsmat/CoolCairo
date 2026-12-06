@@ -25,28 +25,53 @@ namespace CoolCairo
         const float MinWidth = 2.5f, MaxWidth = 7f, Gap = 1.5f;   // metres
         const float Lift = 0.5f;                                   // below the hover outline
 
-        Mesh _mesh;
+        Mesh _mesh, _leftMesh;
+        GameObject _leftGo;
         bool _dirty = true;
+        // Before/after swipe: the current plan's rings stay right of the divider, a saved plan's
+        // rings left of it (today has none).
+        InterventionModel.Snapshot _leftPlan;
 
         public int RingCount { get; private set; }   // rings drawn now (self-test)
+        public int LeftRingCount { get; private set; }
 
         void Start()
         {
             var go = new GameObject("TreatmentRings", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
-            var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = material;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
-            _mesh = new Mesh { name = "TreatmentRings" };
-            _mesh.MarkDynamic();
-            go.GetComponent<MeshFilter>().sharedMesh = _mesh;
+            _mesh = MakeRenderer(go, 1f);
+            _leftGo = new GameObject("TreatmentRingsLeft", typeof(MeshFilter), typeof(MeshRenderer));
+            _leftGo.transform.SetParent(transform, false);
+            _leftMesh = MakeRenderer(_leftGo, -1f);
+            _leftGo.SetActive(false);
             district.Model.Changed += MarkDirty;
         }
 
         void OnDestroy()
         {
             if (district != null && district.Model != null) district.Model.Changed -= MarkDirty;
+        }
+
+        Mesh MakeRenderer(GameObject go, float side)
+        {
+            var r = go.GetComponent<MeshRenderer>();
+            var m = new Material(material);
+            m.SetFloat("_Side", side);
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            var mesh = new Mesh { name = go.name };
+            mesh.MarkDynamic();
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            return mesh;
+        }
+
+        // The rings of a saved plan left of the swipe divider; null (today) or swipe off: none.
+        public void SetLeft(bool swipeOn, InterventionModel.Snapshot plan)
+        {
+            _leftPlan = plan;
+            _leftGo.SetActive(swipeOn && plan != null);
+            LeftRingCount = plan == null ? 0 : Build(_leftMesh, (k, b) => InterventionModel.Share(plan, k, b));
         }
 
         void MarkDirty() => _dirty = true;
@@ -58,32 +83,35 @@ namespace CoolCairo
             Rebuild();
         }
 
-        void Rebuild()
+        void Rebuild() => RingCount = Build(_mesh, district.Model.Share);
+
+        int Build(Mesh mesh, System.Func<Intervention, int, float> share)
         {
             var d = district.Data;
-            var model = district.Model;
+            int rings = 0;
             var verts = new List<Vector3>();
             var colors = new List<Color>();
             var tris = new List<int>();
-            RingCount = 0;
             for (int b = 0; b < d.BlockCount; b++)
             {
                 float inset = 0f;
                 foreach (var (kind, color, _) in Measures)
                 {
-                    float share = model.Share(kind, b);
-                    if (share < 0.01f) continue;
-                    float w = Mathf.Lerp(MinWidth, MaxWidth, share);
+                    float s = share(kind, b);
+                    if (s < 0.01f) continue;
+                    float w = Mathf.Lerp(MinWidth, MaxWidth, s);
                     Ring(d, b, inset, w, color, verts, colors, tris);
                     inset += w + Gap;
-                    RingCount++;
+                    rings++;
                 }
             }
-            _mesh.Clear();
-            _mesh.SetVertices(verts);
-            _mesh.SetColors(colors);
-            _mesh.SetTriangles(tris, 0);
-            _mesh.RecalculateBounds();
+            mesh.Clear();
+            mesh.indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertices(verts);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            return rings;
         }
 
         // Four strips along the inside of the block's edges, `inset` metres in from the edge.

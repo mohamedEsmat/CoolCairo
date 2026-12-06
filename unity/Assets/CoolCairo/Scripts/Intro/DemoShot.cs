@@ -93,6 +93,27 @@ namespace CoolCairo
                         foreach (int b in blocks) district.Model.Apply(k, b, 1f);
                     dash.SavePlan(1);
                 }
+                // `swipe`: before/after curtain, today left of the divider, the targeted plan right of it;
+                // `swipeflip`: flip mode (today shown); `swipe2up`: two views side by side;
+                // `swipeplans`: the targeted plan saved as A on the left, trees on the same blocks right.
+                else if (view.StartsWith("swipe"))
+                {
+                    district.SetMode(ViewMode.Heat);
+                    var swipe = FindFirstObjectByType<SwipeView>();
+                    if (view == "swipeplans")
+                    {
+                        var dash = FindFirstObjectByType<PlanDashboard>();
+                        dash.SavePlan(0);
+                        var blocks = district.Model.TargetedPlanBlocks();
+                        district.Model.ResetAll();
+                        foreach (int b in blocks) district.Model.Apply(Intervention.Trees, b, 1f);
+                        dash.SavePlan(1);
+                        swipe.SetMode(SwipeMode.Curtain);
+                        swipe.SetLeft(1);
+                    }
+                    else swipe.SetMode(view == "swipeflip" ? SwipeMode.Flip
+                                     : view == "swipe2up" ? SwipeMode.TwoUp : SwipeMode.Curtain);
+                }
                 else if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in

@@ -567,6 +567,17 @@ namespace CoolCairo
             return new Snapshot { shares = copy, Source = _source, Coating = _coating };
         }
 
+        // Today: no measures, with the current materials and coating (the swipe's default left side).
+        public Snapshot Empty()
+        {
+            var zero = new float[_share.Length][];
+            for (int k = 0; k < _share.Length; k++) zero[k] = new float[_d.BlockCount];
+            return new Snapshot { shares = zero, Source = _source, Coating = _coating };
+        }
+
+        // A plan's share of one measure in one block (trees and rings of the swipe's left side).
+        public static float Share(Snapshot s, Intervention kind, int block) => s.shares[(int)kind][block];
+
         // Back to a saved plan (Undo takes it back).
         public void Restore(Snapshot s)
         {

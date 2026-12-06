@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CoolCairo
@@ -258,6 +259,7 @@ namespace CoolCairo
             var mat = new Material(groundMaterial);
             mat.mainTexture = _groundTex;
             ground.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            _groundMat = mat;
             // Keep the MeshCollider: the brush raycasts against the ground.
         }
 
@@ -270,13 +272,68 @@ namespace CoolCairo
             go.GetComponent<MeshRenderer>().sharedMaterial = buildingMaterial;
         }
 
+        // ---------- before/after swipe (SwipeView) ----------
+        // While the swipe is on, every Refresh also colours the district as the left side sees it
+        // (today, or a saved plan): a second ground texture and a second building colour in uv3.
+        // The shaders show those left of the divider (Swipe.hlsl).
+
+        public bool SwipeOn { get; private set; }
+        public InterventionModel.Snapshot SwipeLeft { get; private set; }   // null = today
+        Material _groundMat;
+        Texture2D _leftTex;
+        Color32[] _groundLeft, _buildLeft;
+        readonly List<Vector4> _leftUv = new List<Vector4>();
+
+        public void SetSwipe(bool on, InterventionModel.Snapshot left)
+        {
+            SwipeOn = on;
+            SwipeLeft = left;
+            Refresh();
+        }
+
+        // The colours of the left side: the same view, as if the left plan were applied.
+        void RefreshLeft()
+        {
+            _groundLeft ??= new Color32[Data.BlockCount];
+            _buildLeft ??= new Color32[_buildings.Colors.Length];
+            Model.With(SwipeLeft ?? Model.Empty(), () =>
+            {
+                for (int i = 0; i < Data.BlockCount; i++) _groundLeft[i] = GroundColor(i);
+                ColourBuildings(_buildLeft);
+                return 0;
+            });
+            if (_leftTex == null)
+            {
+                _leftTex = new Texture2D(Data.cols, Data.rows, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                };
+                _groundMat.SetTexture("_LeftMap", _leftTex);
+            }
+            _leftTex.SetPixels32(_groundLeft);
+            _leftTex.Apply(false);
+            _leftUv.Clear();
+            foreach (var c in _buildLeft) _leftUv.Add(new Vector4(c.r / 255f, c.g / 255f, c.b / 255f, 1f));
+            _buildings.Mesh.SetUVs(3, _leftUv);
+        }
+
+        // Left side colour of a block's ground (self-test).
+        public Color32 LeftGroundColor(int block) => _groundLeft != null ? _groundLeft[block] : default;
+        public Color32 GroundShown(int block) => _groundTo[block];
+
         void Refresh()
         {
             _groundTo ??= new Color32[Data.BlockCount];
             for (int i = 0; i < Data.BlockCount; i++) _groundTo[i] = GroundColor(i);
+            ColourBuildings(_buildTo ??= new Color32[_buildings.Colors.Length]);
+            if (SwipeOn) RefreshLeft();
+            Show();
+        }
 
+        void ColourBuildings(Color32[] colors)
+        {
             var b = Data.buildings;
-            var colors = _buildTo ??= new Color32[_buildings.Colors.Length];
             for (int i = 0; i < b.count; i++)
             {
                 int block = b.blockIndex[i];
@@ -313,7 +370,6 @@ namespace CoolCairo
                 Fill(colors, _buildings.RoofStart[i], _buildings.RoofCount[i], roof);
                 Fill(colors, _buildings.WallStart[i], _buildings.WallCount[i], walls);
             }
-            Show();
         }
 
         // Upload the target colours, blended with the previous view's while a fade runs.

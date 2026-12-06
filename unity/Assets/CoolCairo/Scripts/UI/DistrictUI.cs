@@ -193,8 +193,13 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
             controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / high-perf.";
             controls.text += "\n<color=#E6F1FF>H         </color>hide / show all panels";
+            controls.text += "\n<color=#E6F1FF>B          </color>before / after view";
+            controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
             gameObject.AddComponent<PlanDashboard>().Init(district, _legendTitle.font, _tooltipBody.font,
                                                           Find<RectTransform>(HudStyle.KpiDelta));
+            // Before/after: today or a saved plan beside the plan on screen (rows on the colour key).
+            gameObject.AddComponent<SwipeView>().Init(district, Find<RectTransform>(HudStyle.Legend), _tooltipBody.font,
+                                                      GetComponent<CanvasScaler>());
             // Every panel folds to its title with [−] / [+]; H hides them all.
             gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
             // (i) on the colour key: the shown layer's source, dates, resolution and known error.
@@ -529,7 +534,7 @@ namespace CoolCairo
             _brushValue.text = n == 1 ? "1 block" : $"{n} blocks";
         }
 
-        static void Highlight(Button b, bool selected)
+        internal static void Highlight(Button b, bool selected)
         {
             b.targetGraphic.color = selected ? HudStyle.Accent : HudStyle.Button;
             var label = b.GetComponentInChildren<TextMeshProUGUI>();

@@ -39,6 +39,8 @@ namespace CoolCairo
 
         public PlanSummary SavedA => _savedSummary[0];
         public PlanSummary SavedB => _savedSummary[1];
+        // The saved plan itself (0 = A, 1 = B), for the before/after swipe; null until saved.
+        public InterventionModel.Snapshot SavedPlan(int slot) => _saved[slot];
         public string LastExportPng { get; private set; }
         public string LastExportPdf { get; private set; }
         public string LastExportSummaryCsv { get; private set; }

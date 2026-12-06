@@ -22,6 +22,7 @@ namespace CoolCairo
         float _threshold, _top;
         bool _dirty = true;
         ViewMode _shownMode = (ViewMode)(-1);
+        bool _shownSwipe;
 
         public int HotBlocks { get; private set; }   // blocks with a plume now (self-test)
         public float Threshold => _threshold;
@@ -54,8 +55,14 @@ namespace CoolCairo
 
         void Update()
         {
-            bool show = district.Mode == ViewMode.Heat || district.Mode == ViewMode.Risk;
-            if (district.Mode != _shownMode) { _shownMode = district.Mode; _renderer.enabled = show; }
+            // Off during the before/after swipe: the shimmer follows the plan on screen, not the left side.
+            bool show = (district.Mode == ViewMode.Heat || district.Mode == ViewMode.Risk) && !district.SwipeOn;
+            if (district.Mode != _shownMode || district.SwipeOn != _shownSwipe)
+            {
+                _shownMode = district.Mode;
+                _shownSwipe = district.SwipeOn;
+                _renderer.enabled = show;
+            }
             if (show && _dirty) Rebuild();
         }
 

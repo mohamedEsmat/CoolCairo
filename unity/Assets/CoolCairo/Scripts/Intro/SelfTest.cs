@@ -59,6 +59,7 @@ namespace CoolCairo
             yield return null;
             yield return PlanPanel(district);
             yield return PlannerTools(district);
+            yield return Swipe(district);
             yield return LiveHud(district, ui, brush);
             yield return FrameTime(district);
             Unchanged(district);
@@ -525,6 +526,96 @@ namespace CoolCairo
             panel.BuilderDefaults();
             Button(PlanDashboard.TabResults).onClick.Invoke();
             panel.SetOpen(false);
+            yield return null;
+        }
+
+        // ---------- before/after swipe ----------
+
+        IEnumerator Swipe(DistrictView d)
+        {
+            var swipe = FindFirstObjectByType<SwipeView>();
+            var model = d.Model;
+            var trees = d.GetComponent<TreeLayer>();
+            var rings = FindFirstObjectByType<TreatmentOverlay>();
+            var shimmer = Find("HeatShimmer").GetComponent<MeshRenderer>();
+            int n = d.Data.BlockCount;
+            float Global() => Shader.GetGlobalFloat("_CoolCairoSwipe");
+            bool Active(string name) { var g = Find(name); return g != null && g.activeInHierarchy; }
+            bool LeftRingsShown() { var g = GameObject.Find("TreatmentRingsLeft"); return g != null && g.activeInHierarchy; }
+            d.SetMode(ViewMode.Heat);
+            // Plans A (targeted roofs and parks) and B (trees everywhere) are saved by PlannerTools.
+            model.ResetAll();
+            yield return null;
+            var today = Enumerable.Range(0, n).Select(d.GroundShown).ToArray();
+            Button(PlanDashboard.LoadA).onClick.Invoke();
+            yield return null;
+            var groundA = Enumerable.Range(0, n).Select(d.GroundShown).ToArray();
+            int treesA = trees.TreeCount, ringsA = rings.RingCount;
+            Button(PlanDashboard.LoadB).onClick.Invoke();
+            yield return null;
+            bool shimmerBefore = shimmer.enabled;
+
+            Button(SwipeView.ModeButtonPrefix + "Swipe").onClick.Invoke();
+            yield return null;
+            bool leftIsToday = Enumerable.Range(0, n).All(b => d.LeftGroundColor(b).Equals(today[b]));
+            int split = Enumerable.Range(0, n).Count(b => !d.LeftGroundColor(b).Equals(d.GroundShown(b)));
+            Check("swipe: SWIPE splits the view, today left of the divider (no trees, no rings), plan B right",
+                  d.SwipeOn && swipe.Mode == SwipeMode.Curtain && Mathf.Abs(Global() - swipe.Divider) < 1e-4f &&
+                  leftIsToday && split > 100 && trees.TreeCount > 0 && trees.LeftTreeCount == 0 &&
+                  rings.LeftRingCount == 0 && !LeftRingsShown() && Active(SwipeView.KnobName) &&
+                  swipe.LeftLabel.Contains("TODAY") && swipe.RightLabel.Contains("YOUR PLAN") && swipe.RightLabel.Contains("−"),
+                  $"global {Global():0.00}, {split} blocks differ, trees {trees.TreeCount}/{trees.LeftTreeCount}, " +
+                  $"labels \"{swipe.LeftLabel}\" | \"{swipe.RightLabel}\"");
+            Check("swipe: the heat shimmer is off while the swipe is on (it follows only the plan on screen)",
+                  shimmerBefore && !shimmer.enabled);
+
+            Button(SwipeView.LeftButtonPrefix + "PlanA").onClick.Invoke();
+            yield return null;
+            bool leftIsA = Enumerable.Range(0, n).All(b => d.LeftGroundColor(b).Equals(groundA[b]));
+            Check("swipe: LEFT SIDE plan A shows plan A's colours, trees and rings left of the divider",
+                  swipe.LeftSlot == 1 && leftIsA && trees.LeftTreeCount == treesA && rings.LeftRingCount == ringsA &&
+                  (ringsA == 0 || LeftRingsShown()) && swipe.LeftLabel.Contains("PLAN A") &&
+                  Find(SwipeView.LeftButtonPrefix + "PlanB").GetComponent<Button>().interactable,
+                  $"trees {trees.LeftTreeCount} vs {treesA}, rings {rings.LeftRingCount} vs {ringsA}, \"{swipe.LeftLabel}\"");
+
+            swipe.SetDivider(0.3f);
+            yield return null;
+            var knob = Find(SwipeView.KnobName).GetComponent<RectTransform>();
+            Check("swipe: moving the divider moves the split, the knob and both labels with it",
+                  Mathf.Abs(Global() - 0.3f) < 1e-4f && Mathf.Abs(knob.anchorMin.x - 0.3f) < 1e-4f &&
+                  Mathf.Abs(swipe.LeftPill.anchorMin.x - 0.3f) < 1e-4f && Mathf.Abs(swipe.RightPill.anchorMin.x - 0.3f) < 1e-4f,
+                  $"global {Global():0.00}, knob {knob.anchorMin.x:0.00}");
+
+            Button(SwipeView.ModeButtonPrefix + "Flip").onClick.Invoke();
+            yield return null;
+            bool flipLeft = swipe.ShowingLeft && Global() > 1f && swipe.LeftPill.gameObject.activeSelf && !swipe.RightPill.gameObject.activeSelf;
+            Button(SwipeView.ModeButtonPrefix + "Flip").onClick.Invoke();   // FLIP again = T
+            yield return null;
+            Check("swipe: FLIP shows the left side whole, FLIP again (or T) the plan on screen",
+                  flipLeft && !swipe.ShowingLeft && Global() == 0f && swipe.RightPill.gameObject.activeSelf &&
+                  !swipe.LeftPill.gameObject.activeSelf && swipe.RightLabel.Contains("T flips") && !Active(SwipeView.KnobName));
+
+            Button(SwipeView.ModeButtonPrefix + "2Up").onClick.Invoke();
+            yield return null;
+            var cam = Camera.main;
+            var left = swipe.LeftCamera;
+            bool twoUp = left != null && left.gameObject.activeInHierarchy && left.rect == new Rect(0, 0, 0.5f, 1) &&
+                         cam.rect == new Rect(0.5f, 0, 0.5f, 1) && left.transform.position == cam.transform.position &&
+                         left.transform.rotation == cam.transform.rotation && Active("SwipeTwoUpBlocker") &&
+                         Mathf.Abs(swipe.LeftPill.anchorMin.x - 0.5f) < 1e-4f && Mathf.Abs(swipe.RightPill.anchorMin.x - 0.5f) < 1e-4f;
+            Check("swipe: 2-UP gives each side half the screen, the two cameras move together, no painting on the left half",
+                  twoUp, $"left {left?.rect}, main {cam.rect}");
+
+            Button(SwipeView.ModeButtonPrefix + "Off").onClick.Invoke();
+            yield return null;
+            yield return null;
+            Check("swipe: OFF puts everything back (one camera, full screen, no divider, shimmer on, no left rings)",
+                  !d.SwipeOn && Global() == 0f && cam.rect == new Rect(0, 0, 1, 1) && !left.gameObject.activeInHierarchy &&
+                  !Active(SwipeView.KnobName) && !Active(SwipeView.LeftRow) && shimmer.enabled && !LeftRingsShown(),
+                  $"main {cam.rect}, global {Global()}");
+
+            while (model.Undo()) { }
+            model.ResetAll();
             yield return null;
         }
 

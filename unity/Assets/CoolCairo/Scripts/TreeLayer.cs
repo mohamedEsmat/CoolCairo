@@ -14,48 +14,79 @@ namespace CoolCairo
 
         DistrictView _district;
         Mesh _mesh;
-        RenderParams _params;
+        RenderParams _params, _leftParams;
         List<Vector3>[] _spots;
         readonly List<Matrix4x4> _visible = new List<Matrix4x4>();
+        // Before/after swipe: the current plan's trees stay right of the divider, the left plan's
+        // trees (a saved plan; today has none) left of it.
+        readonly List<Matrix4x4> _left = new List<Matrix4x4>();
+        InterventionModel.Snapshot _leftPlan;
         readonly Matrix4x4[] _batch = new Matrix4x4[BatchSize];
 
         public void Init(DistrictView district, Material material)
         {
             _district = district;
             material.enableInstancing = true;
-            _params = new RenderParams(material);
+            var right = new Material(material) { name = "Trees (right of the swipe)" };
+            right.SetFloat("_Side", 1f);
+            var left = new Material(material) { name = "Trees (left of the swipe)" };
+            left.SetFloat("_Side", -1f);
+            _params = new RenderParams(right);
+            _leftParams = new RenderParams(left);
             _mesh = BuildTreeMesh();
             _spots = ComputeSpots(district.Data);
             district.Model.Changed += Rebuild;
             Rebuild();
         }
 
+        // The trees of a saved plan left of the swipe divider; null: none (today).
+        public void SetLeft(InterventionModel.Snapshot plan)
+        {
+            _leftPlan = plan;
+            Fill(_left, plan == null ? null : (System.Func<Intervention, int, float>)((k, b) => InterventionModel.Share(plan, k, b)));
+        }
+
+        public int TreeCount => _visible.Count;
+        public int LeftTreeCount => _left.Count;
+
         void Rebuild()
         {
-            _visible.Clear();
             var model = _district.Model;
+            Fill(_visible, model.Share);
+        }
+
+        void Fill(List<Matrix4x4> list, System.Func<Intervention, int, float> share)
+        {
+            list.Clear();
+            if (share == null) return;
             for (int block = 0; block < _spots.Length; block++)
             {
                 // Street trees and pocket parks both show as trees in the block.
-                float share = Mathf.Clamp01(model.Share(Intervention.Trees, block) + model.Share(Intervention.PocketPark, block));
-                int n = Mathf.RoundToInt(share * _spots[block].Count);
+                float s = Mathf.Clamp01(share(Intervention.Trees, block) + share(Intervention.PocketPark, block));
+                int n = Mathf.RoundToInt(s * _spots[block].Count);
                 for (int i = 0; i < n; i++)
                 {
                     var p = _spots[block][i];
                     float scale = 0.8f + 0.4f * Hash(block * 31 + i); // Stable size variation.
-                    _visible.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, 360f * Hash(block + i * 7), 0f),
-                                               Vector3.one * scale));
+                    list.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, 360f * Hash(block + i * 7), 0f),
+                                           Vector3.one * scale));
                 }
             }
         }
 
         void Update()
         {
-            for (int start = 0; start < _visible.Count; start += BatchSize)
+            Draw(_visible, _params);
+            if (_district.SwipeOn) Draw(_left, _leftParams);
+        }
+
+        void Draw(List<Matrix4x4> list, RenderParams rp)
+        {
+            for (int start = 0; start < list.Count; start += BatchSize)
             {
-                int count = Mathf.Min(BatchSize, _visible.Count - start);
-                _visible.CopyTo(start, _batch, 0, count);
-                Graphics.RenderMeshInstanced(_params, _mesh, 0, _batch, count);
+                int count = Mathf.Min(BatchSize, list.Count - start);
+                list.CopyTo(start, _batch, 0, count);
+                Graphics.RenderMeshInstanced(rp, _mesh, 0, _batch, count);
             }
         }
 
