@@ -314,7 +314,9 @@ namespace CoolCairo
                 ViewMode.Materials => district.Model.UsesEnmap
                     ? $"What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({district.Data.enmap.acquired}): " +
                       $"every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library " +
-                      $"({district.Data.enmap.libraryPixels} pixels, each checked by eye)."
+                      (district.Data.enmap.LibraryCheckedHere
+                          ? $"({district.Data.enmap.libraryPixels} pixels, each checked by eye)."
+                          : $"borrowed from Cairo ({district.Data.enmap.libraryPixels} pixels checked by eye there; not yet checked here).")
                     : "What surfaces are made of, per 90 m block (Sentinel-2, summer 2023–25): dark vs pale roofs, asphalt, sand and greenery.",
                 ViewMode.Heat => "Land surface temperature per 90 m block: median of summer 2023–25 Landsat 8/9 scenes. Surface, not air, temperature.",
                 ViewMode.Growth => GrowthHint(),
@@ -350,17 +352,20 @@ namespace CoolCairo
             string district = $"{d.name} from the analysis: (a) Sentinel-2 summer photo, (b) surface materials at 10 m, " +
                               "(c) summer surface temperature per 90 m block, (d) heat risk: residents × °C above the " +
                               "typical block. White blocks in (d) are cooler than typical.";
+            // With EnMAP (v1.4) the app's model is the EnMAP one; these two maps still show the
+            // first, Sentinel-2 model, and say so.
+            string s2 = d.HasEnmap ? " (first model, Sentinel-2 materials)" : "";
             var list = new List<AnalysisFigure>
             {
                 F(ViewMode.Materials, "fig2_district", $"{d.name}: photo, materials, heat and risk", district),
                 F(ViewMode.Heat, "fig1_study_area", $"{city.Name}: summer surface temperature",
                   $"The model area around {d.name}. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature " +
                   "per 90 m block, centred on the typical urban block. The box is the district shown in this app."),
-                F(ViewMode.Heat, "fig3_model_fit", "Heat model: tested on areas it never saw",
+                F(ViewMode.Heat, "fig3_model_fit", $"Heat model{s2}: tested on areas it never saw",
                   "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned " +
                   "(spatial cross-validation). Same pipeline and settings as Cairo; a test run, not yet validated on the ground."),
                 F(ViewMode.Risk, "fig2_district", $"{d.name}: photo, materials, heat and risk", district),
-                F(ViewMode.Risk, "fig5_interventions", "What each cooling measure would do",
+                F(ViewMode.Risk, "fig5_interventions", $"What each cooling measure would do{s2}",
                   $"Change in {d.name}'s heat exposure. Blue: each measure at full adoption in every block. Orange: cool " +
                   "roofs and pocket parks on only the riskiest third of blocks."),
             };
@@ -821,9 +826,16 @@ namespace CoolCairo
             if (district.Model.UsesEnmap)
             {
                 var e = d.enmap;
-                text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {e.libraryPixels} " +
-                       $"library pixels checked by eye. Heat model on EnMAP fractions: spatial cross-validated R² {e.r2Enmap:0.00} " +
-                       $"(Sentinel-2 shares: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {m.nBlocks:N0} urban blocks.";
+                string lib = e.LibraryCheckedHere
+                    ? $"{e.libraryPixels} library pixels checked by eye"
+                    : $"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)";
+                string v2 = e.modelVersion >= 2
+                    ? $" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint"
+                    : "";
+                int n = e.modelBlocks > 0 ? e.modelBlocks : m.nBlocks;
+                text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. " +
+                       $"Heat model on EnMAP fractions{v2}: spatial cross-validated R² {e.r2Enmap:0.00} " +
+                       $"(Sentinel-2 shares: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {n:N0} urban blocks.";
             }
             else
                 text = $"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, " +
@@ -854,7 +866,7 @@ namespace CoolCairo
             }
             var m = d.model;
             if (district.Model.UsesEnmap)
-                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP MATERIAL FRACTIONS · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {m.nBlocks:N0} BLOCKS");
+                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP MATERIAL FRACTIONS · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {(d.enmap.modelBlocks > 0 ? d.enmap.modelBlocks : m.nBlocks):N0} BLOCKS");
             else
                 parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · R² {m.r2SpatialCv:0.00} SPATIAL CV · ±{m.maeSpatialCv:0.0} °C · {m.nBlocks:N0} BLOCKS");
             parts.Add($"<color=#4FD6FF>></color> {(d.ResidentsFromGhsl ? "GHS-POP 2025" : "WORLDPOP 2024")} · {district.Model.TotalResidents():N0} RESIDENTS IN THIS DISTRICT");

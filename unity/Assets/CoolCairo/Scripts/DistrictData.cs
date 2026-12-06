@@ -136,11 +136,24 @@ namespace CoolCairo
         public string acquired;
         public int libraryPixels;
         public string library;
+        // 1: the city's own library, checked by eye (Cairo); 0: Cairo's library borrowed.
+        public int libraryLocal;
         // Heat model, same blocks and held-out 1 km tiles: Sentinel-2 shares vs EnMAP fractions.
+        // Version 2 (app v1.4) adds the SWIR band depths and Landsat's 100 m thermal footprint.
+        public int modelVersion;
+        public float footprintFwhmM;
+        public int modelBlocks;
         public float r2Sentinel2;
         public float maeSentinel2;
+        public float r2EnmapV1;
+        public float maeEnmapV1;
         public float r2Enmap;
         public float maeEnmap;
+        public float r2Enmap2km;
+        public float r2Enmap3km;
+        public string[] warnings;
+        // Exports before v1.4 had no libraryLocal: their library was Cairo's own.
+        public bool LibraryCheckedHere => libraryLocal == 1 || modelVersion < 2;
         // Broadband albedo measured from each library spectrum.
         public float albedoPaleRoof;
         public float albedoDustyRoof;

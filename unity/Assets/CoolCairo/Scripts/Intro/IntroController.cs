@@ -317,7 +317,7 @@ namespace CoolCairo
                       $"{_data.blocks.population.Where(p => p > 0).Sum():N0} residents in the district", "✓ Ready", Good);
             bool ready = _districtLoad.progress >= 0.9f;
             StaticRow($"{_data.name} district", "3D",
-                $"{_data.BlockCount} blocks · {_data.buildings.count:N0} buildings · model R² {_data.model.r2SpatialCv:0.00}",
+                $"{_data.BlockCount} blocks · {_data.buildings.count:N0} buildings · model R² {(_data.HasEnmap ? _data.enmap.r2Enmap : _data.model.r2SpatialCv):0.00}",
                 ready ? "✓ Ready" : "Preparing…", ready ? Good : Busy);
 
             GUILayout.FlexibleSpace();
