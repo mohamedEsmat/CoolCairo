@@ -38,6 +38,8 @@ namespace CoolCairo
         static readonly Dictionary<string, List<SourceSync>> s_syncs = new Dictionary<string, List<SourceSync>>();
         static bool s_globeSeen;
         const float MaxArchiveWait = 5f;   // seconds the loading screen waits for the live archive
+        // Space skips the rest of the loading screen and fly-in (live demos, Q&A).
+        bool _skipIntro;
         List<SourceSync> _syncs;
         float _panelAlpha, _curtain;
 
@@ -53,7 +55,7 @@ namespace CoolCairo
         float _fadeToBlack;
         readonly List<Transform> _markers = new List<Transform>();
         readonly List<Transform> _outlines = new List<Transform>();
-        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder;
+        GUIStyle _title, _subtitle, _body, _small, _bold, _marker, _section, _tile, _exitStyle, _input, _placeholder, _skipHint;
         Texture2D _pixel;
 
         void Start()
@@ -116,7 +118,8 @@ namespace CoolCairo
             StartCoroutine(_flyIn.Download());
             StartCoroutine(globeCamera.FlyTo(city.Lat, city.Lon, 1.7f, 1.6f));
 
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.3f) { _panelAlpha = t; yield return null; }
+            _skipIntro = false;
+            for (float t = 0f; t < 1f && !_skipIntro; t += Time.deltaTime / 0.3f) { _panelAlpha = t; yield return null; }
             _panelAlpha = 1f;
 
             if (!s_syncs.TryGetValue(city.Key, out _syncs))
@@ -127,19 +130,20 @@ namespace CoolCairo
                 foreach (var sync in _syncs)
                 {
                     StartCoroutine(ArchiveSync.Run(sync, _data.previewBbox, city.Key));
-                    yield return new WaitForSeconds(0.15f);
+                    if (!_skipIntro) yield return new WaitForSeconds(0.15f);
                 }
                 // The live archive check is a bonus, not a gate: on a slow connection, go on after
                 // a few seconds with the prepared data (the analysis itself is precomputed).
-                for (float t = 0f; t < MaxArchiveWait && _syncs.Any(s => s.State < SyncState.Complete); t += Time.deltaTime)
+                for (float t = 0f; t < MaxArchiveWait && !_skipIntro && _syncs.Any(s => s.State < SyncState.Complete); t += Time.deltaTime)
                     yield return null;
                 foreach (var s in _syncs.Where(s => s.State < SyncState.Complete)) s.State = SyncState.Offline;
             }
             while (_districtLoad.progress < 0.9f) yield return null;
 
             LoadingDone = true;
-            yield return new WaitForSeconds(1.2f); // Let the completed list be read.
-            for (float t = 1f; t > 0f; t -= Time.deltaTime / 0.35f) { _panelAlpha = t; yield return null; }
+            // Let the completed list be read.
+            for (float t = 0f; t < 1.2f && !_skipIntro; t += Time.deltaTime) yield return null;
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / (_skipIntro ? 0.15f : 0.35f)) { _panelAlpha = t; yield return null; }
             _panelAlpha = 0f;
             while (globeCamera.Busy) yield return null;
             yield return FlyIntoCity(city);
@@ -152,7 +156,7 @@ namespace CoolCairo
             globeCamera.UserControl = false;
             satellites.SetVisible(false);
             // Stage 1: fast approach over the Blue Marble to just above the city.
-            yield return globeCamera.FlyTo(city.Lat, city.Lon, ApproachDistance, 2.0f);
+            if (!_skipIntro) yield return globeCamera.FlyTo(city.Lat, city.Lon, ApproachDistance, 2.0f);
             FlyInStage = 1;
             // Stage 2: slow descent; the Sentinel-2 close-up is fully visible from the start of it.
             // Markers are ~140 km wide at globe scale, so they would cover the close-up: hide them.
@@ -162,11 +166,14 @@ namespace CoolCairo
             // Stop at 1.02 (ground well beyond the near clip plane; closer, the globe vanished) and
             // narrow the field of view like a zoom lens until the ~23 km Sentinel-2 close-up fills
             // the whole width (at 11 degrees the soft 500 m Blue Marble still showed at the sides).
-            StartCoroutine(ZoomLens(Camera.main, 60f, 5f, 3.0f));
-            yield return globeCamera.FlyTo(city.Lat, city.Lon, 1.02f, 3.0f);
+            if (!_skipIntro)
+            {
+                StartCoroutine(ZoomLens(Camera.main, 60f, 5f, 3.0f));
+                yield return globeCamera.FlyTo(city.Lat, city.Lon, 1.02f, 3.0f);
+            }
             FlyInStage = 2;
-            yield return new WaitForSeconds(0.4f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f)
+            if (!_skipIntro) yield return new WaitForSeconds(0.4f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / (_skipIntro ? 0.25f : 0.6f))
             {
                 _fadeToBlack = t;
                 yield return null;
@@ -244,6 +251,22 @@ namespace CoolCairo
                 }
             }
             TrackDrag();
+            if (Input.GetKeyDown(KeyCode.Space) && GUIUtility.keyboardControl == 0) SkipIntro();
+        }
+
+        public void SkipIntro()
+        {
+            if (_phase == Phase.Globe)
+            {
+                _curtain = 0f;   // launch reveal: fade and MENA flight
+                if (!globeCamera.UserControl) globeCamera.SkipFlight();
+                return;
+            }
+            _skipIntro = true;
+            globeCamera.SkipFlight();
+            // Sync coroutines stop with this scene: settle the rows still running now.
+            foreach (var s in _syncs ?? new List<SourceSync>())
+                if (s.State < SyncState.Complete) s.State = SyncState.Offline;
         }
 
         // A click selects a marker only if the mouse did not move much (otherwise it was a drag).
@@ -407,6 +430,9 @@ namespace CoolCairo
             if (_showFlyInCaption && _data.flyIn != null)
                 GUI.Label(new Rect(28, Screen.height - 44, 700, 24),
                           $"Sentinel-2  ·  {_data.flyIn.date}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{_data.flyIn.date.Substring(0, 4)}]", _subtitle);
+            bool intro = _phase != Phase.Globe || _curtain > 0f || !globeCamera.UserControl;
+            if (intro && _fadeToBlack <= 0f && _started)
+                GUI.Label(new Rect(Screen.width - 220, Screen.height - 44, 192, 24), "SPACE  ·  skip", _skipHint);
             if (_fadeToBlack > 0f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, _fadeToBlack));
         }
 
@@ -703,6 +729,8 @@ namespace CoolCairo
             };
             _placeholder = Make(14, FontStyle.Italic, new Color(0.5f, 0.56f, 0.65f));
             _placeholder.wordWrap = false;
+            _skipHint = Make(13, FontStyle.Bold, new Color(0.66f, 0.72f, 0.80f, 0.85f));
+            _skipHint.alignment = TextAnchor.MiddleRight;
         }
     }
 }

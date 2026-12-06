@@ -727,6 +727,7 @@ namespace CoolCairo
             { waited += Time.unscaledDeltaTime; yield return null; }
             int index = Array.FindIndex(CityCatalog.All, c => c.Key == "casablanca");
             intro?.ChooseCity(index);
+            intro?.SkipIntro();   // Space: skip the loading screen and fly-in
             DistrictView d = null;
             waited = 0f;
             while (((d = FindFirstObjectByType<DistrictView>()) == null || d.Model == null || d.Data.name != "Hay Mohammadi") && waited < 60f)
@@ -736,6 +737,9 @@ namespace CoolCairo
             bool loaded = d != null && d.Data.name == "Hay Mohammadi";
             Check("cities: back on the globe, choosing Casablanca opens Hay Mohammadi", loaded,
                   d == null ? "no district" : d.Data.name);
+            // Without the skip the hop takes about 8 s (archive check, list, two-stage fly-in).
+            Check("intro: Space skips the loading screen and fly-in (district in under 3 s)", loaded && waited < 3f,
+                  $"{waited:0.0} s");
             if (!loaded) yield break;
             var top = Find(HudStyle.TopBar).GetComponentsInChildren<TextMeshProUGUI>().First(t => t.name == "Title").text;
             Check("cities: the top bar and subtitle name the new district and city",

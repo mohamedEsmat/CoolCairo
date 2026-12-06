@@ -15,6 +15,9 @@ namespace CoolCairo
         public bool UserControl { get; set; }
         public float AutoRotateDegPerSec { get; set; }
         public bool Busy { get; private set; }
+        bool _skip;
+        // Ends the current flight at once, at its destination (Space skips the intro).
+        public void SkipFlight() { if (Busy) _skip = true; }
         // True while the mouse is over an on-screen panel (e.g. the search box): no drag or zoom.
         public System.Func<bool> InputBlocked { get; set; }
 
@@ -49,9 +52,10 @@ namespace CoolCairo
         public IEnumerator FlyTo(float lat, float lon, float distance, float seconds)
         {
             Busy = true;
+            _skip = false;
             float lat0 = Lat, lon0 = Lon, d0 = Distance;
             float dLon = Mathf.DeltaAngle(lon0, lon);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
+            for (float t = 0f; t < 1f && !_skip; t += Time.deltaTime / seconds)
             {
                 float s = Mathf.SmoothStep(0f, 1f, t);
                 Lat = Mathf.Lerp(lat0, lat, s);
@@ -62,6 +66,7 @@ namespace CoolCairo
             }
             Lat = lat; Lon = lon; Distance = distance;
             Busy = false;
+            _skip = false;
         }
     }
 }
