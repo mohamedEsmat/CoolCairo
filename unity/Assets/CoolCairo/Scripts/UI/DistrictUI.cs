@@ -69,6 +69,10 @@ namespace CoolCairo
         // Cool-roof coating switch (built at runtime like the source row): standard white 0.70 or a
         // high-performance (radiative-cooling) paint at 0.90, as a sensitivity test.
         public const string CoatingRow = "LegendCoating";
+        public const string ClassRow = "LegendClasses", ClassButtonPrefix = "Classes_", ClassKeys = "RiskClassKeys";
+        readonly Dictionary<RiskClassing, Button> _classButtons = new Dictionary<RiskClassing, Button>();
+        GameObject _classRow, _classKeys;
+        RiskClassing _shownClassing;
         public const string CoatingButtonPrefix = "CoatingButton";
         readonly Dictionary<RoofCoating, Button> _coatingButtons = new Dictionary<RoofCoating, Button>();
         RoofCoating _shownCoating = (RoofCoating)(-1);
@@ -163,6 +167,7 @@ namespace CoolCairo
             _legendPalettes = Find<RectTransform>(HudStyle.LegendPalettes).gameObject;
             BuildSourceRow();
             BuildCoatingRow();
+            BuildClassRow();
             _tooltip =Find<RectTransform>(HudStyle.Tooltip);
             _tooltipTitle = Find<TextMeshProUGUI>(HudStyle.TooltipTitle);
             _tooltipBody = Find<TextMeshProUGUI>(HudStyle.TooltipBody);
@@ -228,6 +233,7 @@ namespace CoolCairo
             _exitLabel.text = QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT";
             if (district.Model.Source != _shownSource) ShowSource();
             if (district.Model.Coating != _shownCoating) ShowCoating();
+            if (district.Classing != _shownClassing || _classKeys == null) ShowClasses();
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
             if (district.Mode != _shownMode || district.Palette != _shownPalette) ShowView(district.Mode);
             if (brush.Tool != _shownTool) ShowTool(brush.Tool);
@@ -273,6 +279,39 @@ namespace CoolCairo
                 _sourceButtons[source] = b;
             }
             _legendSource.SetActive(district.Data.HasEnmap);
+        }
+
+        // ---------- heat-risk classes (smooth / 5 fixed / equal count), app v1.5 ----------
+
+        void BuildClassRow()
+        {
+            _classRow = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
+            _classRow.name = ClassRow;
+            _classRow.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
+            _classRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = "CLASSES";
+            var buttons = _classRow.GetComponentsInChildren<Button>(true);
+            var options = new[] { (RiskClassing.Smooth, "Smooth"), (RiskClassing.Fixed, "5 steps"), (RiskClassing.EqualCount, "Same count") };
+            for (int k = 0; k < buttons.Length; k++)
+            {
+                if (k >= options.Length) { Destroy(buttons[k].gameObject); continue; }
+                var (c, text) = options[k];
+                var b = buttons[k];
+                b.name = ClassButtonPrefix + c;
+                b.onClick.RemoveAllListeners();
+                b.onClick.AddListener(() => district.SetRiskClassing(c));
+                b.GetComponentInChildren<TextMeshProUGUI>().text = text;
+                _classButtons[c] = b;
+            }
+            _classRow.SetActive(false);
+        }
+
+        void ShowClasses()
+        {
+            _shownClassing = district.Classing;
+            foreach (var kv in _classButtons) Highlight(kv.Value, kv.Key == _shownClassing);
+            if (_classKeys != null) Destroy(_classKeys);
+            _classKeys = BuildKeys(ClassKeys, _legendScale.transform.GetSiblingIndex() + 1, district.RiskClassLegend().ToArray());
+            ShowLegend(district.Mode);
         }
 
         // ---------- cool-roof coating (standard / high-performance) ----------
@@ -669,7 +708,10 @@ namespace CoolCairo
 
         void ShowLegend(ViewMode mode)
         {
-            bool scale = mode == ViewMode.Heat || mode == ViewMode.Risk;
+            bool classes = mode == ViewMode.Risk && district.Classing != RiskClassing.Smooth;
+            bool scale = mode == ViewMode.Heat || mode == ViewMode.Risk && !classes;
+            if (_classRow != null) _classRow.SetActive(mode == ViewMode.Risk);
+            if (_classKeys != null) _classKeys.SetActive(classes);
             _legendScale.SetActive(scale);
             _legendSwatches.SetActive(mode == ViewMode.Materials);
             _riskKeys.SetActive(mode == ViewMode.Risk);
@@ -712,7 +754,9 @@ namespace CoolCairo
             }
             else
             {
-                _legendTitle.text = "Heat exposure (person·°C per block)";
+                _legendTitle.text = classes
+                    ? $"Heat exposure (person·°C per block), {(district.Classing == RiskClassing.Fixed ? "5 fixed steps" : "5 groups, same block count")}"
+                    : "Heat exposure (person·°C per block)";
                 _legendMin.text = "> 0";
                 _legendMax.text = $"{district.RiskMax:N0}+";
             }

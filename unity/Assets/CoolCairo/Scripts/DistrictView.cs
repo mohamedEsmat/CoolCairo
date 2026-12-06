@@ -13,6 +13,10 @@ namespace CoolCairo
     //   Warm:    pale yellow -> orange -> dark red.
     public enum HeatPalette { Report, Inferno, Warm }
 
+    // How the heat-risk view colours blocks (app v1.5): a smooth ramp (default), five fixed
+    // classes with plain words, or five equal-count groups.
+    public enum RiskClassing { Smooth, Fixed, EqualCount }
+
     // Loads district.json, builds the buildings mesh and the block-level ground overlay,
     // and recolours both whenever the view mode or interventions change.
     public class DistrictView : MonoBehaviour
@@ -214,7 +218,65 @@ namespace CoolCairo
             if (!Model.IsValid(block)) return noData;
             if (Model.Residents(block) < MinResidents) return NoResidents;
             float e = Model.Exposure(block);
-            return e <= 0f ? NoExcessHeat : RiskColor(e);
+            if (e <= 0f) return NoExcessHeat;
+            return Classing == RiskClassing.Smooth ? RiskColor(e) : ClassColor(RiskClass(e));
+        }
+
+        // ---------- heat-risk classes (app v1.5) ----------
+        // Smooth (default): a continuous ramp. Fixed: five steps with plain words, the same breaks
+        // in every city so a "high" block means the same in Cairo and Riyadh. Equal count: five
+        // groups with the same number of blocks each (quintiles of today's exposure), so every
+        // colour is used. Breaks are fixed to today, so painting moves blocks down the classes.
+        public RiskClassing Classing { get; private set; } = RiskClassing.Smooth;
+        public static readonly float[] FixedRiskBreaks = { 10f, 50f, 100f, 200f };
+        public static readonly string[] RiskClassNames = { "Low", "Moderate", "High", "Very high", "Extreme" };
+        float[] _equalBreaks;
+
+        public void SetRiskClassing(RiskClassing c)
+        {
+            if (c != Classing) StartFade();
+            Classing = c;
+            Refresh();
+        }
+
+        public float[] RiskBreaks => Classing == RiskClassing.EqualCount ? EqualCountBreaks() : FixedRiskBreaks;
+
+        float[] EqualCountBreaks()
+        {
+            if (_equalBreaks != null) return _equalBreaks;
+            var values = new List<float>();
+            for (int i = 0; i < Data.BlockCount; i++)
+            {
+                float e = Model.IsValid(i) && Model.Residents(i) >= MinResidents ? Model.Exposure(i, false) : 0f;
+                if (e > 0f) values.Add(e);
+            }
+            values.Sort();
+            _equalBreaks = new float[4];
+            for (int k = 0; k < 4; k++)
+                _equalBreaks[k] = values.Count == 0 ? (k + 1) * 10f : values[Mathf.Clamp((int)((k + 1) / 5f * values.Count), 0, values.Count - 1)];
+            return _equalBreaks;
+        }
+
+        // 0..4 for an exposure above zero.
+        public int RiskClass(float exposure)
+        {
+            var br = RiskBreaks;
+            int k = 0;
+            while (k < br.Length && exposure >= br[k]) k++;
+            return k;
+        }
+
+        // Five steps along the same peach-to-purple ramp as the smooth view.
+        public Color ClassColor(int k) => riskRamp.Evaluate(new[] { 0.02f, 0.3f, 0.55f, 0.78f, 1f }[Mathf.Clamp(k, 0, 4)]);
+
+        public IEnumerable<(string label, Color color)> RiskClassLegend()
+        {
+            var br = RiskBreaks;
+            for (int k = 0; k < 5; k++)
+            {
+                string range = k == 0 ? $"under {br[0]:N0}" : k == 4 ? $"{br[3]:N0} or more" : $"{br[k - 1]:N0}–{br[k]:N0}";
+                yield return ($"{RiskClassNames[k]}: {range} person·°C", ClassColor(k));
+            }
         }
 
         void ComputeRiskRange()
