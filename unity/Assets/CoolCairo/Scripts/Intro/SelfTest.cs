@@ -60,6 +60,7 @@ namespace CoolCairo
             yield return PlanPanel(district);
             yield return PlannerTools(district);
             yield return LiveHud(district, ui, brush);
+            yield return FrameTime(district);
             Unchanged(district);
             yield return SecondCity();
 
@@ -731,6 +732,34 @@ namespace CoolCairo
                   r != null && !r.Analysed && r.City?.Key == "doha" && r.Status.Contains("list of next cities"), r?.Status);
             Check("search: the globe turned to the last place found",
                   GlobeSearch.DistanceKm(FindFirstObjectByType<GlobeCamera>().Lat, FindFirstObjectByType<GlobeCamera>().Lon, r.Lat, r.Lon) < 1f);
+        }
+
+        // Frame time in the district with a plan applied and the plan panel open (heat shimmer, trees,
+        // 3D blocks and HUD all live): the heaviest view of the demo. Logged; the check is generous
+        // (20 fps) because the self-test may run beside other programs.
+        IEnumerator FrameTime(DistrictView d)
+        {
+            var panel = FindFirstObjectByType<PlanDashboard>();
+            var model = d.Model;
+            model.ApplyTargetedPlan();
+            panel.SetOpen(true);
+            panel.ShowCompare();
+            for (int i = 0; i < 30; i++) yield return null;   // settle
+            var times = new List<float>();
+            for (int i = 0; i < 180; i++)
+            {
+                yield return null;
+                times.Add(Time.unscaledDeltaTime * 1000f);
+            }
+            times.Sort();
+            float median = times[times.Count / 2], p95 = times[(int)(times.Count * 0.95f)];
+            Debug.Log($"[SelfTest] frame time: median {median:0.0} ms, 95th percentile {p95:0.0} ms, " +
+                      $"{Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName}");
+            Check("performance: district with a plan and the panel open: median frame under 50 ms",
+                  median < 50f, $"median {median:0.0} ms, p95 {p95:0.0} ms");
+            panel.SetOpen(false);
+            while (model.Undo()) { }
+            yield return null;
         }
 
         // Back to the globe, choose Casablanca: its own district, title and data, no Cairo maps.
