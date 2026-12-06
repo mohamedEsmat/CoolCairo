@@ -192,8 +192,11 @@ namespace CoolCairo
             var controls = Find<TextMeshProUGUI>(HudStyle.Controls);
             controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
             controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / high-perf.";
+            controls.text += "\n<color=#E6F1FF>H         </color>hide / show all panels";
             gameObject.AddComponent<PlanDashboard>().Init(district, _legendTitle.font, _tooltipBody.font,
                                                           Find<RectTransform>(HudStyle.KpiDelta));
+            // Every panel folds to its title with [−] / [+]; H hides them all.
+            gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
         }
 
         void OnDestroy()

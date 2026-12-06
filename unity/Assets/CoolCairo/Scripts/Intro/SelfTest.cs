@@ -652,6 +652,39 @@ namespace CoolCairo
             Button(HudStyle.ModelButton).onClick.Invoke();
             Check("model notes: the [+] button folds them out and back", opened && !notes.activeSelf);
 
+            // Every panel folds to its title and back; H hides the whole HUD.
+            var folds = FindFirstObjectByType<PanelFolds>();
+            var kpiValue = Find(HudStyle.KpiDelta).transform.Find(HudStyle.KpiValue).gameObject;
+            var watched = new (string fold, Func<bool> shown)[]
+            {
+                (PanelFolds.ViewFold, () => Find("ViewBody").activeSelf),
+                (PanelFolds.ControlsFold, () => Find(HudStyle.Controls).activeInHierarchy),
+                (PanelFolds.ResultsFold, () => kpiValue.activeSelf),
+                (PanelFolds.ToolsFold, () => Find("ToolBody").activeSelf),
+                (PanelFolds.LegendFold, () => Find("LegendBody").activeSelf),
+                (PanelFolds.TickerFold, () => Find(HudStyle.Footer).activeInHierarchy),
+            };
+            foreach (var (fold, shown) in watched)
+            {
+                bool before = shown();
+                Button(fold).onClick.Invoke();
+                bool hidden = !shown() && folds.IsFolded(fold) && Button(fold).GetComponentInChildren<TextMeshProUGUI>().text == "[+]";
+                Button(fold).onClick.Invoke();
+                Check($"fold: {fold} hides its panel and brings it back", before && hidden && shown() && !folds.IsFolded(fold));
+            }
+            var plan = (RectTransform)Find(PlanDashboard.ToggleName).transform;
+            float planY = plan.anchoredPosition.y;
+            folds.Toggle(PanelFolds.ResultsFold);
+            float foldedY = plan.anchoredPosition.y;
+            folds.Toggle(PanelFolds.ResultsFold);
+            Check("fold: PLAN RESULTS moves up with the folded result cards and back",
+                  foldedY > planY + 60 && Mathf.Approximately(plan.anchoredPosition.y, planY), $"{planY:0} → {foldedY:0}");
+            var hud = folds.GetComponent<CanvasGroup>();
+            folds.SetHudHidden(true);
+            bool gone = hud.alpha == 0f && !hud.blocksRaycasts;
+            folds.SetHudHidden(false);
+            Check("H: hides every panel and brings them back", gone && hud.alpha == 1f && hud.blocksRaycasts);
+
             // Popup slides in.
             Button(HudStyle.FiguresButton).onClick.Invoke();
             yield return null;

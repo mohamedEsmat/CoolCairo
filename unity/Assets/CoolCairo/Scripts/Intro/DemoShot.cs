@@ -10,7 +10,7 @@ namespace CoolCairo
     // Opens Nasr City, shows Heat risk, applies the report's targeted plan, opens the plan panel,
     // waits for the readouts to settle, saves the screen and quits. Does nothing without the flag.
     // With -demoview confidence: the Data confidence view instead, with the card of the most
-    // populated low-confidence block pinned (no plan).
+    // populated low-confidence block pinned (no plan). With -demoview folded: every panel folded.
     public class DemoShot : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -54,7 +54,13 @@ namespace CoolCairo
                 }
                 district.SetMode(ViewMode.Risk);
                 district.Model.ApplyTargetedPlan();
-                if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
+                // `folded`: the same plan with every panel folded to its title (panel closed).
+                if (view == "folded")
+                {
+                    var folds = FindFirstObjectByType<PanelFolds>();
+                    foreach (var id in folds.Folds.ToList()) folds.Set(id, true, save: false);
+                }
+                else if (view != "coatingrow") FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
             yield return new WaitForSeconds(4f);   // readouts count up, the panel fades in
             ScreenCapture.CaptureScreenshot(path);
