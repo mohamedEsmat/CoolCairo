@@ -33,11 +33,15 @@ namespace CoolCairo
         public DataQualityInfo dataQuality;  // confidence label shares and thresholds (quality.py)
         public HotDaysInfo hotDays;          // per-scene spread and the hottest-days percentile (v1.5)
         public VulnerabilityInfo vulnerability;  // under-5s and 65+ per block (v1.5)
+        public OpenSpaceInfo openSpace;          // OSM public open space per block (v1.5)
 
         public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
                                         blocks.vulnerableShare != null && blocks.vulnerableShare.Length == BlockCount;
         // A 1-5 score only where the vulnerable share really differs between blocks.
         public bool VulnerabilityScored => HasVulnerability && vulnerability.scoreUsable == 1;
+        public bool HasOpenSpace => openSpace != null && openSpace.available == 1 && blocks.openSpaceM2 != null &&
+                                    blocks.openSpaceM2.Length == BlockCount && blocks.openSpaceLargeDistM != null &&
+                                    blocks.openSpaceLargeDistM.Length == BlockCount;
 
         public bool HasHotDays => hotDays != null && hotDays.available == 1 && blocks.lstP95C != null &&
                                   blocks.lstP95C.Length == BlockCount && blocks.lstP25C != null && blocks.lstMaxC != null;
@@ -147,6 +151,9 @@ namespace CoolCairo
         public float[] over65;
         public float[] vulnerableShare;
         public int[] vulnerability;
+        public float[] openSpaceM2;          // OSM public open space inside the block (make_open_space.py)
+        public float[] openSpaceDistM;       // block centre to the nearest open space, straight line
+        public float[] openSpaceLargeDistM;  // ... to the nearest open space of 1 ha or more
     }
 
     [Serializable]
@@ -161,6 +168,25 @@ namespace CoolCairo
         public int scoreUsable;      // 0: the share hardly varies between blocks, no score written
         public float shareP10;
         public float shareP90;
+        public string source;
+    }
+
+    // Public open space from OpenStreetMap (make_open_space.py), for the SDG 11.7.1-style figure.
+    [Serializable]
+    public class OpenSpaceInfo
+    {
+        public int available;
+        public float areaM2;
+        public float share;                 // of the valid blocks' land
+        public float residentsWithin;       // within accessM of any open space
+        public float accessM;
+        public float largeM2;               // "large" open space: at least this (1 ha)
+        public float largeAccessM;          // WHO Europe proposal: 300 m
+        public int largePieces;
+        public float residentsWithinLarge;
+        public int polygons;
+        public float minAreaM2;
+        public string osmTimestamp;
         public string source;
     }
 

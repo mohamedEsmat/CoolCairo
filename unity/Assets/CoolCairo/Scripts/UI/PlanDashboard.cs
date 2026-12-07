@@ -60,6 +60,8 @@ namespace CoolCairo
         enum Page { Results, Build, Compare, Riskiest }
         Page _page;
         TextMeshProUGUI _toggleLabel, _headline, _headlineSub, _treated, _targetedLabel;
+        TextMeshProUGUI _openSpace;
+        public const string OpenSpaceName = "PlanOpenSpace";
         MaterialSource _builderSource;
         readonly (RectTransform fill, TextMeshProUGUI value)[] _measureBars = new (RectTransform, TextMeshProUGUI)[4];
         readonly (RectTransform fill, TextMeshProUGUI value)[] _compareBars = new (RectTransform, TextMeshProUGUI)[5];
@@ -257,6 +259,8 @@ namespace CoolCairo
                   CostLine()
                 : $"No plan yet: paint measures, or use the targeted plan above. {aboveBefore:N0} residents live in above-typical heat today.";
 
+            if (_openSpace != null && _district.Data.HasOpenSpace) _openSpace.text = OpenSpaceIndicator.Line(_district.Data, model);
+
             var removed = model.ExposureRemovedByMeasure();
             for (int k = 0; k < Kinds.Length; k++)
             {
@@ -381,6 +385,9 @@ namespace CoolCairo
             Flex(_headlineSub.gameObject);
             _treated = Label(_resultsPage, "PlanTreated", "", 11, HudStyle.Muted, wrap: true);
             _treated.richText = true;
+            _openSpace = Label(_resultsPage, OpenSpaceName, "", 10, HudStyle.Muted, wrap: true);
+            _openSpace.richText = true;
+            _openSpace.gameObject.SetActive(_district.Data.HasOpenSpace);
 
             var targeted = MakeButton(_resultsPage, TargetedName,
                 $"▶  Targeted plan: {_district.Model.TargetedPlanName} on the riskiest third", 10, out var tl);

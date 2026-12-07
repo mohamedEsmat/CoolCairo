@@ -143,6 +143,13 @@ namespace CoolCairo
                 tools.SetOpen(true);
                 tools.SavePlan();
             }
+            // `openspace`: cool roofs and pocket parks on the riskiest third, PLAN RESULTS open (v1.5).
+            else if (view == "openspace")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyPlan(new[] { true, false, false, true }, RankBy.HeatRisk, 1f / 3f, 1f);
+                FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

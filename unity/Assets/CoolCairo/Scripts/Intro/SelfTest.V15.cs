@@ -23,6 +23,7 @@ namespace CoolCairo
             yield return Filter(d, ui);
             yield return PlanFiles(d, ui);
             yield return Exports(d, ui);
+            yield return OpenSpace(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -365,6 +366,49 @@ namespace CoolCairo
             model.ResetAll();
             tools.SetOpen(false);
             PlanDashboard.ExportDir = keepDir;
+            yield return null;
+        }
+
+        // 12. Open space (SDG 11.7.1) before and after pocket parks.
+        IEnumerator OpenSpace(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var data = d.Data;
+            Check("v1.5 open space: OSM open space per block is loaded", data.HasOpenSpace, data.openSpace?.source);
+            if (!data.HasOpenSpace) yield break;
+            model.ResetAll();
+            var today = OpenSpaceIndicator.Compute(data, model);
+            Check("v1.5 open space: with no plan the app's share and 300 m access match the analysis",
+                  NearF(today.ShareBefore, data.openSpace.share, 0.0005f) && NearF(today.WithinBefore, data.openSpace.residentsWithinLarge, 0.005f) &&
+                  today.ShareAfter == today.ShareBefore && today.WithinAfter == today.WithinBefore,
+                  $"{today.ShareBefore:0.0000} vs {data.openSpace.share:0.0000}, {today.WithinBefore:0.000} vs {data.openSpace.residentsWithinLarge:0.000}");
+
+            // Pocket parks on the populated block farthest from a 1 ha space and its neighbours.
+            int far = Enumerable.Range(0, data.BlockCount).Where(b => model.IsValid(b) && data.blocks.population[b] > 0f)
+                .OrderByDescending(b => data.blocks.openSpaceLargeDistM[b]).First();
+            int r0 = far / data.cols, c0 = far % data.cols;
+            for (int dr = -1; dr <= 1; dr++)
+            for (int dc = -1; dc <= 1; dc++)
+            {
+                int r = r0 + dr, c = c0 + dc;
+                if (r >= 0 && r < data.rows && c >= 0 && c < data.cols) model.Apply(Intervention.PocketPark, r * data.cols + c, 1f);
+            }
+            var plan = OpenSpaceIndicator.Compute(data, model);
+            float land = Enumerable.Range(0, data.BlockCount).Count(model.IsValid) * data.blockSize * data.blockSize;
+            float parks = Enumerable.Range(0, data.BlockCount).Sum(b => model.TreatedAreaM2(Intervention.PocketPark, b));
+            Check("v1.5 open space: pocket parks add exactly their greened area to the share",
+                  parks > 0f && NearF(plan.ShareAfter - plan.ShareBefore, parks / land, 1e-5f), $"+{parks:0} m2");
+            Check("v1.5 open space: a 1 ha+ group of pocket parks brings the farthest block's residents within 300 m",
+                  plan.ParkM2 < data.openSpace.largeM2 ? plan.WithinAfter == plan.WithinBefore
+                                                       : plan.NewLargeGroups >= 1 && plan.WithinAfter > plan.WithinBefore,
+                  $"{plan.ParkM2:0} m2 in {plan.NewLargeGroups} groups; {plan.WithinBefore:0.000} -> {plan.WithinAfter:0.000}");
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            dash.SetOpen(true);
+            yield return null;
+            string line = Text(PlanDashboard.OpenSpaceName);
+            Check("v1.5 open space: PLAN RESULTS shows the before and after share", line.Contains("SDG 11.7.1") && line.Contains("→"), line);
+            dash.SetOpen(false);
+            model.ResetAll();
             yield return null;
         }
 
