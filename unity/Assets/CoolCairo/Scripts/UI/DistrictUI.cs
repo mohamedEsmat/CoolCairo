@@ -1160,8 +1160,15 @@ namespace CoolCairo
             var parts = new List<string>();
             if (d.HasTreeSpots) parts.Add($"room for <color=#E8EEF6>{d.TreeSpots(block)}</color> street trees");
             if (d.HasOpenSpace && d.blocks.openSpaceM2[block] >= 1f) parts.Add($"open space <color=#E8EEF6>{d.blocks.openSpaceM2[block]:N0} m²</color>");
-            return parts.Count == 0 ? "" : "Streets: " + string.Join("  ·  ", parts) + " <color=#8FA3BF>(OSM)</color>";
+            string room = parts.Count == 0 ? "" : "Streets: " + string.Join("  ·  ", parts) + " <color=#8FA3BF>(OSM)</color>";
+            if (d.HasHelpPlaces)
+                room += (room.Length > 0 ? "\n" : "") +
+                        $"Walk to a clinic <color=#E8EEF6>{Walk(d.blocks.clinicWalkM[block])}</color>  ·  a cool public place " +
+                        $"<color=#E8EEF6>{Walk(d.blocks.coolWalkM[block])}</color> <color=#8FA3BF>(OSM network)</color>";
+            return room;
         }
+
+        static string Walk(float m) => m >= 5000f ? "over 5 km" : m >= 1000f ? $"{m / 1000f:0.0} km" : $"{Mathf.Round(m / 10f) * 10f:0} m";
 
         public static string VulnerabilityText(DistrictData d, int block)
         {

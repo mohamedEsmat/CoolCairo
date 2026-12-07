@@ -35,6 +35,7 @@ namespace CoolCairo
         public VulnerabilityInfo vulnerability;  // under-5s and 65+ per block (v1.5)
         public OpenSpaceInfo openSpace;          // OSM public open space per block (v1.5)
         public TreeSpotsInfo treeSpots;          // street-tree spots along OSM kerbs (v1.5)
+        public HelpPlacesInfo helpPlaces;        // walks to the nearest clinic / cool public place (v1.5)
 
         public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
                                         blocks.vulnerableShare != null && blocks.vulnerableShare.Length == BlockCount;
@@ -43,6 +44,9 @@ namespace CoolCairo
         public bool HasTreeSpots => treeSpots != null && treeSpots.available == 1 && treeSpots.xz != null &&
                                     blocks.treeSpotStart != null && blocks.treeSpotStart.Length == BlockCount &&
                                     blocks.treeSpotCount != null && blocks.treeSpotCount.Length == BlockCount;
+        public bool HasHelpPlaces => helpPlaces != null && helpPlaces.available == 1 &&
+                                     blocks.clinicWalkM != null && blocks.clinicWalkM.Length == BlockCount &&
+                                     blocks.coolWalkM != null && blocks.coolWalkM.Length == BlockCount;
         public int TreeSpots(int block) => HasTreeSpots ? blocks.treeSpotCount[block] : 0;
         public bool HasOpenSpace => openSpace != null && openSpace.available == 1 && blocks.openSpaceM2 != null &&
                                     blocks.openSpaceM2.Length == BlockCount && blocks.openSpaceLargeDistM != null &&
@@ -161,6 +165,8 @@ namespace CoolCairo
         public float[] openSpaceLargeDistM;  // ... to the nearest open space of 1 ha or more
         public int[] treeSpotStart;          // first spot of the block in treeSpots.xz (make_tree_spots.py)
         public int[] treeSpotCount;          // street-tree spots in the block
+        public float[] clinicWalkM;          // walk to the nearest hospital / clinic / doctor (make_help_places.py)
+        public float[] coolWalkM;            // walk to the nearest cool public place (mall, library, ...)
     }
 
     [Serializable]
@@ -175,6 +181,19 @@ namespace CoolCairo
         public int scoreUsable;      // 0: the share hardly varies between blocks, no score written
         public float shareP10;
         public float shareP90;
+        public string source;
+    }
+
+    // Help on a hot day (make_help_places.py): OSM clinics and cool public places, walking distances.
+    [Serializable]
+    public class HelpPlacesInfo
+    {
+        public int available;
+        public float nearM;                 // "near" = this walk or less (800 m, about 10 minutes)
+        public float residentsNearClinic;
+        public float residentsNearCool;
+        public float[] clinicXZ;            // places in or near the district, metres from the SW corner
+        public float[] coolXZ;
         public string source;
     }
 

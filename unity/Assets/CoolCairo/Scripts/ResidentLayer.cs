@@ -34,6 +34,13 @@ namespace CoolCairo
         int _version = -1;
         bool _hotDays;
 
+        // Help nearby (v1.5, OSM): clinics as red pins, cool public places as cyan pins, shown with the dots.
+        public static readonly Color ClinicColor = new Color(0.95f, 0.22f, 0.25f), CoolColor = new Color(0.31f, 0.84f, 1f);
+        Mesh _clinicPin, _coolPin;
+        readonly List<Matrix4x4> _clinics = new List<Matrix4x4>(), _cools = new List<Matrix4x4>();
+        public int ClinicPins => _clinics.Count;
+        public int CoolPins => _cools.Count;
+
         public bool Shown { get; private set; }
         public int DotCount { get; private set; }
         public int DotsInBin(int bin) => _byBin[bin].Count;
@@ -49,6 +56,14 @@ namespace CoolCairo
             _meshes = new Mesh[BinColors.Length];
             for (int k = 0; k < BinColors.Length; k++) _meshes[k] = DotMesh(BinColors[k]);
             _dots = ComputeDots(district.Data, district.Model);
+            var d = district.Data;
+            if (d.HasHelpPlaces)
+            {
+                _clinicPin = PinMesh(ClinicColor);
+                _coolPin = PinMesh(CoolColor);
+                AddPins(_clinics, d.helpPlaces.clinicXZ, d);
+                AddPins(_cools, d.helpPlaces.coolXZ, d);
+            }
             foreach (var list in _dots) DotCount += list.Count;
         }
 
@@ -71,6 +86,8 @@ namespace CoolCairo
             var model = _district.Model;
             if (model.Version != _version || _district.HotDays != _hotDays) Rebuild();
             for (int k = 0; k < _byBin.Length; k++) Draw(_byBin[k], _meshes[k]);
+            if (_clinicPin != null) Draw(_clinics, _clinicPin);
+            if (_coolPin != null) Draw(_cools, _coolPin);
         }
 
         void Draw(List<Matrix4x4> list, Mesh mesh)
@@ -178,6 +195,36 @@ namespace CoolCairo
             }
             area = Mathf.Abs(area) / 2f;
             return Rect.MinMaxRect(xMin, zMin, xMax, zMax);
+        }
+
+        static void AddPins(List<Matrix4x4> list, float[] xz, DistrictData d)
+        {
+            if (xz == null) return;
+            float w = d.cols * d.blockSize, h = d.rows * d.blockSize;
+            for (int i = 0; i + 1 < xz.Length; i += 2)
+                if (xz[i] >= 0f && xz[i] <= w && xz[i + 1] >= 0f && xz[i + 1] <= h)
+                    list.Add(Matrix4x4.TRS(new Vector3(xz[i], 0f, xz[i + 1]), Quaternion.identity, Vector3.one));
+        }
+
+        // A pole with a head, tall enough to stand above most roofs.
+        static Mesh PinMesh(Color color)
+        {
+            var poleGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var headGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var pole = poleGo.GetComponent<MeshFilter>().sharedMesh;
+            var head = headGo.GetComponent<MeshFilter>().sharedMesh;
+            Destroy(poleGo);
+            Destroy(headGo);
+            var mesh = new Mesh { name = "HelpPin" };
+            mesh.CombineMeshes(new[]
+            {
+                new CombineInstance { mesh = pole, transform = Matrix4x4.TRS(new Vector3(0f, 22f, 0f), Quaternion.identity, new Vector3(1.2f, 22f, 1.2f)) },
+                new CombineInstance { mesh = head, transform = Matrix4x4.TRS(new Vector3(0f, 47f, 0f), Quaternion.Euler(0f, 45f, 0f), new Vector3(9f, 9f, 9f)) },
+            }, true, true);
+            var colors = new Color32[mesh.vertexCount];
+            for (int i = 0; i < colors.Length; i++) colors[i] = color;
+            mesh.colors32 = colors;
+            return mesh;
         }
 
         static Mesh DotMesh(Color color)

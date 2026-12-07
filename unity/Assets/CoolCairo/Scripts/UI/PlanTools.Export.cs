@@ -45,6 +45,11 @@ namespace CoolCairo
             string Part(int k) => $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.BinColors[k])}>●</color> {sums[k]:N0} {ResidentLayer.BinNames[k]}";
             _residentsText.text = $"1 dot = {ResidentLayer.PerDot} residents, on their block's roofs (WorldPop per block; spots symbolic)\n" +
                                   $"{Part(0)}   {Part(1)}\n{Part(2)}   {Part(3)}";
+            var d = _district.Data;
+            if (d.HasHelpPlaces)
+                _residentsText.text += $"\n<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.ClinicColor)}>◆</color> clinics  " +
+                                       $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.CoolColor)}>◆</color> cool public places (OSM): " +
+                                       $"{d.helpPlaces.residentsNearClinic:P0} and {d.helpPlaces.residentsNearCool:P0} of residents within a {d.helpPlaces.nearM:0} m walk";
         }
 
         partial void UpdateExport()
@@ -198,6 +203,9 @@ namespace CoolCairo
                 sb.Append(",\"cool_pavement\":").Append(model.Share(Intervention.CoolPavement, b).ToString("0.###", inv));
                 sb.Append(",\"pocket_park\":").Append(model.Share(Intervention.PocketPark, b).ToString("0.###", inv));
                 if (d.HasTreeSpots) sb.Append(",\"street_tree_spots\":").Append(d.TreeSpots(b));
+                if (d.HasHelpPlaces)
+                    sb.Append(",\"clinic_walk_m\":").Append(d.blocks.clinicWalkM[b].ToString("0", inv))
+                      .Append(",\"cool_place_walk_m\":").Append(d.blocks.coolWalkM[b].ToString("0", inv));
                 if (d.HasOpenSpace) sb.Append(",\"open_space_m2\":").Append(d.blocks.openSpaceM2[b].ToString("0.#", inv));
                 sb.Append(",\"selected\":").Append(selected.Contains(b) ? "true" : "false");
                 sb.Append(",\"kept_by_filter\":").Append(_district.Kept(b) ? "true" : "false");

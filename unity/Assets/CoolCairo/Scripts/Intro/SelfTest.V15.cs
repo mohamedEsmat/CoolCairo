@@ -28,6 +28,7 @@ namespace CoolCairo
             yield return TreeAge(d, ui);
             yield return Present(d, ui);
             yield return ResidentDots(d, ui);
+            yield return HelpPlaces(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -569,6 +570,42 @@ namespace CoolCairo
             Check("v1.5 residents: pressing again hides them", !layer.Shown);
             model.ResetAll();
             tools.SetOpen(false);
+            yield return null;
+        }
+
+        // 17. Walks to the nearest clinic and cool public place (OSM).
+        IEnumerator HelpPlaces(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var data = d.Data;
+            Check("v1.5 help places: walks to clinics and cool places are loaded", data.HasHelpPlaces, data.helpPlaces?.source);
+            if (!data.HasHelpPlaces) yield break;
+            var valid = Enumerable.Range(0, data.BlockCount).Where(model.IsValid).ToList();
+            float pop = valid.Sum(b => Mathf.Max(0f, data.blocks.population[b]));
+            float nearClinic = valid.Where(b => data.blocks.clinicWalkM[b] <= data.helpPlaces.nearM).Sum(b => Mathf.Max(0f, data.blocks.population[b])) / pop;
+            float nearCool = valid.Where(b => data.blocks.coolWalkM[b] <= data.helpPlaces.nearM).Sum(b => Mathf.Max(0f, data.blocks.population[b])) / pop;
+            Check("v1.5 help places: the residents within 800 m match the analysis",
+                  NearF(nearClinic, data.helpPlaces.residentsNearClinic, 0.002f) && NearF(nearCool, data.helpPlaces.residentsNearCool, 0.002f),
+                  $"{nearClinic:0.000} vs {data.helpPlaces.residentsNearClinic:0.000}, {nearCool:0.000} vs {data.helpPlaces.residentsNearCool:0.000}");
+            // A walk is never shorter than the straight line to the nearest place on the list.
+            bool longer = true;
+            foreach (int b in valid)
+            {
+                var c = data.BlockCentre(b);
+                float best = float.MaxValue;
+                for (int i = 0; i + 1 < data.helpPlaces.clinicXZ.Length; i += 2)
+                    best = Mathf.Min(best, Vector2.Distance(new Vector2(c.x, c.z), new Vector2(data.helpPlaces.clinicXZ[i], data.helpPlaces.clinicXZ[i + 1])));
+                // Places outside the list (beyond 200 m of the grid) can be closer, so only check what is listed and nearer than the edge.
+                float edge = Mathf.Min(Mathf.Min(c.x, data.cols * data.blockSize - c.x), Mathf.Min(c.z, data.rows * data.blockSize - c.z)) + 200f;
+                if (best < edge && data.blocks.clinicWalkM[b] < best - 1f) { longer = false; break; }
+            }
+            Check("v1.5 help places: no walk is shorter than the straight line", longer);
+            var layer = FindFirstObjectByType<ResidentLayer>();
+            int listed = data.helpPlaces.clinicXZ.Length / 2;
+            Check("v1.5 help places: clinics on the map as pins (those inside the district)",
+                  layer.ClinicPins > 0 && layer.ClinicPins <= listed && layer.CoolPins > 0, $"{layer.ClinicPins} of {listed}");
+            string room = DistrictUI.RoomText(data, valid[0]);
+            Check("v1.5 help places: the block tooltip gives both walks", room.Contains("Walk to a clinic") && room.Contains("cool public place"), room);
             yield return null;
         }
 
