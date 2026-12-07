@@ -110,8 +110,8 @@ namespace CoolCairo
             {
                 if (_dash.Open) _dash.SetOpen(false);
                 FindFirstObjectByType<AssistantPanel>()?.SetOpen(false);
-                foreach (var t in GetComponentsInChildren<RectTransform>(false).Where(t => t.name == "ToolsPanel").ToList())
-                    t.gameObject.SetActive(false);
+                var tools = GetComponent<PlanTools>();
+                if (tools != null && tools.Open) tools.SetOpen(false);
             }
             Shown = card;
             _panel.gameObject.SetActive(card != Card.None);

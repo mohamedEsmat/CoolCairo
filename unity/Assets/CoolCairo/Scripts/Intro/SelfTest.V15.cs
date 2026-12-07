@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace CoolCairo
             yield return Vulnerability(d);
             yield return WhereFirst(d);
             yield return Drill(d);
+            yield return Lasso(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -219,6 +221,62 @@ namespace CoolCairo
             Check("v1.5 drill: opening PLAN RESULTS takes its place", drill.Shown == KpiDrill.Card.None);
             FindFirstObjectByType<PlanDashboard>().SetOpen(false);
             model.Undo();
+            yield return null;
+        }
+
+        // 8. Lasso selection: the result cards count only the selected blocks.
+        IEnumerator Lasso(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var tools = FindFirstObjectByType<PlanTools>();
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            dash.SetOpen(true);
+            Button(PlanTools.ToggleName).onClick.Invoke();
+            yield return null;
+            Check("v1.5 lasso: TOOLS opens its panel in the plan panel's place", tools.Open && !dash.Open);
+            Button(PlanTools.LassoButton).onClick.Invoke();
+            Check("v1.5 lasso: LASSO arms it and painting stands down", tools.LassoArmed && InterventionBrush.Suspended);
+            Button(PlanTools.LassoButton).onClick.Invoke();
+            Check("v1.5 lasso: pressing it again disarms it", !tools.LassoArmed && !InterventionBrush.Suspended);
+
+            // A square round the riskiest block and its 8 neighbours (centres 90 m apart).
+            int c = model.RiskiestBlocks(1)[0];
+            var centre = d.Data.BlockCentre(c);
+            float h = 1.5f * d.Data.blockSize - 5f;
+            var square = new List<Vector3> { centre + new Vector3(-h, 0, -h), centre + new Vector3(h, 0, -h),
+                                             centre + new Vector3(h, 0, h), centre + new Vector3(-h, 0, h) };
+            tools.SelectInside(square);
+            var expected = new List<int>();
+            for (int dr = -1; dr <= 1; dr++)
+            for (int dc = -1; dc <= 1; dc++)
+            {
+                int r = c / d.Data.cols + dr, col = c % d.Data.cols + dc;
+                if (r < 0 || r >= d.Data.rows || col < 0 || col >= d.Data.cols) continue;
+                int b = r * d.Data.cols + col;
+                if (model.IsValid(b)) expected.Add(b);
+            }
+            yield return new WaitForSeconds(2f);   // the readouts count to their new targets
+            float e0 = expected.Sum(b => model.Exposure(b, false));
+            Check("v1.5 lasso: the blocks inside are selected and outlined, the result cards count only them",
+                  Same(tools.Selection.ToList(), expected.ToArray()) && FindFirstObjectByType<BlockHighlight>().MarkedBlocks.Count == expected.Count &&
+                  ui.Scope != null && Mathf.Abs(ui.ShownKpis.exposure - e0) < 1f,
+                  $"{tools.Selection.Count} selected vs {expected.Count}, card {ui.ShownKpis.exposure:N0} vs {e0:N0}");
+
+            var brush = FindFirstObjectByType<InterventionBrush>();
+            var tool = brush.Tool;
+            brush.Tool = Intervention.CoolRoof;
+            Button(PlanTools.PaintButton).onClick.Invoke();
+            yield return null;
+            Check("v1.5 lasso: Paint all puts the measure on every selected block, and one Undo takes it back",
+                  expected.All(b => model.Share(Intervention.CoolRoof, b) >= 0.999f) && model.Undo() && !model.HasPlan);
+            brush.Tool = tool;
+
+            Button(PlanTools.ClearButton).onClick.Invoke();
+            yield return new WaitForSeconds(2f);
+            Check("v1.5 lasso: Clear gives the whole district back to the cards (4,693 person·°C)",
+                  tools.Selection.Count == 0 && ui.Scope == null && Mathf.Abs(ui.ShownKpis.exposure - 4693f) < 1f,
+                  $"{ui.ShownKpis.exposure:N0}");
+            tools.SetOpen(false);
             yield return null;
         }
 

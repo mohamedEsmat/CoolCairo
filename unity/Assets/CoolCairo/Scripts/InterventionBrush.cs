@@ -16,6 +16,8 @@ namespace CoolCairo
         public int Radius { get => radius; set => radius = Mathf.Clamp(value, 0, 5); }
         public int HoverBlock { get; private set; } = -1;
         public bool Painting { get; private set; }    // left or right button held over the map
+        // While the lasso is drawing (PlanTools), the mouse selects instead of painting.
+        public static bool Suspended { get; set; }
 
         // A stroke touched these blocks (centre first); PaintFeedback flashes them.
         public event System.Action<int, System.Collections.Generic.List<int>> Painted;
@@ -38,7 +40,7 @@ namespace CoolCairo
             var ray = cam.ScreenPointToRay(Input.mousePosition);
             if (!_ground.Raycast(ray, out float dist)) return;
             HoverBlock = district.Data.BlockAt(ray.GetPoint(dist));
-            if (HoverBlock < 0 || DistrictUI.PointerOverUI || Input.GetKey(KeyCode.LeftAlt)) return;
+            if (HoverBlock < 0 || DistrictUI.PointerOverUI || Input.GetKey(KeyCode.LeftAlt) || Suspended) return;
 
             float sign = Input.GetMouseButton(0) ? 1f : Input.GetMouseButton(1) ? -1f : 0f;
             if (sign == 0f) return;

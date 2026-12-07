@@ -231,6 +231,9 @@ namespace CoolCairo
             gameObject.AddComponent<LayerInfo>().Init(district, modelButton, _tooltip, Find<RectTransform>(HudStyle.Legend));
             // Click a result card: what drives it (formula, histogram, the blocks behind it).
             gameObject.AddComponent<KpiDrill>().Init(district, dash);
+            // TOOLS: lasso selection, block filter, plan files, exports.
+            gameObject.AddComponent<PlanTools>().Init(district, dash, this, brush);
+            controls.text += "\n<color=#E6F1FF>L          </color>lasso: select blocks (Tools)";
             _tooltip.SetAsLastSibling();
         }
 
@@ -709,12 +712,45 @@ namespace CoolCairo
 
         // ---------- result cards ----------
 
+        // Lasso selection (PlanTools, app v1.5): while set, the three result cards count only
+        // these blocks. Null = the whole district (the default).
+        public IReadOnlyList<int> Scope { get; private set; }
+
+        public void SetScope(IReadOnlyList<int> blocks)
+        {
+            Scope = blocks != null && blocks.Count > 0 ? blocks.ToList() : null;
+            RefreshKpis();
+        }
+
+        void RefreshScopedKpis()
+        {
+            var model = district.Model;
+            var sel = Scope.Where(model.IsValid).ToList();
+            if (sel.Count == 0) sel = Scope.ToList();
+            _beforeLst = sel.Average(model.BaselineLst);
+            _kpiTitle.text = "⌜ SURFACE TEMP · SELECTION ⌝";
+            _delta.sub.text = $"{Scope.Count} blocks selected · Esc clears";
+            Retarget(_delta, sel.Average(model.Lst), lowerIsBetter: true);
+            float e0 = Scope.Sum(b => model.Exposure(b, false)), e1 = Scope.Sum(b => model.Exposure(b));
+            _exposure.sub.text = e1 < e0 - 0.5f
+                ? $"person·°C · selection · {Minus(e0 > 0f ? 100f * (e1 - e0) / e0 : 0f, "0")}%"
+                : "person·°C · in the selection";
+            Retarget(_exposure, e1, lowerIsBetter: true);
+            _residents.sub.text = $"of {Scope.Sum(model.Residents):N0} in the selection";
+            Retarget(_residents, Scope.Where(b => model.DeltaLst(b) < -0.01f).Sum(model.Residents), lowerIsBetter: false);
+            _kpisReady = true;
+        }
+
+        // Before -> after shown on the exposure card is relative to these (self-test).
+        public float ScopedExposureBefore => Scope == null ? district.Model.TotalExposure(false) : Scope.Sum(b => district.Model.Exposure(b, false));
+
         void RefreshKpis()
         {
             var model = district.Model;
             bool plan = Enumerable.Range(0, district.Data.BlockCount).Any(b =>
                 TreatmentOverlay.Measures.Any(m => model.Share(m.kind, b) >= 0.01f));
             _treatmentKeys.SetActive(plan);
+            if (Scope != null) { RefreshScopedKpis(); return; }
             // Before -> after, so the change reads as real temperatures, not an abstract delta.
             // With a plan: the blocks it treats (the district mean also counts every untreated
             // block, so it moves far less; the plan panel shows it). Without: the district mean.
@@ -783,7 +819,7 @@ namespace CoolCairo
             bool cooler = _delta.target < _beforeLst - 0.005f;
             _delta.value.text = cooler ? $"{_beforeLst:0.0} → {_delta.shown:0.0} °C" : $"{_delta.shown:0.0} °C";
             _delta.value.color = cooler ? HudStyle.Good : HudStyle.Text;
-            float baseRisk = district.Model.TotalExposure(false);
+            float baseRisk = ScopedExposureBefore;   // the selection's own today when lassoed
             _exposure.value.text = $"{_exposure.shown:N0}";
             _exposure.value.color = _exposure.target < baseRisk * 0.995f ? HudStyle.Good : HudStyle.Text;
             _residents.value.text = $"{_residents.shown:N0}";

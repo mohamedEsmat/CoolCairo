@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -112,6 +113,16 @@ namespace CoolCairo
                 district.SetMode(ViewMode.Risk);
                 district.Model.ApplyTargetedPlan();
                 FindFirstObjectByType<KpiDrill>().Show(KpiDrill.Card.Exposure);
+            }
+            // `lasso`: the tools panel with a lasso round the north-west hot spot (v1.5).
+            else if (view == "lasso")
+            {
+                district.SetMode(ViewMode.Risk);
+                var tools = FindFirstObjectByType<PlanTools>();
+                tools.SetOpen(true);
+                float s = district.Data.blockSize;
+                tools.SelectInside(new List<Vector3> { new Vector3(0.3f * s, 0, 19.5f * s), new Vector3(6f * s, 0, 18.6f * s),
+                    new Vector3(8.2f * s, 0, 21.5f * s), new Vector3(5f * s, 0, 23.8f * s), new Vector3(0.4f * s, 0, 23.7f * s) });
             }
             else if (view == "hotdays")
             {
