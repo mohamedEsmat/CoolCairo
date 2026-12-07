@@ -32,6 +32,12 @@ namespace CoolCairo
         public string populationSource;  // "worldpop", or "ghs_pop" where WorldPop has no file
         public DataQualityInfo dataQuality;  // confidence label shares and thresholds (quality.py)
         public HotDaysInfo hotDays;          // per-scene spread and the hottest-days percentile (v1.5)
+        public VulnerabilityInfo vulnerability;  // under-5s and 65+ per block (v1.5)
+
+        public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
+                                        blocks.vulnerableShare != null && blocks.vulnerableShare.Length == BlockCount;
+        // A 1-5 score only where the vulnerable share really differs between blocks.
+        public bool VulnerabilityScored => HasVulnerability && vulnerability.scoreUsable == 1;
 
         public bool HasHotDays => hotDays != null && hotDays.available == 1 && blocks.lstP95C != null &&
                                   blocks.lstP95C.Length == BlockCount && blocks.lstP25C != null && blocks.lstMaxC != null;
@@ -135,6 +141,27 @@ namespace CoolCairo
         public float[] lstMinC;
         public float[] lstMaxC;
         public int[] lstScenes;
+        // Heat-vulnerable residents (make_vulnerability.py, app v1.5): children under 5 and people
+        // 65+, their share of the block's residents and a 1-5 score (quintiles; 0 = under 10 residents).
+        public float[] under5;
+        public float[] over65;
+        public float[] vulnerableShare;
+        public int[] vulnerability;
+    }
+
+    [Serializable]
+    public class VulnerabilityInfo
+    {
+        public int available;
+        public float under5;
+        public float over65;
+        public float districtShare;
+        public float[] breaks;
+        public float minResidents;
+        public int scoreUsable;      // 0: the share hardly varies between blocks, no score written
+        public float shareP10;
+        public float shareP90;
+        public string source;
     }
 
     // The scenes behind the hottest-days arrays (make_hot_days.py).

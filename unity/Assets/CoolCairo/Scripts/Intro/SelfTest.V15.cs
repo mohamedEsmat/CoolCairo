@@ -15,6 +15,7 @@ namespace CoolCairo
             yield return HeatIsland(d, ui);
             yield return RiskClasses(d);
             yield return HotDays(d, ui);
+            yield return Vulnerability(d);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -112,6 +113,30 @@ namespace CoolCairo
             yield return Settle(d);
             Check("v1.5 hot days: Typical brings the median map back",
                   !d.HotDays && Near(before, d.GroundShown(block)) && !Text(HudStyle.LegendTitle).Contains("hottest"));
+        }
+
+        // 5. Heat-vulnerable residents per block.
+        IEnumerator Vulnerability(DistrictView d)
+        {
+            var data = d.Data;
+            var b = data.blocks;
+            var valid = Enumerable.Range(0, data.BlockCount).Where(i => b.valid[i] == 1).ToArray();
+            float u5 = valid.Sum(i => b.under5[i]), o65 = valid.Sum(i => b.over65[i]);
+            Check("v1.5 vulnerability: under-5s and 65+ for every block, never more than its residents, summing to the district's",
+                  data.HasVulnerability && Enumerable.Range(0, data.BlockCount).All(i => b.under5[i] + b.over65[i] <= Mathf.Max(0f, b.population[i]) + 0.01f) &&
+                  Mathf.Abs(u5 - data.vulnerability.under5) < 2f && Mathf.Abs(o65 - data.vulnerability.over65) < 2f &&
+                  data.vulnerability.districtShare > 0.03f && data.vulnerability.districtShare < 0.3f,
+                  data.HasVulnerability ? $"{u5:N0} under 5, {o65:N0} 65+, share {data.vulnerability.districtShare:P1}" : "no data");
+            // Nasr City: WorldPop's age mix is nearly uniform (11.4-11.7%), so no score is shown.
+            bool flat = data.vulnerability.shareP90 / Mathf.Max(1e-6f, data.vulnerability.shareP10) < 1.15f;
+            Check("v1.5 vulnerability: no 1-5 score where the age share hardly varies (it would rank noise)",
+                  flat == !data.VulnerabilityScored && (data.VulnerabilityScored || b.vulnerability.All(s => s == 0)),
+                  $"{data.vulnerability.shareP10:P1}-{data.vulnerability.shareP90:P1}, scored {data.VulnerabilityScored}");
+            int top = valid.OrderByDescending(i => b.population[i]).First();
+            string card = DistrictUI.VulnerabilityText(data, top);
+            Check("v1.5 vulnerability: the block card gives the counts and says why there is no score",
+                  card.Contains("under 5") && card.Contains("aged 65+") && (data.VulnerabilityScored ? card.Contains("of 5") : card.Contains("No 1–5 score")), card);
+            yield return null;
         }
 
         static float Median(System.Collections.Generic.IEnumerable<float> values)

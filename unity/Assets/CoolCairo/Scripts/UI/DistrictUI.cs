@@ -976,6 +976,8 @@ namespace CoolCairo
                       $"{b.enmapSand[h]:P0} sand, {b.enmapVegetation[h]:P0} green, {b.enmapShade[h]:P0} shade · roofs mapped {b.roofFrac[h]:P0}"
                     : $"Roofs: {b.darkRoofFrac[h]:P0} dark, {b.paleRoofFrac[h]:P0} pale of block area\n" +
                       $"Ground: {b.darkGroundFrac[h]:P0} dark, {b.soilFrac[h]:P0} sand, {b.vegFrac[h]:P0} green");
+            string vul = VulnerabilityText(district.Data, h);
+            if (vul.Length > 0) _tooltipBody.text += "\n" + vul;
             if (district.Data.HasGrowth && b.builtFirst[h] >= 0f && b.builtLast[h] >= 0f)
                 _tooltipBody.text += $"\nBuilding cover {district.Data.growth.firstYear} → {district.Data.growth.lastYear}: " +
                                      $"{b.builtFirst[h]:P0} → {b.builtLast[h]:P0}";
@@ -1060,6 +1062,23 @@ namespace CoolCairo
             string v = $"<color=#E8EEF6>{i0:+0.0;−0.0;0.0} °C</color>";
             if (i1 < i0 - 0.05f) v += $" → <color=#4CD08A>{i1:+0.0;−0.0;0.0} °C</color>";
             return $"Heat-island index {v} over the district's coolest tenth of blocks ({c:0.0} °C)";
+        }
+
+        // Heat-vulnerable residents (app v1.5): under-5s and 65+, and the block's 1-5 score among
+        // the district's populated blocks. Empty without the data.
+        static readonly string[] VulnerabilityHex = { "#8FA3BF", "#9FD3C7", "#C9D98B", "#F2C14E", "#F28C3B", "#E6544A" };
+        public static string VulnerabilityText(DistrictData d, int block)
+        {
+            if (!d.HasVulnerability || block < 0 || block >= d.BlockCount || d.blocks.valid[block] != 1) return "";
+            var b = d.blocks;
+            int s = Mathf.Clamp(b.vulnerability[block], 0, 5);
+            string counts = $"Vulnerable residents <color=#E8EEF6>{b.under5[block]:N0}</color> under 5 · " +
+                            $"<color=#E8EEF6>{b.over65[block]:N0}</color> aged 65+";
+            if (!d.VulnerabilityScored)
+                return counts + $" ({b.vulnerableShare[block]:P0})\n<size=85%><color=#8FA3BF>No 1–5 score: the age mix in this data is " +
+                       $"nearly the same in every block ({d.vulnerability.shareP10:P1}–{d.vulnerability.shareP90:P1})</color></size>";
+            if (s == 0) return counts + " · <color=#8FA3BF>too few residents to score</color>";
+            return counts + $" ({b.vulnerableShare[block]:P0}) · score <color={VulnerabilityHex[s]}>{s} of 5</color>";
         }
 
         // A block the four measures can hardly change (under 5% of it is roofs, asphalt or the park
