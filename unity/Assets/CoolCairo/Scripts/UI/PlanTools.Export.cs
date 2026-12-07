@@ -16,6 +16,7 @@ namespace CoolCairo
     // Files go to the same folder as the plan panel's exports (Documents\CoolCairo\exports).
     public partial class PlanTools
     {
+        public const string PresentButton = "ToolsPresent";
         public const string SnapshotButton = "ToolsSnapshot", GeoJsonButton = "ToolsGeoJson", ExportText = "ToolsExportText";
 
         public string LastSnapshot { get; private set; }
@@ -34,6 +35,9 @@ namespace CoolCairo
             var geo = _dash.MakeButton(row, GeoJsonButton, "Blocks GeoJSON", 10, out _);
             PlanDashboard.Flex(geo.gameObject);
             geo.onClick.AddListener(() => ExportGeoJson());
+            var present = _dash.MakeButton(panel, PresentButton, "Present (F5)", 10, out _);
+            PlanDashboard.Fixed(present.gameObject, -1, 26);
+            present.onClick.AddListener(() => GetComponent<PresentMode>()?.Begin());
             _exportText = _dash.Label(panel, ExportText,
                 "The map as on screen, or every block with today's and the plan's numbers for GIS.", 10, HudStyle.Muted, wrap: true);
         }

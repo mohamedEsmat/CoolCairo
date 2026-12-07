@@ -168,6 +168,13 @@ namespace CoolCairo
                 var brush = FindFirstObjectByType<InterventionBrush>();
                 if (brush != null) brush.Tool = Intervention.Trees;
             }
+            // `present:N`: present mode at step N (1-based) (v1.5).
+            else if (view.StartsWith("present:"))
+            {
+                var present = FindFirstObjectByType<PresentMode>();
+                present.Begin();
+                present.Show(int.Parse(view.Substring(8)) - 1);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

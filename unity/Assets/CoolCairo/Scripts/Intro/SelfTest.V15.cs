@@ -26,6 +26,7 @@ namespace CoolCairo
             yield return OpenSpace(d, ui);
             yield return TreeSpots(d, ui);
             yield return TreeAge(d, ui);
+            yield return Present(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -488,6 +489,52 @@ namespace CoolCairo
             yield return null;
             Check("v1.5 tree age: back to mature restores the exact effect", model.MeasureDelta(Intervention.Trees, b) == mature);
             model.ResetAll();
+            yield return null;
+        }
+
+        // 15. Present mode: the story in steps; ending puts everything back.
+        IEnumerator Present(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var present = FindFirstObjectByType<PresentMode>();
+            var folds = FindFirstObjectByType<PanelFolds>();
+            var swipe = FindFirstObjectByType<SwipeView>();
+            var cam = FindFirstObjectByType<OrbitCamera>();
+            model.ResetAll();
+            int b = model.RiskiestBlocks(1)[0];
+            model.Apply(Intervention.CoolPavement, b, 0.5f);
+            d.SetMode(ViewMode.Materials);
+            float yaw = cam.Yaw;
+            var tools = FindFirstObjectByType<PlanTools>();
+            tools.SetOpen(true);
+            Button(PlanTools.PresentButton).onClick.Invoke();
+            yield return null;
+            Check("v1.5 present: Present hides the panels and shows step 1, surface heat with no plan",
+                  present.Active && folds.HudHidden && Find(PresentMode.OverlayName).activeSelf && present.StepIndex == 0 &&
+                  d.Mode == ViewMode.Heat && !model.HasPlan && present.Title.Contains("surface heat"), present.Title);
+            present.Next();
+            present.Next();
+            yield return Settle(d);
+            float before = model.TotalExposure(false), after = model.TotalExposure();
+            string pct = $"−{100f * (before - after) / before:0}%";
+            Check("v1.5 present: step 3 applies the targeted plan and quotes its exposure cut",
+                  model.HasPlan && d.Mode == ViewMode.Risk && present.Caption.Contains(pct) && present.Caption.Contains(model.TargetedPlanName),
+                  present.Caption);
+            present.Next();
+            yield return null;
+            Check("v1.5 present: step 4 is the before / after swipe", swipe.Mode == SwipeMode.Curtain);
+            while (present.StepIndex < present.StepCount - 1) present.Next();
+            Check("v1.5 present: the last step says what the tool is for", present.Title.Contains("screening") && present.StepCount >= 5);
+            present.Next();   // past the last step ends it
+            yield return Settle(d);
+            Check("v1.5 present: ending puts back the plan, view, swipe, camera and panels",
+                  !present.Active && !folds.HudHidden && !Find(PresentMode.OverlayName).activeSelf && swipe.Mode == SwipeMode.Off &&
+                  d.Mode == ViewMode.Materials && NearF(model.Share(Intervention.CoolPavement, b), 0.5f, 1e-6f) &&
+                  model.TreatedBlocks() == 1 && NearF(cam.Yaw, yaw, 0.01f) && !InterventionBrush.Suspended,
+                  $"blocks {model.TreatedBlocks()}, mode {d.Mode}");
+            model.ResetAll();
+            d.SetMode(ViewMode.Heat);
+            tools.SetOpen(false);
             yield return null;
         }
 
