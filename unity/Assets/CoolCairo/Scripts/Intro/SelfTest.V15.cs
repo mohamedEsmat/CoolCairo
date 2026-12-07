@@ -24,6 +24,7 @@ namespace CoolCairo
             yield return PlanFiles(d, ui);
             yield return Exports(d, ui);
             yield return OpenSpace(d, ui);
+            yield return TreeSpots(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -409,6 +410,53 @@ namespace CoolCairo
             Check("v1.5 open space: PLAN RESULTS shows the before and after share", line.Contains("SDG 11.7.1") && line.Contains("→"), line);
             dash.SetOpen(false);
             model.ResetAll();
+            yield return null;
+        }
+
+        // 13. Where street trees can go: OSM kerb spots per block.
+        IEnumerator TreeSpots(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var data = d.Data;
+            Check("v1.5 tree spots: street-tree spots are loaded", data.HasTreeSpots, data.treeSpots?.source);
+            if (!data.HasTreeSpots) yield break;
+            int total = data.blocks.treeSpotCount.Sum();
+            bool inBlock = true, offBuildings = true;
+            for (int b = 0; b < data.BlockCount && (inBlock || offBuildings); b++)
+            {
+                int r = b / data.cols, c = b % data.cols;
+                for (int i = 0; i < data.blocks.treeSpotCount[b]; i++)
+                {
+                    int s = data.blocks.treeSpotStart[b] + i;
+                    float x = data.treeSpots.xz[2 * s], z = data.treeSpots.xz[2 * s + 1];
+                    if (x < c * data.blockSize - 0.1f || x > (c + 1) * data.blockSize + 0.1f ||
+                        z < r * data.blockSize - 0.1f || z > (r + 1) * data.blockSize + 0.1f) inBlock = false;
+                    for (int k = 0; k < data.buildings.count; k++)
+                    {
+                        int kb = data.buildings.blockIndex[k];
+                        if (Mathf.Abs(kb / data.cols - r) > 1 || Mathf.Abs(kb % data.cols - c) > 1) continue;
+                        if (TreeLayer.PointInFootprint(data.buildings, k, x, z)) { offBuildings = false; break; }
+                    }
+                }
+            }
+            Check("v1.5 tree spots: every spot is in its own block and on no building footprint",
+                  total == data.treeSpots.count && data.treeSpots.xz.Length == 2 * total && inBlock && offBuildings,
+                  $"{total} spots, in block {inBlock}, off buildings {offBuildings}");
+            var layer = FindFirstObjectByType<TreeLayer>();
+            int withSpots = Enumerable.Range(0, data.BlockCount).First(b => model.IsValid(b) && data.TreeSpots(b) >= 10);
+            Check("v1.5 tree spots: the tree layer plants on the street spots", layer != null && layer.SpotCount(withSpots) == data.TreeSpots(withSpots),
+                  $"{layer?.SpotCount(withSpots)} vs {data.TreeSpots(withSpots)}");
+
+            model.ResetAll();
+            model.Apply(Intervention.Trees, withSpots, 1f);
+            var (needed, room, blocks) = OpenSpaceIndicator.StreetTrees(data, model);
+            string line = OpenSpaceIndicator.TreesLine(data, model);
+            Check("v1.5 tree spots: PLAN RESULTS compares the plan's trees with the room on the streets",
+                  blocks == 1 && room == data.TreeSpots(withSpots) &&
+                  needed == Mathf.RoundToInt(model.TreatedAreaM2(Intervention.Trees, withSpots) / OpenSpaceIndicator.CrownM2) &&
+                  line.Contains("room for " + room.ToString("N0")), line);
+            model.ResetAll();
+            Check("v1.5 tree spots: no trees painted, no trees line", OpenSpaceIndicator.TreesLine(data, model) == "");
             yield return null;
         }
 

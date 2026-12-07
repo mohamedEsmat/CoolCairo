@@ -150,6 +150,15 @@ namespace CoolCairo
                 district.Model.ApplyPlan(new[] { true, false, false, true }, RankBy.HeatRisk, 1f / 3f, 1f);
                 FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
+            // `trees`: street trees on the riskiest third, close up, PLAN RESULTS open (v1.5).
+            else if (view == "trees")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyPlan(new[] { false, true, false, false }, RankBy.HeatRisk, 1f / 3f, 1f);
+                int block = district.Model.TargetedPlanBlocks().OrderByDescending(b => district.Data.TreeSpots(b)).First();
+                FindFirstObjectByType<OrbitCamera>()?.SetView(district.Data.BlockCentre(block), 30f, 42f, 420f);
+                FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

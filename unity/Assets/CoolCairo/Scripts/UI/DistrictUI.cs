@@ -1015,6 +1015,8 @@ namespace CoolCairo
                       $"{b.enmapSand[h]:P0} sand, {b.enmapVegetation[h]:P0} green, {b.enmapShade[h]:P0} shade · roofs mapped {b.roofFrac[h]:P0}"
                     : $"Roofs: {b.darkRoofFrac[h]:P0} dark, {b.paleRoofFrac[h]:P0} pale of block area\n" +
                       $"Ground: {b.darkGroundFrac[h]:P0} dark, {b.soilFrac[h]:P0} sand, {b.vegFrac[h]:P0} green");
+            string room = RoomText(district.Data, h);
+            if (room.Length > 0) _tooltipBody.text += "\n" + room;
             string vul = VulnerabilityText(district.Data, h);
             if (vul.Length > 0) _tooltipBody.text += "\n" + vul;
             if (district.Data.HasGrowth && b.builtFirst[h] >= 0f && b.builtLast[h] >= 0f)
@@ -1106,6 +1108,15 @@ namespace CoolCairo
         // Heat-vulnerable residents (app v1.5): under-5s and 65+, and the block's 1-5 score among
         // the district's populated blocks. Empty without the data.
         static readonly string[] VulnerabilityHex = { "#8FA3BF", "#9FD3C7", "#C9D98B", "#F2C14E", "#F28C3B", "#E6544A" };
+        // Street-tree spots and open space in the block (v1.5).
+        public static string RoomText(DistrictData d, int block)
+        {
+            var parts = new List<string>();
+            if (d.HasTreeSpots) parts.Add($"room for <color=#E8EEF6>{d.TreeSpots(block)}</color> street trees");
+            if (d.HasOpenSpace && d.blocks.openSpaceM2[block] >= 1f) parts.Add($"open space <color=#E8EEF6>{d.blocks.openSpaceM2[block]:N0} m²</color>");
+            return parts.Count == 0 ? "" : "Streets: " + string.Join("  ·  ", parts) + " <color=#8FA3BF>(OSM)</color>";
+        }
+
         public static string VulnerabilityText(DistrictData d, int block)
         {
             if (!d.HasVulnerability || block < 0 || block >= d.BlockCount || d.blocks.valid[block] != 1) return "";

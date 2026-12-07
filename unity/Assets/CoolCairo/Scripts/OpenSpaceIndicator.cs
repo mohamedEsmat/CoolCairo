@@ -97,6 +97,37 @@ namespace CoolCairo
                               park, groups);
         }
 
+        // Street trees: the plan's planted canopy in trees of 6 m crowns, against the OSM kerb spots
+        // of the same blocks (the model plants on dark ground, which also counts car parks and yards).
+        public const float CrownDiameterM = 6f;
+        public static float CrownM2 => Mathf.PI * CrownDiameterM * CrownDiameterM / 4f;
+
+        public static (int needed, int room, int blocks) StreetTrees(DistrictData d, InterventionModel model)
+        {
+            float canopy = 0f;
+            int room = 0, blocks = 0;
+            for (int i = 0; i < d.BlockCount; i++)
+            {
+                if (model.Share(Intervention.Trees, i) <= 0f) continue;
+                canopy += model.TreatedAreaM2(Intervention.Trees, i);
+                room += d.TreeSpots(i);
+                blocks++;
+            }
+            return (Mathf.RoundToInt(canopy / CrownM2), room, blocks);
+        }
+
+        public static string TreesLine(DistrictData d, InterventionModel model)
+        {
+            if (!d.HasTreeSpots) return "";
+            var (needed, room, blocks) = StreetTrees(d, model);
+            if (blocks == 0) return "";
+            string fits = needed <= room
+                ? $"<color=#4CD08A>the streets of those {blocks} blocks have room for {room:N0}</color>"
+                : $"<color=#FFB547>the streets of those {blocks} blocks have room for {room:N0}; the rest needs yards, car parks or squares</color>";
+            return $"Street trees: the plan's canopy is ≈ {needed:N0} trees of {CrownDiameterM:0} m crowns; {fits} " +
+                   $"(OSM kerbs, {d.treeSpots.spacingM:0} m apart, off crossings and buildings).";
+        }
+
         // One line for the plan panel.
         public static string Line(DistrictData d, InterventionModel model)
         {

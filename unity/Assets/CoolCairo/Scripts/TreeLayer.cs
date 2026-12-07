@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CoolCairo
@@ -90,7 +91,28 @@ namespace CoolCairo
             }
         }
 
+        // Street-tree spots from OSM kerbs where the block has any (v1.5); elsewhere, as before,
+        // symbolic spots outside the footprints (yards, squares).
         static List<Vector3>[] ComputeSpots(DistrictData d)
+        {
+            var spots = ComputeSymbolicSpots(d);
+            if (!d.HasTreeSpots) return spots;
+            for (int block = 0; block < d.BlockCount; block++)
+            {
+                int n = d.blocks.treeSpotCount[block];
+                if (n == 0) continue;
+                int s = d.blocks.treeSpotStart[block];
+                var list = new List<Vector3>(n);
+                for (int i = 0; i < n; i++) list.Add(new Vector3(d.treeSpots.xz[2 * (s + i)], 0f, d.treeSpots.xz[2 * (s + i) + 1]));
+                // Spread the first ones along the block, so a light share does not fill one street first.
+                spots[block] = list.OrderBy(p => Hash(Mathf.RoundToInt(p.x * 10f) * 7919 + Mathf.RoundToInt(p.z * 10f))).ToList();
+            }
+            return spots;
+        }
+
+        public int SpotCount(int block) => _spots[block].Count;
+
+        static List<Vector3>[] ComputeSymbolicSpots(DistrictData d)
         {
             // Buildings per block, so each candidate spot is only tested against nearby footprints.
             var byBlock = new List<int>[d.BlockCount];
@@ -133,7 +155,7 @@ namespace CoolCairo
             return false;
         }
 
-        static bool PointInFootprint(BuildingArrays b, int building, float x, float z)
+        internal static bool PointInFootprint(BuildingArrays b, int building, float x, float z)
         {
             int start = b.vertexStart[building], n = b.vertexCount[building];
             bool inside = false;

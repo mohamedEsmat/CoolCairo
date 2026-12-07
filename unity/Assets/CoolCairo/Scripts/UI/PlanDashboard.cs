@@ -259,7 +259,13 @@ namespace CoolCairo
                   CostLine()
                 : $"No plan yet: paint measures, or use the targeted plan above. {aboveBefore:N0} residents live in above-typical heat today.";
 
-            if (_openSpace != null && _district.Data.HasOpenSpace) _openSpace.text = OpenSpaceIndicator.Line(_district.Data, model);
+            if (_openSpace != null)
+            {
+                string trees = OpenSpaceIndicator.TreesLine(_district.Data, model);
+                string open = OpenSpaceIndicator.Line(_district.Data, model);
+                _openSpace.text = open + (open.Length > 0 && trees.Length > 0 ? "\n" : "") + trees;
+                _openSpace.gameObject.SetActive(_openSpace.text.Length > 0);
+            }
 
             var removed = model.ExposureRemovedByMeasure();
             for (int k = 0; k < Kinds.Length; k++)
@@ -387,7 +393,6 @@ namespace CoolCairo
             _treated.richText = true;
             _openSpace = Label(_resultsPage, OpenSpaceName, "", 10, HudStyle.Muted, wrap: true);
             _openSpace.richText = true;
-            _openSpace.gameObject.SetActive(_district.Data.HasOpenSpace);
 
             var targeted = MakeButton(_resultsPage, TargetedName,
                 $"▶  Targeted plan: {_district.Model.TargetedPlanName} on the riskiest third", 10, out var tl);

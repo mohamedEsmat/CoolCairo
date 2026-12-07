@@ -34,11 +34,16 @@ namespace CoolCairo
         public HotDaysInfo hotDays;          // per-scene spread and the hottest-days percentile (v1.5)
         public VulnerabilityInfo vulnerability;  // under-5s and 65+ per block (v1.5)
         public OpenSpaceInfo openSpace;          // OSM public open space per block (v1.5)
+        public TreeSpotsInfo treeSpots;          // street-tree spots along OSM kerbs (v1.5)
 
         public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
                                         blocks.vulnerableShare != null && blocks.vulnerableShare.Length == BlockCount;
         // A 1-5 score only where the vulnerable share really differs between blocks.
         public bool VulnerabilityScored => HasVulnerability && vulnerability.scoreUsable == 1;
+        public bool HasTreeSpots => treeSpots != null && treeSpots.available == 1 && treeSpots.xz != null &&
+                                    blocks.treeSpotStart != null && blocks.treeSpotStart.Length == BlockCount &&
+                                    blocks.treeSpotCount != null && blocks.treeSpotCount.Length == BlockCount;
+        public int TreeSpots(int block) => HasTreeSpots ? blocks.treeSpotCount[block] : 0;
         public bool HasOpenSpace => openSpace != null && openSpace.available == 1 && blocks.openSpaceM2 != null &&
                                     blocks.openSpaceM2.Length == BlockCount && blocks.openSpaceLargeDistM != null &&
                                     blocks.openSpaceLargeDistM.Length == BlockCount;
@@ -154,6 +159,8 @@ namespace CoolCairo
         public float[] openSpaceM2;          // OSM public open space inside the block (make_open_space.py)
         public float[] openSpaceDistM;       // block centre to the nearest open space, straight line
         public float[] openSpaceLargeDistM;  // ... to the nearest open space of 1 ha or more
+        public int[] treeSpotStart;          // first spot of the block in treeSpots.xz (make_tree_spots.py)
+        public int[] treeSpotCount;          // street-tree spots in the block
     }
 
     [Serializable]
@@ -168,6 +175,22 @@ namespace CoolCairo
         public int scoreUsable;      // 0: the share hardly varies between blocks, no score written
         public float shareP10;
         public float shareP90;
+        public string source;
+    }
+
+    // Street-tree spots (make_tree_spots.py): along both kerbs of OSM streets, SPACING apart, not at
+    // crossings, on carriageways or on buildings. xz = metres east, north of the grid's SW corner.
+    [Serializable]
+    public class TreeSpotsInfo
+    {
+        public int available;
+        public int count;
+        public float[] xz;
+        public float spacingM;
+        public float kerbInsetM;
+        public float crossingM;
+        public float buildingClearM;
+        public float minGapM;
         public string source;
     }
 
