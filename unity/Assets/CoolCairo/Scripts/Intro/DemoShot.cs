@@ -175,6 +175,16 @@ namespace CoolCairo
                 present.Begin();
                 present.Show(int.Parse(view.Substring(8)) - 1);
             }
+            // `residents`: residents as dots, close to the riskiest block, tools panel open (v1.5).
+            else if (view == "residents")
+            {
+                district.SetMode(ViewMode.Materials);
+                var tools = FindFirstObjectByType<PlanTools>();
+                tools.SetOpen(true);
+                tools.SetResidentDots(true);
+                int block = district.Model.RiskiestBlocks(1)[0];
+                FindFirstObjectByType<OrbitCamera>()?.SetView(district.Data.BlockCentre(block), 20f, 48f, 700f);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

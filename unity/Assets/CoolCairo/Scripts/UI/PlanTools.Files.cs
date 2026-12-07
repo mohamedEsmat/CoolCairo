@@ -112,8 +112,8 @@ namespace CoolCairo
             }
             if (_planText != null && string.IsNullOrEmpty(_planText.text))
                 _planText.text = _recent.Count == 0
-                    ? "Save the painted blocks, view and camera as a file; open it again here or on another computer."
-                    : "Open a saved plan (newest first), or Folder for all of them.";
+                    ? "Save painted blocks, view and camera; open here or on another PC."
+                    : "Newest plans first; Folder for all.";
         }
 
         string FilePrefix => "CoolCairo_" + Safe(_district.Data.name) + "_";

@@ -240,7 +240,8 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>L          </color>lasso: select blocks (Tools)";
             // F5: present mode, the district's story step by step with the panels hidden.
             gameObject.AddComponent<PresentMode>().Init(district, _legendTitle.font, _tooltipBody.font, GetComponent<CanvasScaler>());
-            controls.text += "\n<color=#E6F1FF>F5         </color>present mode (← → steps, Esc ends)";
+            controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
+            controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
             _tooltip.SetAsLastSibling();
         }
 

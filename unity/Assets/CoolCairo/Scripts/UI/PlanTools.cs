@@ -82,6 +82,7 @@ namespace CoolCairo
         partial void BuildExport(RectTransform panel);
         partial void UpdateSelection();
         partial void UpdateFilter();
+        partial void UpdateExport();
         partial void ModelChangedSelection();
         partial void ModelChangedFilter();
 
@@ -93,8 +94,10 @@ namespace CoolCairo
 
         void Update()
         {
+            if (Input.GetKeyDown(KeyCode.R) && !DistrictUI.Typing) SetResidentDots(!ResidentDotsShown);
             UpdateSelection();
             UpdateFilter();
+            UpdateExport();
             if (!Open) return;
             // Another panel opened (plan results, ASK, a result card's drill-down): it takes the place.
             if (_dash.Open || (_ask != null && _ask.Open) || (_drill != null && _drill.Shown != KpiDrill.Card.None))

@@ -27,6 +27,7 @@ namespace CoolCairo
             yield return TreeSpots(d, ui);
             yield return TreeAge(d, ui);
             yield return Present(d, ui);
+            yield return ResidentDots(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -534,6 +535,39 @@ namespace CoolCairo
                   $"blocks {model.TreatedBlocks()}, mode {d.Mode}");
             model.ResetAll();
             d.SetMode(ViewMode.Heat);
+            tools.SetOpen(false);
+            yield return null;
+        }
+
+        // 16. Residents as dots, coloured by their block's excess heat.
+        IEnumerator ResidentDots(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var data = d.Data;
+            var layer = FindFirstObjectByType<ResidentLayer>();
+            var tools = FindFirstObjectByType<PlanTools>();
+            model.ResetAll();
+            int expected = Enumerable.Range(0, data.BlockCount).Where(model.IsValid)
+                .Sum(b => Mathf.RoundToInt(Mathf.Max(0f, data.blocks.population[b]) / ResidentLayer.PerDot));
+            Check("v1.5 residents: off by default; one dot per 10 residents of each block",
+                  layer != null && !layer.Shown && layer.DotCount == expected, $"{layer?.DotCount} vs {expected}");
+            tools.SetOpen(true);
+            Button(PlanTools.ResidentsButton).onClick.Invoke();
+            yield return null;
+            int hotToday = layer.DotsInBin(2) + layer.DotsInBin(3);
+            var sums = layer.ResidentsByBin();
+            float above = model.ResidentsAboveTypical(false);
+            Check("v1.5 residents: the button shows the dots; the bins add up to the residents above typical",
+                  layer.Shown && layer.DotsInBin(0) + layer.DotsInBin(1) + hotToday == layer.DotCount &&
+                  System.Math.Abs(sums[1] + sums[2] + sums[3] - above) <= 0.01f * above + data.BlockCount && Text(PlanTools.ResidentsText).Contains("1 dot = "),
+                  $"{sums[1] + sums[2] + sums[3]} vs {above:0}");
+            model.ApplyTargetedPlan();
+            yield return null;
+            int hotPlan = layer.DotsInBin(2) + layer.DotsInBin(3);
+            Check("v1.5 residents: with the targeted plan fewer dots are in the hot colours", hotPlan < hotToday, $"{hotToday} -> {hotPlan}");
+            Button(PlanTools.ResidentsButton).onClick.Invoke();
+            Check("v1.5 residents: pressing again hides them", !layer.Shown);
+            model.ResetAll();
             tools.SetOpen(false);
             yield return null;
         }

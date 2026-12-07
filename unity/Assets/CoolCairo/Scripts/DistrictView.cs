@@ -127,6 +127,7 @@ namespace CoolCairo
             BuildGround();
             BuildBuildings();
             gameObject.AddComponent<TreeLayer>().Init(this, buildingMaterial);
+            gameObject.AddComponent<ResidentLayer>().Init(this, buildingMaterial);
             Refresh();
             Loaded?.Invoke();
         }

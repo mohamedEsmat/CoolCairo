@@ -16,7 +16,42 @@ namespace CoolCairo
     // Files go to the same folder as the plan panel's exports (Documents\CoolCairo\exports).
     public partial class PlanTools
     {
-        public const string PresentButton = "ToolsPresent";
+        public const string PresentButton = "ToolsPresent", ResidentsButton = "ToolsResidents", ResidentsText = "ToolsResidentsText";
+        ResidentLayer _residents;
+        TextMeshProUGUI _residentsLabel, _residentsText;
+        int _residentsVersion = -1;
+        bool _residentsHot;
+
+        public bool ResidentDotsShown => _residents != null && _residents.Shown;
+
+        public void SetResidentDots(bool on)
+        {
+            if (_residents == null) return;
+            _residents.SetShown(on);
+            _dash.Tab(_residentsButton, on);
+            RefreshResidentsText();
+        }
+
+        Button _residentsButton;
+
+        void RefreshResidentsText()
+        {
+            if (_residents == null || _residentsText == null) return;
+            _residentsVersion = _district.Model.Version;
+            _residentsHot = _district.HotDays;
+            _residentsText.gameObject.SetActive(_residents.Shown);
+            if (!_residents.Shown) return;
+            var sums = _residents.ResidentsByBin();
+            string Part(int k) => $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.BinColors[k])}>●</color> {sums[k]:N0} {ResidentLayer.BinNames[k]}";
+            _residentsText.text = $"1 dot = {ResidentLayer.PerDot} residents, on their block's roofs (WorldPop per block; spots symbolic)\n" +
+                                  $"{Part(0)}   {Part(1)}\n{Part(2)}   {Part(3)}";
+        }
+
+        partial void UpdateExport()
+        {
+            if (_residents != null && _residents.Shown && (_district.Model.Version != _residentsVersion || _district.HotDays != _residentsHot))
+                RefreshResidentsText();
+        }
         public const string SnapshotButton = "ToolsSnapshot", GeoJsonButton = "ToolsGeoJson", ExportText = "ToolsExportText";
 
         public string LastSnapshot { get; private set; }
@@ -27,7 +62,7 @@ namespace CoolCairo
         partial void BuildExport(RectTransform panel)
         {
             _dash.Divider(panel);
-            _dash.Section(panel, "EXPORT");
+            _dash.Section(panel, "EXPORT · SHOW");
             var row = PlanDashboard.Row(panel, "ToolsExportRow", 26, 6);
             var png = _dash.MakeButton(row, SnapshotButton, "Map PNG", 10, out _);
             PlanDashboard.Flex(png.gameObject);
@@ -35,11 +70,32 @@ namespace CoolCairo
             var geo = _dash.MakeButton(row, GeoJsonButton, "Blocks GeoJSON", 10, out _);
             PlanDashboard.Flex(geo.gameObject);
             geo.onClick.AddListener(() => ExportGeoJson());
-            var present = _dash.MakeButton(panel, PresentButton, "Present (F5)", 10, out _);
-            PlanDashboard.Fixed(present.gameObject, -1, 26);
+            _exportText = _dash.Label(panel, ExportText, "", 10, HudStyle.Muted, wrap: true);
+            _exportText.gameObject.SetActive(false);
+
+            var show = PlanDashboard.Row(panel, "ToolsShowRow", 26, 6);
+            _residents = _district.GetComponent<ResidentLayer>();
+            if (_residents != null)
+            {
+                _residentsButton = _dash.MakeButton(show, ResidentsButton, "Residents (R)", 10, out _residentsLabel);
+                PlanDashboard.Flex(_residentsButton.gameObject);
+                _residentsButton.onClick.AddListener(() => SetResidentDots(!ResidentDotsShown));
+            }
+            var present = _dash.MakeButton(show, PresentButton, "Present (F5)", 10, out _);
+            PlanDashboard.Flex(present.gameObject);
             present.onClick.AddListener(() => GetComponent<PresentMode>()?.Begin());
-            _exportText = _dash.Label(panel, ExportText,
-                "The map as on screen, or every block with today's and the plan's numbers for GIS.", 10, HudStyle.Muted, wrap: true);
+            if (_residents != null)
+            {
+                _residentsText = _dash.Label(panel, ResidentsText, "", 10, HudStyle.Muted, wrap: true);
+                _residentsText.richText = true;
+                _residentsText.gameObject.SetActive(false);
+            }
+        }
+
+        void ExportSay(string text)
+        {
+            _exportText.text = text;
+            _exportText.gameObject.SetActive(true);
         }
 
         string ExportStamp => "CoolCairo_" + Safe(_district.Data.name) + "_" + DateTime.Now.ToString("yyyy-MM-dd_HHmmss");
@@ -60,11 +116,11 @@ namespace CoolCairo
                 path ??= Path.Combine(PlanDashboard.ExportDir, ExportStamp + "_map.png");
                 File.WriteAllBytes(path, shot.EncodeToPNG());
                 LastSnapshot = path;
-                _exportText.text = $"<color=#4CD08A>Saved</color> {Path.GetFileName(path)} ({shot.width}×{shot.height})\nin {PlanDashboard.ExportDir}";
+                ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)} ({shot.width}×{shot.height})\nin {PlanDashboard.ExportDir}");
             }
             catch (Exception e)
             {
-                _exportText.text = $"<color=#FF6B5B>Could not save the PNG:</color> {e.Message}";
+                ExportSay($"<color=#FF6B5B>Could not save the PNG:</color> {e.Message}");
             }
             finally
             {
@@ -79,7 +135,7 @@ namespace CoolCairo
             var d = _district.Data;
             if (!TryUtmZone(d.crs, out _, out _))
             {
-                _exportText.text = $"<color=#FF6B5B>No GeoJSON:</color> the grid is in {d.crs}, not a UTM zone.";
+                ExportSay($"<color=#FF6B5B>No GeoJSON:</color> the grid is in {d.crs}, not a UTM zone.");
                 return null;
             }
             try
@@ -88,12 +144,12 @@ namespace CoolCairo
                 path ??= Path.Combine(PlanDashboard.ExportDir, ExportStamp + "_blocks.geojson");
                 File.WriteAllText(path, BlocksGeoJson(), new UTF8Encoding(false));
                 LastGeoJson = path;
-                _exportText.text = $"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.BlockCount} blocks, WGS 84\nin {PlanDashboard.ExportDir}";
+                ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.BlockCount} blocks, WGS 84\nin {PlanDashboard.ExportDir}");
                 return path;
             }
             catch (Exception e)
             {
-                _exportText.text = $"<color=#FF6B5B>Could not save the GeoJSON:</color> {e.Message}";
+                ExportSay($"<color=#FF6B5B>Could not save the GeoJSON:</color> {e.Message}");
                 return null;
             }
         }
