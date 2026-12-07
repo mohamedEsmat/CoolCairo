@@ -20,6 +20,7 @@ namespace CoolCairo
             yield return WhereFirst(d);
             yield return Drill(d);
             yield return Lasso(d, ui);
+            yield return Filter(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -276,6 +277,41 @@ namespace CoolCairo
             Check("v1.5 lasso: Clear gives the whole district back to the cards (4,693 person·°C)",
                   tools.Selection.Count == 0 && ui.Scope == null && Mathf.Abs(ui.ShownKpis.exposure - 4693f) < 1f,
                   $"{ui.ShownKpis.exposure:N0}");
+            tools.SetOpen(false);
+            yield return null;
+        }
+
+        // 9. Filter blocks with a histogram; the rest are dimmed.
+        IEnumerator Filter(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var tools = FindFirstObjectByType<PlanTools>();
+            tools.SetOpen(true);
+            Button(PlanTools.FilterPrefix + PlanTools.FilterBy.Exposure).onClick.Invoke();
+            yield return null;
+            int valid = Enumerable.Range(0, d.Data.BlockCount).Count(model.IsValid);
+            Check("v1.5 filter: choosing Exposure shows every block in the histogram and keeps them all (nothing dimmed)",
+                  tools.FilterVariable == PlanTools.FilterBy.Exposure && tools.FilterChart.CountsBefore.Sum() == valid &&
+                  !tools.FilterOn && !d.Filtered, $"{tools.FilterChart.CountsBefore.Sum()} in histogram");
+            tools.SetFilter(PlanTools.FilterBy.Exposure, 50f, tools.FilterChart.Max);
+            yield return Settle(d);
+            var expected = Enumerable.Range(0, d.Data.BlockCount).Where(b => model.IsValid(b) && model.Exposure(b) >= 50f).ToList();
+            int dimmed = Enumerable.Range(0, d.Data.BlockCount).First(b => model.IsValid(b) && model.Exposure(b) < 1f);
+            int kept = expected[0];
+            Color32 dimColor = d.GroundShown(dimmed);
+            Check("v1.5 filter: exposure 50+ keeps exactly those blocks, the rest drawn dark",
+                  Same(tools.FilterKept.ToList(), expected.ToArray()) && d.Filtered && d.Kept(kept) && !d.Kept(dimmed) &&
+                  dimColor.r < 60 && dimColor.g < 60 && dimColor.b < 70,
+                  $"{tools.FilterKept.Count} kept vs {expected.Count}, dimmed colour {dimColor}");
+            Button(PlanTools.FilterSelect).onClick.Invoke();
+            yield return null;
+            Check("v1.5 filter: Select these makes them the selection, the cards count them",
+                  Same(tools.Selection.ToList(), expected.ToArray()) && ui.Scope != null && ui.Scope.Count == expected.Count);
+            Button(PlanTools.ClearButton).onClick.Invoke();
+            Button(PlanTools.FilterReset).onClick.Invoke();
+            yield return Settle(d);
+            Check("v1.5 filter: Show all brings every block back", !tools.FilterOn && !d.Filtered && d.Kept(dimmed) && ui.Scope == null);
+            Button(PlanTools.FilterPrefix + PlanTools.FilterBy.Temperature).onClick.Invoke();
             tools.SetOpen(false);
             yield return null;
         }

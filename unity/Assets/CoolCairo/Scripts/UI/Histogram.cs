@@ -19,6 +19,8 @@ namespace CoolCairo
         public int[] CountsBefore { get; private set; } = new int[0];
         public int[] CountsAfter { get; private set; } = new int[0];
 
+        static readonly Color BeforeColor = new Color(0.56f, 0.64f, 0.75f, 0.55f), KeptColor = new Color(0.31f, 0.84f, 1f, 0.95f);
+
         public Histogram(Transform parent, string name, float height, Sprite solid, int bins = DefaultBins)
         {
             Root = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
@@ -28,10 +30,10 @@ namespace CoolCairo
             bg.color = new Color(1f, 1f, 1f, 0.04f);
             bg.raycastTarget = false;
             PlanDashboard.Fixed(Root.gameObject, -1, height);
-            _band = Bar(Root, "Band", new Color(0.31f, 0.84f, 1f, 0.10f), solid);
+            _band = Bar(Root, "Band", new Color(0.31f, 0.84f, 1f, 0.05f), solid);
             _band.gameObject.SetActive(false);
             for (int i = 0; i < bins; i++)
-                _bars.Add((Bar(Root, "Before" + i, new Color(0.56f, 0.64f, 0.75f, 0.55f), solid),
+                _bars.Add((Bar(Root, "Before" + i, BeforeColor, solid),
                            Bar(Root, "After" + i, new Color(0.30f, 0.82f, 0.54f, 0.9f), solid)));
         }
 
@@ -48,6 +50,9 @@ namespace CoolCairo
             return rt;
         }
 
+        // Square-root bar heights, so a few blocks in the tail still show next to one tall bin.
+        public bool RootScale;
+
         // Bins over [min, max] (from the values when not given); `after` may be null.
         public void Show(IList<float> before, IList<float> after = null, float? min = null, float? max = null)
         {
@@ -62,11 +67,13 @@ namespace CoolCairo
             for (int i = 0; i < n; i++)
             {
                 float x0 = (float)i / n + 0.08f / n, x1 = (float)(i + 1) / n - 0.08f / n;
-                Place(_bars[i].before, x0, x1, (float)CountsBefore[i] / top);
+                Place(_bars[i].before, x0, x1, Height(CountsBefore[i], top));
                 _bars[i].after.gameObject.SetActive(after != null);
-                Place(_bars[i].after, x0 + 0.22f / n, x1 - 0.22f / n, (float)CountsAfter[i] / top);
+                Place(_bars[i].after, x0 + 0.22f / n, x1 - 0.22f / n, Height(CountsAfter[i], top));
             }
         }
+
+        float Height(int count, int top) => RootScale ? Mathf.Sqrt((float)count / top) : (float)count / top;
 
         int[] Count(IList<float> values, int n)
         {
@@ -90,8 +97,17 @@ namespace CoolCairo
         // A highlighted band (the filter's kept range), in value units; null hides it.
         public void Band(float? lo, float? hi)
         {
-            _band.gameObject.SetActive(lo.HasValue && hi.HasValue);
-            if (!lo.HasValue || !hi.HasValue) return;
+            bool on = lo.HasValue && hi.HasValue;
+            _band.gameObject.SetActive(on);
+            // Bars of kept bins light up; the others stay grey.
+            int n = _bars.Count;
+            for (int i = 0; i < n; i++)
+            {
+                float mid = Mathf.Lerp(Min, Max, (i + 0.5f) / n);
+                bool kept = on && mid >= lo.Value && mid <= hi.Value;
+                _bars[i].before.GetComponent<Image>().color = kept ? KeptColor : BeforeColor;
+            }
+            if (!on) return;
             _band.anchorMin = new Vector2(Mathf.InverseLerp(Min, Max, lo.Value), 0f);
             _band.anchorMax = new Vector2(Mathf.InverseLerp(Min, Max, hi.Value), 1f);
         }

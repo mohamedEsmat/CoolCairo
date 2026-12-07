@@ -84,6 +84,19 @@ namespace CoolCairo
             Refresh();
         }
 
+        // Block filter (Tools, app v1.5): blocks not kept are drawn dark in every view. Null keeps all.
+        bool[] _keep;
+        public bool Filtered => _keep != null;
+        public bool Kept(int block) => _keep == null || _keep[block];
+        static readonly Color DimColor = new Color(0.10f, 0.11f, 0.14f);
+        static Color Dim(Color c) => Color.Lerp(c, DimColor, 0.78f);
+
+        public void SetFilter(bool[] keep)
+        {
+            _keep = keep;
+            Refresh();
+        }
+
         // The temperature the Surface heat view shows for a block, plan included.
         public float ShownLst(int block) =>
             HotDays ? Data.blocks.lstP95C[block] + Model.DeltaLst(block) : Model.Lst(block);
@@ -417,7 +430,7 @@ namespace CoolCairo
         void Refresh()
         {
             _groundTo ??= new Color32[Data.BlockCount];
-            for (int i = 0; i < Data.BlockCount; i++) _groundTo[i] = GroundColor(i);
+            for (int i = 0; i < Data.BlockCount; i++) _groundTo[i] = Kept(i) ? GroundColor(i) : Dim(GroundColor(i));
             ColourBuildings(_buildTo ??= new Color32[_buildings.Colors.Length]);
             if (SwipeOn) RefreshLeft();
             Show();
@@ -459,6 +472,7 @@ namespace CoolCairo
                     roof = Color.Lerp(roof, coolRoof, Model.Share(Intervention.CoolRoof, block));
                     walls = wall;
                 }
+                if (_keep != null && !_keep[block]) { roof = Dim(roof); walls = Dim(walls); }
                 Fill(colors, _buildings.RoofStart[i], _buildings.RoofCount[i], roof);
                 Fill(colors, _buildings.WallStart[i], _buildings.WallCount[i], walls);
             }

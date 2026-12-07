@@ -124,6 +124,15 @@ namespace CoolCairo
                 tools.SelectInside(new List<Vector3> { new Vector3(0.3f * s, 0, 19.5f * s), new Vector3(6f * s, 0, 18.6f * s),
                     new Vector3(8.2f * s, 0, 21.5f * s), new Vector3(5f * s, 0, 23.8f * s), new Vector3(0.4f * s, 0, 23.7f * s) });
             }
+            // `filter`: the tools panel keeping blocks with exposure 50+ (v1.5).
+            else if (view == "filter")
+            {
+                district.SetMode(ViewMode.Risk);
+                var tools = FindFirstObjectByType<PlanTools>();
+                tools.SetOpen(true);
+                tools.SetFilterVariable(PlanTools.FilterBy.Exposure);
+                tools.SetFilter(PlanTools.FilterBy.Exposure, 50f, tools.FilterChart.Max);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);
