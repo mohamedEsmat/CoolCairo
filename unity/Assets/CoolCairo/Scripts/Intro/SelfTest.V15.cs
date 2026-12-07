@@ -22,6 +22,7 @@ namespace CoolCairo
             yield return Lasso(d, ui);
             yield return Filter(d, ui);
             yield return PlanFiles(d, ui);
+            yield return Exports(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -314,6 +315,56 @@ namespace CoolCairo
             Check("v1.5 filter: Show all brings every block back", !tools.FilterOn && !d.Filtered && d.Kept(dimmed) && ui.Scope == null);
             Button(PlanTools.FilterPrefix + PlanTools.FilterBy.Temperature).onClick.Invoke();
             tools.SetOpen(false);
+            yield return null;
+        }
+
+        // 11. Map PNG and blocks GeoJSON.
+        IEnumerator Exports(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var tools = FindFirstObjectByType<PlanTools>();
+            string keepDir = PlanDashboard.ExportDir;
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "selftest_v15_exports");
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            PlanDashboard.ExportDir = dir;
+
+            // pyproj, EPSG:32636 -> 4326: (338490, 3325410) is 31.32470773 E, 30.04911238 N.
+            PlanTools.UtmToLonLat("EPSG:32636", 338490.0, 3325410.0, out double lon, out double lat);
+            PlanTools.UtmToLonLat("EPSG:32636", 338490.0 + 2160, 3325410.0 + 2160, out double lon2, out double lat2);
+            Check("v1.5 export: UTM to longitude / latitude matches pyproj to 1 cm",
+                  System.Math.Abs(lon - 31.32470773) < 1e-7 && System.Math.Abs(lat - 30.04911238) < 1e-7 &&
+                  System.Math.Abs(lon2 - 31.34678109) < 1e-7 && System.Math.Abs(lat2 - 30.06888068) < 1e-7, $"{lon:0.00000000} {lat:0.00000000}");
+
+            model.ResetAll();
+            int b0 = model.RiskiestBlocks(1)[0];
+            model.Apply(Intervention.CoolRoof, b0, 1f);
+            tools.SetOpen(true);
+            Button(PlanTools.GeoJsonButton).onClick.Invoke();
+            string path = tools.LastGeoJson;
+            string geo = path != null && System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+            int valid = Enumerable.Range(0, d.Data.BlockCount).Count(model.IsValid);
+            int features = System.Text.RegularExpressions.Regex.Matches(geo, "\"type\":\"Feature\"").Count;
+            string blockProps = System.Text.RegularExpressions.Regex.Match(geo, "\"block\":" + b0 + ",[^}]*").Value;
+            string plan = model.Lst(b0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            Check("v1.5 export: the GeoJSON has one polygon per valid block, with the painted block's plan temperature and share",
+                  features == valid && blockProps.Contains("\"lst_plan_c\":" + plan) && blockProps.Contains("\"cool_roof\":1") &&
+                  geo.StartsWith("{\"type\":\"FeatureCollection\"") && !geo.Contains("NaN"),
+                  $"{features} features vs {valid}; {blockProps.Substring(0, System.Math.Min(120, blockProps.Length))}");
+
+            Button(PlanTools.SnapshotButton).onClick.Invoke();
+            yield return null;
+            float wait = 0f;
+            while (tools.Capturing && wait < 5f) { wait += Time.unscaledDeltaTime; yield return null; }
+            string png = tools.LastSnapshot;
+            byte[] head = png != null && System.IO.File.Exists(png) ? System.IO.File.ReadAllBytes(png).Take(24).ToArray() : new byte[0];
+            int w = head.Length == 24 ? (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19] : 0;
+            int h = head.Length == 24 ? (head[20] << 24) | (head[21] << 16) | (head[22] << 8) | head[23] : 0;
+            Check("v1.5 export: Map PNG saves the screen at its size and the tools panel comes back",
+                  w == Screen.width && h == Screen.height && tools.Open, $"{w}x{h} vs {Screen.width}x{Screen.height}");
+
+            model.ResetAll();
+            tools.SetOpen(false);
+            PlanDashboard.ExportDir = keepDir;
             yield return null;
         }
 
