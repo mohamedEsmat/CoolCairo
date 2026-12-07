@@ -21,6 +21,7 @@ namespace CoolCairo
             yield return Drill(d);
             yield return Lasso(d, ui);
             yield return Filter(d, ui);
+            yield return PlanFiles(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -312,6 +313,79 @@ namespace CoolCairo
             yield return Settle(d);
             Check("v1.5 filter: Show all brings every block back", !tools.FilterOn && !d.Filtered && d.Kept(dimmed) && ui.Scope == null);
             Button(PlanTools.FilterPrefix + PlanTools.FilterBy.Temperature).onClick.Invoke();
+            tools.SetOpen(false);
+            yield return null;
+        }
+
+        static bool NearF(float a, float b, float tol) => Mathf.Abs(a - b) <= tol;
+
+        // 10. Save a plan as a file and open it again: shares, view, camera and selection come back.
+        IEnumerator PlanFiles(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            var tools = FindFirstObjectByType<PlanTools>();
+            var cam = FindFirstObjectByType<OrbitCamera>();
+            string keepDir = PlanTools.PlansDir;
+            string dir = System.IO.Path.Combine(Application.temporaryCachePath, "selftest_plans");
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            PlanTools.PlansDir = dir;
+            tools.SetOpen(true);
+            tools.RefreshRecent();
+            Check("v1.5 plan file: no saved plans yet, no open buttons", tools.RecentPlanFiles.Count == 0 &&
+                  !Find(PlanTools.OpenPlanPrefix + 0).activeSelf);
+
+            model.ResetAll();
+            var risky = model.RiskiestBlocks(3);
+            model.Apply(Intervention.CoolRoof, risky[0], 0.6f);
+            model.Apply(Intervention.Trees, risky[1], 0.35f);
+            model.Apply(Intervention.CoolPavement, risky[2], 1f);
+            d.SetMode(ViewMode.Risk);
+            cam.SetView(new Vector3(800f, 0f, 1200f), 40f, 50f, 1500f);
+            tools.SetSelection(new[] { risky[0], risky[1] });
+            float exposure = model.TotalExposure();
+            yield return null;
+
+            Button(PlanTools.SavePlanButton).onClick.Invoke();
+            string path = tools.LastPlanFile;
+            string json = path != null && System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+            Check("v1.5 plan file: Save plan writes a JSON file in the plans folder, listed first to open",
+                  json.Contains("\"coolcairo-plan\"") && tools.RecentPlanFiles.Count == 1 && tools.RecentPlanFiles[0] == path &&
+                  Find(PlanTools.OpenPlanPrefix + 0).activeSelf, path);
+
+            model.ResetAll();
+            d.SetMode(ViewMode.Heat);
+            cam.SetView(new Vector3(100f, 0f, 100f), 0f, 70f, 3000f);
+            tools.ClearSelection();
+            yield return null;
+            Button(PlanTools.OpenPlanPrefix + 0).onClick.Invoke();
+            yield return Settle(d);
+            bool shares = NearF(model.Share(Intervention.CoolRoof, risky[0]), 0.6f, 1e-4f) &&
+                          NearF(model.Share(Intervention.Trees, risky[1]), 0.35f, 1e-4f) &&
+                          NearF(model.Share(Intervention.CoolPavement, risky[2]), 1f, 1e-4f) &&
+                          Enumerable.Range(0, d.Data.BlockCount).Count(b => model.Share(Intervention.CoolRoof, b) > 0f) == 1;
+            Check("v1.5 plan file: opening it brings back every share, the same exposure, view, camera and selection",
+                  shares && NearF(model.TotalExposure(), exposure, 0.5f) && d.Mode == ViewMode.Risk &&
+                  NearF(cam.Yaw, 40f, 0.01f) && NearF(cam.Distance, 1500f, 0.5f) && NearF(cam.Target.x, 800f, 0.5f) &&
+                  Same(tools.Selection.ToList(), new[] { risky[0], risky[1] }),
+                  $"exposure {model.TotalExposure():0} vs {exposure:0}, yaw {cam.Yaw:0.0}");
+            model.Undo();
+            Check("v1.5 plan file: Undo takes the opened plan back", !model.HasPlan);
+
+            var plan = JsonUtility.FromJson<PlanFile>(json);
+            plan.district = "Somewhere else";
+            string other = System.IO.Path.Combine(dir, "other" + PlanTools.PlanExtension);
+            System.IO.File.WriteAllText(other, JsonUtility.ToJson(plan));
+            bool opened = tools.OpenPlan(other);
+            Check("v1.5 plan file: a plan for another district is refused and changes nothing",
+                  !opened && !model.HasPlan && tools.PlanFileMessage.Contains("Not opened"), tools.PlanFileMessage);
+            System.IO.File.WriteAllText(other, "{ not json");
+            Check("v1.5 plan file: a broken file is refused", !tools.OpenPlan(other) && !model.HasPlan);
+
+            model.ResetAll();
+            tools.ClearSelection();
+            d.SetMode(ViewMode.Heat);
+            PlanTools.PlansDir = keepDir;
+            tools.RefreshRecent();
             tools.SetOpen(false);
             yield return null;
         }

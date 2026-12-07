@@ -27,6 +27,22 @@ namespace CoolCairo
         const float FlySeconds = 0.9f;
 
         public Vector3 Target => _target;
+        public float Yaw => yaw;
+        public float Pitch => pitch;
+        public float Distance => distance;
+
+        // Jump to a saved view (a plan file): no glide, no idle drift right after.
+        public void SetView(Vector3 target, float yawDegrees, float pitchDegrees, float viewDistance)
+        {
+            _target = target;
+            yaw = yawDegrees;
+            pitch = Mathf.Clamp(pitchDegrees, 15f, 89f);
+            distance = Mathf.Clamp(viewDistance, minDistance, maxDistance);
+            _flyT = 1f;
+            _lastInput = Time.time;
+            _drift = 0f;
+            Apply();
+        }
 
         public void FocusOn(Vector3 point, float viewDistance = 700f)
         {

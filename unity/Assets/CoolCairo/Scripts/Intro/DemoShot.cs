@@ -133,6 +133,16 @@ namespace CoolCairo
                 tools.SetFilterVariable(PlanTools.FilterBy.Exposure);
                 tools.SetFilter(PlanTools.FilterBy.Exposure, 50f, tools.FilterChart.Max);
             }
+            // `planfile`: the targeted plan saved as a file (to a scratch folder), tools panel open (v1.5).
+            else if (view == "planfile")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyTargetedPlan();
+                PlanTools.PlansDir = System.IO.Path.Combine(Application.temporaryCachePath, "demo_plans");
+                var tools = FindFirstObjectByType<PlanTools>();
+                tools.SetOpen(true);
+                tools.SavePlan();
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);
