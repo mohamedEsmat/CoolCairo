@@ -16,6 +16,7 @@ namespace CoolCairo
             yield return RiskClasses(d);
             yield return HotDays(d, ui);
             yield return Vulnerability(d);
+            yield return WhereFirst(d);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -137,6 +138,46 @@ namespace CoolCairo
             Check("v1.5 vulnerability: the block card gives the counts and says why there is no score",
                   card.Contains("under 5") && card.Contains("aged 65+") && (data.VulnerabilityScored ? card.Contains("of 5") : card.Contains("No 1–5 score")), card);
             yield return null;
+        }
+
+        // 6. Where to act first: weighted ranking; default weights = today's riskiest third.
+        IEnumerator WhereFirst(DistrictView d)
+        {
+            var model = d.Model;
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            var risk = model.PlanBlocks(RankBy.HeatRisk, 1f / 3f);
+            var weighted = model.PlanBlocks(RankBy.Weighted, 1f / 3f);
+            Check("v1.5 where first: default weights pick exactly the riskiest third, in the same order (192 blocks)",
+                  model.DefaultWeightsSet && risk.Count == 192 && risk.SequenceEqual(weighted) && model.TargetedPlanBlocks().SequenceEqual(weighted),
+                  $"{weighted.Count} blocks, {risk.Except(weighted).Count()} differ");
+            dash.SetOpen(true);
+            Button(PlanDashboard.TabBuild).onClick.Invoke();
+            Button(PlanDashboard.BuildRankPrefix + RankBy.Weighted).onClick.Invoke();
+            yield return null;
+            var before = dash.LastPreview.exposure;
+            Check("v1.5 where first: the weights show with Weighted, same blocks as Heat risk, the same −% preview",
+                  Find(PlanDashboard.WeightsBox).activeInHierarchy && dash.WeightsDifferFromRisk == 0 &&
+                  Mathf.Abs(before - model.Preview(dash.BuildMeasures, RankBy.HeatRisk, 1f / 3f, 1f).exposure) < 0.01f,
+                  $"differ {dash.WeightsDifferFromRisk}");
+            dash.SetWeight(2, 2f);   // vulnerable share counts double (no effect without a usable score)
+            yield return null;
+            int differVulnerable = dash.WeightsDifferFromRisk;
+            bool vulnerableOk = model.HasVulnerability ? differVulnerable > 0 : differVulnerable == 0;
+            dash.SetWeight(2, 0f);
+            dash.SetWeight(0, 0f);   // residents only (heat only gives the same third here: every
+            yield return null;       // block with heat exposure is among the hottest third)
+            int differHeatOnly = dash.WeightsDifferFromRisk;
+            Button(PlanDashboard.WeightsReset).onClick.Invoke();
+            yield return null;
+            Check("v1.5 where first: weights change the blocks (residents only; vulnerable only with real age data), Reset brings the riskiest third back",
+                  vulnerableOk && differHeatOnly > 0 && model.DefaultWeightsSet && dash.WeightsDifferFromRisk == 0,
+                  $"vulnerable {differVulnerable}, residents only {differHeatOnly}, after reset {dash.WeightsDifferFromRisk}");
+            Button(PlanDashboard.BuildDefaults).onClick.Invoke();
+            Button(PlanDashboard.TabResults).onClick.Invoke();
+            dash.SetOpen(false);
+            yield return null;
+            Check("v1.5 where first: Report plan returns the builder to Heat risk, weights hidden", dash.BuildRank == RankBy.HeatRisk &&
+                  !Find(PlanDashboard.WeightsBox).activeInHierarchy);
         }
 
         static float Median(System.Collections.Generic.IEnumerable<float> values)

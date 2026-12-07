@@ -21,6 +21,11 @@ namespace CoolCairo
         public const string BuildMeasurePrefix = "PlanBuild_", BuildRankPrefix = "PlanRank_", BuildApply = "PlanBuildApply";
         public const string BuildShare = "PlanBuildShare", BuildAdoption = "PlanBuildAdoption", BuildPreview = "PlanBuildPreview";
         public const string BuildDefaults = "PlanBuildDefaults";
+        public const string WeightsBox = "PlanWeights", WeightSliderPrefix = "PlanWeight_", WeightsReset = "PlanWeightsReset";
+        RectTransform _weightsBox;
+        readonly Slider[] _weightSliders = new Slider[4];
+        readonly TextMeshProUGUI[] _weightLabels = new TextMeshProUGUI[4];
+        TextMeshProUGUI _weightsNote;
         public const string HeadlineName = "PlanHeadline", RiskRowPrefix = "PlanRisk_";
 
         static readonly string[] MeasureNames = { "Cool roofs", "Street trees", "Cool pavements", "Pocket parks" };
@@ -182,7 +187,8 @@ namespace CoolCairo
             var model = _district.Model;
             int valid = Enumerable.Range(0, _district.Data.BlockCount).Count(model.IsValid);
             int blocks = model.PlanBlocks(BuildRank, BuildShareValue).Count;
-            string rank = BuildRank switch { RankBy.Temperature => "hottest", RankBy.Residents => "most populated", RankBy.CoolingPotential => "most coolable", _ => "riskiest" };
+            string rank = BuildRank switch { RankBy.Temperature => "hottest", RankBy.Residents => "most populated", RankBy.CoolingPotential => "most coolable", RankBy.Weighted => "first by weights", _ => "riskiest" };
+            RefreshWeights();
             _shareLabel.text = $"{rank} {Mathf.RoundToInt(BuildShareValue * 100)}% · {blocks} of {valid} blocks";
             _adoptionLabel.text = $"{BuildAdoptionValue:P0} of each measure's potential";
             if (!BuildMeasures.Any(x => x))
@@ -413,13 +419,15 @@ namespace CoolCairo
 
             Section(_buildPage, "RANK BLOCKS BY");
             row = Row(_buildPage, "PlanBuildRank", 26, 6);
-            foreach (var (by, label) in new[] { (RankBy.HeatRisk, "Heat risk"), (RankBy.Temperature, "Hottest"), (RankBy.Residents, "Residents"), (RankBy.CoolingPotential, "Potential") })
+            var row2 = Row(_buildPage, "PlanBuildRank2", 26, 6);
+            foreach (var (by, label) in new[] { (RankBy.HeatRisk, "Heat risk"), (RankBy.Temperature, "Hottest"), (RankBy.Residents, "Residents"), (RankBy.CoolingPotential, "Potential"), (RankBy.Weighted, "Where first: weights") })
             {
-                var b = MakeButton(row, BuildRankPrefix + by, label, 10, out _);
+                var b = MakeButton(by >= RankBy.CoolingPotential ? row2 : row, BuildRankPrefix + by, label, 10, out _);
                 Flex(b.gameObject);
                 b.onClick.AddListener(() => SetBuildRank(by));
                 _rankToggles[by] = b;
             }
+            BuildWeights();
 
             var head = Row(_buildPage, "PlanBuildShareHead", 16, 6);
             Section(head, "TARGET");
@@ -452,6 +460,65 @@ namespace CoolCairo
                   "Applying replaces the current plan; Undo takes it back.",
                   10, HudStyle.Muted, wrap: true);
         }
+
+        // ---------- where to act first: weights (app v1.5) ----------
+
+        void BuildWeights()
+        {
+            _weightsBox = new GameObject(WeightsBox, typeof(RectTransform)).GetComponent<RectTransform>();
+            _weightsBox.SetParent(_buildPage, false);
+            Column(_weightsBox.gameObject, new RectOffset(0, 0, 0, 0), 2, fit: false);
+            var model = _district.Model;
+            for (int k = 0; k < 4; k++)
+            {
+                int w = k;
+                var r = Row(_weightsBox, "PlanWeightRow_" + k, 20, 8);
+                var l = Label(r, "Name", InterventionModel.WeightNames[k], 10, HudStyle.Muted, mono: true);
+                Fixed(l.gameObject, 92, 20);
+                var s = CloneSlider(r, WeightSliderPrefix + k, 0, 8, v => SetWeight(w, v / 4f));
+                Flex(s.gameObject);
+                _weightSliders[k] = s;
+                _weightLabels[k] = Label(r, "Value", "", 10, HudStyle.Text, mono: true, align: TextAlignmentOptions.MidlineRight);
+                Fixed(_weightLabels[k].gameObject, 44, 20);
+                if (k == 2 && !model.HasVulnerability) s.interactable = false;
+            }
+            var foot = Row(_weightsBox, "PlanWeightsFoot", 30, 6);
+            _weightsNote = Label(foot, "PlanWeightsNote", "", 10, HudStyle.Muted, wrap: true);
+            Flex(_weightsNote.gameObject);
+            var reset = MakeButton(foot, WeightsReset, "Reset", 10, out _);
+            Fixed(reset.gameObject, 64, 22);
+            reset.onClick.AddListener(() => { model.ResetWeights(); RefreshBuilder(); });
+        }
+
+        public void SetWeight(int k, float value)
+        {
+            _district.Model.Weights[k] = Mathf.Clamp(value, 0f, 2f);
+            RefreshBuilder();
+        }
+
+        void RefreshWeights()
+        {
+            if (_weightsBox == null) return;
+            var model = _district.Model;
+            _weightsBox.gameObject.SetActive(BuildRank == RankBy.Weighted);
+            for (int k = 0; k < 4; k++)
+            {
+                _weightSliders[k].SetValueWithoutNotify(Mathf.Round(model.Weights[k] * 4f));
+                _weightLabels[k].text = model.Weights[k] == 0f ? "off" : $"{model.Weights[k]:0.##}×";
+            }
+            if (BuildRank != RankBy.Weighted) return;
+            var weighted = new HashSet<int>(model.PlanBlocks(RankBy.Weighted, BuildShareValue));
+            var risk = model.PlanBlocks(RankBy.HeatRisk, BuildShareValue);
+            int differ = risk.Count(b => !weighted.Contains(b));
+            WeightsDifferFromRisk = differ;
+            _weightsNote.text = (differ == 0
+                ? "Same blocks as Heat risk (heat × residents)."
+                : $"{differ} of {risk.Count} blocks differ from Heat risk.") +
+                (model.HasVulnerability ? "" : " Vulnerable: off, the age data hardly varies between blocks here.");
+        }
+
+        // Blocks of the Heat-risk selection that the weighted ranking leaves out (self-test).
+        public int WeightsDifferFromRisk { get; private set; }
 
         // A copy of the HUD's brush slider, so the builder's sliders look and work the same.
         Slider CloneSlider(Transform parent, string name, float min, float max, UnityEngine.Events.UnityAction<float> onChange)

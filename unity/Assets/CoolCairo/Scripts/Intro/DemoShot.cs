@@ -95,6 +95,17 @@ namespace CoolCairo
                 district.SetMode(ViewMode.Risk);
                 district.SetRiskClassing(view == "classes" ? RiskClassing.Fixed : RiskClassing.EqualCount);
             }
+            // `weights`: the plan builder ranking by weights, residents counted half (v1.5).
+            else if (view == "weights")
+            {
+                district.SetMode(ViewMode.Risk);
+                var dash = FindFirstObjectByType<PlanDashboard>();
+                dash.SetOpen(true);
+                dash.SetBuildRank(RankBy.Weighted);
+                typeof(PlanDashboard).GetMethod("ShowPage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    ?.Invoke(dash, new object[] { System.Enum.Parse(typeof(PlanDashboard).GetNestedType("Page", System.Reflection.BindingFlags.NonPublic), "Build") });
+                dash.SetWeight(1, 0.5f);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

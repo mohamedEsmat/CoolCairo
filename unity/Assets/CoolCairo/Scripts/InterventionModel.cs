@@ -10,7 +10,10 @@ namespace CoolCairo
     // today (ties broken by surface temperature, as the report's targeted plan).
     // CoolingPotential: heat exposure the chosen measures can actually remove in the block, so a
     // plan skips hot blocks that have nothing to treat (no roofs, asphalt or sand mapped).
-    public enum RankBy { HeatRisk, Temperature, Residents, CoolingPotential }
+    // Weighted (app v1.5, "where to act first"): heat above typical, residents, the vulnerable
+    // share and the room to act, each raised to its weight and multiplied. The default weights
+    // (1, 1, 0, 0) give exactly the heat-exposure ranking.
+    public enum RankBy { HeatRisk, Temperature, Residents, CoolingPotential, Weighted }
 
     // Where the block materials and the cooling effects come from:
     //   Sentinel2  the proof of concept: Sentinel-2 rules split by OSM footprints (dark / pale
@@ -283,6 +286,7 @@ namespace CoolCairo
             var ordered = by switch
             {
                 RankBy.Temperature => valid.OrderByDescending(BaselineLst),
+                RankBy.Weighted => valid.OrderByDescending(PriorityScore).ThenByDescending(BaselineLst),
                 RankBy.Residents => valid.OrderByDescending(Residents).ThenByDescending(BaselineLst),
                 RankBy.CoolingPotential => valid.OrderByDescending(b => RemovableExposure(b, measures, adoption))
                                                 .ThenByDescending(b => Exposure(b, false)).ThenByDescending(BaselineLst),
@@ -290,6 +294,41 @@ namespace CoolCairo
             };
             return ordered.ToList();
         }
+
+        // ---------- where to act first (app v1.5) ----------
+
+        // Weights for heat, residents, vulnerable share and room to act; 0 leaves a factor out.
+        public static readonly float[] DefaultWeights = { 1f, 1f, 0f, 0f };
+        public readonly float[] Weights = (float[])DefaultWeights.Clone();
+        public static readonly string[] WeightNames = { "Heat", "Residents", "Vulnerable", "Room to act" };
+
+        public bool HasVulnerability => _d.VulnerabilityScored;
+
+        // Vulnerable share relative to the district's (1 = typical); 1 without the data.
+        public float VulnerabilityFactor(int block)
+        {
+            if (!HasVulnerability || _d.vulnerability.districtShare <= 0f) return 1f;
+            float s = _d.blocks.vulnerableShare[block];
+            return s > 0f ? s / _d.vulnerability.districtShare : 1f;
+        }
+
+        // heat^w0 × residents^w1 × vulnerability^w2 × room^w3, with heat = °C above the typical
+        // block (0 at or below it) and room = the block share the measures can change. With the
+        // default weights this is exactly Exposure(block, false).
+        public float PriorityScore(int block)
+        {
+            if (!IsValid(block)) return 0f;
+            float heat = Math.Max(0f, BaselineLst(block) - _d.model.heatReferenceC);
+            float score = Pow(heat, Weights[0]) * Pow(Residents(block), Weights[1]);
+            if (Weights[2] != 0f) score *= Pow(VulnerabilityFactor(block), Weights[2]);
+            if (Weights[3] != 0f) score *= Pow(Math.Max(0.01f, TreatableShare(block)), Weights[3]);
+            return score;
+        }
+
+        static float Pow(float x, float w) => w == 1f ? x : w == 0f ? 1f : (float)Math.Pow(x, w);
+
+        public bool DefaultWeightsSet => Weights.SequenceEqual(DefaultWeights);
+        public void ResetWeights() => Array.Copy(DefaultWeights, Weights, Weights.Length);
 
         // The blocks a plan covers: the first `share` of the ranking (1/3 of 576 = 192, as the report).
         public List<int> PlanBlocks(RankBy by, float share, bool[] measures = null, float adoption = 1f)
