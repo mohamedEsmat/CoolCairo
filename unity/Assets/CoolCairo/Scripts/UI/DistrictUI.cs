@@ -229,6 +229,9 @@ namespace CoolCairo
             gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
             // (i) on the colour key: the shown layer's source, dates, resolution and known error.
             gameObject.AddComponent<LayerInfo>().Init(district, modelButton, _tooltip, Find<RectTransform>(HudStyle.Legend));
+            // Click a result card: what drives it (formula, histogram, the blocks behind it).
+            gameObject.AddComponent<KpiDrill>().Init(district, dash);
+            _tooltip.SetAsLastSibling();
         }
 
         void OnDestroy()

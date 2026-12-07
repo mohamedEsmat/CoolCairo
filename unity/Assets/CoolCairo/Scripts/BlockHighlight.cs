@@ -16,7 +16,7 @@ namespace CoolCairo
         const float HoverWidth = 6f, AreaWidth = 3f;   // metres
         const float HoverLift = 0.8f, AreaLift = 0.6f; // above the ground plane, below any roof
 
-        MeshFilter _hover, _area, _focus;
+        MeshFilter _hover, _area, _focus, _mark;
         int _shownBlock = -2, _shownRadius = -1;
         float _focusUntil;
 
@@ -27,7 +27,23 @@ namespace CoolCairo
             _area = Outline("BrushArea", HudStyle.Accent);
             _hover = Outline("HoverOutline", Color.white);
             _focus = Outline("FocusOutline", HudStyle.ChromeBright);
+            _mark = Outline("MarkOutline", HudStyle.Good);
         }
+
+        // Outlines a set of blocks until cleared (app v1.5: a lasso selection, the blocks behind a
+        // result card). Empty or null clears it.
+        public void Mark(IEnumerable<int> blocks, Color color)
+        {
+            if (_mark == null) return;
+            var props = new MaterialPropertyBlock();
+            props.SetColor("_BaseColor", color);
+            _mark.GetComponent<MeshRenderer>().SetPropertyBlock(props);
+            MarkedBlocks = blocks == null ? new List<int>() : new List<int>(blocks);
+            Fill(_mark.sharedMesh, MarkedBlocks, MarkWidth, MarkLift);
+        }
+
+        public List<int> MarkedBlocks { get; private set; } = new List<int>();
+        const float MarkWidth = 5f, MarkLift = 0.9f;
 
         // Marks one block (the block the plan panel just flew to), for a few seconds or until cleared.
         public void Focus(int block, float seconds = FocusSeconds)

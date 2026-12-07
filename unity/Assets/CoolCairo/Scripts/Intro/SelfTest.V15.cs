@@ -17,6 +17,7 @@ namespace CoolCairo
             yield return HotDays(d, ui);
             yield return Vulnerability(d);
             yield return WhereFirst(d);
+            yield return Drill(d);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -178,6 +179,47 @@ namespace CoolCairo
             yield return null;
             Check("v1.5 where first: Report plan returns the builder to Heat risk, weights hidden", dash.BuildRank == RankBy.HeatRisk &&
                   !Find(PlanDashboard.WeightsBox).activeInHierarchy);
+        }
+
+        // 7. Click a result card: what drives it.
+        IEnumerator Drill(DistrictView d)
+        {
+            var model = d.Model;
+            var drill = FindFirstObjectByType<KpiDrill>();
+            var marks = FindFirstObjectByType<BlockHighlight>();
+            int valid = Enumerable.Range(0, d.Data.BlockCount).Count(model.IsValid);
+            Button(HudStyle.KpiDelta).onClick.Invoke();
+            yield return null;
+            Check("v1.5 drill: clicking the temperature card opens it, every block in the histogram, the hottest tenth outlined",
+                  drill.Shown == KpiDrill.Card.Temperature && Find(KpiDrill.PanelName).activeSelf &&
+                  drill.Chart.CountsBefore.Sum() == valid && drill.MarkedBlocks.Count == valid / 10 && marks.MarkedBlocks.Count == valid / 10,
+                  $"{drill.Shown}, {drill.Chart.CountsBefore.Sum()} in histogram, {drill.MarkedBlocks.Count} marked");
+            Button(HudStyle.KpiExposure).onClick.Invoke();
+            yield return null;
+            var risky = Enumerable.Range(0, d.Data.BlockCount).Where(b => model.Exposure(b) > 0f).ToList();
+            int riskiest = model.RiskiestBlocks(1)[0];
+            Check("v1.5 drill: the exposure card shows the formula, the 81 blocks above typical outlined, the riskiest block first",
+                  drill.Shown == KpiDrill.Card.Exposure && drill.FormulaText.Contains("residents × (surface temperature − 45.8 °C)") &&
+                  drill.MarkedBlocks.Count == risky.Count && risky.Count == 81 && drill.TopBlocks[0] == riskiest &&
+                  drill.Chart.CountsBefore.Sum() == 81, $"{drill.MarkedBlocks.Count} marked, first {drill.TopBlocks.FirstOrDefault()}");
+            model.ApplyTargetedPlan();
+            Button(HudStyle.KpiResidents).onClick.Invoke();
+            yield return null;
+            var cooled = Enumerable.Range(0, d.Data.BlockCount).Count(b => model.DeltaLst(b) < -0.01f);
+            Check("v1.5 drill: with the targeted plan the residents card outlines the cooled blocks and follows the plan",
+                  drill.Shown == KpiDrill.Card.Residents && drill.MarkedBlocks.Count == cooled && cooled > 150 &&
+                  drill.FormulaText.Contains($"{model.ResidentsInCooledBlocks():N0}"), $"{drill.MarkedBlocks.Count} vs {cooled}");
+            Button(HudStyle.KpiResidents).onClick.Invoke();   // the same card again closes it
+            yield return null;
+            Check("v1.5 drill: clicking the card again closes it and clears the outline",
+                  drill.Shown == KpiDrill.Card.None && !Find(KpiDrill.PanelName).activeSelf && marks.MarkedBlocks.Count == 0);
+            Button(HudStyle.KpiExposure).onClick.Invoke();
+            FindFirstObjectByType<PlanDashboard>().SetOpen(true);
+            yield return null;
+            Check("v1.5 drill: opening PLAN RESULTS takes its place", drill.Shown == KpiDrill.Card.None);
+            FindFirstObjectByType<PlanDashboard>().SetOpen(false);
+            model.Undo();
+            yield return null;
         }
 
         static float Median(System.Collections.Generic.IEnumerable<float> values)

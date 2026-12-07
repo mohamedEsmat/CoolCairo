@@ -106,6 +106,13 @@ namespace CoolCairo
                     ?.Invoke(dash, new object[] { System.Enum.Parse(typeof(PlanDashboard).GetNestedType("Page", System.Reflection.BindingFlags.NonPublic), "Build") });
                 dash.SetWeight(1, 0.5f);
             }
+            // `drill`: the heat-exposure card's drill-down with the targeted plan (v1.5).
+            else if (view == "drill")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyTargetedPlan();
+                FindFirstObjectByType<KpiDrill>().Show(KpiDrill.Card.Exposure);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);
