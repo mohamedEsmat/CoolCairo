@@ -50,9 +50,12 @@ namespace CoolCairo
         public int TreeCount => _visible.Count;
         public int LeftTreeCount => _left.Count;
 
+        float _crown = 1f;
+
         void Rebuild()
         {
             var model = _district.Model;
+            _crown = Mathf.Sqrt(model.TreeGrowth);
             Fill(_visible, model.Share);
         }
 
@@ -68,7 +71,7 @@ namespace CoolCairo
                 for (int i = 0; i < n; i++)
                 {
                     var p = _spots[block][i];
-                    float scale = 0.8f + 0.4f * Hash(block * 31 + i); // Stable size variation.
+                    float scale = (0.8f + 0.4f * Hash(block * 31 + i)) * _crown; // Stable size variation; young trees are smaller.
                     list.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, 360f * Hash(block + i * 7), 0f),
                                            Vector3.one * scale));
                 }

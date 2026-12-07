@@ -80,6 +80,9 @@ namespace CoolCairo
         float _spreadLo, _spreadHi;
         RiskClassing _shownClassing;
         public const string CoatingButtonPrefix = "CoatingButton";
+        public const string TreeAgeRow = "LegendTreeAge", TreeAgeButtonPrefix = "TreeAge_";
+        readonly Dictionary<int, Button> _treeAgeButtons = new Dictionary<int, Button>();
+        int _shownTreeYears = -1;
         readonly Dictionary<RoofCoating, Button> _coatingButtons = new Dictionary<RoofCoating, Button>();
         RoofCoating _shownCoating = (RoofCoating)(-1);
 
@@ -173,6 +176,7 @@ namespace CoolCairo
             _legendPalettes = Find<RectTransform>(HudStyle.LegendPalettes).gameObject;
             BuildSourceRow();
             BuildCoatingRow();
+            BuildTreeAgeRow();
             BuildClassRow();
             BuildDaysRow();
             _tooltip =Find<RectTransform>(HudStyle.Tooltip);
@@ -247,6 +251,7 @@ namespace CoolCairo
             _exitLabel.text = QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT";
             if (district.Model.Source != _shownSource) ShowSource();
             if (district.Model.Coating != _shownCoating) ShowCoating();
+            if (district.Model.TreeYears != _shownTreeYears) ShowTreeAge();
             if (district.Classing != _shownClassing || _classKeys == null) ShowClasses();
             if (district.HotDays != _shownHotDays) ShowDays();
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
@@ -452,6 +457,41 @@ namespace CoolCairo
                 b.GetComponentInChildren<TextMeshProUGUI>().text = text;
                 _coatingButtons[coating] = b;
             }
+        }
+
+        // Tree age (v1.5): the plan's trees 1, 10 or 20 years after planting (20 = mature, the default).
+        void BuildTreeAgeRow()
+        {
+            var row = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
+            row.name = TreeAgeRow;
+            row.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
+            var label = row.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel");
+            label.text = "TREE AGE";
+            var buttons = row.GetComponentsInChildren<Button>(true);
+            var ages = InterventionModel.TreeAges;
+            for (int k = 0; k < buttons.Length; k++)
+            {
+                if (k >= ages.Length) { Destroy(buttons[k].gameObject); continue; }
+                int years = ages[k];
+                var b = buttons[k];
+                b.name = TreeAgeButtonPrefix + years;
+                b.onClick.RemoveAllListeners();
+                b.onClick.AddListener(() => district.Model.TreeYears = years);
+                b.GetComponentInChildren<TextMeshProUGUI>().text =
+                    years >= InterventionModel.MatureTreeYears ? "Mature" : $"{years} y";
+                _treeAgeButtons[years] = b;
+            }
+        }
+
+        static string TreeAgeNote(InterventionModel model) =>
+            model.TreeYears >= InterventionModel.MatureTreeYears ? "" :
+            $" <color=#FFB547>At {model.TreeYears} y: {model.TreeGrowth:P0} of mature shade (crown 1.2 → 6 m over 20 y, assumed).</color>";
+
+        void ShowTreeAge()
+        {
+            _shownTreeYears = district.Model.TreeYears;
+            foreach (var kv in _treeAgeButtons) Highlight(kv.Value, kv.Key == _shownTreeYears);
+            ShowTool(brush.Tool);
         }
 
         void ShowCoating()
@@ -665,7 +705,8 @@ namespace CoolCairo
                     $"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dusty roofs, " +
                     $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → {model.CoatingAlbedo:0.00}).",
                 Intervention.Trees =>
-                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model).",
+                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model)." +
+                    TreeAgeNote(model),
                 Intervention.CoolPavement =>
                     $"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40).",
                 _ =>
@@ -676,7 +717,8 @@ namespace CoolCairo
                     $"Coat every roof in a block white. Per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dark roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs (published values, coating albedo {model.CoatingAlbedo:0.00})." +
                     CoatingNote(model),
                 Intervention.Trees =>
-                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data.",
+                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data." +
+                    TreeAgeNote(model),
                 Intervention.CoolPavement =>
                     $"Coat asphalt and dark paving with reflective paint: {Minus(m.coolPavementDeltaC)} °C per unit of area coated (published values, conservative).",
                 _ =>

@@ -159,6 +159,15 @@ namespace CoolCairo
                 FindFirstObjectByType<OrbitCamera>()?.SetView(district.Data.BlockCentre(block), 30f, 42f, 420f);
                 FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
+            // `treeage`: the same street trees 10 years after planting, legend showing (v1.5).
+            else if (view == "treeage")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyPlan(new[] { false, true, false, false }, RankBy.HeatRisk, 1f / 3f, 1f);
+                district.Model.TreeYears = 10;
+                var brush = FindFirstObjectByType<InterventionBrush>();
+                if (brush != null) brush.Tool = Intervention.Trees;
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

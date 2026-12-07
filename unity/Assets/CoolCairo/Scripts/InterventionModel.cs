@@ -109,6 +109,39 @@ namespace CoolCairo
             }
         }
 
+        // Tree age (app v1.5): young trees shade less. The crown grows from 1.2 m at planting to the
+        // mature 6 m at 20 years (linear; an assumption, typical of street trees in hot cities), and
+        // canopy area goes with the crown's square. 20 years = mature = the model as published.
+        public static readonly int[] TreeAges = { 1, 10, 20 };
+        public const int MatureTreeYears = 20;
+        const float PlantingCrownM = 1.2f, MatureCrownM = 6f;
+        int _treeYears = MatureTreeYears;
+
+        public int TreeYears
+        {
+            get => _treeYears;
+            set
+            {
+                value = Math.Clamp(value, 1, MatureTreeYears);
+                if (value == _treeYears) return;
+                _treeYears = value;
+                Version++;
+                Changed?.Invoke();
+            }
+        }
+
+        public static float TreeGrowthAt(int years)
+        {
+            if (years >= MatureTreeYears) return 1f;
+            float crown = PlantingCrownM + (MatureCrownM - PlantingCrownM) * Math.Max(0, years) / MatureTreeYears;
+            return crown * crown / (MatureCrownM * MatureCrownM);
+        }
+
+        public float TreeGrowth => TreeGrowthAt(_treeYears);
+
+        // The share of dark ground under canopy at full adoption, at the chosen tree age.
+        float TreeCanopyShare => _treeYears >= MatureTreeYears ? TreeMaxShare : TreeMaxShare * TreeGrowth;
+
         public float CoatingAlbedo =>
             _coating == RoofCoating.HighPerformance ? HighPerformanceCoatingAlbedo : StandardCoatingAlbedo;
 
@@ -214,7 +247,7 @@ namespace CoolCairo
 
         // Block-area shares changed by each intervention (used for the maths and for colouring).
         public float TreePlantedFrac(int block) =>
-            Share(Intervention.Trees, block) * TreeMaxShare * DarkGroundArea(block);
+            Share(Intervention.Trees, block) * TreeCanopyShare * DarkGroundArea(block);
 
         // Pavements coat the dark ground that trees have not taken.
         public float PavementCoatedFrac(int block) =>
@@ -241,7 +274,7 @@ namespace CoolCairo
         float MeasureDeltaWith(Intervention kind, int block, float roof, float trees, float pavement, float park)
         {
             if (!IsValid(block)) return 0f;
-            float planted = trees * TreeMaxShare * DarkGroundArea(block);
+            float planted = trees * TreeCanopyShare * DarkGroundArea(block);
             return kind switch
             {
                 Intervention.CoolRoof => roof * (CoolRoofDarkDelta * DarkRoofArea(block) + CoolRoofPaleDelta * PaleRoofArea(block)),
@@ -388,7 +421,7 @@ namespace CoolCairo
             return kind switch
             {
                 Intervention.CoolRoof => CoolRoofDarkDelta * DarkRoofArea(block) + CoolRoofPaleDelta * PaleRoofArea(block),
-                Intervention.Trees => TreesDelta * TreeMaxShare * DarkGroundArea(block),
+                Intervention.Trees => TreesDelta * TreeCanopyShare * DarkGroundArea(block),
                 Intervention.CoolPavement => CoolPavementDelta * DarkGroundArea(block),
                 _ => PocketParkDelta * ParkMaxShare * SandArea(block),
             };

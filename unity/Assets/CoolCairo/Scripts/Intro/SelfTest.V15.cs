@@ -25,6 +25,7 @@ namespace CoolCairo
             yield return Exports(d, ui);
             yield return OpenSpace(d, ui);
             yield return TreeSpots(d, ui);
+            yield return TreeAge(d, ui);
         }
 
         // 1. The plan report says what the numbers are for.
@@ -457,6 +458,36 @@ namespace CoolCairo
                   line.Contains("room for " + room.ToString("N0")), line);
             model.ResetAll();
             Check("v1.5 tree spots: no trees painted, no trees line", OpenSpaceIndicator.TreesLine(data, model) == "");
+            yield return null;
+        }
+
+        // 14. Tree age: 1 / 10 / 20 years; 20 (mature) is the published model.
+        IEnumerator TreeAge(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            model.ResetAll();
+            Check("v1.5 tree age: mature (20 years) by default, growth exactly 1",
+                  model.TreeYears == 20 && model.TreeGrowth == 1f && InterventionModel.TreeGrowthAt(20) == 1f);
+            int b = model.RiskiestBlocks(1)[0];
+            model.Apply(Intervention.Trees, b, 1f);
+            float mature = model.MeasureDelta(Intervention.Trees, b), matureArea = model.TreatedAreaM2(Intervention.Trees, b);
+            Button(DistrictUI.TreeAgeButtonPrefix + 10).onClick.Invoke();
+            yield return null;
+            float ten = model.MeasureDelta(Intervention.Trees, b);
+            float g10 = InterventionModel.TreeGrowthAt(10);
+            Check("v1.5 tree age: at 10 years the trees cool by (3.6 / 6)² = 36% of the mature effect, canopy too",
+                  model.TreeYears == 10 && NearF(g10, 0.36f, 1e-4f) && NearF(ten, mature * g10, 1e-5f) &&
+                  NearF(model.TreatedAreaM2(Intervention.Trees, b), matureArea * g10, 0.01f), $"{ten:0.000} vs {mature:0.000}");
+            Button(DistrictUI.TreeAgeButtonPrefix + 1).onClick.Invoke();
+            yield return null;
+            float one = model.MeasureDelta(Intervention.Trees, b);
+            Check("v1.5 tree age: at 1 year about 6% of the mature effect; other measures untouched",
+                  NearF(one, mature * InterventionModel.TreeGrowthAt(1), 1e-5f) && InterventionModel.TreeGrowthAt(1) < 0.07f &&
+                  model.MeasureDelta(Intervention.CoolRoof, b) == 0f);
+            Button(DistrictUI.TreeAgeButtonPrefix + 20).onClick.Invoke();
+            yield return null;
+            Check("v1.5 tree age: back to mature restores the exact effect", model.MeasureDelta(Intervention.Trees, b) == mature);
+            model.ResetAll();
             yield return null;
         }
 

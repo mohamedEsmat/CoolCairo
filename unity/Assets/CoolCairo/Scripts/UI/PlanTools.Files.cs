@@ -28,6 +28,7 @@ namespace CoolCairo
         public float blockSize;
         public string materials;          // MaterialSource name
         public string coating;            // RoofCoating name
+        public int treeYears;             // 1, 10 or 20 (0 in files without it: mature)
         public string view;               // ViewMode name
         public string palette;            // HeatPalette name
         public string classing;           // RiskClassing name
@@ -149,6 +150,7 @@ namespace CoolCairo
                 blockSize = d.blockSize,
                 materials = model.Source.ToString(),
                 coating = model.Coating.ToString(),
+                treeYears = model.TreeYears,
                 view = _district.Mode.ToString(),
                 palette = _district.Palette.ToString(),
                 classing = _district.Classing.ToString(),
@@ -238,6 +240,7 @@ namespace CoolCairo
             if (Enum.TryParse(plan.materials, out MaterialSource source)) snap.Source = source;
             if (Enum.TryParse(plan.coating, out RoofCoating coating)) snap.Coating = coating;
             model.Restore(snap);   // one undo step
+            model.TreeYears = plan.treeYears > 0 ? plan.treeYears : InterventionModel.MatureTreeYears;
 
             if (plan.weights != null && plan.weights.Length == model.Weights.Length)
                 for (int k = 0; k < plan.weights.Length; k++) _dash.SetWeight(k, plan.weights[k]);
