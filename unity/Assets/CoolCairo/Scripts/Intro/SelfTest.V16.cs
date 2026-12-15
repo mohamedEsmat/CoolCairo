@@ -18,6 +18,49 @@ namespace CoolCairo
             yield return FilterChip(d);
             yield return ShortCardAndDetails(d, ui);
             yield return Menu(d);
+            yield return Charts(d, ui);
+        }
+
+        // Analysis charts are drawn in the app from charts.json; maps stay pictures.
+        IEnumerator Charts(DistrictView d, DistrictUI ui)
+        {
+            Check("v1.6 charts: Cairo's chart data loads (fit, EnMAP fit, measures, hyperspectral, growth)",
+                  ui.Charts != null && ui.Charts.fit.Has && ui.Charts.fitEnmap.Has && ui.Charts.interventions.Has &&
+                  ui.Charts.hyperspectral.Has && ui.Charts.growth.Has &&
+                  Mathf.Abs(ui.Charts.fitEnmap.r2 - d.Data.enmap.r2Enmap) < 0.005f && Mathf.Abs(ui.Charts.fit.r2 - d.Data.model.r2SpatialCv) < 0.005f,
+                  ui.Charts == null ? "missing" : $"fit {ui.Charts.fit.r2}, enmap {ui.Charts.fitEnmap.r2}");
+            var seen = new Dictionary<ChartView.Kind, (int bars, int cells)>();
+            int pictures = 0, pictureShownAsChart = 0;
+            var image = Find(HudStyle.FigureImage).GetComponent<RawImage>();
+            foreach (var mode in new[] { ViewMode.Materials, ViewMode.Heat, ViewMode.Risk, ViewMode.Growth })
+            {
+                d.SetMode(mode);
+                yield return null;
+                Button(HudStyle.FiguresButton).onClick.Invoke();
+                yield return null;
+                for (int page = 0; page < 8; page++)
+                {
+                    yield return null;
+                    var kind = ui.Chart.Shown;
+                    if (kind == ChartView.Kind.None) { pictures++; if (!image.enabled) pictureShownAsChart++; }
+                    else seen[kind] = (ui.Chart.Bars, ui.Chart.Cells);
+                    var next = Button(HudStyle.FigureNext);
+                    if (!next.gameObject.activeSelf || !next.interactable) break;
+                    next.onClick.Invoke();
+                }
+                Button(HudStyle.FigureClose).onClick.Invoke();
+                yield return null;
+            }
+            d.SetMode(ViewMode.Heat);
+            string Got() => string.Join(", ", seen.Select(kv => $"{kv.Key} {kv.Value.bars}/{kv.Value.cells}"));
+            bool fit = seen.TryGetValue(d.Model.UsesEnmap ? ChartView.Kind.FitEnmap : ChartView.Kind.Fit, out var f) && f.cells > 50;
+            bool hyper = seen.TryGetValue(ChartView.Kind.Hyperspectral, out var h) && h.bars == ui.Charts.hyperspectral.rows.Length * ui.Charts.hyperspectral.tilesM.Length;
+            bool measures = (seen.TryGetValue(ChartView.Kind.InterventionsEnmap, out var m) || seen.TryGetValue(ChartView.Kind.Interventions, out m)) && m.bars == 5;
+            bool growth = seen.TryGetValue(ChartView.Kind.Growth, out var g) && g.bars == ui.Charts.growth.years.Length + ui.Charts.growth.classes.Length;
+            Check("v1.6 charts: model fit, hyperspectral, measures and growth are drawn in the app", fit && hyper && measures && growth, Got());
+            Check("v1.6 charts: the analysis window draws above the slim dock",
+                  Find(HudStyle.FigurePopup).transform.GetSiblingIndex() > Find(GameDock.DockName).transform.GetSiblingIndex());
+            Check("v1.6 charts: the maps stay pictures", pictures >= 3 && pictureShownAsChart == 0, $"{pictures} pictures, {pictureShownAsChart} hidden");
         }
 
         // MENU: confidence, notes, controls and settings in one window; the sidebar keeps the views.
