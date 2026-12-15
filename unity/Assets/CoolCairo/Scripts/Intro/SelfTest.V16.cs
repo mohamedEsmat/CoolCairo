@@ -15,6 +15,39 @@ namespace CoolCairo
             yield return PageButtonsFade(d);
             yield return ToolsMovesWithFold();
             yield return FilterChip(d);
+            yield return ShortCardAndDetails(d, ui);
+        }
+
+        // The hover card is short; DETAILS (or I) opens everything in a big window.
+        IEnumerator ShortCardAndDetails(DistrictView d, DistrictUI ui)
+        {
+            var model = d.Model;
+            int block = Enumerable.Range(0, d.Data.BlockCount).Where(model.IsValid).OrderByDescending(model.Residents).First();
+            ui.PinBlock(block);
+            yield return null;
+            yield return null;
+            string body = Text(HudStyle.TooltipBody);
+            int lines = body.Split('\n').Length;
+            var details = Find("BlockCardDetails");
+            Check("v1.6 block card: at most 7 short lines, with a DETAILS button when pinned",
+                  lines <= 7 && details.activeSelf && body.Contains("Surface temperature") && body.Contains("Mostly"),
+                  $"{lines} lines: {body}");
+            details.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            var win = ui.Details;
+            var bars = Enumerable.Range(0, 6).Select(i => Find(BlockDetails.BarPrefix + i)).Where(g => g != null && g.activeSelf).ToList();
+            float sum = DistrictUI.Materials(d.Data, model, block).Sum(m => m.share);
+            Check("v1.6 details: opens on the pinned block with heat, people, surfaces as bars, streets and data",
+                  win.Open && win.Block == block && Text(BlockDetails.TitleName).Contains($"BLOCK {block:0000}") &&
+                  win.AllText.Contains("Surface temperature") && win.AllText.Contains("Residents") &&
+                  bars.Count == DistrictUI.Materials(d.Data, model, block).Count && Mathf.Abs(sum - 1f) < 0.05f,
+                  $"open {win.Open}, bars {bars.Count}, shares sum {sum:0.00}");
+            Check("v1.6 details: the hottest-days box plot sits in the window, not on the card",
+                  !d.Data.HasHotDays || Find(DistrictUI.SpreadPlot).transform.IsChildOf(Find(BlockDetails.PanelName).transform));
+            Button(BlockDetails.CloseName).onClick.Invoke();
+            ui.Unpin();
+            yield return null;
+            Check("v1.6 details: × closes it", !win.Open);
         }
 
         // The (i) card holds only its title and text: no stray copy of the block card's box plot.
