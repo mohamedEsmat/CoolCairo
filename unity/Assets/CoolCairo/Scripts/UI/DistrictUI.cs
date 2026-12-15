@@ -675,13 +675,23 @@ namespace CoolCairo
             _figureTitle.text = f.title;
             _figureCaption.text = f.caption;
             _figureCount.text = $"{_figureIndex + 1} / {_figuresShown.Count}";
-            _figurePrev.interactable = _figureIndex > 0;
-            _figureNext.interactable = _figureIndex < _figuresShown.Count - 1;
+            SetPageable(_figurePrev, _figureIndex > 0);
+            SetPageable(_figureNext, _figureIndex < _figuresShown.Count - 1);
             // A single map has nowhere to page to: no Previous / Next, only how to close.
             bool many = _figuresShown.Count > 1;
             _figurePrev.gameObject.SetActive(many);
             _figureNext.gameObject.SetActive(many);
             _figureKeys.text = many ? "← → TO PAGE · ESC TO CLOSE" : "ESC TO CLOSE";
+        }
+
+        // A page button with nowhere to go is switched off and faded, label included (the button
+        // style's disabled tint alone looked the same as an active button).
+        public static void SetPageable(Button b, bool can)
+        {
+            b.interactable = can;
+            var g = b.GetComponent<CanvasGroup>();
+            if (g == null) g = b.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = can ? 1f : 0.3f;
         }
 
         string GrowthHint()
