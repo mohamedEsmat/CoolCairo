@@ -1,11 +1,14 @@
 // The district ground: one texel per block, unlit. Left of the before/after divider it samples
-// the left state's texture instead (Swipe.hlsl).
+// the left state's texture instead (Swipe.hlsl). With _PhotoMix 1 the ground is the district's
+// satellite photo instead (v1.6), and only the buildings carry the layer's colours.
 Shader "CoolCairo/SwipeGround"
 {
     Properties
     {
         [MainTexture] _BaseMap ("Blocks (current plan)", 2D) = "white" {}
         _LeftMap ("Blocks (left side)", 2D) = "white" {}
+        _PhotoMap ("Satellite photo", 2D) = "white" {}
+        _PhotoMix ("Photo instead of blocks", Range(0, 1)) = 0
         [MainColor] _BaseColor ("Tint", Color) = (1, 1, 1, 1)
     }
     SubShader
@@ -25,10 +28,13 @@ Shader "CoolCairo/SwipeGround"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_LeftMap); SAMPLER(sampler_LeftMap);
+            TEXTURE2D(_PhotoMap); SAMPLER(sampler_PhotoMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float4 _LeftMap_ST;
+                float4 _PhotoMap_ST;
+                half _PhotoMix;
                 half4 _BaseColor;
             CBUFFER_END
 
@@ -48,7 +54,8 @@ Shader "CoolCairo/SwipeGround"
                 half4 c = SwipeLeft(input.positionCS) > 0.5
                     ? SAMPLE_TEXTURE2D(_LeftMap, sampler_LeftMap, input.uv)
                     : SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
-                return half4(c.rgb * _BaseColor.rgb, 1);
+                half3 photo = SAMPLE_TEXTURE2D(_PhotoMap, sampler_PhotoMap, input.uv).rgb;
+                return half4(lerp(c.rgb, photo, _PhotoMix) * _BaseColor.rgb, 1);
             }
             ENDHLSL
         }

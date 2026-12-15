@@ -366,6 +366,8 @@ namespace CoolCairo
             mat.mainTexture = _groundTex;
             ground.GetComponent<MeshRenderer>().sharedMaterial = mat;
             _groundMat = mat;
+            SetPhotoTexture(_photo);
+            SetPhotoGround(PhotoGround);
             // Keep the MeshCollider: the brush raycasts against the ground.
         }
 
@@ -386,6 +388,24 @@ namespace CoolCairo
         public bool SwipeOn { get; private set; }
         public InterventionModel.Snapshot SwipeLeft { get; private set; }   // null = today
         Material _groundMat;
+
+        // ---------- satellite photo under the blocks (v1.6) ----------
+        public bool PhotoGround { get; private set; }
+        public bool HasPhoto => _photo != null;
+        Texture2D _photo;
+
+        public void SetPhotoTexture(Texture2D photo)
+        {
+            _photo = photo;
+            if (_groundMat != null) _groundMat.SetTexture("_PhotoMap", photo != null ? photo : Texture2D.whiteTexture);
+            if (photo == null) SetPhotoGround(false);
+        }
+
+        public void SetPhotoGround(bool on)
+        {
+            PhotoGround = on && _photo != null;
+            if (_groundMat != null) _groundMat.SetFloat("_PhotoMix", PhotoGround ? 1f : 0f);
+        }
         Texture2D _leftTex;
         Color32[] _groundLeft, _buildLeft;
         readonly List<Vector4> _leftUv = new List<Vector4>();

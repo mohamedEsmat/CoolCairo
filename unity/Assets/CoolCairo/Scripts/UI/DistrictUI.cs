@@ -283,6 +283,7 @@ namespace CoolCairo
                                                      Find<TextMeshProUGUI>(HudStyle.ModelText), controls);
             // Clean map + slim dock (v1.6): one panel at a time, opened from a column on the left edge.
             gameObject.AddComponent<GameDock>().Init(dash, GetComponent<PanelFolds>());
+            BuildPhotoButton(dash);
             _figurePopup.transform.SetAsLastSibling();   // the analysis window covers the dock too
             _tooltip.SetAsLastSibling();
         }
@@ -294,6 +295,7 @@ namespace CoolCairo
 
         void Update()
         {
+            SyncPhotoButton();
             _exitLabel.text = QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT";
             if (district.Model.Source != _shownSource) ShowSource();
             if (district.Model.Coating != _shownCoating) ShowCoating();
@@ -630,6 +632,41 @@ namespace CoolCairo
 
         Texture2D _photo;
         string _photoFor;
+        public const string PhotoButtonName = "PhotoGroundButton";
+        Button _photoButton;
+        TextMeshProUGUI _photoLabel;
+
+        // Under "Analysis maps": the satellite photo as the ground, buildings keep the layer.
+        void BuildPhotoButton(PlanDashboard dash)
+        {
+            var side = _figuresButton.transform.parent;
+            _photoButton = dash.MakeButton(side, PhotoButtonName, "", 12, out _photoLabel);
+            _photoButton.transform.SetSiblingIndex(_figuresButton.transform.GetSiblingIndex() + 1);
+            PlanDashboard.Fixed(_photoButton.gameObject, -1, 34);
+            _photoButton.gameObject.SetActive(false);
+            _photoButton.onClick.AddListener(() => { district.SetPhotoGround(!district.PhotoGround); SyncPhotoButton(); });
+            SyncPhotoButton();
+        }
+
+        // Called every frame; changes things only when the city or the toggle changed.
+        void SyncPhotoButton()
+        {
+            if (_photoButton == null) return;
+            var photo = DistrictPhoto;
+            if (photo != _photoApplied)
+            {
+                district.SetPhotoTexture(photo);
+                _photoApplied = photo;
+                _photoButton.gameObject.SetActive(photo != null);
+                _photoShownOn = null;
+            }
+            if (_photoShownOn == district.PhotoGround) return;
+            _photoShownOn = district.PhotoGround;
+            _photoLabel.text = district.PhotoGround ? "Satellite photo ground: ON" : "Satellite photo ground: OFF";
+            _photoLabel.color = district.PhotoGround ? HudStyle.Accent : HudStyle.Text;
+        }
+        Texture2D _photoApplied;
+        bool? _photoShownOn;
         Texture2D _layer;
         public Texture2D DistrictPhoto
         {
