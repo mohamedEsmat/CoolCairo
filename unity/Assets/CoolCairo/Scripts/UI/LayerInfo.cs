@@ -51,6 +51,10 @@ namespace CoolCairo
             _body = _card.Find(HudStyle.TooltipBody).GetComponent<TextMeshProUGUI>();
             _title.name = TitleName;
             _body.name = BodyName;
+            // Keep only the title and body: the block card's own extras (the hottest-days box plot)
+            // came along with the copy and showed up as a stray orange square.
+            foreach (Transform child in _card)
+                if (child != _title.transform && child != _body.transform) Destroy(child.gameObject);
             _body.richText = true;
             _card.anchorMin = _card.anchorMax = _card.pivot = new Vector2(1, 0);
             _card.sizeDelta = new Vector2(400, 0);
