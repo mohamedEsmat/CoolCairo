@@ -89,6 +89,32 @@ namespace CoolCairo
         // Analysis maps popup
         Button _figuresButton, _figurePrev, _figureNext, _undoButton;
         GameObject _figurePopup;
+        ChartView _chart;
+        TextMeshProUGUI _figureTag;
+
+        // The hyperspectral caption from the chart's own numbers, so text and bars agree.
+        string HyperspectralCaption(ChartData.Hyperspectral h)
+        {
+            var full = h.rows.FirstOrDefault(r => r.name == "EnMAP full spectrum");
+            var s2 = h.rows.FirstOrDefault(r => r.name == "EnMAP reduced to Sentinel-2 bands");
+            var hs = district.Data.hyperspectral;
+            if (full == null || s2 == null || full.r2.Length == 0 || s2.r2.Length == 0 || hs == null) return null;
+            return "How well each set of satellite data explains block surface temperature, tested on hidden 1, 2 and 3 km areas. " +
+                   $"On 1 km areas EnMAP's full spectrum reaches R² {full.r2[0]:0.00} vs {s2.r2[0]:0.00} for the same scene reduced to " +
+                   $"Sentinel-2's bands. One EnMAP scene, {hs.acquired}. {hs.attribution}.";
+        }
+        ChartData _charts;
+        string _chartsFor;
+        public ChartView Chart => _chart;
+        public ChartData Charts
+        {
+            get
+            {
+                string key = CityCatalog.CairoSelected ? "cairo" : CityCatalog.Selected?.Key;
+                if (_chartsFor != key) { _charts = key == null ? null : ChartData.Load(key); _chartsFor = key; }
+                return _charts;
+            }
+        }
         public bool FiguresOpen => _figurePopup != null && _figurePopup.activeSelf;
         RectTransform _figureCard;
         RawImage _figureImage;
@@ -132,6 +158,7 @@ namespace CoolCairo
             _figureTitle = Find<TextMeshProUGUI>(HudStyle.FigureTitle);
             _figureCount = Find<TextMeshProUGUI>(HudStyle.FigureCount);
             _figureCaption = Find<TextMeshProUGUI>(HudStyle.FigureCaption);
+            _figureTag = Find<TextMeshProUGUI>("FigureTag");
             _figurePrev = Find<Button>(HudStyle.FigurePrev);
             _figureNext = Find<Button>(HudStyle.FigureNext);
             _figureKeys = Find<TextMeshProUGUI>(HudStyle.FigureKeys);
@@ -256,6 +283,7 @@ namespace CoolCairo
                                                      Find<TextMeshProUGUI>(HudStyle.ModelText), controls);
             // Clean map + slim dock (v1.6): one panel at a time, opened from a column on the left edge.
             gameObject.AddComponent<GameDock>().Init(dash, GetComponent<PanelFolds>());
+            _figurePopup.transform.SetAsLastSibling();   // the analysis window covers the dock too
             _tooltip.SetAsLastSibling();
         }
 
@@ -684,10 +712,27 @@ namespace CoolCairo
             if (_figuresShown.Count == 0) return;
             _figureIndex = Mathf.Clamp(index, 0, _figuresShown.Count - 1);
             var f = _figuresShown[_figureIndex];
-            _figureImage.texture = f.image;
-            _figureFit.aspectRatio = f.image.width / (float)f.image.height;   // keep the figure's shape
+            // Charts are drawn here from the analysis numbers (v1.6); maps stay pictures.
+            var kind = ChartView.KindFor(f.image.name, Charts);
+            if (kind == ChartView.Kind.InterventionsEnmap && !district.Data.HasEnmap) kind = ChartView.Kind.None;
+            _chart ??= new ChartView(_figureImage.rectTransform, _legendTitle.font, _tooltipBody.font);
+            if (kind != ChartView.Kind.None)
+            {
+                _figureImage.enabled = false;
+                _figureFit.aspectRatio = ChartView.Aspect(kind);
+                _chart.Show(kind, Charts, district.Data, f.image);
+                if (_figureTag != null) _figureTag.text = "ANALYSIS CHART";
+            }
+            else
+            {
+                _chart.Hide();
+                if (_figureTag != null) _figureTag.text = "ANALYSIS MAP";
+                _figureImage.enabled = true;
+                _figureImage.texture = f.image;
+                _figureFit.aspectRatio = f.image.width / (float)f.image.height;   // keep the figure's shape
+            }
             _figureTitle.text = f.title;
-            _figureCaption.text = f.caption;
+            _figureCaption.text = kind == ChartView.Kind.Hyperspectral ? HyperspectralCaption(Charts.hyperspectral) ?? f.caption : f.caption;
             _figureCount.text = $"{_figureIndex + 1} / {_figuresShown.Count}";
             SetPageable(_figurePrev, _figureIndex > 0);
             SetPageable(_figureNext, _figureIndex < _figuresShown.Count - 1);
