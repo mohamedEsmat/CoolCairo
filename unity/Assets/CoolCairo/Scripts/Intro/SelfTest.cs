@@ -819,7 +819,7 @@ namespace CoolCairo
             brush.Tool = Intervention.CoolRoof;
             yield return null;
             Check("tools: the hint says how to paint", Text(HudStyle.ToolHint).Contains("Drag over blocks to paint"));
-            Check("controls: the sidebar lists the mouse and key controls",
+            Check("controls: the menu lists the mouse and key controls",
                   Text(HudStyle.Controls).Contains("RIGHT-DRAG") && Text(HudStyle.Controls).Contains("CTRL+Z"));
             Check("brush: the label counts blocks (radius 1 = 5 blocks)", Text(HudStyle.BrushValue) == "5 blocks", Text(HudStyle.BrushValue));
             d.Model.ResetAll();
@@ -859,11 +859,6 @@ namespace CoolCairo
             var title = Find(HudStyle.LegendTitle).GetComponent<TextMeshProUGUI>();
             title.ForceMeshUpdate();
             Check("legend: title is not cut off", !title.isTextTruncated && title.text.Contains("typical block"), title.text);
-            var notes = Find(HudStyle.ModelPanel);
-            Button(HudStyle.ModelButton).onClick.Invoke();
-            bool opened = notes.activeSelf;
-            Button(HudStyle.ModelButton).onClick.Invoke();
-            Check("model notes: the [+] button folds them out and back", opened && !notes.activeSelf);
 
             // Every panel folds to its title and back; H hides the whole HUD.
             var folds = FindFirstObjectByType<PanelFolds>();
@@ -871,7 +866,6 @@ namespace CoolCairo
             var watched = new (string fold, Func<bool> shown)[]
             {
                 (PanelFolds.ViewFold, () => Find("ViewBody").activeSelf),
-                (PanelFolds.ControlsFold, () => Find(HudStyle.Controls).activeInHierarchy),
                 (PanelFolds.ResultsFold, () => kpiValue.activeSelf),
                 (PanelFolds.ToolsFold, () => Find("ToolBody").activeSelf),
                 (PanelFolds.LegendFold, () => Find("LegendBody").activeSelf),

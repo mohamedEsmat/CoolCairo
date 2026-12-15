@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,48 @@ namespace CoolCairo
             yield return ToolsMovesWithFold();
             yield return FilterChip(d);
             yield return ShortCardAndDetails(d, ui);
+            yield return Menu(d);
+        }
+
+        // MENU: confidence, notes, controls and settings in one window; the sidebar keeps the views.
+        IEnumerator Menu(DistrictView d)
+        {
+            var menu = FindFirstObjectByType<GameMenu>();
+            Check("v1.6 menu: the sidebar no longer holds model notes, controls or the confidence button",
+                  !Find(HudStyle.ModelText).transform.IsChildOf(Find(HudStyle.Sidebar).transform) &&
+                  !Find(HudStyle.Controls).transform.IsChildOf(Find(HudStyle.Sidebar).transform) &&
+                  !Find(HudStyle.ViewButtonPrefix + ViewMode.Confidence).activeInHierarchy &&
+                  Find(HudStyle.ViewButtonPrefix + ViewMode.Heat).activeInHierarchy);
+            Button(GameMenu.ButtonName).onClick.Invoke();
+            yield return null;
+            bool opened = menu.Open;
+            var seen = new List<string>();
+            foreach (GameMenu.Tab t in System.Enum.GetValues(typeof(GameMenu.Tab)))
+            {
+                if (!Find(GameMenu.TabPrefix + t).activeSelf) continue;
+                Button(GameMenu.TabPrefix + t).onClick.Invoke();
+                yield return null;
+                if (Find(GameMenu.PagePrefix + t).activeSelf && menu.Shown == t) seen.Add(t.ToString());
+            }
+            Button(GameMenu.TabPrefix + GameMenu.Tab.Controls).onClick.Invoke();
+            yield return null;
+            Check("v1.6 menu: MENU opens it; each tab shows its page; notes and keys are inside",
+                  opened && seen.Count >= 3 && Find(HudStyle.Controls).activeInHierarchy &&
+                  Find(HudStyle.ModelText).transform.IsChildOf(Find(GameMenu.PanelName).transform) &&
+                  Text(HudStyle.Controls).Contains("RIGHT-DRAG"), string.Join(",", seen));
+            if (d.Data.HasQuality)
+            {
+                Button(GameMenu.TabPrefix + GameMenu.Tab.Confidence).onClick.Invoke();
+                Button(GameMenu.ShowConfidenceName).onClick.Invoke();
+                yield return null;
+                Check("v1.6 menu: SHOW CONFIDENCE ON THE MAP switches the view and closes the menu",
+                      d.Mode == ViewMode.Confidence && !menu.Open);
+                d.SetMode(ViewMode.Heat);
+            }
+            Button(GameMenu.ButtonName).onClick.Invoke();
+            Button(GameMenu.CloseName).onClick.Invoke();
+            yield return null;
+            Check("v1.6 menu: × closes it", !menu.Open);
         }
 
         // The hover card is short; DETAILS (or I) opens everything in a big window.
