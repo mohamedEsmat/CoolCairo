@@ -55,6 +55,7 @@ namespace CoolCairo
             yield return AnalysisMaps(district, ui);
             yield return DataConfidence(district);
             yield return V15(district, ui);
+            yield return V16(district, ui);
             yield return EnmapMaterials(district);
             // The report's figures below are the Sentinel-2 proof of concept.
             district.Model.Source = MaterialSource.Sentinel2;
