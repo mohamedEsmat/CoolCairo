@@ -28,7 +28,7 @@ namespace CoolCairo
                   !Find(HudStyle.ModelText).transform.IsChildOf(Find(HudStyle.Sidebar).transform) &&
                   !Find(HudStyle.Controls).transform.IsChildOf(Find(HudStyle.Sidebar).transform) &&
                   !Find(HudStyle.ViewButtonPrefix + ViewMode.Confidence).activeInHierarchy &&
-                  Find(HudStyle.ViewButtonPrefix + ViewMode.Heat).activeInHierarchy);
+                  Find(HudStyle.ViewButtonPrefix + ViewMode.Heat).activeSelf);
             Button(GameMenu.ButtonName).onClick.Invoke();
             yield return null;
             bool opened = menu.Open;
@@ -123,19 +123,37 @@ namespace CoolCairo
         }
 
         // Folding the result cards moves TOOLS up with ASK and PLAN RESULTS.
+        // The slim dock opens one panel at a time beside it; a panel opened another way closes the rest.
         IEnumerator ToolsMovesWithFold()
         {
-            var folds = FindFirstObjectByType<PanelFolds>();
-            var tools = (RectTransform)Find(PlanTools.ToggleName).transform;
-            var ask = (RectTransform)Find(AssistantPanel.ToggleName).transform;
-            float t0 = tools.anchoredPosition.y, a0 = ask.anchoredPosition.y;
-            folds.Toggle(PanelFolds.ResultsFold);
-            float t1 = tools.anchoredPosition.y, a1 = ask.anchoredPosition.y;
-            folds.Toggle(PanelFolds.ResultsFold);
-            Check("v1.6 fold: TOOLS moves with ASK when the result cards fold, and back",
-                  t1 > t0 + 60 && Mathf.Approximately(t1 - t0, a1 - a0) && Mathf.Approximately(tools.anchoredPosition.y, t0),
-                  $"tools {t0:0} → {t1:0}, ask {a0:0} → {a1:0}");
+            var dock = FindFirstObjectByType<GameDock>();
+            var dash = FindFirstObjectByType<PlanDashboard>();
+            dock.Show(null);
             yield return null;
+            bool clean = !Find(HudStyle.Sidebar).activeSelf && !Find(HudStyle.Dock).activeSelf && !dash.Open &&
+                         Find(HudStyle.Legend).activeSelf && Find(HudStyle.Kpis).activeSelf && !Find(PlanDashboard.ToggleName).activeSelf;
+            Button(GameDock.ButtonPrefix + GameDock.Panel.View).onClick.Invoke();
+            yield return null;
+            bool view = Find(HudStyle.Sidebar).activeSelf && dock.Shown == GameDock.Panel.View;
+            Button(GameDock.ButtonPrefix + GameDock.Panel.Paint).onClick.Invoke();
+            yield return null;
+            bool paint = Find(HudStyle.Dock).activeSelf && !Find(HudStyle.Sidebar).activeSelf;
+            dash.SetOpen(true);   // as the P key does
+            yield return null;
+            yield return null;
+            bool plan = dash.Open && !Find(HudStyle.Dock).activeSelf && dock.Shown == GameDock.Panel.Plan;
+            var panel = (RectTransform)Find(PlanDashboard.PanelName).transform;
+            bool left = Mathf.Approximately(panel.anchorMin.x, 0f) && Mathf.Approximately(panel.anchoredPosition.x, GameDock.PanelX);
+            Button(GameDock.ButtonPrefix + GameDock.Panel.Plan).onClick.Invoke();
+            yield return null;
+            var dockUi = FindFirstObjectByType<GameDock>();
+            dockUi.SetOptions(false);
+            bool foldedOpts = !Find(DistrictUI.DaysRow).activeInHierarchy && Find(GameDock.OptionsToggle).activeInHierarchy;
+            dockUi.SetOptions(true);
+            Check("v1.6 dock: the colour key's option rows fold under MORE OPTIONS", foldedOpts);
+            Check("v1.6 dock: the map starts clean; VIEW, PAINT and PLAN open one panel at a time on the left, the same button closes it",
+                  clean && view && paint && plan && left && !dash.Open && dock.Shown == null,
+                  $"clean {clean}, view {view}, paint {paint}, plan {plan}, left {left}, shown {dock.Shown}");
         }
 
         // A filter shows a chip on the map; the chip and "Remove filter" both clear it.

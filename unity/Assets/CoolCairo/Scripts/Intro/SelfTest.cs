@@ -32,6 +32,7 @@ namespace CoolCairo
 
         IEnumerator Run()
         {
+            GameDock.OptionsOpenAtStart = true;
             Debug.Log("[SelfTest] start");
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
@@ -657,8 +658,8 @@ namespace CoolCairo
 
             Button(AssistantPanel.ToggleName).onClick.Invoke();
             yield return null;
-            Check("ask: ASK opens the chat over the colour key with a greeting and suggestions",
-                  ask.Open && !dash.Open && !legend.activeInHierarchy && ask.Messages == 1 && ask.ChipTexts.Count() == 4,
+            Check("ask: ASK opens the chat beside the dock (colour key stays) with a greeting and suggestions",
+                  ask.Open && !dash.Open && legend.activeInHierarchy && ask.Messages == 1 && ask.ChipTexts.Count() == 4,
                   $"open {ask.Open}, plan {dash.Open}, legend {legend.activeInHierarchy}, messages {ask.Messages}");
             dash.SetOpen(true);
             yield return null;
@@ -879,13 +880,6 @@ namespace CoolCairo
                 Button(fold).onClick.Invoke();
                 Check($"fold: {fold} hides its panel and brings it back", before && hidden && shown() && !folds.IsFolded(fold));
             }
-            var plan = (RectTransform)Find(PlanDashboard.ToggleName).transform;
-            float planY = plan.anchoredPosition.y;
-            folds.Toggle(PanelFolds.ResultsFold);
-            float foldedY = plan.anchoredPosition.y;
-            folds.Toggle(PanelFolds.ResultsFold);
-            Check("fold: PLAN RESULTS moves up with the folded result cards and back",
-                  foldedY > planY + 60 && Mathf.Approximately(plan.anchoredPosition.y, planY), $"{planY:0} → {foldedY:0}");
             var hud = folds.GetComponent<CanvasGroup>();
             folds.SetHudHidden(true);
             bool gone = hud.alpha == 0f && !hud.blocksRaycasts;
