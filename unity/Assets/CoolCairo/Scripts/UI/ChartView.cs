@@ -13,7 +13,10 @@ namespace CoolCairo
     // Everything is placed in the chart's own 0-1 coordinates, so it scales with the window.
     public class ChartView
     {
-        public enum Kind { None, Fit, FitEnmap, Interventions, InterventionsEnmap, Hyperspectral, Growth }
+        public enum Kind { None, Fit, FitEnmap, Interventions, InterventionsEnmap, Hyperspectral, Growth, Swipe }
+        public const string PhotoName = "district_photo", SwipeHandle = "CompareHandle";
+        public float SwipeAt { get; private set; } = 0.5f;
+        RectTransform _swipeMask, _swipeLayer, _swipeLine;
 
         public const string RootName = "FigureChart";
         static readonly Color Grid = new Color(0.31f, 0.84f, 1f, 0.12f);
@@ -53,6 +56,7 @@ namespace CoolCairo
                 case "fig4_hyperspectral": return d.hyperspectral != null && d.hyperspectral.Has ? Kind.Hyperspectral : Kind.None;
                 case "fig5_interventions": return d.interventions != null && d.interventions.Has ? Kind.Interventions : Kind.None;
                 case "fig5_interventions_enmap": return Kind.InterventionsEnmap;
+                case PhotoName: return Kind.Swipe;
                 case "fig6_growth": return d.growth != null && d.growth.Has ? Kind.Growth : Kind.None;
                 default: return Kind.None;
             }
@@ -63,6 +67,7 @@ namespace CoolCairo
         {
             Kind.Fit or Kind.FitEnmap => 1.45f,
             Kind.Growth => 1.75f,
+            Kind.Swipe => 1f,
             _ => 2.3f,
         };
 
@@ -89,8 +94,74 @@ namespace CoolCairo
             }
         }
 
+        // ---------- satellite photo vs analysis layer ----------
+
+        // The photo fills the square; the analysis layer covers it right of the line. Drag anywhere
+        // on the picture to move the line.
+        public void ShowSwipe(Texture2D photo, Texture2D layer, string left, string right)
+        {
+            Clear();
+            Shown = Kind.Swipe;
+            Bars = Cells = 0;
+            _root.gameObject.SetActive(true);
+            Raw("Photo", photo, 0, 0, 1, 1);
+            _swipeMask = new GameObject("CompareMask", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            _swipeMask.SetParent(_root, false);
+            _swipeMask.anchorMax = Vector2.one;
+            _swipeMask.offsetMin = _swipeMask.offsetMax = Vector2.zero;
+            var img = new GameObject("Layer", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            img.transform.SetParent(_swipeMask, false);
+            img.texture = layer;
+            img.raycastTarget = false;
+            _swipeLayer = img.rectTransform;
+            _swipeLayer.offsetMin = _swipeLayer.offsetMax = Vector2.zero;
+            _swipeLine = Box(0.5f, 0, 0.5f, 1, Color.white, 3, 0).rectTransform;
+            var knob = Box(0.5f, 0.5f, 0.5f, 0.5f, HudStyle.Accent, 22, 46).rectTransform;
+            knob.name = "CompareKnob";
+            knob.SetParent(_swipeLine, false);
+            knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
+            knob.anchoredPosition = Vector2.zero;
+            var tagL = Label($" {left} ", 0.015f, 0.985f, 13, HudStyle.Text, TextAlignmentOptions.TopLeft, new Vector2(0, 1));
+            var tagR = Label($" {right} ", 0.985f, 0.985f, 13, HudStyle.Text, TextAlignmentOptions.TopRight, new Vector2(1, 1));
+            foreach (var t in new[] { tagL, tagR })
+            {
+                t.fontStyle = FontStyles.Bold;
+                t.rectTransform.sizeDelta = new Vector2(t.preferredWidth + 10, 26);
+                // A dark plate behind the tag: a sibling drawn just before it.
+                var back = Box(0, 0, 0, 0, new Color(0.02f, 0.04f, 0.08f, 0.82f)).rectTransform;
+                back.anchorMin = t.rectTransform.anchorMin;
+                back.anchorMax = t.rectTransform.anchorMax;
+                back.pivot = t.rectTransform.pivot;
+                back.sizeDelta = t.rectTransform.sizeDelta;
+                back.anchoredPosition = Vector2.zero;
+                back.SetSiblingIndex(t.transform.GetSiblingIndex());
+            }
+            var hit = Box(0, 0, 1, 1, Color.clear);
+            hit.name = SwipeHandle;
+            hit.raycastTarget = true;
+            hit.gameObject.AddComponent<SwipeDrag>().OnMove = x => SetSwipe(x);
+            SetSwipe(SwipeAt);
+        }
+
+        // 0 = all analysis layer, 1 = all photo.
+        public void SetSwipe(float t)
+        {
+            SwipeAt = Mathf.Clamp(t, 0.02f, 0.98f);
+            if (_swipeMask == null) return;
+            _swipeMask.anchorMin = new Vector2(SwipeAt, 0);
+            _swipeMask.anchorMax = Vector2.one;
+            _swipeMask.offsetMin = _swipeMask.offsetMax = Vector2.zero;
+            _swipeLayer.anchorMin = new Vector2(-SwipeAt / (1f - SwipeAt), 0);
+            _swipeLayer.anchorMax = Vector2.one;
+            _swipeLayer.offsetMin = _swipeLayer.offsetMax = Vector2.zero;
+            _swipeLine.anchorMin = new Vector2(SwipeAt, 0);
+            _swipeLine.anchorMax = new Vector2(SwipeAt, 1);
+            _swipeLine.anchoredPosition = Vector2.zero;
+        }
+
         void Clear()
         {
+            _swipeMask = _swipeLayer = _swipeLine = null;
             for (int i = _root.childCount - 1; i >= 0; i--) Object.Destroy(_root.GetChild(i).gameObject);
         }
 
@@ -388,6 +459,21 @@ namespace CoolCairo
             rt.sizeDelta = new Vector2(520, 40);
             rt.anchoredPosition = Vector2.zero;
             return t;
+        }
+    }
+
+    // Drag (or click) on the swipe picture: reports the pointer's x as 0-1 across it.
+    public class SwipeDrag : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IDragHandler
+    {
+        public System.Action<float> OnMove;
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) => Move(e);
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e) => Move(e);
+
+        void Move(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var rt = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var p)) return;
+            OnMove?.Invoke(Mathf.InverseLerp(rt.rect.xMin, rt.rect.xMax, p.x));
         }
     }
 }

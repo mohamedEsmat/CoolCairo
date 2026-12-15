@@ -612,7 +612,62 @@ namespace CoolCairo
                 if (n.EndsWith(EnmapSuffix)) return enmap;
                 return !(enmap && names.Contains(n + EnmapSuffix));
             }
-            return all.Where(f => f.view == mode && f.image != null && Shown(f)).ToList();
+            var list = all.Where(f => f.view == mode && f.image != null && Shown(f)).ToList();
+            // First page (v1.6): the district's satellite photo against this view's layer, swiped.
+            var photo = DistrictPhoto;
+            if (photo != null && mode != ViewMode.Confidence)
+                list.Insert(0, new AnalysisFigure
+                {
+                    view = mode, image = photo,
+                    title = $"Satellite photo vs {ViewTitle(mode)}: drag to compare",
+                    caption = $"Left of the line: Sentinel-2 photo of this district ({PhotoDate}, 10 m). Right: the app's " +
+                              $"{ViewTitle(mode).ToLowerInvariant()} layer as it is on the map now, one colour per 90 m block, " +
+                              "with any plan you painted. Drag anywhere on the picture to move the line. " +
+                              "Contains modified Copernicus Sentinel data.",
+                });
+            return list;
+        }
+
+        Texture2D _photo;
+        string _photoFor;
+        Texture2D _layer;
+        public Texture2D DistrictPhoto
+        {
+            get
+            {
+                string key = CityCatalog.CairoSelected ? "cairo" : CityCatalog.Selected?.Key;
+                if (_photoFor != key)
+                {
+                    _photo = key == null ? null : Resources.Load<Texture2D>($"Districts/{key}/{ChartView.PhotoName}");
+                    _photoFor = key;
+                }
+                return _photo;
+            }
+        }
+
+        string PhotoDate => district.Data.flyIn != null && !string.IsNullOrEmpty(district.Data.flyIn.date) ? district.Data.flyIn.date : "summer";
+
+        public static string ViewTitle(ViewMode m) => m switch
+        {
+            ViewMode.Materials => "Materials", ViewMode.Heat => "Surface heat", ViewMode.Risk => "Heat risk",
+            ViewMode.Growth => "Growth", _ => "Data confidence",
+        };
+
+        // The map's block colours as a texture, one pixel per block (row 0 = south, as the photo's bottom).
+        Texture2D LayerTexture()
+        {
+            var d = district.Data;
+            if (_layer == null || _layer.width != d.cols || _layer.height != d.rows)
+                _layer = new Texture2D(d.cols, d.rows, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[d.BlockCount];
+            for (int i = 0; i < px.Length; i++)
+            {
+                var c = district.GroundShown(i);
+                px[i] = d.blocks.valid[i] == 1 ? new Color32(c.r, c.g, c.b, 255) : new Color32(0, 0, 0, 0);
+            }
+            _layer.SetPixels32(px);
+            _layer.Apply();
+            return _layer;
         }
 
         public const string EnmapSuffix = "_enmap";
@@ -716,7 +771,14 @@ namespace CoolCairo
             var kind = ChartView.KindFor(f.image.name, Charts);
             if (kind == ChartView.Kind.InterventionsEnmap && !district.Data.HasEnmap) kind = ChartView.Kind.None;
             _chart ??= new ChartView(_figureImage.rectTransform, _legendTitle.font, _tooltipBody.font);
-            if (kind != ChartView.Kind.None)
+            if (kind == ChartView.Kind.Swipe)
+            {
+                _figureImage.enabled = false;
+                _figureFit.aspectRatio = 1f;
+                _chart.ShowSwipe(f.image, LayerTexture(), $"SENTINEL-2 PHOTO · {PhotoDate}", $"{ViewTitle(district.Mode).ToUpperInvariant()} LAYER");
+                if (_figureTag != null) _figureTag.text = "COMPARE";
+            }
+            else if (kind != ChartView.Kind.None)
             {
                 _figureImage.enabled = false;
                 _figureFit.aspectRatio = ChartView.Aspect(kind);
