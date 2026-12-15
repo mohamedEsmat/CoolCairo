@@ -254,6 +254,8 @@ namespace CoolCairo
             // MENU (v1.6): data confidence, model notes, controls and settings leave the sidebar for one big window.
             gameObject.AddComponent<GameMenu>().Init(district, this, dash, GetComponent<PanelFolds>(),
                                                      Find<TextMeshProUGUI>(HudStyle.ModelText), controls);
+            // Clean map + slim dock (v1.6): one panel at a time, opened from a column on the left edge.
+            gameObject.AddComponent<GameDock>().Init(dash, GetComponent<PanelFolds>());
             _tooltip.SetAsLastSibling();
         }
 

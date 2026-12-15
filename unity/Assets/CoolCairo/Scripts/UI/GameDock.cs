@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CoolCairo
+{
+    // Clean map + slim dock (app v1.6): a narrow column of buttons on the left edge opens one panel
+    // at a time next to it (VIEW, PAINT, TOOLS, ASK, PLAN). The map starts clear: top bar,
+    // result cards and colour key only. A panel opened any other way (P, L, a click on a result)
+    // still closes the others.
+    public class GameDock : MonoBehaviour
+    {
+        public enum Panel { View, Paint, Tools, Ask, Plan }
+        public const string DockName = "SlimDock", ButtonPrefix = "Dock_";
+        static readonly string[] Labels = { "VIEW", "PAINT", "TOOLS", "ASK", "PLAN" };
+        static readonly string[] Hints = { "layers", "measures", "lasso · files", "questions", "results" };
+        const float Left = 16f, Top = -16f - 56f - 14f, Width = 78f, Gap = 10f;
+        public const float PanelX = Left + Width + Gap;
+
+        PlanDashboard _dash;
+        PlanTools _tools;
+        AssistantPanel _ask;
+        KpiDrill _drill;
+        GameObject _sidebar, _paint, _legend;
+        readonly Dictionary<Panel, Button> _buttons = new Dictionary<Panel, Button>();
+        readonly Dictionary<Panel, bool> _was = new Dictionary<Panel, bool>();
+
+        public Panel? Shown { get; private set; }
+
+        public void Init(PlanDashboard dash, PanelFolds folds)
+        {
+            _dash = dash;
+            _tools = GetComponent<PlanTools>();
+            _ask = GetComponent<AssistantPanel>();
+            _drill = GetComponent<KpiDrill>();
+            _sidebar = Child(HudStyle.Sidebar);
+            _paint = Child(HudStyle.Dock);
+            _legend = Child(HudStyle.Legend);
+
+            BuildDock();
+            // Every panel opens next to the dock, top-left.
+            foreach (var name in new[] { HudStyle.Sidebar, PlanTools.PanelName, AssistantPanel.PanelName, PlanDashboard.PanelName })
+                PlaceLeft(Child(name).GetComponent<RectTransform>());
+            // PAINT is wide: it opens along the bottom, clear of the result cards.
+            var paint = _paint.GetComponent<RectTransform>();
+            paint.anchorMin = paint.anchorMax = paint.pivot = new Vector2(0, 0);
+            paint.anchoredPosition = new Vector2(PanelX, 16 + 30 + 12);
+            // The old toggles and the two folds the dock replaces.
+            folds.ClearMovers();
+            foreach (var name in new[] { PlanTools.ToggleName, AssistantPanel.ToggleName, PlanDashboard.ToggleName,
+                                         PanelFolds.ViewFold, PanelFolds.ToolsFold })
+                Child(name)?.SetActive(false);
+            folds.Set(PanelFolds.ViewFold, false, save: false);
+            folds.Set(PanelFolds.ToolsFold, false, save: false);
+
+            foreach (Panel p in System.Enum.GetValues(typeof(Panel))) SetPanel(p, false);
+            foreach (Panel p in System.Enum.GetValues(typeof(Panel))) _was[p] = false;
+            Shown = null;
+            Highlight();
+        }
+
+        GameObject Child(string name) =>
+            GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name && t.parent == transform)?.gameObject ??
+            GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name)?.gameObject;
+
+        static void PlaceLeft(RectTransform rt)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = new Vector2(PanelX, Top);
+        }
+
+        void BuildDock()
+        {
+            var dock = _dash.Glass(transform, DockName);
+            dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(0, 1);
+            dock.anchoredPosition = new Vector2(Left, Top);
+            dock.sizeDelta = new Vector2(Width, 0);
+            PlanDashboard.Column(dock.gameObject, new RectOffset(6, 6, 8, 8), 6, fit: true);
+            foreach (Panel p in System.Enum.GetValues(typeof(Panel)))
+            {
+                var b = _dash.MakeButton(dock, ButtonPrefix + p, $"{Labels[(int)p]}\n<size=74%><alpha=#B8>{Hints[(int)p]}</size>",
+                                         13, out var label);
+                label.fontStyle = FontStyles.Normal;
+                label.lineSpacing = -6;
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.rectTransform.offsetMin = new Vector2(2, 0);
+                label.rectTransform.offsetMax = new Vector2(-2, 0);
+                PlanDashboard.Fixed(b.gameObject, -1, 52);
+                var panel = p;
+                b.onClick.AddListener(() => Toggle(panel));
+                _buttons[p] = b;
+            }
+        }
+
+        public void Toggle(Panel p) => Show(Shown == p ? (Panel?)null : p);
+
+        public void Show(Panel? p)
+        {
+            foreach (Panel q in System.Enum.GetValues(typeof(Panel)))
+                if (q != p && IsOpen(q)) SetPanel(q, false);
+            if (p.HasValue && !IsOpen(p.Value)) SetPanel(p.Value, true);
+            Sync();
+        }
+
+        public bool IsOpen(Panel p) => p switch
+        {
+            Panel.View => _sidebar.activeSelf,
+            Panel.Paint => _paint.activeSelf,
+            Panel.Tools => _tools != null && _tools.Open,
+            Panel.Ask => _ask != null && _ask.Open,
+            _ => _dash.Open,
+        };
+
+        void SetPanel(Panel p, bool open)
+        {
+            switch (p)
+            {
+                case Panel.View: _sidebar.SetActive(open); break;
+                case Panel.Paint: _paint.SetActive(open); break;
+                case Panel.Tools: if (_tools != null && _tools.Open != open) _tools.SetOpen(open); break;
+                case Panel.Ask: if (_ask != null && _ask.Open != open) _ask.SetOpen(open); break;
+                default: if (_dash.Open != open) _dash.SetOpen(open); break;
+            }
+        }
+
+        // A panel opened some other way (P, L, a result click) closes the rest; the colour key
+        // stays, as no dock panel covers it now.
+        void Update() => Sync();
+
+        void Sync()
+        {
+            Panel? opened = null;
+            foreach (Panel p in System.Enum.GetValues(typeof(Panel)))
+            {
+                bool now = IsOpen(p);
+                if (now && !_was[p]) opened = p;
+                _was[p] = now;
+            }
+            if (opened.HasValue)
+                foreach (Panel q in System.Enum.GetValues(typeof(Panel)))
+                    if (q != opened.Value && IsOpen(q)) { SetPanel(q, false); _was[q] = false; }
+            var open = System.Enum.GetValues(typeof(Panel)).Cast<Panel>().Where(IsOpen).ToList();
+            Panel? shown = open.Count > 0 ? open[0] : (Panel?)null;
+            if (shown != Shown) { Shown = shown; Highlight(); }
+            bool drill = _drill != null && _drill.Shown != KpiDrill.Card.None;
+            if (_legend != null && !drill && !_legend.activeSelf) _legend.SetActive(true);
+        }
+
+        void Highlight()
+        {
+            foreach (var kv in _buttons) _dash.Tab(kv.Value, kv.Key == Shown);
+        }
+    }
+}

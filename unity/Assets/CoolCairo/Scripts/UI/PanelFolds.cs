@@ -35,6 +35,11 @@ namespace CoolCairo
         float _hintUntil;
 
         public bool HudHidden { get; private set; }
+        List<(RectTransform rt, Vector2 home)> _movers = new List<(RectTransform, Vector2)>();
+        // The slim dock (v1.6) moves the panels to the left: they no longer follow the result cards.
+        public void ClearMovers() => _movers.Clear();
+        // A real run (not a test) with no choice saved yet for this fold.
+        public static bool Unsaved(string id) => Remember && !PlayerPrefs.HasKey(PrefPrefix + id);
         public bool IsFolded(string id) => _folds[id].folded;
         public Button FoldButton(string id) => _folds.TryGetValue(id, out var f) ? f.button : null;
         public IEnumerable<string> Folds => _folds.Keys;
@@ -139,14 +144,14 @@ namespace CoolCairo
                     var t = card.Find(name);
                     if (t != null) hidden.Add(t.gameObject);
                 }
-            var movers = new[] { PlanDashboard.ToggleName, PlanDashboard.PanelName, AssistantPanel.ToggleName, AssistantPanel.PanelName,
+            _movers = new[] { PlanDashboard.ToggleName, PlanDashboard.PanelName, AssistantPanel.ToggleName, AssistantPanel.PanelName,
                                  PlanTools.ToggleName, PlanTools.PanelName }
                 .Select(n => transform.Find(n) as RectTransform).Where(t => t != null)
-                .Select(t => (rt: t, home: t.anchoredPosition)).ToArray();
+                .Select(t => (rt: t, home: t.anchoredPosition)).ToList();
             Add(ResultsFold, kpis, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-8, 0), folded =>
             {
                 foreach (var go in hidden) go.SetActive(!folded);
-                foreach (var (rt, home) in movers) rt.anchoredPosition = home + new Vector2(0, folded ? KpiFoldShift : 0);
+                foreach (var (rt, home) in _movers) rt.anchoredPosition = home + new Vector2(0, folded ? KpiFoldShift : 0);
             });
         }
 
