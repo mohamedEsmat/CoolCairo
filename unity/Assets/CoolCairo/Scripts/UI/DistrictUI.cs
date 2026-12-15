@@ -229,14 +229,14 @@ namespace CoolCairo
             // Before/after: today or a saved plan beside the plan on screen (rows on the colour key).
             gameObject.AddComponent<SwipeView>().Init(district, Find<RectTransform>(HudStyle.Legend), _tooltipBody.font,
                                                       GetComponent<CanvasScaler>());
+            // Click a result card: what drives it (formula, histogram, the blocks behind it).
+            gameObject.AddComponent<KpiDrill>().Init(district, dash);
+            // TOOLS (before the folds, so its button moves with ASK and PLAN RESULTS): lasso selection, block filter, plan files, exports.
+            gameObject.AddComponent<PlanTools>().Init(district, dash, this, brush);
             // Every panel folds to its title with [−] / [+]; H hides them all.
             gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
             // (i) on the colour key: the shown layer's source, dates, resolution and known error.
             gameObject.AddComponent<LayerInfo>().Init(district, modelButton, _tooltip, Find<RectTransform>(HudStyle.Legend));
-            // Click a result card: what drives it (formula, histogram, the blocks behind it).
-            gameObject.AddComponent<KpiDrill>().Init(district, dash);
-            // TOOLS: lasso selection, block filter, plan files, exports.
-            gameObject.AddComponent<PlanTools>().Init(district, dash, this, brush);
             controls.text += "\n<color=#E6F1FF>L          </color>lasso: select blocks (Tools)";
             // F5: present mode, the district's story step by step with the panels hidden.
             gameObject.AddComponent<PresentMode>().Init(district, _legendTitle.font, _tooltipBody.font, GetComponent<CanvasScaler>());
