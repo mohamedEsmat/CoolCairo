@@ -318,7 +318,7 @@ namespace CoolCairo
             Button(PlanTools.ClearButton).onClick.Invoke();
             Button(PlanTools.FilterReset).onClick.Invoke();
             yield return Settle(d);
-            Check("v1.5 filter: Show all brings every block back", !tools.FilterOn && !d.Filtered && d.Kept(dimmed) && ui.Scope == null);
+            Check("v1.5 filter: Remove filter brings every block back", !tools.FilterOn && !d.Filtered && d.Kept(dimmed) && ui.Scope == null);
             Button(PlanTools.FilterPrefix + PlanTools.FilterBy.Temperature).onClick.Invoke();
             tools.SetOpen(false);
             yield return null;

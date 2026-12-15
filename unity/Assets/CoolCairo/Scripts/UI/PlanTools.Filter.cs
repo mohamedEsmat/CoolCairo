@@ -14,7 +14,8 @@ namespace CoolCairo
     {
         public enum FilterBy { Temperature, Exposure, Residents, HotDays }
         public const string FilterPrefix = "ToolsFilter_", FilterFrom = "ToolsFilterFrom", FilterTo = "ToolsFilterTo";
-        public const string FilterSelect = "ToolsFilterSelect", FilterReset = "ToolsFilterReset", FilterText = "ToolsFilterText";
+        public const string FilterSelect = "ToolsFilterSelect", FilterReset = "ToolsFilterReset", FilterText = "ToolsFilterText",
+                            FilterChip = "ToolsFilterChip";
 
         public FilterBy FilterVariable { get; private set; } = FilterBy.Temperature;
         public float FilterLo { get; private set; }
@@ -26,7 +27,8 @@ namespace CoolCairo
         readonly Dictionary<FilterBy, Button> _filterButtons = new Dictionary<FilterBy, Button>();
         Histogram _filterHist;
         Slider _from, _to;
-        TextMeshProUGUI _filterText;
+        TextMeshProUGUI _filterText, _chipLabel;
+        Button _filterReset, _filterChip;
 
         partial void BuildFilter(RectTransform panel)
         {
@@ -50,9 +52,21 @@ namespace CoolCairo
             var select = _dash.MakeButton(actions, FilterSelect, "Select these", 10, out _);
             PlanDashboard.Flex(select.gameObject);
             select.onClick.AddListener(() => { if (FilterOn) SetSelection(_kept); });
-            var reset = _dash.MakeButton(actions, FilterReset, "Show all", 10, out _);
-            PlanDashboard.Fixed(reset.gameObject, 96, 24);
-            reset.onClick.AddListener(ResetFilter);
+            _filterReset = _dash.MakeButton(actions, FilterReset, "Remove filter", 10, out _);
+            PlanDashboard.Fixed(_filterReset.gameObject, 110, 24);
+            _filterReset.onClick.AddListener(ResetFilter);
+
+            // While a filter is on, a chip at the top of the map says so and removes it with one
+            // click, also when the Tools panel is closed.
+            _filterChip = _dash.MakeButton((RectTransform)transform, FilterChip, "FILTER ON  ·  ✕", 11, out _chipLabel);
+            var crt = (RectTransform)_filterChip.transform;
+            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 1);
+            crt.anchoredPosition = new Vector2(0, -16 - 56 - 14);
+            crt.sizeDelta = new Vector2(230, 28);
+            _filterChip.targetGraphic.color = HudStyle.Accent;
+            _chipLabel.color = HudStyle.AccentText;
+            _filterChip.onClick.AddListener(ResetFilter);
+            _filterChip.gameObject.SetActive(false);
             SetFilterVariable(FilterBy.Temperature);
         }
 
@@ -138,6 +152,12 @@ namespace CoolCairo
                 _district.SetFilter(keep);
             }
             else _district.SetFilter(null);
+            DistrictUI.SetPageable(_filterReset, FilterOn);
+            if (_filterChip != null)
+            {
+                _filterChip.gameObject.SetActive(FilterOn);
+                _chipLabel.text = $"FILTER ON · {_kept.Count} BLOCKS  ✕";
+            }
             _filterHist.Band(FilterOn ? lo : (float?)null, FilterOn ? hi : (float?)null);
             _filterText.text = FilterOn
                 ? $"<color=#E6F1FF>Keeping {_kept.Count} of {blocks.Count} blocks</color>, {FilterUnit(lo)} to {FilterUnit(hi)}; the rest are dimmed. " +
