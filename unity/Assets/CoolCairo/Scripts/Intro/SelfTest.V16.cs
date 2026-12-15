@@ -75,6 +75,19 @@ namespace CoolCairo
             yield return null;
             Check("v1.6 compare: Analysis maps opens on the satellite photo vs the view's layer; the line moves; the layer is the map's colours",
                   ui.DistrictPhoto != null && swipe && moved && colours, $"photo {ui.DistrictPhoto != null}, swipe {swipe}, moved {moved}, colours {colours}");
+            // 4C: the photo as the ground.
+            var photoButton = Find(DistrictUI.PhotoButtonName);
+            var groundMat = d.transform.Find("Ground").GetComponent<MeshRenderer>().sharedMaterial;
+            bool offAtStart = !d.PhotoGround && groundMat.GetFloat("_PhotoMix") < 0.01f;
+            photoButton.GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            bool on = d.PhotoGround && groundMat.GetFloat("_PhotoMix") > 0.99f && groundMat.GetTexture("_PhotoMap") == ui.DistrictPhoto &&
+                      photoButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text.EndsWith("ON");
+            photoButton.GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Check("v1.6 photo ground: the button puts the satellite photo under the blocks and takes it away",
+                  photoButton.activeSelf && offAtStart && on && !d.PhotoGround && groundMat.GetFloat("_PhotoMix") < 0.01f,
+                  $"active {photoButton.activeSelf}, off {offAtStart}, on {on}, after {d.PhotoGround}");
             Check("v1.6 charts: the maps stay pictures", pictures >= 3 && pictureShownAsChart == 0, $"{pictures} pictures, {pictureShownAsChart} hidden");
         }
 
