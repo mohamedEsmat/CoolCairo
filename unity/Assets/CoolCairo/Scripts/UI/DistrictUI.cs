@@ -229,6 +229,14 @@ namespace CoolCairo
             // Before/after: today or a saved plan beside the plan on screen (rows on the colour key).
             gameObject.AddComponent<SwipeView>().Init(district, Find<RectTransform>(HudStyle.Legend), _tooltipBody.font,
                                                       GetComponent<CanvasScaler>());
+            // I or DETAILS on a pinned card: everything about the block in a big window (v1.6).
+            _details = gameObject.AddComponent<BlockDetails>();
+            _details.Init(district, this, dash);
+            if (_spread != null) _spread.gameObject.SetActive(false);
+            _detailsButton = dash.MakeButton(_tooltip, "BlockCardDetails", "DETAILS  ▸", 10, out _);
+            PlanDashboard.Fixed(_detailsButton.gameObject, -1, 24);
+            _detailsButton.onClick.AddListener(() => { if (_pinned >= 0) _details.Show(_pinned); });
+            _detailsButton.gameObject.SetActive(false);
             // Click a result card: what drives it (formula, histogram, the blocks behind it).
             gameObject.AddComponent<KpiDrill>().Init(district, dash);
             // TOOLS (before the folds, so its button moves with ASK and PLAN RESULTS): lasso selection, block filter, plan files, exports.
@@ -1019,6 +1027,31 @@ namespace CoolCairo
         // to the block, until another is chosen, Esc is pressed or the map is clicked.
         int _pinned = -1;
         public int PinnedBlock => _pinned;
+        BlockDetails _details;
+        Button _detailsButton;
+        public BlockDetails Details => _details;
+
+        // The block's surfaces, largest first, in the shown model's classes (card and details window).
+        public static List<(string name, float share)> Materials(DistrictData d, InterventionModel model, int h)
+        {
+            var b = d.blocks;
+            var list = model.UsesEnmap
+                ? new List<(string, float)> { ("Pale roof", b.enmapPaleRoof[h]), ("Dusty roof", b.enmapDustyRoof[h]),
+                                              ("Asphalt", b.enmapAsphalt[h]), ("Sand", b.enmapSand[h]),
+                                              ("Green", b.enmapVegetation[h]), ("Shade", b.enmapShade[h]) }
+                : new List<(string, float)> { ("Dark roof", b.darkRoofFrac[h]), ("Pale roof", b.paleRoofFrac[h]),
+                                              ("Dark ground", b.darkGroundFrac[h]), ("Sand", b.soilFrac[h]),
+                                              ("Green", b.vegFrac[h]) };
+            return list.OrderByDescending(x => x.Item2).ToList();
+        }
+
+        // The hottest-days box plot lives in the details window (v1.6), under the heat text.
+        public void PlaceSpreadIn(Transform parent, int index)
+        {
+            if (_spread == null) return;
+            if (_spread.parent != parent) _spread.SetParent(parent, false);
+            _spread.SetSiblingIndex(Mathf.Min(index, parent.childCount - 1));
+        }
 
         public void PinBlock(int block)
         {
@@ -1061,33 +1094,25 @@ namespace CoolCairo
             }
             string expo = e1 < e0 - 0.5f ? $"{e0:N0} → <color=#4CD08A>{e1:N0}</color>" : $"{e0:N0}";
             _tooltipTitle.text = $"⌜ BLOCK {h:0000} ⌝   R{h / district.Data.cols:00} · C{h % district.Data.cols:00}";
-            _tooltipBody.text =
-                $"Surface temperature  <color=#E8EEF6>{temp}</color>\n" +
-                CompareText(h) + "\n" +
-                HeatIslandText(h) + "\n" +
-                $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color> person·°C\n" +
-                (model.UsesEnmap
-                    ? $"EnMAP: {b.enmapPaleRoof[h]:P0} pale roof, {b.enmapDustyRoof[h]:P0} dusty roof, {b.enmapAsphalt[h]:P0} asphalt\n" +
-                      $"{b.enmapSand[h]:P0} sand, {b.enmapVegetation[h]:P0} green, {b.enmapShade[h]:P0} shade · roofs mapped {b.roofFrac[h]:P0}"
-                    : $"Roofs: {b.darkRoofFrac[h]:P0} dark, {b.paleRoofFrac[h]:P0} pale of block area\n" +
-                      $"Ground: {b.darkGroundFrac[h]:P0} dark, {b.soilFrac[h]:P0} sand, {b.vegFrac[h]:P0} green");
-            string room = RoomText(district.Data, h);
-            if (room.Length > 0) _tooltipBody.text += "\n" + room;
-            string vul = VulnerabilityText(district.Data, h);
-            if (vul.Length > 0) _tooltipBody.text += "\n" + vul;
-            if (district.Data.HasGrowth && b.builtFirst[h] >= 0f && b.builtLast[h] >= 0f)
-                _tooltipBody.text += $"\nBuilding cover {district.Data.growth.firstYear} → {district.Data.growth.lastYear}: " +
-                                     $"{b.builtFirst[h]:P0} → {b.builtLast[h]:P0}";
+            // Short card (v1.6): five or six lines; I opens everything else in a big window.
+            var lines = new List<string>
+            {
+                $"Surface temperature  <color=#E8EEF6>{temp}</color>",
+                CompareText(h).Replace("vs typical block", "vs typical"),
+                $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color>",
+                "Mostly " + string.Join(", ", Materials(district.Data, model, h).Take(2)
+                                                  .Select(m => $"<color=#E8EEF6>{m.name.ToLower()} {m.share:P0}</color>")),
+            };
             string trust = ConfidenceText(district.Data, h);
-            if (trust.Length > 0) _tooltipBody.text += "\n" + trust;
-            string note = TreatNote(model, district.Data, h);
-            if (note.Length > 0) _tooltipBody.text += "\n" + note;
-            _tooltipBody.text += "\n<size=90%><color=#8FA3BF>Surface, not air, temperature (summer median). " +
-                                 "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>";
+            if (trust.Length > 0) lines.Add(trust.Split('\n')[0]);
+            if (TreatNote(model, district.Data, h).Length > 0)
+                lines.Add("<color=#FFB84D>Little to treat here</color>");
+            lines.Add(pinnedCard ? "<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>"
+                                 : "<size=90%><color=#8FA3BF>Press I for all about this block</color></size>");
+            _tooltipBody.text = string.Join("\n", lines);
+            if (_detailsButton != null) _detailsButton.gameObject.SetActive(pinnedCard);
+            if (Input.GetKeyDown(KeyCode.I) && !Typing) _details.Show(h);
 
-            // Last in the body, right above its box plot.
-            string spread = SpreadText(h);
-            if (spread.Length > 0) _tooltipBody.text += "\n" + spread;
             if (pinnedCard) _tooltipTitle.text += "   <color=#FF8A3D>PINNED · ESC</color>";
 
             // Follow the mouse (or sit next to the pinned block), flipping sides near the screen edges.
