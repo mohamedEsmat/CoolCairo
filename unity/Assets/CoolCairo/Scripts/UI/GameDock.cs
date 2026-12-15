@@ -29,6 +29,13 @@ namespace CoolCairo
 
         public Panel? Shown { get; private set; }
 
+        // Camera presets under the panel buttons; keys 1 / 2 / 3.
+        public const string CameraPrefix = "Cam_";
+        static readonly string[] CamLabels = { "3D", "TOP", "LOW" };
+        readonly Dictionary<OrbitCamera.Preset, TextMeshProUGUI> _camLabels = new Dictionary<OrbitCamera.Preset, TextMeshProUGUI>();
+        OrbitCamera _orbit;
+        OrbitCamera.Preset? _camShown = (OrbitCamera.Preset)(-1);
+
         public void Init(PlanDashboard dash, PanelFolds folds)
         {
             _dash = dash;
@@ -94,6 +101,21 @@ namespace CoolCairo
                 var panel = p;
                 b.onClick.AddListener(() => Toggle(panel));
                 _buttons[p] = b;
+            }
+
+            _orbit = FindAnyObjectByType<OrbitCamera>();
+            if (_orbit == null) return;
+            var head = _dash.Label(dock, "CameraHead", "VIEW FROM", 9, HudStyle.Muted);
+            head.alignment = TextAlignmentOptions.Center;
+            PlanDashboard.Fixed(head.gameObject, -1, 14);
+            foreach (OrbitCamera.Preset preset in System.Enum.GetValues(typeof(OrbitCamera.Preset)))
+            {
+                var b = _dash.MakeButton(dock, CameraPrefix + preset, $"{CamLabels[(int)preset]} <size=74%><alpha=#88>{(int)preset + 1}</size>",
+                                         11, out var label);
+                PlanDashboard.Fixed(b.gameObject, -1, 26);
+                var p = preset;
+                b.onClick.AddListener(() => _orbit.GoTo(p));
+                _camLabels[preset] = label;
             }
         }
 
@@ -169,7 +191,20 @@ namespace CoolCairo
 
         // A panel opened some other way (P, L, a result click) closes the rest; the colour key
         // stays, as no dock panel covers it now.
-        void Update() => Sync();
+        void Update()
+        {
+            Sync();
+            if (_orbit == null) return;
+            if (!DistrictUI.Typing)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) _orbit.GoTo(OrbitCamera.Preset.Overview);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) _orbit.GoTo(OrbitCamera.Preset.Top);
+                if (Input.GetKeyDown(KeyCode.Alpha3)) _orbit.GoTo(OrbitCamera.Preset.Low);
+            }
+            if (_orbit.Current == _camShown) return;
+            _camShown = _orbit.Current;
+            foreach (var kv in _camLabels) kv.Value.color = kv.Key == _camShown ? HudStyle.Accent : HudStyle.Text;
+        }
 
         void Sync()
         {

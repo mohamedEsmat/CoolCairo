@@ -277,6 +277,7 @@ namespace CoolCairo
             // F5: present mode, the district's story step by step with the panels hidden.
             gameObject.AddComponent<PresentMode>().Init(district, _legendTitle.font, _tooltipBody.font, GetComponent<CanvasScaler>());
             controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
+            controls.text += "\n<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low";
             controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
             // MENU (v1.6): data confidence, model notes, controls and settings leave the sidebar for one big window.
             gameObject.AddComponent<GameMenu>().Init(district, this, dash, GetComponent<PanelFolds>(),

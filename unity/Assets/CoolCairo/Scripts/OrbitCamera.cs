@@ -26,6 +26,51 @@ namespace CoolCairo
         float _flyFromDist, _flyToDist, _flyT = 1f;
         const float FlySeconds = 0.9f;
 
+        // Camera presets (v1.6): the start view, straight down with north up, and a low angle.
+        public enum Preset { Overview, Top, Low }
+        public Preset? Current { get; private set; } = Preset.Overview;
+        float _startYaw, _startPitch, _startDistance;
+        public float StartPitch => _startPitch;
+        public float StartDistance => _startDistance;
+        float _flyFromYaw, _flyToYaw, _flyFromPitch, _flyToPitch;
+        bool _flyAngles;
+
+        public void GoTo(Preset preset)
+        {
+            var d = district.Data;
+            var centre = new Vector3(d.cols * d.blockSize / 2f, 0f, d.rows * d.blockSize / 2f);
+            switch (preset)
+            {
+                // Aimed a little north of the centre, so the district sits below the header and the cards.
+                case Preset.Top: Glide(centre + Vector3.forward * 0.08f * d.rows * d.blockSize, 0f, 89f,
+                                       FitDistance(d.cols * d.blockSize, d.rows * d.blockSize)); break;
+                case Preset.Low: Glide(centre, _startYaw + 25f, 24f, _startDistance * 0.62f); break;
+                default: Glide(centre, _startYaw, _startPitch, _startDistance); break;
+            }
+            Current = preset;
+        }
+
+        // How far a straight-down camera must be to show a w x h metre district whole, with a margin.
+        float FitDistance(float w, float h)
+        {
+            var cam = GetComponent<Camera>();
+            float vfov = (cam != null ? cam.fieldOfView : 60f) * Mathf.Deg2Rad;
+            float aspect = cam != null ? cam.aspect : 16f / 9f;
+            float hfov = 2f * Mathf.Atan(Mathf.Tan(vfov / 2f) * aspect);
+            float need = Mathf.Max(h / 2f / Mathf.Tan(vfov / 2f), w / 2f / Mathf.Tan(hfov / 2f));
+            return Mathf.Clamp(need * 1.5f, minDistance, maxDistance);   // room for the header, the cards and the ticker
+        }
+
+        void Glide(Vector3 target, float toYaw, float toPitch, float toDistance)
+        {
+            FocusOn(target, toDistance);
+            _flyFromYaw = yaw;
+            _flyToYaw = _flyFromYaw + Mathf.DeltaAngle(_flyFromYaw, toYaw);   // the short way round
+            _flyFromPitch = pitch;
+            _flyToPitch = Mathf.Clamp(toPitch, 15f, 89f);
+            _flyAngles = true;
+        }
+
         public Vector3 Target => _target;
         public float Yaw => yaw;
         public float Pitch => pitch;
@@ -39,6 +84,7 @@ namespace CoolCairo
             pitch = Mathf.Clamp(pitchDegrees, 15f, 89f);
             distance = Mathf.Clamp(viewDistance, minDistance, maxDistance);
             _flyT = 1f;
+            Current = null;
             _lastInput = Time.time;
             _drift = 0f;
             Apply();
@@ -51,6 +97,8 @@ namespace CoolCairo
             _flyFromDist = distance;
             _flyToDist = Mathf.Clamp(viewDistance, minDistance, maxDistance);
             _flyT = 0f;
+            _flyAngles = false;
+            Current = null;
             _lastInput = Time.time;   // a fly-to is input: no idle drift right after it
             _drift = 0f;
         }
@@ -59,6 +107,9 @@ namespace CoolCairo
         {
             var d = district.Data;
             _target = new Vector3(d.cols * d.blockSize / 2f, 0f, d.rows * d.blockSize / 2f);
+            _startYaw = yaw;
+            _startPitch = pitch;
+            _startDistance = distance;
             Apply();
         }
 
@@ -76,6 +127,8 @@ namespace CoolCairo
                          || Input.GetMouseButton(0) && Input.GetKey(KeyCode.LeftAlt);
             if (orbit)
             {
+                Current = null;
+                _flyAngles = false;
                 yaw += Input.GetAxis("Mouse X") * orbitSpeed;
                 pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * orbitSpeed, 15f, 89f);
             }
@@ -83,6 +136,7 @@ namespace CoolCairo
             bool keys = !DistrictUI.Typing;   // typing in the ASK box moves nothing
             float turn = keys ? (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f) : 0f;
             yaw += turn * keyTurnDegreesPerSecond * Time.deltaTime;
+            if (turn != 0f) { Current = null; _flyAngles = false; }
 
             var flatRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             var flatForward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
@@ -103,13 +157,19 @@ namespace CoolCairo
                 float e = _flyT * _flyT * (3f - 2f * _flyT);   // ease in and out
                 _target = Vector3.Lerp(_flyFrom, _flyTo, e);
                 distance = Mathf.Lerp(_flyFromDist, _flyToDist, e);
+                if (_flyAngles)
+                {
+                    yaw = Mathf.Lerp(_flyFromYaw, _flyToYaw, e);
+                    pitch = Mathf.Lerp(_flyFromPitch, _flyToPitch, e);
+                }
             }
 
             // Idle drift: eases in after idleSeconds without input, stops at once on any input.
             if (Input.anyKey || scroll != 0f || (Input.mousePosition - _lastMouse).sqrMagnitude > 4f)
                 _lastInput = Time.time;
             _lastMouse = Input.mousePosition;
-            bool idle = Time.time - _lastInput > idleSeconds;
+            // The top view stays north-up: no drift there.
+            bool idle = Time.time - _lastInput > idleSeconds && Current != Preset.Top;
             _drift = idle ? Mathf.MoveTowards(_drift, 1f, Time.deltaTime * 0.4f) : 0f;
             yaw += _drift * driftDegreesPerSecond * Time.deltaTime;
 

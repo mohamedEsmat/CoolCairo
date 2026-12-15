@@ -612,7 +612,7 @@ namespace CoolCairo
 
         AssistantAnswer HowToKeys() => Say("howto_keys",
             "Mouse: left-drag paint · right-drag erase · ALT+drag or Q/E rotate · scroll zoom · W A S D move.\n" +
-            "Keys: CTRL+Z undo · P plan results · C roof coating · B before/after · T flip · H hide panels · F11 fullscreen · ESC unpin.",
+            "Keys: 1 / 2 / 3 camera 3D / top / low · CTRL+Z undo · P plan results · C roof coating · B before/after · T flip · H hide panels · F11 fullscreen · ESC unpin.",
             "How do I paint measures?", "What can I ask?");
 
         AssistantAnswer App() => Say("app",
