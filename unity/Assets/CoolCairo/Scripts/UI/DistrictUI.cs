@@ -89,6 +89,7 @@ namespace CoolCairo
         // Analysis maps popup
         Button _figuresButton, _figurePrev, _figureNext, _undoButton;
         GameObject _figurePopup;
+        public bool FiguresOpen => _figurePopup != null && _figurePopup.activeSelf;
         RectTransform _figureCard;
         RawImage _figureImage;
         AspectRatioFitter _figureFit;
@@ -219,7 +220,7 @@ namespace CoolCairo
             var controls = Find<TextMeshProUGUI>(HudStyle.Controls);
             controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
             controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / high-perf.";
-            controls.text += "\n<color=#E6F1FF>H         </color>hide / show all panels";
+            controls.text += "\n<color=#E6F1FF>H          </color>hide / show all panels";
             controls.text += "\n<color=#E6F1FF>B          </color>before / after view";
             controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
             var dash = gameObject.AddComponent<PlanDashboard>();
@@ -250,6 +251,9 @@ namespace CoolCairo
             gameObject.AddComponent<PresentMode>().Init(district, _legendTitle.font, _tooltipBody.font, GetComponent<CanvasScaler>());
             controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
             controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
+            // MENU (v1.6): data confidence, model notes, controls and settings leave the sidebar for one big window.
+            gameObject.AddComponent<GameMenu>().Init(district, this, dash, GetComponent<PanelFolds>(),
+                                                     Find<TextMeshProUGUI>(HudStyle.ModelText), controls);
             _tooltip.SetAsLastSibling();
         }
 
