@@ -60,6 +60,21 @@ namespace CoolCairo
             Check("v1.6 charts: model fit, hyperspectral, measures and growth are drawn in the app", fit && hyper && measures && growth, Got());
             Check("v1.6 charts: the analysis window draws above the slim dock",
                   Find(HudStyle.FigurePopup).transform.GetSiblingIndex() > Find(GameDock.DockName).transform.GetSiblingIndex());
+            Button(HudStyle.FiguresButton).onClick.Invoke();
+            yield return null;
+            var chart = ui.Chart;
+            bool swipe = chart.Shown == ChartView.Kind.Swipe && Find(ChartView.SwipeHandle) != null;
+            chart.SetSwipe(0.25f);
+            var mask = (RectTransform)Find("CompareMask").transform;
+            bool moved = Mathf.Approximately(mask.anchorMin.x, 0.25f) && Mathf.Approximately(chart.SwipeAt, 0.25f);
+            var layer = (Texture2D)Find("CompareMask").GetComponentInChildren<RawImage>().texture;
+            int probe = Enumerable.Range(0, d.Data.BlockCount).First(d.Model.IsValid);
+            Color32 want = d.GroundShown(probe), got = layer.GetPixel(probe % d.Data.cols, probe / d.Data.cols);
+            bool colours = layer.width == d.Data.cols && layer.height == d.Data.rows && Mathf.Abs(want.r - got.r) <= 1 && Mathf.Abs(want.g - got.g) <= 1;
+            Button(HudStyle.FigureClose).onClick.Invoke();
+            yield return null;
+            Check("v1.6 compare: Analysis maps opens on the satellite photo vs the view's layer; the line moves; the layer is the map's colours",
+                  ui.DistrictPhoto != null && swipe && moved && colours, $"photo {ui.DistrictPhoto != null}, swipe {swipe}, moved {moved}, colours {colours}");
             Check("v1.6 charts: the maps stay pictures", pictures >= 3 && pictureShownAsChart == 0, $"{pictures} pictures, {pictureShownAsChart} hidden");
         }
 
@@ -155,8 +170,7 @@ namespace CoolCairo
             yield return null;
             float Alpha(string n) => Find(n).GetComponent<CanvasGroup>().alpha;
             bool first = Alpha("FigurePrev") < 0.5f && Alpha("FigureNext") > 0.99f;
-            Button("FigureNext").onClick.Invoke();
-            Button("FigureNext").onClick.Invoke();
+            for (int k = 0; k < 6 && Button("FigureNext").interactable; k++) Button("FigureNext").onClick.Invoke();
             bool last = Alpha("FigurePrev") > 0.99f && Alpha("FigureNext") < 0.5f;
             Check("v1.6 maps: Previous is faded on the first map, Next on the last", first && last,
                   $"first {first}, last {last}");

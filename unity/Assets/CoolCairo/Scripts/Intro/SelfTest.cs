@@ -204,22 +204,25 @@ namespace CoolCairo
             yield return null;
             var open = Button("FiguresButton");
             Check("figures button: shows the count for Surface heat",
-                  open.GetComponentInChildren<TextMeshProUGUI>().text.Contains("(3)"), open.GetComponentInChildren<TextMeshProUGUI>().text);
+                  open.GetComponentInChildren<TextMeshProUGUI>().text.Contains("(4)"), open.GetComponentInChildren<TextMeshProUGUI>().text);
 
             open.onClick.Invoke();
             yield return null;
             var popup = Find("FigurePopup");
             var image = Find("FigureImage").GetComponent<RawImage>();
             var first = figures.First(f => f.view == ViewMode.Heat);
-            Check("popup: opens on the first Surface heat map", popup.activeSelf && image.texture == first.image &&
-                  Text("FigureCount") == "1 / 3", $"active {popup.activeSelf}, count {Text("FigureCount")}");
+            Check("popup: opens on the photo-vs-layer compare page, then the first Surface heat map",
+                  popup.activeSelf && ui.Chart.Shown == ChartView.Kind.Swipe && Text("FigureCount") == "1 / 4",
+                  $"active {popup.activeSelf}, count {Text("FigureCount")}, shown {ui.Chart?.Shown}");
+            Button("FigureNext").onClick.Invoke();
+            Check("popup: page 2 is the first Surface heat map", image.texture == first.image && image.enabled, image.texture?.name);
             Check("popup: keeps the figure's shape",
                   Mathf.Abs(image.GetComponent<AspectRatioFitter>().aspectRatio - first.image.width / (float)first.image.height) < 0.01f);
-            Check("popup: Previous disabled on the first map", !Button("FigurePrev").interactable && Button("FigureNext").interactable);
+            Button("FigurePrev").onClick.Invoke();
+            Check("popup: Previous disabled on the first page", !Button("FigurePrev").interactable && Button("FigureNext").interactable);
 
-            Button("FigureNext").onClick.Invoke();
-            Button("FigureNext").onClick.Invoke();
-            Check("popup: Next pages to the last map and stops", Text("FigureCount") == "3 / 3" && !Button("FigureNext").interactable,
+            for (int k = 0; k < 3; k++) Button("FigureNext").onClick.Invoke();
+            Check("popup: Next pages to the last map and stops", Text("FigureCount") == "4 / 4" && !Button("FigureNext").interactable,
                   Text("FigureCount"));
 
             Button("FigureClose").onClick.Invoke();
@@ -242,17 +245,17 @@ namespace CoolCairo
                   riskEnmap.Contains("fig5_interventions_enmap") && !riskEnmap.Contains("fig5_interventions") &&
                   heatS2.Contains("fig3_model_fit") && !heatS2.Contains("fig3_model_fit_enmap") &&
                   riskS2.Contains("fig5_interventions") && !riskS2.Contains("fig5_interventions_enmap") &&
-                  heatEnmap.Count == 3 && heatS2.Count == 3,
+                  heatEnmap.Count == 4 && heatS2.Count == 4 && heatEnmap[0] == ChartView.PhotoName,
                   $"EnMAP {string.Join(",", heatEnmap)} | {string.Join(",", riskEnmap)}; S2 {string.Join(",", heatS2)} | {string.Join(",", riskS2)}");
 
             d.SetMode(ViewMode.Growth);
             yield return null;
-            Check("figures button: singular label for Growth (1 map)",
-                  open.GetComponentInChildren<TextMeshProUGUI>().text.StartsWith("Analysis map for"), open.GetComponentInChildren<TextMeshProUGUI>().text);
+            Check("figures button: Growth has the photo compare and its chart (2)",
+                  open.GetComponentInChildren<TextMeshProUGUI>().text.Contains("(2)"), open.GetComponentInChildren<TextMeshProUGUI>().text);
             open.onClick.Invoke();
             yield return null;
-            Check("popup: a single map has no Previous / Next", !Button("FigurePrev").gameObject.activeSelf &&
-                  !Button("FigureNext").gameObject.activeSelf && Text("FigureKeys") == "ESC TO CLOSE", Text("FigureKeys"));
+            Check("popup: two pages show Previous / Next and how to page", Button("FigurePrev").gameObject.activeSelf &&
+                  Button("FigureNext").gameObject.activeSelf && Text("FigureKeys").Contains("TO PAGE"), Text("FigureKeys"));
             Button("FigureClose").onClick.Invoke();
             yield return null;
         }
@@ -1156,10 +1159,12 @@ namespace CoolCairo
             yield return null;
             var mapsButton = Find(HudStyle.FiguresButton);
             string mapsLabel = mapsButton.GetComponentInChildren<TextMeshProUGUI>().text;
-            Check("cities: Casablanca has its own analysis maps (2 for Surface heat) and no Growth view",
-                  mapsButton.activeSelf && mapsLabel.Contains("(2)") && !Find(HudStyle.ViewButtonPrefix + ViewMode.Growth).activeSelf,
+            Check("cities: Casablanca has its own analysis maps (photo compare + 2 for Surface heat) and no Growth view",
+                  mapsButton.activeSelf && mapsLabel.Contains("(3)") && !Find(HudStyle.ViewButtonPrefix + ViewMode.Growth).activeSelf,
                   mapsLabel);
             Button(HudStyle.FiguresButton).onClick.Invoke();
+            yield return null;
+            Button(HudStyle.FigureNext).onClick.Invoke();
             yield return null;
             var shown = Find(HudStyle.FigureImage).GetComponent<RawImage>().texture;
             Check("cities: the popup shows Casablanca's map, not Cairo's",
