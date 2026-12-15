@@ -19,6 +19,7 @@ namespace CoolCairo
             yield return ShortCardAndDetails(d, ui);
             yield return Menu(d);
             yield return Charts(d, ui);
+            yield return CameraPresets(d);
         }
 
         // Analysis charts are drawn in the app from charts.json; maps stay pictures.
@@ -92,6 +93,35 @@ namespace CoolCairo
         }
 
         // MENU: confidence, notes, controls and settings in one window; the sidebar keeps the views.
+        // Camera presets: TOP looks straight down, north up, with the whole district on screen; 3D returns to the start view.
+        IEnumerator CameraPresets(DistrictView d)
+        {
+            var orbit = Object.FindAnyObjectByType<OrbitCamera>();
+            var cam = orbit.GetComponent<Camera>();
+            float pitch0 = orbit.StartPitch, dist0 = orbit.StartDistance;
+            Find(GameDock.CameraPrefix + OrbitCamera.Preset.Top).GetComponent<Button>().onClick.Invoke();
+            yield return new WaitForSeconds(1.2f);
+            float w = d.Data.cols * d.Data.blockSize, h = d.Data.rows * d.Data.blockSize;
+            bool whole = new[] { Vector3.zero, new Vector3(w, 0, 0), new Vector3(0, 0, h), new Vector3(w, 0, h) }.All(c =>
+            {
+                var v = cam.WorldToViewportPoint(d.transform.TransformPoint(c));
+                return v.z > 0 && v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1;
+            });
+            bool top = orbit.Pitch > 88f && Mathf.Abs(Mathf.DeltaAngle(orbit.Yaw, 0f)) < 0.5f && orbit.Current == OrbitCamera.Preset.Top;
+            Check("v1.6 camera: TOP looks straight down, north up, the whole district on screen",
+                  top && whole, $"pitch {orbit.Pitch:0.0}, yaw {orbit.Yaw:0.0}, whole {whole}, current {orbit.Current}");
+            yield return new WaitForSeconds(7f);
+            Check("v1.6 camera: the top view does not drift", Mathf.Abs(Mathf.DeltaAngle(orbit.Yaw, 0f)) < 0.5f, $"yaw {orbit.Yaw:0.0}");
+            Find(GameDock.CameraPrefix + OrbitCamera.Preset.Low).GetComponent<Button>().onClick.Invoke();
+            yield return new WaitForSeconds(1.2f);
+            bool low = orbit.Pitch < 30f && orbit.Distance < dist0;
+            Find(GameDock.CameraPrefix + OrbitCamera.Preset.Overview).GetComponent<Button>().onClick.Invoke();
+            yield return new WaitForSeconds(1.2f);
+            Check("v1.6 camera: LOW tilts down, 3D glides back to the start view",
+                  low && Mathf.Abs(orbit.Pitch - pitch0) < 0.5f && Mathf.Abs(orbit.Distance - dist0) < 1f,
+                  $"low {low}, pitch {orbit.Pitch:0.0} vs {pitch0:0.0}, distance {orbit.Distance:0} vs {dist0:0}");
+        }
+
         IEnumerator Menu(DistrictView d)
         {
             var menu = FindFirstObjectByType<GameMenu>();
