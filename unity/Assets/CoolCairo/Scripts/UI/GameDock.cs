@@ -47,6 +47,7 @@ namespace CoolCairo
             var paint = _paint.GetComponent<RectTransform>();
             paint.anchorMin = paint.anchorMax = paint.pivot = new Vector2(0, 0);
             paint.anchoredPosition = new Vector2(PanelX, 16 + 30 + 12);
+            FoldLegendOptions();
             // The old toggles and the two folds the dock replaces.
             folds.ClearMovers();
             foreach (var name in new[] { PlanTools.ToggleName, AssistantPanel.ToggleName, PlanDashboard.ToggleName,
@@ -54,6 +55,8 @@ namespace CoolCairo
                 Child(name)?.SetActive(false);
             folds.Set(PanelFolds.ViewFold, false, save: false);
             folds.Set(PanelFolds.ToolsFold, false, save: false);
+            // The ticker starts hidden until someone chooses to show it (menu or DOWNLINK tag).
+            if (PanelFolds.Unsaved(PanelFolds.TickerFold)) folds.Set(PanelFolds.TickerFold, true, save: false);
 
             foreach (Panel p in System.Enum.GetValues(typeof(Panel))) SetPanel(p, false);
             foreach (Panel p in System.Enum.GetValues(typeof(Panel))) _was[p] = false;
@@ -92,6 +95,45 @@ namespace CoolCairo
                 b.onClick.AddListener(() => Toggle(panel));
                 _buttons[p] = b;
             }
+        }
+
+        // The colour key's option rows (data, roof coat, tree age, colours, days, compare) fold
+        // under MORE OPTIONS, so the key itself is small.
+        public const string OptionsToggle = "LegendOptionsToggle", OptionsBox = "LegendOptions";
+        GameObject _options;
+        TextMeshProUGUI _optionsLabel;
+        // The self-test checks the option rows in every view, so it starts with them unfolded.
+        public static bool OptionsOpenAtStart;
+        public bool OptionsOpen => _options != null && _options.activeSelf;
+
+        void FoldLegendOptions()
+        {
+            if (_legend == null) return;
+            var rows = _legend.GetComponentsInChildren<TextMeshProUGUI>(true).Where(t => t.name == "PaletteLabel")
+                              .Select(t => t.transform.parent).Distinct().ToList();
+            if (rows.Count == 0) return;
+            var parent = rows[0].parent;
+            int at = rows.Min(r => r.GetSiblingIndex());
+            var toggle = _dash.MakeButton(parent, OptionsToggle, "", 10, out _optionsLabel);
+            PlanDashboard.Fixed(toggle.gameObject, -1, 24);
+            toggle.transform.SetSiblingIndex(at);
+            var box = new GameObject(OptionsBox, typeof(RectTransform));
+            box.transform.SetParent(parent, false);
+            box.transform.SetSiblingIndex(at + 1);
+            var spacing = parent.GetComponent<VerticalLayoutGroup>();
+            PlanDashboard.Column(box, new RectOffset(0, 0, 0, 0), spacing != null ? spacing.spacing : 6, fit: false);
+            foreach (var row in rows.Where(r => r.parent == parent).OrderBy(r => r.GetSiblingIndex()))
+                row.SetParent(box.transform, false);
+            _options = box;
+            toggle.onClick.AddListener(() => SetOptions(!OptionsOpen));
+            SetOptions(OptionsOpenAtStart);
+        }
+
+        public void SetOptions(bool open)
+        {
+            if (_options == null) return;
+            _options.SetActive(open);
+            _optionsLabel.text = open ? "FEWER OPTIONS  ▾" : "MORE OPTIONS  ▸";
         }
 
         public void Toggle(Panel p) => Show(Shown == p ? (Panel?)null : p);
