@@ -11,30 +11,30 @@
       "500": 0.3787
     },
     "EnMAP materials + buildings": {
-      "0": 0.421,
-      "100": 0.4185,
-      "200": 0.4161,
-      "300": 0.4124,
-      "500": 0.4027
+      "0": 0.4191,
+      "100": 0.4167,
+      "200": 0.4141,
+      "300": 0.4109,
+      "500": 0.4028
     },
     "Our features + EnMAP spectra": {
-      "0": 0.6628,
-      "100": 0.658,
-      "200": 0.6545,
-      "300": 0.6474,
-      "500": 0.6358
+      "0": 0.6659,
+      "100": 0.6621,
+      "200": 0.6579,
+      "300": 0.651,
+      "500": 0.638
     }
   },
-  "max_r2_drop_at_200m": 0.0083,
+  "max_r2_drop_at_200m": 0.008,
   "random_forest_r2_200m": {
     "Sentinel-2 materials + buildings": 0.5016,
-    "EnMAP materials + buildings": 0.5296,
-    "Our features + EnMAP spectra": 0.5661
+    "EnMAP materials + buildings": 0.527,
+    "Our features + EnMAP spectra": 0.5663
   },
   "our_model_r2_200m": {
     "Sentinel-2 materials + buildings": 0.3856,
-    "EnMAP materials + buildings": 0.4161,
-    "Our features + EnMAP spectra": 0.6545
+    "EnMAP materials + buildings": 0.4141,
+    "Our features + EnMAP spectra": 0.6579
   },
   "transfer": {
     "Algiers": {

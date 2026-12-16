@@ -11,24 +11,24 @@
       "3 km tiles": 0.379
     },
     "EnMAP materials + buildings": {
-      "random 5-fold": 0.4336,
-      "0.5 km tiles": 0.4319,
-      "1 km tiles": 0.421,
-      "2 km tiles": 0.4156,
-      "3 km tiles": 0.4131
+      "random 5-fold": 0.4315,
+      "0.5 km tiles": 0.4296,
+      "1 km tiles": 0.4191,
+      "2 km tiles": 0.4137,
+      "3 km tiles": 0.411
     },
     "Our features + EnMAP spectra": {
-      "random 5-fold": 0.6937,
-      "0.5 km tiles": 0.6736,
-      "1 km tiles": 0.6628,
-      "2 km tiles": 0.6452,
-      "3 km tiles": 0.6418
+      "random 5-fold": 0.6987,
+      "0.5 km tiles": 0.6795,
+      "1 km tiles": 0.6659,
+      "2 km tiles": 0.6471,
+      "3 km tiles": 0.6466
     }
   },
   "optimism_r2": {
     "Sentinel-2 materials + buildings": 0.0071,
-    "EnMAP materials + buildings": 0.0126,
-    "Our features + EnMAP spectra": 0.0309
+    "EnMAP materials + buildings": 0.0124,
+    "Our features + EnMAP spectra": 0.0328
   },
   "continuous": {
     "Heat model: Sentinel-2 materials + buildings": {
@@ -48,29 +48,29 @@
     "Heat model: EnMAP materials + buildings": {
       "unit": "°C",
       "n": 14986,
-      "bias": -0.0038,
-      "mae": 1.0644,
-      "rmse": 1.3693,
-      "r2_1to1": 0.421,
-      "pearson_r2": 0.4211,
-      "loa_low": -2.6877,
-      "loa_high": 2.6801,
-      "ba_slope": -0.4915,
-      "hot_bias": -2.2128,
+      "bias": -0.0043,
+      "mae": 1.0622,
+      "rmse": 1.3715,
+      "r2_1to1": 0.4191,
+      "pearson_r2": 0.4192,
+      "loa_low": -2.6926,
+      "loa_high": 2.6839,
+      "ba_slope": -0.4943,
+      "hot_bias": -2.2269,
       "hot_threshold": 48.5848
     },
     "Heat model: Our features + EnMAP spectra": {
       "unit": "°C",
       "n": 14986,
-      "bias": -0.0079,
-      "mae": 0.8055,
-      "rmse": 1.045,
-      "r2_1to1": 0.6628,
-      "pearson_r2": 0.6631,
-      "loa_low": -2.056,
-      "loa_high": 2.0403,
-      "ba_slope": -0.2039,
-      "hot_bias": -1.1089,
+      "bias": -0.0059,
+      "mae": 0.7976,
+      "rmse": 1.0402,
+      "r2_1to1": 0.6659,
+      "pearson_r2": 0.6662,
+      "loa_low": -2.0447,
+      "loa_high": 2.0328,
+      "ba_slope": -0.2011,
+      "hot_bias": -1.1294,
       "hot_threshold": 48.5848
     },
     "Building heights: Open Buildings vs OSM tags": {

@@ -1,8 +1,8 @@
 ,degC_per_unit_fraction_vs_sand
-Pale roof,0.367
-Dusty roof,-1.703
-Asphalt / paved,-2.849
-Vegetation,-7.805
-Shade,-4.889
-roof_frac,-2.314
-mean_height_m,-0.078
+Pale roof,-0.063
+Dusty roof,-1.261
+Asphalt / paved,-2.78
+Vegetation,-8.04
+Shade,-5.682
+roof_frac,-2.215
+mean_height_m,-0.077

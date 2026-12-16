@@ -2,38 +2,38 @@
   "model": "Our features + EnMAP spectra",
   "tile_m": 1000,
   "blocks": 14986,
-  "residual_sd_c": 1.044934344108507,
+  "residual_sd_c": 1.0401488223613071,
   "cases": [
     {
       "kind": "block",
-      "x": 337365.0,
-      "y": 3327615.0,
-      "lat": 30.068853664371353,
-      "lon": 31.312705330333955,
-      "measured_c": 46.522003173828125,
-      "predicted_c": 39.4620234363494,
-      "residual_c": -7.059979737478727,
+      "x": 337275.0,
+      "y": 3327705.0,
+      "lat": 30.069653531153186,
+      "lon": 31.311758159260084,
+      "measured_c": 46.48307800292969,
+      "predicted_c": 39.17895626714001,
+      "residual_c": -7.304121735789678,
       "residual_rank_pct": 99.99332710529828,
-      "veg_frac": 0.5061728395061729,
-      "roof_frac": 0.2222222222222222,
-      "soil_frac": 0.20987654320987653,
+      "veg_frac": 0.18518518518518517,
+      "roof_frac": 0.5061728395061729,
+      "soil_frac": 0.2962962962962963,
       "dark_ground_frac": 0.0,
       "mean_height_m": 0.796875,
       "growth": "open",
       "enmap_fractions": {
-        "Sand / bare ground": 0.024,
-        "Pale roof": 0.04,
-        "Dusty roof": 0.047,
-        "Asphalt / paved": 0.037,
-        "Vegetation": 0.864,
-        "Shade": 0.003
+        "Sand / bare ground": 0.17,
+        "Pale roof": 0.046,
+        "Dusty roof": 0.0,
+        "Asphalt / paved": 0.004,
+        "Vegetation": 0.757,
+        "Shade": 0.034
       },
       "sam_deg": {
-        "Sand / bare ground": 22.98,
-        "Pale roof": 25.22,
-        "Dusty roof": 24.02,
-        "Asphalt / paved": 23.46,
-        "Vegetation": 4.74
+        "Sand / bare ground": 19.43,
+        "Pale roof": 21.36,
+        "Dusty roof": 20.41,
+        "Asphalt / paved": 19.61,
+        "Vegetation": 4.7
       }
     },
     {
@@ -43,9 +43,9 @@
       "lat": 30.038159114378292,
       "lon": 31.262827778162,
       "measured_c": 40.32113265991211,
-      "predicted_c": 45.20135487845271,
-      "residual_c": 4.880222218540602,
-      "residual_rank_pct": 99.92659815828107,
+      "predicted_c": 45.57652320603641,
+      "residual_c": 5.255390546124303,
+      "residual_rank_pct": 99.93327105298279,
       "veg_frac": 0.3333333333333333,
       "roof_frac": 0.18518518518518517,
       "soil_frac": 0.0,
@@ -53,51 +53,51 @@
       "mean_height_m": 2.823958396911621,
       "growth": "open",
       "enmap_fractions": {
-        "Sand / bare ground": 0.012,
-        "Pale roof": 0.098,
-        "Dusty roof": 0.025,
-        "Asphalt / paved": 0.032,
-        "Vegetation": 0.431,
-        "Shade": 0.401
+        "Sand / bare ground": 0.023,
+        "Pale roof": 0.058,
+        "Dusty roof": 0.022,
+        "Asphalt / paved": 0.073,
+        "Vegetation": 0.497,
+        "Shade": 0.326
       },
       "sam_deg": {
-        "Sand / bare ground": 12.73,
-        "Pale roof": 14.65,
-        "Dusty roof": 13.48,
-        "Asphalt / paved": 13.29,
-        "Vegetation": 8.12
+        "Sand / bare ground": 15.2,
+        "Pale roof": 16.88,
+        "Dusty roof": 16.06,
+        "Asphalt / paved": 15.44,
+        "Vegetation": 6.96
       }
     },
     {
       "kind": "block",
       "x": 344385.0,
-      "y": 3321405.0,
-      "lat": 30.013747990353444,
-      "lon": 31.386419528611803,
-      "measured_c": 53.226829528808594,
-      "predicted_c": 47.049866641544284,
-      "residual_c": -6.17696288726431,
-      "residual_rank_pct": 99.98665421059656,
+      "y": 3321495.0,
+      "lat": 30.014559880295067,
+      "lon": 31.38640638299001,
+      "measured_c": 52.98794174194336,
+      "predicted_c": 46.73903922849594,
+      "residual_c": -6.248902513447419,
+      "residual_rank_pct": 99.97998131589483,
       "veg_frac": 0.0,
       "roof_frac": 1.0,
       "soil_frac": 0.0,
       "dark_ground_frac": 0.0,
-      "mean_height_m": 9.384259223937988,
+      "mean_height_m": 11.214892387390137,
       "growth": "newly built 2016-2023",
       "enmap_fractions": {
         "Sand / bare ground": 0.0,
-        "Pale roof": 1.05,
+        "Pale roof": 1.042,
         "Dusty roof": 0.0,
         "Asphalt / paved": 0.0,
         "Vegetation": 0.0,
-        "Shade": 0.002
+        "Shade": 0.008
       },
       "sam_deg": {
-        "Sand / bare ground": 7.42,
-        "Pale roof": 4.09,
-        "Dusty roof": 5.05,
-        "Asphalt / paved": 8.19,
-        "Vegetation": 23.9
+        "Sand / bare ground": 7.05,
+        "Pale roof": 3.99,
+        "Dusty roof": 5.76,
+        "Asphalt / paved": 7.61,
+        "Vegetation": 25.54
       }
     },
     {
@@ -111,11 +111,11 @@
       "observed_class": "Dark surface",
       "note": "Carriageway of Ibrahim Shawqi St: dusty grey asphalt next to parked buses.",
       "sam_deg": {
-        "Sand / bare ground": 2.98,
-        "Pale roof": 2.79,
-        "Dusty roof": 2.07,
-        "Asphalt / paved": 3.13,
-        "Vegetation": 19.9
+        "Sand / bare ground": 2.23,
+        "Pale roof": 2.72,
+        "Dusty roof": 1.69,
+        "Asphalt / paved": 2.32,
+        "Vegetation": 21.21
       }
     }
   ]

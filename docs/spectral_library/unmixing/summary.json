@@ -19,41 +19,41 @@
   "pixel_checks": {
     "osm_roof_pixels": 1158,
     "osm_roof_mean_fractions": {
-      "Sand / bare ground": 0.07,
-      "Pale roof": 0.507,
-      "Dusty roof": 0.056,
-      "Asphalt / paved": 0.11,
-      "Vegetation": 0.108,
-      "Shade": 0.152
+      "Sand / bare ground": 0.073,
+      "Pale roof": 0.457,
+      "Dusty roof": 0.122,
+      "Asphalt / paved": 0.13,
+      "Vegetation": 0.093,
+      "Shade": 0.127
     },
-    "osm_roof_roof_fraction_over_half": 0.622,
-    "open_ground_pixels": 8963,
+    "osm_roof_roof_fraction_over_half": 0.635,
+    "open_ground_pixels": 8959,
     "open_ground_mean_fractions": {
-      "Sand / bare ground": 0.848,
-      "Pale roof": 0.084,
-      "Dusty roof": 0.003,
-      "Asphalt / paved": 0.061,
-      "Vegetation": 0.012,
+      "Sand / bare ground": 0.858,
+      "Pale roof": 0.07,
+      "Dusty roof": 0.014,
+      "Asphalt / paved": 0.057,
+      "Vegetation": 0.009,
       "Shade": 0.005
     },
-    "open_ground_sand_over_half": 0.921,
+    "open_ground_sand_over_half": 0.922,
     "shade_fraction_by_modelled_shadow": {
       "model shadow < 5%": {
-        "pixels": 176051,
-        "mean_shade_fraction": 0.08
+        "pixels": 176052,
+        "mean_shade_fraction": 0.079
       },
       "model shadow 5%-25%": {
         "pixels": 26825,
-        "mean_shade_fraction": 0.159
+        "mean_shade_fraction": 0.15
       },
       "model shadow > 25%": {
         "pixels": 2513,
-        "mean_shade_fraction": 0.195
+        "mean_shade_fraction": 0.21
       }
     },
-    "shade_vs_modelled_shadow_spearman": 0.291,
-    "residual_rmse_median": 0.0049,
-    "residual_rmse_p95": 0.0306
+    "shade_vs_modelled_shadow_spearman": 0.27,
+    "residual_rmse_median": 0.0053,
+    "residual_rmse_p95": 0.031
   },
   "heat_model_blocks": 14986,
   "heat_model": [
@@ -78,66 +78,66 @@
     {
       "features": "EnMAP fractions + buildings",
       "tile_m": 1000,
-      "r2_spatial_cv": 0.421,
-      "mae_c": 1.0644
+      "r2_spatial_cv": 0.4191,
+      "mae_c": 1.0622
     },
     {
       "features": "EnMAP fractions + buildings",
       "tile_m": 2000,
-      "r2_spatial_cv": 0.4156,
-      "mae_c": 1.0691
+      "r2_spatial_cv": 0.4137,
+      "mae_c": 1.0675
     },
     {
       "features": "EnMAP fractions + buildings",
       "tile_m": 3000,
-      "r2_spatial_cv": 0.4131,
-      "mae_c": 1.0771
+      "r2_spatial_cv": 0.411,
+      "mae_c": 1.0748
     },
     {
       "features": "EnMAP fractions only",
       "tile_m": 1000,
-      "r2_spatial_cv": 0.281,
-      "mae_c": 1.196
+      "r2_spatial_cv": 0.2805,
+      "mae_c": 1.1948
     },
     {
       "features": "EnMAP fractions only",
       "tile_m": 2000,
-      "r2_spatial_cv": 0.2766,
-      "mae_c": 1.1987
+      "r2_spatial_cv": 0.276,
+      "mae_c": 1.1984
     },
     {
       "features": "EnMAP fractions only",
       "tile_m": 3000,
-      "r2_spatial_cv": 0.2751,
-      "mae_c": 1.2035
+      "r2_spatial_cv": 0.2735,
+      "mae_c": 1.2037
     },
     {
       "features": "PoC + EnMAP fractions",
       "tile_m": 1000,
-      "r2_spatial_cv": 0.4288,
-      "mae_c": 1.0618
+      "r2_spatial_cv": 0.4328,
+      "mae_c": 1.0542
     },
     {
       "features": "PoC + EnMAP fractions",
       "tile_m": 2000,
-      "r2_spatial_cv": 0.4202,
-      "mae_c": 1.0687
+      "r2_spatial_cv": 0.4245,
+      "mae_c": 1.0613
     },
     {
       "features": "PoC + EnMAP fractions",
       "tile_m": 3000,
-      "r2_spatial_cv": 0.4219,
-      "mae_c": 1.0723
+      "r2_spatial_cv": 0.4252,
+      "mae_c": 1.0648
     }
   ],
   "coefficients_vs_sand": {
-    "Pale roof": 0.367,
-    "Dusty roof": -1.703,
-    "Asphalt / paved": -2.849,
-    "Vegetation": -7.805,
-    "Shade": -4.889,
-    "roof_frac": -2.314,
-    "mean_height_m": -0.078
+    "Pale roof": -0.063,
+    "Dusty roof": -1.261,
+    "Asphalt / paved": -2.78,
+    "Vegetation": -8.04,
+    "Shade": -5.682,
+    "roof_frac": -2.215,
+    "mean_height_m": -0.077
   },
   "attribution": "Contains modified EnMAP data \u00a9 DLR [2025] \u00b7 Google Open Buildings 2.5D (CC BY 4.0) \u00b7 \u00a9 OpenStreetMap contributors (ODbL)"
 }
