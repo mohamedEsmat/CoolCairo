@@ -1211,8 +1211,9 @@ namespace CoolCairo
                   Find("Dusty roof") != null && Find("Shade (shadow, material unseen)") != null &&
                   Text(HudStyle.ViewHint).Contains("EnMAP") && Text(HudStyle.ViewHint).Contains("checked by eye"),
                   Text(HudStyle.ViewHint));
-            Check("enmap: model notes give R² 0.52 vs 0.39 (model v2: band depths + thermal footprint) and the 0.61 vs 0.29 spectrum test",
-                  Text(HudStyle.ModelText).Contains("R² 0.52") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
+            Check("enmap: model notes give R² 0.70 vs 0.39 (model v3: rings + terrain, v2 0.52 shown) and the 0.61 vs 0.29 spectrum test",
+                  Text(HudStyle.ModelText).Contains("R² 0.70") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
+                  Text(HudStyle.ModelText).Contains("heat model v3") && Text(HudStyle.ModelText).Contains("R² 0.52") &&
                   Text(HudStyle.ModelText).Contains("0.61 vs 0.29"), Text(HudStyle.ModelText));
 
             // Same figures as the analysis (enmap_materials.plan_figures).

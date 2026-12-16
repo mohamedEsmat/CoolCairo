@@ -724,7 +724,7 @@ namespace CoolCairo
                 ["fig3_model_fit"] = new AnalysisFigure
                 {
                     view = ViewMode.Heat, image = Img("fig3_model_fit_enmap"),
-                    title = "Heat model v2 (EnMAP): tested on areas it never saw",
+                    title = $"Heat model v{Mathf.Max(e.modelVersion, 2)} (EnMAP): tested on areas it never saw",
                     caption = "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned. " +
                               "Inputs: EnMAP material fractions and three SWIR absorption depths, seen through Landsat's ~100 m " +
                               $"thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the " +
@@ -1448,6 +1448,9 @@ namespace CoolCairo
                 string v2 = e.modelVersion >= 2
                     ? $" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint"
                     : "";
+                if (e.modelVersion >= 3)
+                    v2 += ", the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height and distance to open desert " +
+                          $"(heat model v3: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})";
                 int n = e.modelBlocks > 0 ? e.modelBlocks : m.nBlocks;
                 text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. " +
                        $"Heat model on EnMAP fractions{v2}: spatial cross-validated R² {e.r2Enmap:0.00} " +

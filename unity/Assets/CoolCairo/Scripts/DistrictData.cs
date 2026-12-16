@@ -282,6 +282,8 @@ namespace CoolCairo
         public float r2EnmapV1;
         public float maeEnmapV1;
         public float r2Enmap;
+        // Heat model v3 (app v1.9) keeps v2's held-out score here for comparison.
+        public float r2EnmapV2;
         public float maeEnmap;
         public float r2Enmap2km;
         public float r2Enmap3km;
