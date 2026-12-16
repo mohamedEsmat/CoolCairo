@@ -991,8 +991,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "than sand, an open question (Section 7); the cool-roof effect therefore comes from "
             "albedo physics, as in Section 4.7. Building cover "
             f"({m(enc['roof_frac'])} °C per unit), height ({m(enc['mean_height_m'])} °C per m) and "
-            "the three absorption depths are in the model too; the depths describe a surface and are "
-            "held fixed when a plan is applied.", CAPTION),
+            "the three absorption depths are in the model too; a plan that greens asphalt or sand "
+            "changes the depths too, from that surface's library spectrum to vegetation's.", CAPTION),
           p(f"<b>Measured albedo changes the measures.</b> Broadband albedo computed from the library "
             f"spectra is {en['albedoPaleRoof']:.2f} for pale roofs, {en['albedoDustyRoof']:.2f} for "
             f"dusty roofs and {en['albedoAsphalt']:.2f} for asphalt; the proof of concept assumed "
@@ -1000,7 +1000,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"albedo ({cite('Wang et al. 2020', 'wang2020')}), coating to {cr['albedo_after']:.2f} gives "
             f"{m(en['coolRoofPaleDeltaC'])} °C (pale) and {m(en['coolRoofDustyDeltaC'])} °C (dusty) per "
             f"unit roof area; cool pavement on asphalt {m(en['coolPavementDeltaC'])} °C; a street tree "
-            f"on asphalt {m(en['treesDeltaC'])} °C (vegetation minus asphalt in Table 11). Every "
+            f"on asphalt {m(en['treesDeltaC'])} °C (vegetation minus asphalt in Table 11, plus the change in "
+            f"the three absorption depths; {m(en['treesDeltaCFractionsOnly'])} °C from the fractions "
+            f"alone). Every "
             f"effect has a weak end too, which the app shows as a range: half the albedo sensitivity "
             f"({m(en['dtsPerAlbedoWeak'], 1)} K) for roofs and pavements, and for trees and parks the "
             f"5th–95th percentile of the coefficients refitted on resampled 1 km tiles (trees "

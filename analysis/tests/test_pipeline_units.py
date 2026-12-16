@@ -87,6 +87,25 @@ def test_cairo_config_keeps_enmap_unshifted_and_fills_roofs():
     assert cfg.raw["roof_presence_fill"]["year"] == 2023
 
 
+def test_greening_moves_the_band_depths_with_the_surface():
+    from coolcairo import library as lib
+    from coolcairo.enmap_materials import DEPTHS, depth_contrast, surface_effects
+    wl = np.arange(1600, 2450, 10.0)
+    flat = np.full(len(wl), 0.3)
+    dip = flat.copy()
+    dip[np.abs(wl - 1730) <= 10] = 0.15        # vegetation: a 1730 nm absorption
+    names = [lib.SAND, lib.PALE_ROOF, lib.DUSTY_ROOF, lib.ASPHALT, lib.VEGETATION, "Shade"]
+    em = pd.DataFrame({n: (dip if n == lib.VEGETATION else flat) for n in names}, index=wl)
+    dd = depth_contrast(em, lib.VEGETATION, lib.ASPHALT)
+    assert dd["depth_1730"] == pytest.approx(0.5) and dd["depth_2310"] == pytest.approx(0.0)
+    coef = {lib.VEGETATION: -8.0, lib.ASPHALT: -5.0, **{k: 0.0 for k in DEPTHS}}
+    coef["depth_1730"] = -4.0
+    e = surface_effects(coef, em)
+    assert e["trees_fractions_only"] == pytest.approx(-3.0)
+    assert e["trees"] == pytest.approx(-3.0 + -4.0 * 0.5)
+    assert e["parks"] == pytest.approx(-8.0 + -4.0 * 0.5)
+
+
 def test_whole_pixel_shift_moves_content_south_east():
     from coolcairo.refinement import shift_image
     img = np.zeros((2, 5, 5))

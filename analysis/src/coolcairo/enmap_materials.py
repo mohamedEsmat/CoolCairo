@@ -89,8 +89,12 @@ def block_fractions(refl: xr.DataArray, endmembers: pd.DataFrame, blocks: pd.Dat
 #                100 m) before the block average: a block's temperature is measured through a
 #                ~100 m blur, so its predictors are seen through the same blur
 # Both raised the held-out R2 at 1, 2 and 3 km in Cairo and in Algiers, Dubai and Riyadh; a whole-
-# pixel EnMAP-to-Sentinel-2 shift (option A) lowered it and is not used. The band depths are held
-# fixed in a plan: the measures change the fractions; cool coatings use the published albedo
+# pixel EnMAP-to-Sentinel-2 shift (option A) lowered it and is not used (row 72; again in row 73).
+# Greening a surface changes its depths too: street trees and pocket parks move the fractions AND
+# the depths, from the asphalt (or sand) library spectrum's depths to vegetation's (surface_effects).
+# The 1730 nm depth tracks vegetation (r -0.73, course check row 73), so holding the depths fixed
+# left the tree effect to the fraction coefficient alone, which swung from -6.1 to -3.1 C with
+# small changes to the library or the training blocks. Cool coatings use the published albedo
 # effect, not the depths.
 FOOTPRINT_FWHM_M = 100.0
 DEPTHS = list(lib.ABSORPTIONS)
@@ -115,6 +119,33 @@ def _nan_blur(a: np.ndarray, sigma_px: float) -> np.ndarray:
     num = ndimage.gaussian_filter(np.where(ok, a, 0.0), sigma_px, mode="nearest")
     den = ndimage.gaussian_filter(ok.astype(float), sigma_px, mode="nearest")
     return np.where(ok, num / np.maximum(den, 1e-9), np.nan)
+
+
+def depth_contrast(endmembers: pd.DataFrame, to_cls: str, from_cls: str) -> dict[str, float]:
+    """Band depths (library.ABSORPTIONS) of the `to_cls` library spectrum minus `from_cls`'s."""
+    spec = xr.DataArray(endmembers.to_numpy(), dims=("wavelength", "endmember"),
+                        coords={"wavelength": endmembers.index.to_numpy(float),
+                                "endmember": list(endmembers.columns)})
+    i, j = list(endmembers.columns).index(to_cls), list(endmembers.columns).index(from_cls)
+    out = {}
+    for k, v in lib.ABSORPTIONS.items():
+        d = np.asarray(lib.band_depth(spec, *v), dtype=float)
+        out[k] = float(d[i] - d[j])
+    return out
+
+
+def surface_effects(coef: dict[str, float], endmembers: pd.DataFrame) -> dict[str, float]:
+    """Street trees (asphalt -> vegetation) and pocket parks (sand -> vegetation), deg C per unit
+    block area: the fraction coefficients plus the change in the three band depths. Sand is the
+    model's reference class, so its fraction coefficient is 0."""
+    def effect(frm: str) -> tuple[float, float]:
+        frac = coef[lib.VEGETATION] - (0.0 if frm == lib.SAND else coef[frm])
+        dd = depth_contrast(endmembers, lib.VEGETATION, frm)
+        return frac, sum(coef[k] * dd[k] for k in DEPTHS)
+    tf, td = effect(lib.ASPHALT)
+    pf, pd_ = effect(lib.SAND)
+    return {"trees": tf + td, "trees_fractions_only": tf, "trees_depth_part": td,
+            "parks": pf + pd_, "parks_fractions_only": pf, "parks_depth_part": pd_}
 
 
 def model_features(refl: xr.DataArray, endmembers: pd.DataFrame, blocks: pd.DataFrame,
@@ -185,15 +216,16 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     groups = spatial_groups(feats, 1000)
     tiles = np.unique(groups)
     rows_of = {t: np.flatnonzero(groups == t) for t in tiles}
-    iv, ia = names.index(lib.VEGETATION), names.index(lib.ASPHALT)
     trees, parks = [], []
     for _ in range(BOOTSTRAP_DRAWS):
         idx = np.concatenate([rows_of[t] for t in rng.choice(tiles, len(tiles))])
         c = LinearRegression().fit(x[idx], y[idx]).coef_
-        trees.append(c[iv] - c[ia])
-        parks.append(c[iv])
+        e = surface_effects(dict(zip(names, c, strict=True)), endmembers)
+        trees.append(e["trees"])
+        parks.append(e["parks"])
     pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
-    return {"coefficients": coef, "intercept": float(model.intercept_), "blocks": int(len(feats)),
+    return {"coefficients": coef, "effects": surface_effects(coef, endmembers),
+            "intercept": float(model.intercept_), "blocks": int(len(feats)),
             "footprint_fwhm_m": FOOTPRINT_FWHM_M,
             "bootstrap": {"draws": BOOTSTRAP_DRAWS, "tile_m": 1000, "tiles": int(len(tiles)),
                           "trees_delta_p5_p95": pct(trees), "parks_delta_p5_p95": pct(parks)},
@@ -266,8 +298,8 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
     cr, cp = cfg["cool_roof"], cfg["cool_pavement"]
     per_albedo = cr["dts_per_albedo"]
     scene = refl.attrs.get("scene") or enmap.scene_ids()[0]
-    trees = coef[lib.VEGETATION] - coef[lib.ASPHALT]
-    parks = coef[lib.VEGETATION]  # Sand is the model's reference.
+    eff = model["effects"]  # Fractions and band depths move together (surface_effects).
+    trees, parks = eff["trees"], eff["parks"]
     warnings = []
     if trees >= 0:  # Sign checks, as interventions.plausibility_warnings: no cooling then.
         warnings.append("Vegetation is not cooler than asphalt: street-tree effect set to 0.")
@@ -317,6 +349,9 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         "coolPavementDeltaC": per_albedo * (cp["albedo_after"] - albedo[lib.ASPHALT]),
         "treesDeltaC": trees,
         "pocketParkDeltaC": parks,
+        # The same two effects with the band depths held fixed (heat model v2 before row 73).
+        "treesDeltaCFractionsOnly": eff["trees_fractions_only"],
+        "pocketParkDeltaCFractionsOnly": eff["parks_fractions_only"],
         # Weak and strong ends of each effect (DTS_RANGE_DEFAULT and the spatial bootstrap).
         "dtsPerAlbedoWeak": dts_weak, "dtsPerAlbedoStrong": dts_strong,
         "coolRoofPaleDeltaCWeak": dts_weak * (cr["albedo_after"] - albedo[lib.PALE_ROOF]),
