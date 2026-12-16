@@ -109,6 +109,12 @@ TILES_M = (1000, 2000, 3000)
 DTS_RANGE_DEFAULT = (-4.0, -8.0)  # (weak, strong)
 BOOTSTRAP_DRAWS = 500
 BOOTSTRAP_SEED = 20261206
+# Share of the band-depth part counted in the central street-tree and pocket-park effects (app v1.8).
+# With the depths moving fully (row 73) trees are -7.7 C; with them held fixed -3.9 C, which is also
+# what an independent full-spectrum model gives (check row 63), and Landsat's past changes put the
+# model's vegetation effect at about 1.7x what was measured (check row 71c). So the central value
+# takes half the depth part, the weak end none of it, the strong end all of it (bootstrap).
+DEPTH_SHARE = 0.5
 
 
 def _nan_blur(a: np.ndarray, sigma_px: float) -> np.ndarray:
@@ -136,16 +142,19 @@ def depth_contrast(endmembers: pd.DataFrame, to_cls: str, from_cls: str) -> dict
 
 def surface_effects(coef: dict[str, float], endmembers: pd.DataFrame) -> dict[str, float]:
     """Street trees (asphalt -> vegetation) and pocket parks (sand -> vegetation), deg C per unit
-    block area: the fraction coefficients plus the change in the three band depths. Sand is the
-    model's reference class, so its fraction coefficient is 0."""
+    block area: the fraction coefficients plus DEPTH_SHARE of the change in the three band depths
+    ("trees", "parks"); "*_full" counts all of it, "*_fractions_only" none. Sand is the model's
+    reference class, so its fraction coefficient is 0."""
     def effect(frm: str) -> tuple[float, float]:
         frac = coef[lib.VEGETATION] - (0.0 if frm == lib.SAND else coef[frm])
         dd = depth_contrast(endmembers, lib.VEGETATION, frm)
         return frac, sum(coef[k] * dd[k] for k in DEPTHS)
     tf, td = effect(lib.ASPHALT)
     pf, pd_ = effect(lib.SAND)
-    return {"trees": tf + td, "trees_fractions_only": tf, "trees_depth_part": td,
-            "parks": pf + pd_, "parks_fractions_only": pf, "parks_depth_part": pd_}
+    return {"trees": tf + DEPTH_SHARE * td, "trees_full": tf + td, "trees_fractions_only": tf,
+            "trees_depth_part": td,
+            "parks": pf + DEPTH_SHARE * pd_, "parks_full": pf + pd_, "parks_fractions_only": pf,
+            "parks_depth_part": pd_}
 
 
 def model_features(refl: xr.DataArray, endmembers: pd.DataFrame, blocks: pd.DataFrame,
@@ -216,19 +225,23 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     groups = spatial_groups(feats, 1000)
     tiles = np.unique(groups)
     rows_of = {t: np.flatnonzero(groups == t) for t in tiles}
-    trees, parks = [], []
+    trees, parks, trees_full, parks_full = [], [], [], []
     for _ in range(BOOTSTRAP_DRAWS):
         idx = np.concatenate([rows_of[t] for t in rng.choice(tiles, len(tiles))])
         c = LinearRegression().fit(x[idx], y[idx]).coef_
         e = surface_effects(dict(zip(names, c, strict=True)), endmembers)
         trees.append(e["trees"])
         parks.append(e["parks"])
+        trees_full.append(e["trees_full"])
+        parks_full.append(e["parks_full"])
     pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
     return {"coefficients": coef, "effects": surface_effects(coef, endmembers),
             "intercept": float(model.intercept_), "blocks": int(len(feats)),
             "footprint_fwhm_m": FOOTPRINT_FWHM_M,
             "bootstrap": {"draws": BOOTSTRAP_DRAWS, "tile_m": 1000, "tiles": int(len(tiles)),
-                          "trees_delta_p5_p95": pct(trees), "parks_delta_p5_p95": pct(parks)},
+                          "trees_delta_p5_p95": pct(trees), "parks_delta_p5_p95": pct(parks),
+                          "trees_full_delta_p5_p95": pct(trees_full),
+                          "parks_full_delta_p5_p95": pct(parks_full)},
             "scores": {n: {str(t): {"r2": round(r, 4), "mae_c": round(m, 4)}
                            for t, (r, m) in s.items()} for n, s in scores.items()}}
 
@@ -312,12 +325,18 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         """(weak, strong) of a cooling effect: never above 0, and 0 when the effect is off."""
         if central == 0.0:
             return 0.0, 0.0
-        lo, hi = sorted(min(v, 0.0) for v in p5_p95)
-        return hi, lo
+        vals = [min(v, 0.0) for v in p5_p95]
+        return max(vals), min(vals)
 
     boot = model["bootstrap"]
-    trees_weak, trees_strong = bounds(trees, boot["trees_delta_p5_p95"])
-    parks_weak, parks_strong = bounds(parks, boot["parks_delta_p5_p95"])
+    # Range (DEPTH_SHARE): from the weakest to the strongest of the band depths held fixed and the
+    # depths moving fully (its bootstrap 5th-95th percentiles). In Cairo the depths add cooling, so
+    # the weak end is "held fixed"; where they take cooling away, it is the other way round. Both
+    # 0 when the effect is switched off by the sign check.
+    trees_weak, trees_strong = bounds(trees, [eff["trees_fractions_only"],
+                                              *boot["trees_full_delta_p5_p95"]])
+    parks_weak, parks_strong = bounds(parks, [eff["parks_fractions_only"],
+                                              *boot["parks_full_delta_p5_p95"]])
     dts_weak, dts_strong = cr.get("dts_per_albedo_range", DTS_RANGE_DEFAULT)
     info = {
         "available": 1,
@@ -349,9 +368,13 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         "coolPavementDeltaC": per_albedo * (cp["albedo_after"] - albedo[lib.ASPHALT]),
         "treesDeltaC": trees,
         "pocketParkDeltaC": parks,
-        # The same two effects with the band depths held fixed (heat model v2 before row 73).
+        # The same two effects with the band depths held fixed (heat model v2 before row 73), and
+        # with them moving fully (app v1.5-v1.7 central value).
         "treesDeltaCFractionsOnly": eff["trees_fractions_only"],
         "pocketParkDeltaCFractionsOnly": eff["parks_fractions_only"],
+        "treesDeltaCFullDepths": eff["trees_full"],
+        "pocketParkDeltaCFullDepths": eff["parks_full"],
+        "depthShare": DEPTH_SHARE,
         # Weak and strong ends of each effect (DTS_RANGE_DEFAULT and the spatial bootstrap).
         "dtsPerAlbedoWeak": dts_weak, "dtsPerAlbedoStrong": dts_strong,
         "coolRoofPaleDeltaCWeak": dts_weak * (cr["albedo_after"] - albedo[lib.PALE_ROOF]),

@@ -878,12 +878,12 @@ namespace CoolCairo
                     $"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dusty roofs, " +
                     $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → {model.CoatingAlbedo:0.00}).",
                 Intervention.Trees =>
-                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model)." +
+                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model; range {Minus(e.treesDeltaCWeak)} to {Minus(e.treesDeltaCStrong)} °C)." +
                     TreeAgeNote(model),
                 Intervention.CoolPavement =>
                     $"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40).",
                 _ =>
-                    $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(e.pocketParkDeltaC)} °C per unit of area greened (our EnMAP heat model).",
+                    $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(e.pocketParkDeltaC)} °C per unit of area greened (our EnMAP heat model; range {Minus(e.pocketParkDeltaCWeak)} to {Minus(e.pocketParkDeltaCStrong)} °C).",
             } : tool switch
             {
                 Intervention.CoolRoof =>

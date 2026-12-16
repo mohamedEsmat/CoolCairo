@@ -89,7 +89,7 @@ def test_cairo_config_keeps_enmap_unshifted_and_fills_roofs():
 
 def test_greening_moves_the_band_depths_with_the_surface():
     from coolcairo import library as lib
-    from coolcairo.enmap_materials import DEPTHS, depth_contrast, surface_effects
+    from coolcairo.enmap_materials import DEPTH_SHARE, DEPTHS, depth_contrast, surface_effects
     wl = np.arange(1600, 2450, 10.0)
     flat = np.full(len(wl), 0.3)
     dip = flat.copy()
@@ -102,8 +102,10 @@ def test_greening_moves_the_band_depths_with_the_surface():
     coef["depth_1730"] = -4.0
     e = surface_effects(coef, em)
     assert e["trees_fractions_only"] == pytest.approx(-3.0)
-    assert e["trees"] == pytest.approx(-3.0 + -4.0 * 0.5)
-    assert e["parks"] == pytest.approx(-8.0 + -4.0 * 0.5)
+    assert e["trees_full"] == pytest.approx(-3.0 + -4.0 * 0.5)
+    assert e["parks_full"] == pytest.approx(-8.0 + -4.0 * 0.5)
+    assert e["trees"] == pytest.approx(-3.0 + DEPTH_SHARE * -4.0 * 0.5)
+    assert e["parks"] == pytest.approx(-8.0 + DEPTH_SHARE * -4.0 * 0.5)
 
 
 def test_whole_pixel_shift_moves_content_south_east():
