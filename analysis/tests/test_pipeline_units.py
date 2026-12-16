@@ -81,6 +81,21 @@ def test_roof_cells_without_height_count_as_roof_but_not_in_mean_height():
     assert nw.mean_height_m == pytest.approx(20.0)
 
 
+def test_cairo_config_shifts_enmap_onto_sentinel2_and_fills_roofs():
+    cfg = load_config()
+    assert list(cfg.raw["enmap_shift_px"]) == [1, 1]
+    assert cfg.raw["roof_presence_fill"]["year"] == 2023
+
+
+def test_whole_pixel_shift_moves_content_south_east():
+    from coolcairo.refinement import shift_image
+    img = np.zeros((2, 5, 5))
+    img[:, 1, 1] = 1.0
+    out = shift_image(img, 1, 1)
+    assert out[0, 2, 2] == pytest.approx(1.0) and out[1, 2, 2] == pytest.approx(1.0)
+    assert np.isnan(out[0, 0, :]).all() and np.isnan(out[0, :, 0]).all()
+
+
 def _synthetic_blocks(n: int = 400, seed: int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     df = pd.DataFrame({

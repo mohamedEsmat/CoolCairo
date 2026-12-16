@@ -197,7 +197,12 @@ def load_enmap(cfg: Config) -> xr.DataArray:
 
     if path.exists() and not sidecar.exists():
         build()  # Cube cached before reports existed: write its report, keep the cube.
-    return _cached_array(path, build)
+    refl = _cached_array(path, build)
+    dy, dx = cfg.raw.get("enmap_shift_px") or (0, 0)
+    if dy or dx:  # Whole-pixel move onto Sentinel-2 (rows south, columns east); NaN at the edge.
+        from coolcairo.refinement import shift_image
+        refl = refl.copy(data=shift_image(refl.values, dy, dx))
+    return refl
 
 
 def load_buildings(cfg: Config) -> gpd.GeoDataFrame:

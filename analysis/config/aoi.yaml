@@ -122,6 +122,10 @@ footprint_fill: data/footprints/overture_buildings_2026-11-18.0_cairo.csv.gz
 # Open Buildings at 0.85, both together 0.83, and the footprints miss dense housing and towers.
 # Heights stay footprint-based. Remove to use footprints only.
 roof_presence_fill: {year: 2023, share_min: 0.5}
+# Whole-pixel move of the EnMAP cube onto Sentinel-2 [rows south, columns east]: the measured
+# offset is 0.65 / 0.93 px (make_refinement, Nov 2026), and the blind check agrees best one pixel
+# north-west of the unshifted map. Remove (or [0, 0]) for the unshifted cube.
+enmap_shift_px: [1, 1]
 
 # Building heights: OSM `height` -> OSM `building:levels` x storey height
 #   -> Google Open Buildings 2.5D Temporal 2023 (median inside footprint) -> default.
