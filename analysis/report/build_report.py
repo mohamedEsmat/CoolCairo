@@ -834,7 +834,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"({ace_sum['threshold_ace']:.3f}) flags {ace_sum['detected_pixels']} pixels in "
             f"{ace_sum['sites_total']} sites, {ace_sum['detected_share_on_roofs']:.0%} of them on "
             "building footprints. Whether these are metal roofs, and whether metal roofs explain "
-            f"why pale roofs are no cooler than dusty ones (<i>docs/spectral_library/README.md</i>), is open: {ace_sum['sites_in_sheet']} sites plus "
+            f"why heat model v2 found pale roofs no cooler than dusty ones (<i>docs/spectral_library/README.md</i>; on heat model v3 that gap is gone, Section 6.4), is open: {ace_sum['sites_in_sheet']} sites plus "
             f"{ace_sum['controls_in_sheet']} hidden control roofs are in a blind check sheet for "
             "very-high-resolution imagery (<i>docs/ace/</i>); it has not been labelled yet."),
           KeepTogether([table([["Roof fills", "SAM", "MF", "CEM", "ACE"]]
@@ -1020,7 +1020,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                 [0.4, 0.6]),
           p("<b>Table 11.</b> Coefficients of heat model v2 (app v1.4–v1.8; v3 has curves, not "
             "coefficients). Pale roofs are not cooler "
-            "than sand, an open question (Section 7); the cool-roof effect therefore comes from "
+            "than sand here; on heat model v3 this is resolved (Section 6.4). The cool-roof effect comes from "
             "albedo physics, as in Section 4.7. Building cover "
             f"({m(enc['roof_frac'])} °C per unit), height ({m(enc['mean_height_m'])} °C per m) and "
             "the three absorption depths are in the model too; a plan that greens asphalt or sand "
@@ -1358,6 +1358,16 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "neighbours, not the wider spread; so the app's central tree and park effects count the "
               f"adjacent ring (trees {m(en['treesDeltaC'])} °C, range {m(en['treesDeltaCWeak'])} to "
               f"{m(en['treesDeltaCStrong'])}), and the full spread is the strong end.",
+              "<b>Pale vs dusty roofs on heat model v3 (16 December 2026).</b> Heat model v2's slopes "
+              "made pale roofs 2.4 °C per unit area warmer than dusty ones, against physics (about "
+              "0.6 °C cooler from albedo 0.35 vs 0.27; matched real block pairs +0.16 °C, −0.08 to "
+              "+0.41). Measured on v3 like the tree effect (10% of each block with dusty roof ≥ 0.15, "
+              "2,766 blocks, turned pale in the model, band depths moving with it; 30-draw tile "
+              "bootstrap), the treated block changes by +0.19 °C (−0.02 to +0.41), the same as the "
+              "matched pairs: no difference Landsat can measure. With the adjacent ring −0.24 (−1.01 "
+              "to +0.13) and with all rings −0.80 (−2.46 to +0.14): pale cooler in about 90% of "
+              "refits, the direction physics expects, though the ranges include 0. Cool roofs keep "
+              "using published physics.",
           ]),
           figure(REPO_ROOT / "docs" / "refinement" / "plan_curve.png", TEXT_W * 0.8,
                  "<b>Figure 10.</b> Heat exposure removed against the share of blocks treated "
