@@ -725,7 +725,7 @@ namespace CoolCairo
                 {
                     view = ViewMode.Heat, image = Img("fig3_model_fit_enmap"),
                     title = $"Heat model v{Mathf.Max(e.modelVersion, 2)} (EnMAP): tested on areas it never saw",
-                    caption = "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned. " +
+                    caption = "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned. " +
                               "Inputs: EnMAP material fractions and three SWIR absorption depths, seen through Landsat's ~100 m " +
                               $"thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the " +
                               $"Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. " +
@@ -767,7 +767,7 @@ namespace CoolCairo
                   $"The model area around {d.name}. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature " +
                   "per 90 m block, centred on the typical urban block. The box is the district shown in this app."),
                 F(ViewMode.Heat, "fig3_model_fit", $"Heat model{s2}: tested on areas it never saw",
-                  "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned " +
+                  "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned " +
                   "(spatial cross-validation). Same pipeline and settings as Cairo; a test run, not yet validated on the ground."),
                 F(ViewMode.Risk, "fig2_district", $"{d.name}: photo, materials, heat and risk", district),
                 F(ViewMode.Risk, "fig5_interventions", $"What each cooling measure would do{s2}",
@@ -1449,7 +1449,8 @@ namespace CoolCairo
                     ? $" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint"
                     : "";
                 if (e.modelVersion >= 3)
-                    v2 += ", the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height and distance to open desert " +
+                    v2 += ", the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height, distance to open desert " +
+                          "and the block's share in building shadow at the satellite's 10:30 pass " +
                           $"(heat model v3: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})";
                 int n = e.modelBlocks > 0 ? e.modelBlocks : m.nBlocks;
                 text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. " +
@@ -1459,6 +1460,7 @@ namespace CoolCairo
             else
                 text = $"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, " +
                        $"error ±{m.maeSpatialCv:0.0} °C, {m.nBlocks:N0} urban blocks.";
+            if (district.Model.UsesEnmap) text += EffectNotes(d.enmap);
             text = d.TrustLine + "\n" + text;
             var h = d.hyperspectral;
             if (h != null && h.available == 1)
@@ -1470,6 +1472,29 @@ namespace CoolCairo
                     "~0.1–0.33 °C per +0.1 roof albedo (Santamouris 2014, cited in Wang et al. 2020); the effect on air " +
                     "is smaller than on surfaces and spreads beyond the district.";
             return text;
+        }
+
+        // v1.10 notes: plans outside the model's data, borrowed or capped effects, literature span.
+        static string EffectNotes(EnmapInfo e)
+        {
+            string t = "";
+            if (e.HasAoa)
+                t += e.aoaPlanOutside == 0
+                    ? $"\nPlan within the model's data: after the targeted plan, all {e.aoaPlanTreated} treated blocks still look like blocks the model learned from" +
+                      (e.aoaOutsideToday > 0 ? $" ({e.aoaOutsideToday} of {e.aoaBlocks} blocks are unusual already today)." : ".")
+                    : $"\n<color=#FFB547>Plan partly outside the model's data:</color> after the targeted plan, {e.aoaPlanOutside} of {e.aoaPlanTreated} treated blocks " +
+                      $"have inputs unlike any block the model learned from ({e.aoaPlanOutsideBefore} already today); their tree cooling is less certain.";
+            if (e.TreesFromCairo)
+                t += $"\nStreet trees: only {e.treesEligibleBlocks} blocks here have enough paving to plant, too few to measure; Cairo's value is used.";
+            if (e.ParksFromCairo)
+                t += $"\nPocket parks: only {e.pocketParkEligibleBlocks} blocks here have enough bare ground, too few to measure; Cairo's value is used.";
+            if (e.treesCapped == 1 || e.pocketParkCapped == 1)
+                t += $"\nCapped at {e.effectCapC:0} °C per unit area, just beyond Cairo's strongest estimate: " +
+                     (e.treesCapped == 1 && e.pocketParkCapped == 1 ? "street trees and pocket parks." : e.treesCapped == 1 ? "street trees." : "pocket parks.");
+            if (e.dtsPerAlbedoLiteratureWeak < 0f)
+                t += $"\nCool roofs and pavements: {e.dtsPerAlbedoWeak:0} to {e.dtsPerAlbedoStrong:0} K per unit albedo here; published studies span " +
+                     $"{e.dtsPerAlbedoLiteratureWeak:0} to {e.dtsPerAlbedoLiteratureStrong:0} K, so the stronger published values would cool more.";
+            return t;
         }
 
         // The scrolling "downlink" along the bottom: every scene set the analysis used, the model's

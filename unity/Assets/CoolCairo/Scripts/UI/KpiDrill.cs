@@ -153,7 +153,7 @@ namespace CoolCairo
                     var hottest = valid.OrderByDescending(model.Lst).ToList();
                     _marked.AddRange(plan ? valid.Where(b => model.DeltaLst(b) < -0.01f) : hottest.Take(Mathf.Max(1, valid.Count / 10)));
                     _caption.text = plan
-                        ? $"Grey: block temperatures today; green: with the plan. Outlined: the {_marked.Count} treated blocks."
+                        ? $"Grey: block surface temperatures today; green: with the plan. Outlined: the {_marked.Count} treated blocks."
                         : $"Blocks per temperature step. Outlined: the hottest tenth ({_marked.Count} blocks), at or above {model.Lst(hottest[_marked.Count - 1]):0.0} °C.";
                     var top = plan ? valid.OrderBy(model.DeltaLst).Take(5) : hottest.Take(5);
                     foreach (var b in top)

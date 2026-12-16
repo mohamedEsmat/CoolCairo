@@ -58,6 +58,7 @@ namespace CoolCairo
             yield return V15(district, ui);
             yield return V16(district, ui);
             yield return EnmapMaterials(district);
+            yield return V110(district);
             // The report's figures below are the Sentinel-2 proof of concept.
             district.Model.Source = MaterialSource.Sentinel2;
             yield return null;
@@ -1211,9 +1212,9 @@ namespace CoolCairo
                   Find("Dusty roof") != null && Find("Shade (shadow, material unseen)") != null &&
                   Text(HudStyle.ViewHint).Contains("EnMAP") && Text(HudStyle.ViewHint).Contains("checked by eye"),
                   Text(HudStyle.ViewHint));
-            Check("enmap: model notes give R² 0.70 vs 0.39 (model v3: rings + terrain, v2 0.52 shown) and the 0.61 vs 0.29 spectrum test",
-                  Text(HudStyle.ModelText).Contains("R² 0.70") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
-                  Text(HudStyle.ModelText).Contains("heat model v3") && Text(HudStyle.ModelText).Contains("R² 0.52") &&
+            Check("enmap: model notes give R² 0.75 vs 0.39 (model v3: rings, terrain, building shadow; v2 0.52 shown) and the 0.61 vs 0.29 spectrum test",
+                  Text(HudStyle.ModelText).Contains("R² 0.75") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
+                  Text(HudStyle.ModelText).Contains("heat model v3") && Text(HudStyle.ModelText).Contains("building shadow") && Text(HudStyle.ModelText).Contains("R² 0.52") &&
                   Text(HudStyle.ModelText).Contains("0.61 vs 0.29"), Text(HudStyle.ModelText));
 
             // Same figures as the analysis (enmap_materials.plan_figures).

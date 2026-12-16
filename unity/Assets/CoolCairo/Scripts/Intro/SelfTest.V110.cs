@@ -1,0 +1,48 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+
+namespace CoolCairo
+{
+    // Self-test checks for app v1.10: the area-of-applicability line, effects borrowed from Cairo
+    // where too few blocks could be converted, the -10 C cap, and the published cool-roof span.
+    public partial class SelfTest
+    {
+        IEnumerator V110(DistrictView d)
+        {
+            var e = d.Data.enmap;
+            Check("v1.10 applicability: Cairo's targeted plan is checked against the model's data",
+                  e.HasAoa && e.aoaThreshold > 0f && e.aoaPlanTreated > 0 && e.aoaPlanOutside <= e.aoaPlanTreated &&
+                  e.aoaOutsideToday <= e.aoaBlocks,
+                  $"threshold {e.aoaThreshold}, {e.aoaPlanOutside}/{e.aoaPlanTreated} treated outside, {e.aoaOutsideToday}/{e.aoaBlocks} today");
+            yield return null;
+            var notes = Text(HudStyle.ModelText);
+            Check("v1.10 notes: the model notes give the plan's applicability and the published cool-roof span",
+                  notes.Contains(e.aoaPlanOutside == 0 ? "Plan within the model's data" : "Plan partly outside the model's data") &&
+                  notes.Contains("published studies span"), notes.Length > 200 ? notes.Substring(notes.Length - 200) : notes);
+            Check("v1.10 cap: Cairo's own tree and park effects are within the cap and measured here",
+                  e.treesSource == "city" && e.pocketParkSource == "city" && e.treesCapped == 0 && e.pocketParkCapped == 0 &&
+                  e.treesDeltaCStrong >= e.effectCapC && e.pocketParkDeltaCStrong >= e.effectCapC && e.effectCapC < 0f,
+                  $"trees {e.treesDeltaC:0.00} ({e.treesDeltaCStrong:0.00}), parks {e.pocketParkDeltaC:0.00}, cap {e.effectCapC}");
+            var bad = new List<string>();
+            foreach (var city in CityCatalog.All.Where(c => c.Live && c.Key != "cairo" && c.Dir == null))
+            {
+                var text = Resources.Load<TextAsset>("Districts/" + city.Key);
+                if (text == null) continue;
+                var cd = DistrictData.FromJson(text.text);
+                if (!cd.HasEnmap) continue;
+                var ce = cd.enmap;
+                bool thin = ce.treesEligibleBlocks < ce.minEligibleBlocks;
+                bool ok = ce.effectCapC < 0f && ce.treesDeltaCStrong >= ce.effectCapC && ce.pocketParkDeltaCStrong >= ce.effectCapC &&
+                          ce.TreesFromCairo == thin && (ce.pocketParkEligibleBlocks < ce.minEligibleBlocks) == ce.ParksFromCairo &&
+                          (!thin || Mathf.Abs(ce.treesDeltaC - e.treesDeltaC) < 0.01f) && ce.HasAoa;
+                if (!ok) bad.Add($"{city.Name}: trees {ce.treesDeltaC:0.00} from {ce.treesSource} ({ce.treesEligibleBlocks} blocks), " +
+                                 $"parks {ce.pocketParkDeltaC:0.00} from {ce.pocketParkSource} ({ce.pocketParkEligibleBlocks}), aoa {ce.aoaBlocks}");
+            }
+            Check("v1.10 cities: thin tree and park effects use Cairo's, none beyond the cap, each plan checked for applicability",
+                  bad.Count == 0, string.Join("; ", bad));
+        }
+    }
+}

@@ -311,6 +311,21 @@ namespace CoolCairo
         public float treesDeltaCWeak, treesDeltaCStrong;
         public float pocketParkDeltaCWeak, pocketParkDeltaCStrong;
         public bool HasRanges => dtsPerAlbedoWeak < 0f;
+        // App v1.10: where the tree / park effect comes from ("city", or "cairo" when too few
+        // blocks here could be converted), whether it hit the cap, and the published span of
+        // cool-roof sensitivities (shown, not used for the plan).
+        public string treesSource, pocketParkSource;
+        public int treesCapped, pocketParkCapped;
+        public float effectCapC;
+        public int minEligibleBlocks, treesEligibleBlocks, pocketParkEligibleBlocks;
+        public float dtsPerAlbedoLiteratureWeak, dtsPerAlbedoLiteratureStrong;
+        // Area of applicability (heat model v3): blocks whose inputs are unlike any block the
+        // model learned from, today and in the targeted plan's treated blocks after it.
+        public float aoaThreshold;
+        public int aoaBlocks, aoaOutsideToday, aoaPlanTreated, aoaPlanOutside, aoaPlanOutsideBefore;
+        public bool HasAoa => aoaBlocks > 0;
+        public bool TreesFromCairo => treesSource == "cairo";
+        public bool ParksFromCairo => pocketParkSource == "cairo";
         // Fitted coefficients vs sand (deg C per unit block fraction).
         public float coefPaleRoof;
         public float coefDustyRoof;
