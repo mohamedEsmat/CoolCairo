@@ -74,6 +74,19 @@ def plot(frac: object, rmse: np.ndarray, path: object, scene: str, title: str) -
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+    _pad_to_4(path)
+
+
+def _pad_to_4(path: str) -> None:
+    """Pad the PNG (edge colour, at most 3 px) so both sides are a multiple of 4: the app copies
+    this map in (fig8_enmap_fractions) and can then store it block-compressed (BC7)."""
+    from PIL import Image
+
+    img = np.asarray(Image.open(path))
+    h, w = img.shape[:2]
+    if h % 4 or w % 4:
+        pad = ((0, -h % 4), (0, -w % 4)) + ((0, 0),) * (img.ndim - 2)
+        Image.fromarray(np.pad(img, pad, mode="edge")).save(path, optimize=True)
 
 
 def main() -> None:

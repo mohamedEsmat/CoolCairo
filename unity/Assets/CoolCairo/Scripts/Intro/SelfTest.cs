@@ -278,16 +278,22 @@ namespace CoolCairo
 
             Button(HudStyle.ViewButtonPrefix + ViewMode.Confidence).onClick.Invoke();
             yield return null;
+            // The weakest label present: Cairo has no low block since the roof fill (Dec 2026).
             int low = System.Array.FindIndex(b.confidence, c => c == 0);
+            if (low < 0) low = System.Array.FindIndex(b.confidence, c => c == 1);
+            int lowLabel = low >= 0 ? b.confidence[low] : -1;
             int high = System.Array.FindIndex(b.confidence, c => c == 2);
             Check("confidence view: the button shows it, with its key, and colours blocks by label",
                   d.Mode == ViewMode.Confidence && Find("ConfidenceKeys").activeSelf && Text(HudStyle.LegendTitle).StartsWith("Data confidence") &&
-                  low >= 0 && high >= 0 && d.BlockConfidenceColor(low) == DistrictView.ConfidenceLow &&
-                  d.BlockConfidenceColor(high) == DistrictView.ConfidenceHigh, $"mode {d.Mode}, low {low}, high {high}");
+                  low >= 0 && high >= 0 &&
+                  d.BlockConfidenceColor(low) == (lowLabel == 0 ? DistrictView.ConfidenceLow : DistrictView.ConfidenceMedium) &&
+                  d.BlockConfidenceColor(high) == DistrictView.ConfidenceHigh, $"mode {d.Mode}, weakest {low} ({lowLabel}), high {high}");
 
             string lowCard = DistrictUI.ConfidenceText(data, low), highCard = DistrictUI.ConfidenceText(data, high);
+            string[] causes = { "footprints missing", "heights estimated", "residents estimated" };
             Check("confidence card: names the label, why, and where footprints, heights and residents come from",
-                  lowCard.Contains("LOW") && lowCard.Contains("footprints missing") && lowCard.Contains("of built-up area mapped") &&
+                  low >= 0 && lowCard.Contains(DistrictUI.ConfidenceNames[lowLabel]) && causes.Any(lowCard.Contains) &&
+                  lowCard.Contains("of built-up area mapped") &&
                   lowCard.Contains("residents WorldPop") && highCard.Contains("HIGH") && !highCard.Contains("missing"), lowCard);
             d.SetMode(ViewMode.Heat);
             yield return null;
@@ -319,9 +325,9 @@ namespace CoolCairo
             // what applying it does.
             Button(PlanDashboard.TabBuild).onClick.Invoke();
             yield return null;
-            Check("plan builder: the default plan previews the analysis's −83% (778 person·°C, 192 blocks)",
-                  Mathf.Abs(panel.LastPreview.exposure - 778f) < 1f && panel.LastPreview.blocks == 192 &&
-                  Text(PlanDashboard.BuildPreview) == "−83%",
+            Check("plan builder: the default plan previews the analysis's −89% (530 person·°C, 192 blocks)",
+                  Mathf.Abs(panel.LastPreview.exposure - 529.6f) < 1f && panel.LastPreview.blocks == 192 &&
+                  Text(PlanDashboard.BuildPreview) == "−89%",
                   $"{panel.LastPreview.exposure:N1}, {panel.LastPreview.blocks} blocks, {Text(PlanDashboard.BuildPreview)}");
             Button(PlanDashboard.BuildMeasurePrefix + Intervention.CoolRoof).onClick.Invoke();
             Button(PlanDashboard.BuildMeasurePrefix + Intervention.PocketPark).onClick.Invoke();
@@ -347,21 +353,21 @@ namespace CoolCairo
             Button(PlanDashboard.TabResults).onClick.Invoke();
             yield return null;
 
-            // One measure in every block, as the analysis (results/summary.md): −62 / −26 / −55 / −51 %.
+            // One measure in every block, as the analysis (methodology report 5.3): −68 / −26 / −55 / −54 %.
             float before = model.TotalExposure(false);
             var pct = new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement, Intervention.PocketPark }
                 .Select(k => 100f * (before - model.ExposureIfEverywhere(k)) / before).ToArray();
-            Check("plan panel: one measure everywhere matches the analysis (−62/−26/−55/−51%)",
-                  Mathf.RoundToInt(pct[0]) == 62 && Mathf.RoundToInt(pct[1]) == 26 &&
-                  Mathf.RoundToInt(pct[2]) == 55 && Mathf.RoundToInt(pct[3]) == 51,
+            Check("plan panel: one measure everywhere matches the analysis (−68/−26/−55/−54%)",
+                  Mathf.RoundToInt(pct[0]) == 68 && Mathf.RoundToInt(pct[1]) == 26 &&
+                  Mathf.RoundToInt(pct[2]) == 55 && Mathf.RoundToInt(pct[3]) == 54,
                   string.Join(" / ", pct.Select(p => p.ToString("0.0"))));
 
-            // The targeted plan: the analysis's −83% (4,693 → 778 person·°C, 22,618 residents).
+            // The targeted plan: the analysis's −89% (4,738 → 530 person·°C, 22,618 residents).
             Button(PlanDashboard.TargetedName).onClick.Invoke();
             yield return null;
             float after = model.TotalExposure();
-            Check("plan panel: the targeted plan removes 83% (4,693 → 778 person·°C)",
-                  Mathf.Abs(after - 778f) < 1f && Text(PlanDashboard.HeadlineName) == "−83%",
+            Check("plan panel: the targeted plan removes 89% (4,738 → 530 person·°C)",
+                  Mathf.Abs(after - 529.6f) < 1f && Text(PlanDashboard.HeadlineName) == "−89%",
                   $"{after:N1}, headline {Text(PlanDashboard.HeadlineName)}");
             int valid = Enumerable.Range(0, d.Data.BlockCount).Count(model.IsValid);
             Check("plan panel: it treats the riskiest third of blocks, 22,618 residents cooled",
@@ -369,14 +375,14 @@ namespace CoolCairo
                   $"{model.TreatedBlocks()} of {valid} blocks, {model.ResidentsInCooledBlocks():N0} residents");
             float aboveBefore = model.ResidentsAboveTypical(false), aboveAfter = model.ResidentsAboveTypical();
             var cooled = model.TreatedCooling();
-            Check("plan panel: residents in above-typical heat 7,728 → 1,759; treated blocks cool 1.42 °C, up to 3.0",
-                  Mathf.Abs(aboveBefore - 7728f) < 1f && Mathf.Abs(aboveAfter - 1759f) < 1f &&
-                  cooled.blocks == 192 && Mathf.Abs(cooled.after - cooled.before + 1.42f) < 0.01f &&
-                  Mathf.Abs(cooled.maxCooling + 3.03f) < 0.01f,
+            Check("plan panel: residents in above-typical heat 7,876 → 1,503; treated blocks cool 1.71 °C, up to 3.3",
+                  Mathf.Abs(aboveBefore - 7876f) < 1f && Mathf.Abs(aboveAfter - 1503f) < 1f &&
+                  cooled.blocks == 192 && Mathf.Abs(cooled.after - cooled.before + 1.712f) < 0.01f &&
+                  Mathf.Abs(cooled.maxCooling + 3.338f) < 0.01f,
                   $"{aboveBefore:N0} → {aboveAfter:N0}; {cooled.blocks} blocks {cooled.before:0.000} → {cooled.after:0.000}, max {cooled.maxCooling:0.000}");
             yield return null;
             Check("readouts: with a plan the temperature card shows the treated blocks",
-                  Find(HudStyle.KpiDelta).transform.Find(HudStyle.KpiSub).GetComponent<TextMeshProUGUI>().text.StartsWith("192 blocks · up to −3.0") &&
+                  Find(HudStyle.KpiDelta).transform.Find(HudStyle.KpiSub).GetComponent<TextMeshProUGUI>().text.StartsWith("192 blocks · up to −3.3") &&
                   Find(HudStyle.KpiDelta).GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("TREATED")),
                   Find(HudStyle.KpiDelta).transform.Find(HudStyle.KpiSub).GetComponent<TextMeshProUGUI>().text);
             var removed = model.ExposureRemovedByMeasure();
@@ -460,8 +466,8 @@ namespace CoolCairo
             yield return null;
             var sa = panel.SavedA; var sb = panel.SavedB;
             var row = Find(PlanDashboard.CompareRowPrefix + 2).GetComponentsInChildren<TextMeshProUGUI>();
-            Check("compare: plans A and B side by side (targeted −83% vs trees everywhere)",
-                  sa != null && sb != null && Mathf.RoundToInt(sa.Pct) == 83 && sb.AreaM2[0] < 0.5f && sb.Trees > 0f &&
+            Check("compare: plans A and B side by side (targeted −89% vs trees everywhere)",
+                  sa != null && sb != null && Mathf.RoundToInt(sa.Pct) == 89 && sb.AreaM2[0] < 0.5f && sb.Trees > 0f &&
                   row.First(t => t.name == "A").text == $"−{sa.Pct:0}%" && row.First(t => t.name == "B").text == $"−{sb.Pct:0}%",
                   $"A {sa?.Pct:0.0}%, B {sb?.Pct:0.0}%");
             var measures = Find(PlanDashboard.CompareRowPrefix + 0).GetComponentsInChildren<TextMeshProUGUI>();
@@ -1205,9 +1211,9 @@ namespace CoolCairo
                   Find("Dusty roof") != null && Find("Shade (shadow, material unseen)") != null &&
                   Text(HudStyle.ViewHint).Contains("EnMAP") && Text(HudStyle.ViewHint).Contains("checked by eye"),
                   Text(HudStyle.ViewHint));
-            Check("enmap: model notes give R² 0.53 vs 0.34 (model v2: band depths + thermal footprint) and the 0.62 vs 0.30 spectrum test",
-                  Text(HudStyle.ModelText).Contains("R² 0.53") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.34") &&
-                  Text(HudStyle.ModelText).Contains("0.62 vs 0.30"), Text(HudStyle.ModelText));
+            Check("enmap: model notes give R² 0.52 vs 0.39 (model v2: band depths + thermal footprint) and the 0.61 vs 0.29 spectrum test",
+                  Text(HudStyle.ModelText).Contains("R² 0.52") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
+                  Text(HudStyle.ModelText).Contains("0.61 vs 0.29"), Text(HudStyle.ModelText));
 
             // Same figures as the analysis (enmap_materials.plan_figures).
             float before = model.TotalExposure(false);
@@ -1302,7 +1308,7 @@ namespace CoolCairo
         {
             d.Model.ResetAll();
             float exposure = d.Model.TotalExposure(false);
-            Check("unchanged: today's heat exposure is still 4,693 person·°C", Mathf.Abs(exposure - 4693f) < 1f, $"{exposure:N0}");
+            Check("unchanged: today's heat exposure is still 4,738 person·°C", Mathf.Abs(exposure - 4738f) < 1f, $"{exposure:N0}");
         }
 
         // ---------- helpers ----------

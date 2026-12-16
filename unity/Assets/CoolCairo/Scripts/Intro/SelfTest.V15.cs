@@ -116,7 +116,7 @@ namespace CoolCairo
                   d.HotDays && Mathf.Approximately(d.ShownLst(block), b.lstP95C[block]) && !Near(before, d.GroundShown(block)) &&
                   Text(HudStyle.LegendTitle).Contains("hottest days"), Text(HudStyle.LegendTitle));
             float exposure = d.Model.TotalExposure(false);
-            Check("v1.5 hot days: heat exposure stays on the median (4,693 person·°C)", Mathf.Abs(exposure - 4693f) < 1f, $"{exposure:N0}");
+            Check("v1.5 hot days: heat exposure stays on the median (4,738 person·°C)", Mathf.Abs(exposure - 4738f) < 1f, $"{exposure:N0}");
 
             string card = ui.SpreadText(block);
             Check("v1.5 hot days: the block card shows hottest days, the middle half and a box plot",
@@ -209,10 +209,10 @@ namespace CoolCairo
             yield return null;
             var risky = Enumerable.Range(0, d.Data.BlockCount).Where(b => model.Exposure(b) > 0f).ToList();
             int riskiest = model.RiskiestBlocks(1)[0];
-            Check("v1.5 drill: the exposure card shows the formula, the 81 blocks above typical outlined, the riskiest block first",
+            Check("v1.5 drill: the exposure card shows the formula, the 82 blocks above typical outlined, the riskiest block first",
                   drill.Shown == KpiDrill.Card.Exposure && drill.FormulaText.Contains("residents × (surface temperature − 45.8 °C)") &&
-                  drill.MarkedBlocks.Count == risky.Count && risky.Count == 81 && drill.TopBlocks[0] == riskiest &&
-                  drill.Chart.CountsBefore.Sum() == 81, $"{drill.MarkedBlocks.Count} marked, first {drill.TopBlocks.FirstOrDefault()}");
+                  drill.MarkedBlocks.Count == risky.Count && risky.Count == 82 && drill.TopBlocks[0] == riskiest &&
+                  drill.Chart.CountsBefore.Sum() == 82, $"{drill.MarkedBlocks.Count} marked, first {drill.TopBlocks.FirstOrDefault()}");
             model.ApplyTargetedPlan();
             Button(HudStyle.KpiResidents).onClick.Invoke();
             yield return null;
@@ -282,8 +282,8 @@ namespace CoolCairo
 
             Button(PlanTools.ClearButton).onClick.Invoke();
             yield return new WaitForSeconds(2f);
-            Check("v1.5 lasso: Clear gives the whole district back to the cards (4,693 person·°C)",
-                  tools.Selection.Count == 0 && ui.Scope == null && Mathf.Abs(ui.ShownKpis.exposure - 4693f) < 1f,
+            Check("v1.5 lasso: Clear gives the whole district back to the cards (4,738 person·°C)",
+                  tools.Selection.Count == 0 && ui.Scope == null && Mathf.Abs(ui.ShownKpis.exposure - 4738f) < 1f,
                   $"{ui.ShownKpis.exposure:N0}");
             tools.SetOpen(false);
             yield return null;
