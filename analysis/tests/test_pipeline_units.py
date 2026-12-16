@@ -81,9 +81,9 @@ def test_roof_cells_without_height_count_as_roof_but_not_in_mean_height():
     assert nw.mean_height_m == pytest.approx(20.0)
 
 
-def test_cairo_config_shifts_enmap_onto_sentinel2_and_fills_roofs():
+def test_cairo_config_keeps_enmap_unshifted_and_fills_roofs():
     cfg = load_config()
-    assert list(cfg.raw["enmap_shift_px"]) == [1, 1]
+    assert list(cfg.raw["enmap_shift_px"]) == [0, 0]
     assert cfg.raw["roof_presence_fill"]["year"] == 2023
 
 
