@@ -3,7 +3,10 @@
 1. Threshold sensitivity: heat exposure removed against the share of blocks treated (the plan
    uses the riskiest third; how much does that choice matter, and where does it stop paying?).
 2. Monte Carlo: the targeted plan rerun 2,000 times with its uncertain inputs redrawn:
-   - heat-model coefficients (street trees): refitted on 1 km tiles resampled with replacement;
+   - heat-model coefficients (street trees): the app's heat model v2 refitted on 1 km tiles
+     resampled with replacement; each draw's tree effect moves the band depths with the surface
+     (enmap_materials.surface_effects), as the app's (before 16 Dec 2026 a fractions + buildings
+     model without footprint or depths was drawn here);
    - albedo of pale roof, dusty roof and asphalt: library pixels resampled with replacement;
    - block surface temperature: + noise of a 3-summer composite. Between two summers, stable
      blocks differ by 0.61 °C (SD, after the weather offset; docs/validity), so one summer is
@@ -41,9 +44,8 @@ from sklearn.linear_model import LinearRegression
 
 from coolcairo import enmap
 from coolcairo import library as lib
-from coolcairo import separability as sep
 from coolcairo.config import REPO_ROOT, load_config
-from coolcairo.enmap_materials import broadband_albedo
+from coolcairo.enmap_materials import DEPTHS, broadband_albedo, model_features, surface_effects
 from coolcairo.model import spatial_groups, training_rows
 from coolcairo.pipeline import build_blocks, load_enmap, load_sentinel2
 from coolcairo.refinement import (
@@ -70,15 +72,16 @@ def display_blocks() -> tuple[dict, pd.DataFrame]:
 
 
 def heat_features(cfg: object, refl: object, endmembers: pd.DataFrame) -> pd.DataFrame:
-    """The EnMAP heat model's training table, as make_unmixing.py builds it."""
-    frac, _ = lib.fcls(refl, endmembers)
-    names = list(frac.endmember.values)
+    """The app's heat model (v2) training table, as enmap_materials.fit_heat_model builds it:
+    fractions and band depths seen through the thermal footprint, plus the building features.
+    Columns are named as in surface_effects (class names, depth_*, building features)."""
     blocks, _, _ = build_blocks(cfg)
     train = training_rows(blocks, cfg["min_building_coverage"]).reset_index(drop=True)
-    block_frac = pd.DataFrame(sep.block_spectra(frac.rename(endmember="feature"), 3, train),
-                              columns=names)
-    feats = pd.concat([train, block_frac], axis=1)
-    cols = [n for n in names if n != lib.SAND] + BUILDING_FEATURES
+    v2 = model_features(refl, endmembers, train, cfg.block_size)
+    v2.columns = [c.removeprefix("enmap: ") for c in v2.columns]
+    feats = pd.concat([train, v2], axis=1)
+    classes = [n for n in endmembers.columns if n != lib.SAND]
+    cols = classes + BUILDING_FEATURES + DEPTHS
     return feats[feats[cols + ["lst_c"]].notna().all(axis=1)].reset_index(drop=True), cols
 
 
@@ -111,14 +114,14 @@ def albedo_draws(refl: object, used: pd.DataFrame, rng: np.random.Generator,
     return pd.DataFrame(out)
 
 
-def info_for(base: dict, cfg: object, dts: float, alb: dict, veg: float, asphalt: float) -> dict:
+def info_for(base: dict, cfg: object, dts: float, alb: dict, trees: float) -> dict:
     """The plan's per-measure deltas with one draw of the inputs (as app_materials)."""
     info = dict(base)
     roof_after, pave_after = cfg["cool_roof"]["albedo_after"], cfg["cool_pavement"]["albedo_after"]
     info["coolRoofPaleDeltaC"] = dts * (roof_after - alb[lib.PALE_ROOF])
     info["coolRoofDustyDeltaC"] = dts * (roof_after - alb[lib.DUSTY_ROOF])
     info["coolPavementDeltaC"] = dts * (pave_after - alb[lib.ASPHALT])
-    info["treesDeltaC"] = veg - asphalt
+    info["treesDeltaC"] = trees
     return info
 
 
@@ -129,23 +132,23 @@ def monte_carlo(cfg: object, district: dict, blocks: pd.DataFrame, coefs: pd.Dat
     dts0 = cfg["cool_roof"]["dts_per_albedo"]
     alb0 = {lib.PALE_ROOF: info0["albedoPaleRoof"], lib.DUSTY_ROOF: info0["albedoDustyRoof"],
             lib.ASPHALT: info0["albedoAsphalt"]}
-    veg0, asph0 = info0["coefVegetation"], info0["coefAsphalt"]
+    trees0 = info0["treesDeltaC"]
     d = blocks.dropna(subset=["lst_c"])
     rows = []
     for i in range(DRAWS):
         noise = pd.Series(rng.normal(0, LST_SIGMA_C, len(d)), index=d.index)
         alb_i = albedos.iloc[i].to_dict()
-        veg_i, asph_i = coefs[lib.VEGETATION].iloc[i], coefs[lib.ASPHALT].iloc[i]
+        trees_i = coefs["trees"].iloc[i]
         dts_i = rng.uniform(*DTS_RANGE)
         scenarios = {
-            "all data sources": (dts0, alb_i, veg_i, asph_i, d.lst_c + noise),
-            "heat model only": (dts0, alb0, veg_i, asph_i, d.lst_c),
-            "albedo only": (dts0, alb_i, veg0, asph0, d.lst_c),
-            "temperature only": (dts0, alb0, veg0, asph0, d.lst_c + noise),
-            "all + cool-roof range": (dts_i, alb_i, veg_i, asph_i, d.lst_c + noise),
+            "all data sources": (dts0, alb_i, trees_i, d.lst_c + noise),
+            "heat model only": (dts0, alb0, trees_i, d.lst_c),
+            "albedo only": (dts0, alb_i, trees0, d.lst_c),
+            "temperature only": (dts0, alb0, trees0, d.lst_c + noise),
+            "all + cool-roof range": (dts_i, alb_i, trees_i, d.lst_c + noise),
         }
-        for name, (dts, alb, veg, asph, lst) in scenarios.items():
-            pct = plan_pct(cfg, blocks, info_for(info0, cfg, dts, alb, veg, asph), ref, lst=lst)
+        for name, (dts, alb, trees, lst) in scenarios.items():
+            pct = plan_pct(cfg, blocks, info_for(info0, cfg, dts, alb, trees), ref, lst=lst)
             rows.append({"draw": i, "scenario": name, **pct})
     return pd.DataFrame(rows)
 
@@ -323,10 +326,13 @@ def main() -> None:
     endmembers = lib.library_from_sheet(refl, checked)
     feats, cols = heat_features(cfg, refl, endmembers)
     full = LinearRegression().fit(feats[cols].to_numpy(), feats.lst_c.to_numpy())
-    published = pd.read_csv(LIB_DIR / "unmixing" / "coefficients.csv", index_col=0).iloc[:, 0]
     refit = pd.Series(full.coef_, index=cols)
-    assert np.allclose(refit[published.index], published, atol=0.002), "heat model differs"
+    for cls, key in ((lib.VEGETATION, "coefVegetation"), (lib.ASPHALT, "coefAsphalt")):
+        assert abs(refit[cls] - info0[key]) < 0.002, f"heat model differs from the app: {cls}"
+    assert abs(surface_effects(refit.to_dict(), endmembers)["trees"] - info0["treesDeltaC"]) < 0.002
     coefs = coefficient_draws(feats, cols, rng, DRAWS)
+    coefs["trees"] = [surface_effects(r, endmembers)["trees"]
+                      for r in coefs[cols].to_dict(orient="records")]
     albedos = albedo_draws(refl, used, rng, DRAWS)
     for cls, key in ((lib.PALE_ROOF, "albedoPaleRoof"), (lib.DUSTY_ROOF, "albedoDustyRoof"),
                      (lib.ASPHALT, "albedoAsphalt")):
@@ -356,7 +362,7 @@ def main() -> None:
             "draws": DRAWS,
             "published_targeted_pct": info0["targetedPct"],
             "sources": {
-                "heat model": "coefficients refitted on 1 km tiles resampled with replacement "
+                "heat model": "heat model v2 refitted on 1 km tiles resampled with replacement "
                               f"({len(np.unique(spatial_groups(feats, 1000)))} tiles, "
                               f"{len(feats):,} blocks)",
                 "albedo": "library pixels resampled with replacement "
@@ -368,8 +374,8 @@ def main() -> None:
                                    " K (published range; the app uses -8)",
             },
             "coefficient_sd": coefs[[lib.VEGETATION, lib.ASPHALT]].std().round(3).to_dict(),
-            "trees_delta_p5_p95": [round(float((coefs[lib.VEGETATION] - coefs[lib.ASPHALT])
-                                               .quantile(q)), 2) for q in (0.05, 0.95)],
+            "trees_delta_p5_p95": [round(float(coefs["trees"].quantile(q)), 2)
+                                   for q in (0.05, 0.95)],
             "albedo_p5_p95": {c: [round(float(albedos[c].quantile(q)), 3) for q in (0.05, 0.95)]
                               for c in albedos},
             "pct_removed": ranges,

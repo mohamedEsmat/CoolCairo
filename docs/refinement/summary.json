@@ -195,18 +195,18 @@
   "draws": 2000,
   "published_targeted_pct": -95.70907296935623,
   "sources": {
-   "heat model": "coefficients refitted on 1 km tiles resampled with replacement (198 tiles, 14,986 blocks)",
+   "heat model": "heat model v2 refitted on 1 km tiles resampled with replacement (198 tiles, 14,986 blocks)",
    "albedo": "library pixels resampled with replacement (pale roof 10, dusty roof 6, asphalt 9)",
    "temperature": "block noise SD 0.25 °C (3-summer composite)",
    "cool-roof range": "dTs per unit albedo uniform -4.0 to -8.0 K (published range; the app uses -8)"
   },
   "coefficient_sd": {
-   "Vegetation": 0.502,
-   "Asphalt / paved": 0.329
+   "Vegetation": 1.096,
+   "Asphalt / paved": 0.43
   },
   "trees_delta_p5_p95": [
-   -5.92,
-   -4.53
+   -8.38,
+   -6.83
   ],
   "albedo_p5_p95": {
    "Pale roof": [
@@ -225,9 +225,9 @@
   "pct_removed": {
    "all data sources": {
     "targeted": {
-     "median": 93.3,
-     "p5": 91.1,
-     "p95": 95.3
+     "median": 95.5,
+     "p5": 93.6,
+     "p95": 97.2
     },
     "no_water": {
      "median": 88.2,
@@ -237,9 +237,9 @@
    },
    "heat model only": {
     "targeted": {
-     "median": 93.3,
-     "p5": 92.6,
-     "p95": 94.0
+     "median": 95.7,
+     "p5": 94.9,
+     "p95": 96.3
     },
     "no_water": {
      "median": 88.4,
@@ -249,9 +249,9 @@
    },
    "albedo only": {
     "targeted": {
-     "median": 91.9,
-     "p5": 91.6,
-     "p95": 92.2
+     "median": 95.7,
+     "p5": 95.5,
+     "p95": 95.9
     },
     "no_water": {
      "median": 88.4,
@@ -261,9 +261,9 @@
    },
    "temperature only": {
     "targeted": {
-     "median": 91.8,
-     "p5": 89.6,
-     "p95": 93.7
+     "median": 95.6,
+     "p5": 93.8,
+     "p95": 97.1
     },
     "no_water": {
      "median": 88.3,
@@ -273,9 +273,9 @@
    },
    "all + cool-roof range": {
     "targeted": {
-     "median": 90.0,
-     "p5": 84.1,
-     "p95": 93.9
+     "median": 93.2,
+     "p5": 89.1,
+     "p95": 96.1
     },
     "no_water": {
      "median": 80.8,
@@ -335,114 +335,138 @@
    ],
    "as delivered": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4191,
-    "mae_c": 1.0622,
+    "r2_spatial_cv": 0.5238,
+    "mae_c": 0.9655,
     "coefficients": {
-     "Pale roof": -0.063,
-     "Dusty roof": -1.261,
-     "Asphalt / paved": -2.78,
-     "Vegetation": -8.04,
-     "Shade": -5.682,
-     "roof_frac": -2.215,
-     "mean_height_m": -0.077
+     "Pale roof": -0.032,
+     "Dusty roof": -2.43,
+     "Asphalt / paved": -4.956,
+     "Vegetation": -8.879,
+     "Shade": -9.439,
+     "roof_frac": -1.999,
+     "mean_height_m": -0.065,
+     "depth_1730": 37.376,
+     "depth_2310": 76.458,
+     "depth_2340": -84.723
     }
    },
    "measured shift (interpolated)": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4331,
-    "mae_c": 1.0508,
+    "r2_spatial_cv": 0.5353,
+    "mae_c": 0.9549,
     "coefficients": {
-     "Pale roof": 0.566,
-     "Dusty roof": -2.225,
-     "Asphalt / paved": -2.765,
-     "Vegetation": -8.12,
-     "Shade": -4.785,
-     "roof_frac": -2.274,
-     "mean_height_m": -0.077
+     "Pale roof": 1.125,
+     "Dusty roof": -3.696,
+     "Asphalt / paved": -4.478,
+     "Vegetation": -7.848,
+     "Shade": -8.193,
+     "roof_frac": -2.135,
+     "mean_height_m": -0.063,
+     "depth_1730": 42.125,
+     "depth_2310": 64.011,
+     "depth_2340": -81.518
     }
    },
    "opposite shift (same smoothing)": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.3919,
-    "mae_c": 1.0874,
+    "r2_spatial_cv": 0.4943,
+    "mae_c": 0.9953,
     "coefficients": {
-     "Pale roof": -0.518,
-     "Dusty roof": -1.878,
-     "Asphalt / paved": -2.519,
-     "Vegetation": -6.895,
-     "Shade": -5.621,
-     "roof_frac": -1.899,
-     "mean_height_m": -0.079
+     "Pale roof": -0.647,
+     "Dusty roof": -3.482,
+     "Asphalt / paved": -4.441,
+     "Vegetation": -8.252,
+     "Shade": -9.118,
+     "roof_frac": -1.814,
+     "mean_height_m": -0.068,
+     "depth_1730": 31.954,
+     "depth_2310": 78.785,
+     "depth_2340": -86.156
     }
    },
    "smoothing only (no net shift)": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4358,
-    "mae_c": 1.0452,
+    "r2_spatial_cv": 0.5364,
+    "mae_c": 0.9519,
     "coefficients": {
-     "Pale roof": 0.483,
-     "Dusty roof": -2.194,
-     "Asphalt / paved": -2.623,
-     "Vegetation": -8.185,
-     "Shade": -5.518,
-     "roof_frac": -2.098,
-     "mean_height_m": -0.077
+     "Pale roof": 0.87,
+     "Dusty roof": -3.662,
+     "Asphalt / paved": -4.333,
+     "Vegetation": -8.047,
+     "Shade": -8.794,
+     "roof_frac": -2.061,
+     "mean_height_m": -0.064,
+     "depth_1730": 40.284,
+     "depth_2310": 71.561,
+     "depth_2340": -89.576
     }
    },
    "smoothing, then measured shift": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4406,
-    "mae_c": 1.0425,
+    "r2_spatial_cv": 0.5388,
+    "mae_c": 0.9514,
     "coefficients": {
-     "Pale roof": 0.441,
-     "Dusty roof": -1.538,
-     "Asphalt / paved": -2.692,
-     "Vegetation": -7.955,
-     "Shade": -5.84,
-     "roof_frac": -2.221,
-     "mean_height_m": -0.078
+     "Pale roof": 0.947,
+     "Dusty roof": -2.993,
+     "Asphalt / paved": -4.382,
+     "Vegetation": -7.916,
+     "Shade": -9.619,
+     "roof_frac": -2.114,
+     "mean_height_m": -0.064,
+     "depth_1730": 42.76,
+     "depth_2310": 70.636,
+     "depth_2340": -89.016
     }
    },
    "whole pixel: 1 east": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4283,
-    "mae_c": 1.0568,
+    "r2_spatial_cv": 0.5296,
+    "mae_c": 0.9625,
     "coefficients": {
-     "Pale roof": 0.373,
-     "Dusty roof": -1.944,
-     "Asphalt / paved": -2.701,
-     "Vegetation": -8.176,
-     "Shade": -5.121,
-     "roof_frac": -2.258,
-     "mean_height_m": -0.078
+     "Pale roof": 0.606,
+     "Dusty roof": -3.11,
+     "Asphalt / paved": -4.713,
+     "Vegetation": -8.566,
+     "Shade": -8.756,
+     "roof_frac": -2.062,
+     "mean_height_m": -0.065,
+     "depth_1730": 39.958,
+     "depth_2310": 70.213,
+     "depth_2340": -81.447
     }
    },
    "whole pixel: 1 south": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.4125,
-    "mae_c": 1.0707,
+    "r2_spatial_cv": 0.52,
+    "mae_c": 0.97,
     "coefficients": {
-     "Pale roof": 0.294,
-     "Dusty roof": -1.887,
-     "Asphalt / paved": -2.683,
-     "Vegetation": -7.872,
-     "Shade": -5.505,
-     "roof_frac": -2.21,
-     "mean_height_m": -0.077
+     "Pale roof": 0.843,
+     "Dusty roof": -3.366,
+     "Asphalt / paved": -4.725,
+     "Vegetation": -7.741,
+     "Shade": -8.882,
+     "roof_frac": -2.103,
+     "mean_height_m": -0.064,
+     "depth_1730": 42.399,
+     "depth_2310": 67.782,
+     "depth_2340": -81.396
     }
    },
    "whole pixel: 1 south, 1 east": {
     "blocks": 14986,
-    "r2_spatial_cv": 0.421,
-    "mae_c": 1.0644,
+    "r2_spatial_cv": 0.524,
+    "mae_c": 0.9684,
     "coefficients": {
-     "Pale roof": 0.367,
-     "Dusty roof": -1.703,
-     "Asphalt / paved": -2.849,
-     "Vegetation": -7.805,
-     "Shade": -4.889,
-     "roof_frac": -2.314,
-     "mean_height_m": -0.078
+     "Pale roof": 0.724,
+     "Dusty roof": -2.944,
+     "Asphalt / paved": -4.787,
+     "Vegetation": -7.918,
+     "Shade": -8.604,
+     "roof_frac": -2.116,
+     "mean_height_m": -0.064,
+     "depth_1730": 41.722,
+     "depth_2310": 66.3,
+     "depth_2340": -79.554
     }
    }
   }
