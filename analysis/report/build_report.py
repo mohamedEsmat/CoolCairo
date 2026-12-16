@@ -1268,10 +1268,11 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     co = refi["coregistration"]
     sh = co["heat_model_shift_test"]
     s += [CondPageBreak(80 * mm), p("6.4  Refinement checks (course week 4)", H2),
-          p("Checks from the course's advanced-analytics session, run on the app's EnMAP model of "
-            "25 November 2026 (app v1.3, before heat model v2; <i>analysis/make_refinement.py</i>, "
-            "<i>docs/refinement/</i>, notebook 07 §6). With heat model v2 the app shows the plan's "
-            f"uncertainty as a range instead: −{-en['targetedPctWeak']:.0f} to "
+          p("Checks from the course's advanced-analytics session, first run on 25 November 2026 with "
+            "the app v1.3 model and rerun on 16 December 2026 with heat model v2, street trees drawn "
+            "with their band depths (<i>analysis/make_refinement.py</i>, <i>docs/refinement/</i>, "
+            "notebook 07 §6). The app also shows the plan's "
+            f"uncertainty as a range: −{-en['targetedPctWeak']:.0f} to "
             f"−{-en['targetedPctStrong']:.0f}% from the weak to the strong end of the evidence "
             "(Section 5.7)."),
           bullets([
