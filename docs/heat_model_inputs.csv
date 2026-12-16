@@ -1,0 +1,44 @@
+input,own_input,where,group,source,unit,changed_by_plan,constraint,why
+enmap: Pale roof,enmap: Pale roof,own block,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+enmap: Dusty roof,enmap: Dusty roof,own block,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+enmap: Asphalt / paved,enmap: Asphalt / paved,own block,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
+enmap: Vegetation,enmap: Vegetation,own block,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, parks)",can only cool,evaporative cooling; may only cool (monotone)
+enmap: Shade,enmap: Shade,own block,material,"EnMAP FCLS, flat shade spectrum",share of block,yes (trees),can only cool,shaded surface; may only cool (monotone)
+roof_frac,roof_frac,own block,building,OSM footprints,share of block,no,,built cover
+mean_height_m,mean_height_m,own block,building,Open Buildings 2.5D / GHSL,m,no,,"urban form, shading"
+depth_1730,depth_1730,own block,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
+depth_2310,depth_2310,own block,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
+depth_2340,depth_2340,own block,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r0-150 enmap: Pale roof,enmap: Pale roof,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r0-150 enmap: Dusty roof,enmap: Dusty roof,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r0-150 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
+r0-150 enmap: Vegetation,enmap: Vegetation,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, parks)",can only cool,evaporative cooling; may only cool (monotone)
+r0-150 enmap: Shade,enmap: Shade,neighbours 0-150 m,material,"EnMAP FCLS, flat shade spectrum",share of block,yes (trees),can only cool,shaded surface; may only cool (monotone)
+r0-150 roof_frac,roof_frac,neighbours 0-150 m,building,OSM footprints,share of block,no,,built cover
+r0-150 mean_height_m,mean_height_m,neighbours 0-150 m,building,Open Buildings 2.5D / GHSL,m,no,,"urban form, shading"
+r0-150 depth_1730,depth_1730,neighbours 0-150 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
+r0-150 depth_2310,depth_2310,neighbours 0-150 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
+r0-150 depth_2340,depth_2340,neighbours 0-150 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r150-300 enmap: Pale roof,enmap: Pale roof,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r150-300 enmap: Dusty roof,enmap: Dusty roof,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r150-300 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
+r150-300 enmap: Vegetation,enmap: Vegetation,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, parks)",can only cool,evaporative cooling; may only cool (monotone)
+r150-300 enmap: Shade,enmap: Shade,neighbours 150-300 m,material,"EnMAP FCLS, flat shade spectrum",share of block,yes (trees),can only cool,shaded surface; may only cool (monotone)
+r150-300 roof_frac,roof_frac,neighbours 150-300 m,building,OSM footprints,share of block,no,,built cover
+r150-300 mean_height_m,mean_height_m,neighbours 150-300 m,building,Open Buildings 2.5D / GHSL,m,no,,"urban form, shading"
+r150-300 depth_1730,depth_1730,neighbours 150-300 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
+r150-300 depth_2310,depth_2310,neighbours 150-300 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
+r150-300 depth_2340,depth_2340,neighbours 150-300 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r300-500 enmap: Pale roof,enmap: Pale roof,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r300-500 enmap: Dusty roof,enmap: Dusty roof,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
+r300-500 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
+r300-500 enmap: Vegetation,enmap: Vegetation,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, parks)",can only cool,evaporative cooling; may only cool (monotone)
+r300-500 enmap: Shade,enmap: Shade,neighbours 300-500 m,material,"EnMAP FCLS, flat shade spectrum",share of block,yes (trees),can only cool,shaded surface; may only cool (monotone)
+r300-500 roof_frac,roof_frac,neighbours 300-500 m,building,OSM footprints,share of block,no,,built cover
+r300-500 mean_height_m,mean_height_m,neighbours 300-500 m,building,Open Buildings 2.5D / GHSL,m,no,,"urban form, shading"
+r300-500 depth_1730,depth_1730,neighbours 300-500 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
+r300-500 depth_2310,depth_2310,neighbours 300-500 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
+r300-500 depth_2340,depth_2340,neighbours 300-500 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+elevation_m,elevation_m,own block,context,Copernicus DEM GLO-30,m,no,,terrain
+rel_elev_m,rel_elev_m,own block,context,Copernicus DEM GLO-30,m,no,,height above the 2 km surroundings
+dist_desert_m,dist_desert_m,own block,context,EnMAP sand + OSM,m,no,,warm air and dust from open desert

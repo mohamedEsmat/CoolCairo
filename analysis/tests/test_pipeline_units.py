@@ -709,3 +709,23 @@ def test_enmap_noise_report_recovers_known_noise_and_flags_noisy_band():
         assert abs(snr[b] - sig[b] / 0.002) / (sig[b] / 0.002) < 0.1
     assert rep["bands_below_min"] == [530.0]                 # The noisy band only.
 
+
+def test_feature_table_covers_every_v3_input_and_qa_gate_stops_on_few_pixels():
+    import pytest
+
+    from coolcairo import heat_model_v3 as v3
+    from coolcairo import provenance as prov
+    from coolcairo.enmap_materials import V3_DECREASING
+
+    own = [f"enmap: {n}" for n in ("Pale roof", "Dusty roof", "Asphalt / paved", "Vegetation",
+                                    "Shade")] + ["roof_frac", "mean_height_m", "depth_1730",
+                                                 "depth_2310", "depth_2340"]
+    cols = own + v3.ring_columns(own) + v3.CONTEXT
+    t = prov.feature_table(cols, V3_DECREASING)
+    assert list(t.input) == cols
+    assert set(t[t.constraint == "can only cool"].own_input) == {"enmap: Vegetation", "enmap: Shade"}
+    with pytest.raises(KeyError):
+        prov.feature_table(["something new"], V3_DECREASING)
+    assert prov.qa_gate(95, 100) == 0.95
+    with pytest.raises(ValueError):
+        prov.qa_gate(50, 100)
