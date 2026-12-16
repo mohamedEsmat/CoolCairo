@@ -583,9 +583,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               ["4 · Heat model v2 (app v1.4–v1.8)",
                "Fractions seen at Landsat's 100 m thermal footprint, plus three short-wave-infrared "
                "absorption depths (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2EnmapV2", float("nan")))],
-              ["5 · Heat model v3 (the app today, v1.9)",
-               "Step 4 plus the neighbours' surfaces in three rings, terrain and distance to desert; "
-               "one smooth curve per input (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2Enmap", float("nan")))],
+              ["5 · Heat model v3 (the app today, v1.9; shadow v1.10)",
+               "Step 4 plus the neighbours' surfaces in three rings, terrain, distance to desert and "
+               "building shadow at the overpass; one smooth curve per input (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2Enmap", float("nan")))],
               ["Reference · full EnMAP spectrum",
                "203 EnMAP bands + our features, ridge regression (Section 4.8); explains more but "
                "cannot take a plan as input", f"{f.n_blocks:,}", m(h.loc["Our features + EnMAP", 1000])],
@@ -624,7 +624,12 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"only cool): R² {m(en.get('r2Enmap', float('nan')))} (MAE "
               f"{m(en.get('maeEnmap', float('nan')))} °C), {m(en.get('r2Enmap2km', float('nan')))} and "
               f"{m(en.get('r2Enmap3km', float('nan')))} with 2 and 3 km tiles. The rings alone give "
-              "0.63 with straight lines and 0.68 with curves. The app uses it since v1.9.",
+              "0.63 with straight lines and 0.68 with curves. The app uses it since v1.9 (R² 0.70). "
+              "App v1.10 adds the share of each block in cast shadow at the ~10:30 overpass, from "
+              "Open Buildings 2.5D heights at the Landsat scenes' median sun (66.6° elevation, "
+              "108.5° azimuth), with its rings: 0.70 → 0.75; with map coordinates also in, 0.71 → "
+              "0.77, so it is not location in disguise. A 200 m buffer between test tiles and "
+              "training blocks lowers v1.9's 0.70 only to 0.68 (course check row 75j).",
               f"<b>Reference.</b> Using the full EnMAP spectrum directly reaches "
               f"{m(h.loc['Our features + EnMAP', 1000])}, but a planner cannot change band values, "
               "only what a block is made of, so the app uses the step-5 model.",
@@ -1329,7 +1334,23 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "Also drawing the cool-roof sensitivity from its published range (−4 to −8 K per unit "
               f"albedo) widens it to {mc['all + cool-roof range']['targeted']['p5']:.1f}–"
               f"{mc['all + cool-roof range']['targeted']['p95']:.1f}% (Figure 11). Block material "
-              "fractions and the population grid are held fixed.",
+              "fractions and the population grid are held fixed. Published cool-roof sensitivities "
+              "span about −3 to −19 K per unit albedo; at those ends the plan would remove "
+              f"{-refi['cool_roof_literature_span']['-3 K per unit albedo']['targeted']:.0f}% and "
+              f"{-refi['cool_roof_literature_span']['-19 K per unit albedo']['targeted']:.1f}% "
+              "(shown, not used).",
+              f"<b>Area of applicability (app v1.10).</b> A plan can push a block's inputs where the "
+              "model has no data. A dissimilarity index on heat model v3's own inputs (Meyer and "
+              "Pebesma 2021; standardised, distance to the nearest training block over the mean "
+              "distance between training blocks; threshold the largest cross-validated value that is "
+              f"not an outlier, {en.get('aoaThreshold', float('nan')):.2f}) flags "
+              f"{en.get('aoaOutsideToday', 0)} of {en.get('aoaBlocks', 0)} district blocks today and "
+              f"{en.get('aoaPlanOutside', 0)} of the targeted plan's {en.get('aoaPlanTreated', 0)} "
+              "treated blocks after it; the app says so in its notes. Because boosted trees do not "
+              "extrapolate, a block beyond the data keeps the effect at the edge of the data (a unit "
+              "test checks this). No street-tree or pocket-park effect may exceed −10 °C per unit "
+              "area, and a city where fewer than 100 blocks could be converted uses Cairo's value "
+              "(Dubai's trees were −14.6 °C from 23 blocks).",
               f"<b>Masks.</b> The scene metadata report 0% cloud, haze, cirrus and snow; the land/water "
               f"layer removes {refi['masks']['removed_as_water']} of "
               f"{refi['masks']['pixels_on_grid']:,} pixels as water.",
