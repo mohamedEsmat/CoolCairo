@@ -1,77 +1,77 @@
 {
-  "blocks": 12451,
+  "blocks": 14986,
   "folds": 5,
   "tile_m": 1000,
   "split_r2": {
     "Sentinel-2 materials + buildings": {
-      "random 5-fold": 0.351,
-      "0.5 km tiles": 0.3418,
-      "1 km tiles": 0.3364,
-      "2 km tiles": 0.3332,
-      "3 km tiles": 0.3388
+      "random 5-fold": 0.3963,
+      "0.5 km tiles": 0.3946,
+      "1 km tiles": 0.3892,
+      "2 km tiles": 0.3852,
+      "3 km tiles": 0.379
     },
     "EnMAP materials + buildings": {
-      "random 5-fold": 0.4311,
-      "0.5 km tiles": 0.4218,
-      "1 km tiles": 0.4153,
-      "2 km tiles": 0.4111,
-      "3 km tiles": 0.4152
+      "random 5-fold": 0.4336,
+      "0.5 km tiles": 0.4319,
+      "1 km tiles": 0.421,
+      "2 km tiles": 0.4156,
+      "3 km tiles": 0.4131
     },
     "Our features + EnMAP spectra": {
-      "random 5-fold": 0.7007,
-      "0.5 km tiles": 0.6824,
-      "1 km tiles": 0.6676,
-      "2 km tiles": 0.6461,
-      "3 km tiles": 0.6271
+      "random 5-fold": 0.6937,
+      "0.5 km tiles": 0.6736,
+      "1 km tiles": 0.6628,
+      "2 km tiles": 0.6452,
+      "3 km tiles": 0.6418
     }
   },
   "optimism_r2": {
-    "Sentinel-2 materials + buildings": 0.0146,
-    "EnMAP materials + buildings": 0.0158,
-    "Our features + EnMAP spectra": 0.0331
+    "Sentinel-2 materials + buildings": 0.0071,
+    "EnMAP materials + buildings": 0.0126,
+    "Our features + EnMAP spectra": 0.0309
   },
   "continuous": {
     "Heat model: Sentinel-2 materials + buildings": {
       "unit": "°C",
-      "n": 12451,
-      "bias": -0.0029,
-      "mae": 1.1823,
-      "rmse": 1.4861,
-      "r2_1to1": 0.3364,
-      "pearson_r2": 0.3365,
-      "loa_low": -2.9158,
-      "loa_high": 2.91,
-      "ba_slope": -0.6374,
-      "hot_bias": -2.4986,
-      "hot_threshold": 48.6283
+      "n": 14986,
+      "bias": -0.0035,
+      "mae": 1.0819,
+      "rmse": 1.4064,
+      "r2_1to1": 0.3892,
+      "pearson_r2": 0.3892,
+      "loa_low": -2.7601,
+      "loa_high": 2.7531,
+      "ba_slope": -0.5513,
+      "hot_bias": -2.3252,
+      "hot_threshold": 48.5848
     },
     "Heat model: EnMAP materials + buildings": {
       "unit": "°C",
-      "n": 12451,
-      "bias": 0.0016,
-      "mae": 1.0898,
-      "rmse": 1.395,
-      "r2_1to1": 0.4153,
-      "pearson_r2": 0.4155,
-      "loa_low": -2.7328,
-      "loa_high": 2.7359,
-      "ba_slope": -0.4959,
-      "hot_bias": -2.2546,
-      "hot_threshold": 48.6283
+      "n": 14986,
+      "bias": -0.0038,
+      "mae": 1.0644,
+      "rmse": 1.3693,
+      "r2_1to1": 0.421,
+      "pearson_r2": 0.4211,
+      "loa_low": -2.6877,
+      "loa_high": 2.6801,
+      "ba_slope": -0.4915,
+      "hot_bias": -2.2128,
+      "hot_threshold": 48.5848
     },
     "Heat model: Our features + EnMAP spectra": {
       "unit": "°C",
-      "n": 12451,
-      "bias": -0.003,
-      "mae": 0.8152,
-      "rmse": 1.0517,
-      "r2_1to1": 0.6676,
-      "pearson_r2": 0.6679,
-      "loa_low": -2.0645,
-      "loa_high": 2.0585,
-      "ba_slope": -0.202,
-      "hot_bias": -1.1578,
-      "hot_threshold": 48.6283
+      "n": 14986,
+      "bias": -0.0079,
+      "mae": 0.8055,
+      "rmse": 1.045,
+      "r2_1to1": 0.6628,
+      "pearson_r2": 0.6631,
+      "loa_low": -2.056,
+      "loa_high": 2.0403,
+      "ba_slope": -0.2039,
+      "hot_bias": -1.1089,
+      "hot_threshold": 48.5848
     },
     "Building heights: Open Buildings vs OSM tags": {
       "unit": "m",
@@ -88,7 +88,7 @@
   },
   "hot_share": 0.1,
   "stable": {
-    "blocks": 9597,
+    "blocks": 11432,
     "years": [
       2023,
       2024,
@@ -103,35 +103,35 @@
       {
         "from": 2023,
         "to": 2024,
-        "n": 9597,
-        "offset": 1.305,
-        "resid_sd": 0.699,
-        "resid_rmse": 0.699,
-        "threshold_95": 1.386,
+        "n": 11432,
+        "offset": 1.279,
+        "resid_sd": 0.692,
+        "resid_rmse": 0.692,
+        "threshold_95": 1.365,
         "pearson_r": 0.938
       },
       {
         "from": 2023,
         "to": 2025,
-        "n": 9597,
-        "offset": -0.532,
-        "resid_sd": 0.497,
-        "resid_rmse": 0.497,
+        "n": 11432,
+        "offset": -0.543,
+        "resid_sd": 0.498,
+        "resid_rmse": 0.498,
         "threshold_95": 0.961,
-        "pearson_r": 0.959
+        "pearson_r": 0.957
       },
       {
         "from": 2024,
         "to": 2025,
-        "n": 9597,
-        "offset": -1.812,
+        "n": 11432,
+        "offset": -1.801,
         "resid_sd": 0.625,
         "resid_rmse": 0.625,
-        "threshold_95": 1.248,
-        "pearson_r": 0.955
+        "threshold_95": 1.242,
+        "pearson_r": 0.953
       }
     ],
-    "threshold_95_mean": 1.198,
-    "resid_sd_mean": 0.607
+    "threshold_95_mean": 1.189,
+    "resid_sd_mean": 0.605
   }
 }

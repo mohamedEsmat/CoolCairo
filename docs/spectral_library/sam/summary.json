@@ -11,42 +11,42 @@
   "threshold_rule": "95th percentile of library pixels' leave-one-out distance to their own class",
   "check_pixels": {
     "OSM roof": 1158,
-    "Open ground": 8959,
+    "Open ground": 8963,
     "roof, shadow < 5%": 1012,
     "roof, shadow > 25%": 23
   },
   "comparison": {
     "angle": {
-      "leave_one_out_accuracy": 0.723,
-      "osm_roof_as_roof_class": 0.5,
-      "open_ground_as_sand": 0.704,
-      "unclassified_share": 0.176,
-      "sunlit_roof_as_roof": 0.511,
-      "shaded_roof_as_roof": 0.435,
-      "shaded_roof_as_asphalt": 0.13
+      "leave_one_out_accuracy": 0.702,
+      "osm_roof_as_roof_class": 0.55,
+      "open_ground_as_sand": 0.743,
+      "unclassified_share": 0.174,
+      "sunlit_roof_as_roof": 0.569,
+      "shaded_roof_as_roof": 0.522,
+      "shaded_roof_as_asphalt": 0.043
     },
     "angle_brightness": {
-      "leave_one_out_accuracy": 0.915,
-      "osm_roof_as_roof_class": 0.619,
-      "open_ground_as_sand": 0.837,
-      "unclassified_share": 0.107,
-      "sunlit_roof_as_roof": 0.632,
-      "shaded_roof_as_roof": 0.565,
-      "shaded_roof_as_asphalt": 0.261
+      "leave_one_out_accuracy": 0.894,
+      "osm_roof_as_roof_class": 0.683,
+      "open_ground_as_sand": 0.898,
+      "unclassified_share": 0.094,
+      "sunlit_roof_as_roof": 0.728,
+      "shaded_roof_as_roof": 0.304,
+      "shaded_roof_as_asphalt": 0.435
     },
     "angle_brightness_depths": {
-      "leave_one_out_accuracy": 0.872,
-      "osm_roof_as_roof_class": 0.682,
-      "open_ground_as_sand": 0.8,
-      "unclassified_share": 0.062,
-      "sunlit_roof_as_roof": 0.691,
-      "shaded_roof_as_roof": 0.87,
-      "shaded_roof_as_asphalt": 0.13
+      "leave_one_out_accuracy": 0.83,
+      "osm_roof_as_roof_class": 0.674,
+      "open_ground_as_sand": 0.811,
+      "unclassified_share": 0.099,
+      "sunlit_roof_as_roof": 0.706,
+      "shaded_roof_as_roof": 0.609,
+      "shaded_roof_as_asphalt": 0.174
     }
   },
   "methods": {
     "angle": {
-      "max_distance": 1.95,
+      "max_distance": 1.65,
       "leave_one_out_confusion": {
         "Asphalt / paved": {
           "Asphalt / paved": 7,
@@ -56,154 +56,156 @@
           "Vegetation": 0
         },
         "Dusty roof": {
-          "Asphalt / paved": 1,
+          "Asphalt / paved": 0,
+          "Dusty roof": 3,
+          "Pale roof": 2,
+          "Sand / bare ground": 1,
+          "Vegetation": 0
+        },
+        "Pale roof": {
+          "Asphalt / paved": 2,
+          "Dusty roof": 4,
+          "Pale roof": 3,
+          "Sand / bare ground": 1,
+          "Vegetation": 0
+        },
+        "Sand / bare ground": {
+          "Asphalt / paved": 0,
           "Dusty roof": 2,
+          "Pale roof": 0,
+          "Sand / bare ground": 9,
+          "Vegetation": 0
+        },
+        "Vegetation": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 0,
+          "Pale roof": 0,
+          "Sand / bare ground": 0,
+          "Vegetation": 11
+        }
+      },
+      "osm_check_confusion": {
+        "OSM roof": {
+          "Asphalt / paved": 101,
+          "Dusty roof": 455,
+          "Pale roof": 182,
+          "Sand / bare ground": 82,
+          "Unclassified": 337,
+          "Vegetation": 1
+        },
+        "Open ground": {
+          "Asphalt / paved": 1151,
+          "Dusty roof": 130,
+          "Pale roof": 51,
+          "Sand / bare ground": 6663,
+          "Unclassified": 968,
+          "Vegetation": 0
+        }
+      },
+      "class_shares": {
+        "Sand / bare ground": 0.4399,
+        "Asphalt / paved": 0.2361,
+        "Unclassified": 0.1743,
+        "Dusty roof": 0.1297,
+        "Pale roof": 0.013,
+        "Vegetation": 0.0071
+      }
+    },
+    "angle_brightness": {
+      "max_distance": 2.88,
+      "leave_one_out_confusion": {
+        "Asphalt / paved": {
+          "Asphalt / paved": 9,
+          "Dusty roof": 0,
+          "Pale roof": 0,
+          "Sand / bare ground": 0,
+          "Vegetation": 0
+        },
+        "Dusty roof": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 5,
+          "Pale roof": 1,
+          "Sand / bare ground": 0,
+          "Vegetation": 0
+        },
+        "Pale roof": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 3,
+          "Pale roof": 6,
+          "Sand / bare ground": 1,
+          "Vegetation": 0
+        },
+        "Sand / bare ground": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 0,
+          "Pale roof": 0,
+          "Sand / bare ground": 11,
+          "Vegetation": 0
+        },
+        "Vegetation": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 0,
+          "Pale roof": 0,
+          "Sand / bare ground": 0,
+          "Vegetation": 11
+        }
+      },
+      "osm_check_confusion": {
+        "OSM roof": {
+          "Asphalt / paved": 165,
+          "Dusty roof": 605,
+          "Pale roof": 186,
+          "Sand / bare ground": 14,
+          "Unclassified": 179,
+          "Vegetation": 9
+        },
+        "Open ground": {
+          "Asphalt / paved": 75,
+          "Dusty roof": 580,
+          "Pale roof": 168,
+          "Sand / bare ground": 8047,
+          "Unclassified": 93,
+          "Vegetation": 0
+        }
+      },
+      "class_shares": {
+        "Asphalt / paved": 0.3905,
+        "Dusty roof": 0.2841,
+        "Sand / bare ground": 0.2055,
+        "Unclassified": 0.0937,
+        "Vegetation": 0.0136,
+        "Pale roof": 0.0126
+      }
+    },
+    "angle_brightness_depths": {
+      "max_distance": 4.27,
+      "leave_one_out_confusion": {
+        "Asphalt / paved": {
+          "Asphalt / paved": 9,
+          "Dusty roof": 0,
+          "Pale roof": 0,
+          "Sand / bare ground": 0,
+          "Vegetation": 0
+        },
+        "Dusty roof": {
+          "Asphalt / paved": 0,
+          "Dusty roof": 3,
           "Pale roof": 2,
           "Sand / bare ground": 1,
           "Vegetation": 0
         },
         "Pale roof": {
           "Asphalt / paved": 0,
-          "Dusty roof": 4,
-          "Pale roof": 4,
-          "Sand / bare ground": 2,
-          "Vegetation": 0
-        },
-        "Sand / bare ground": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 1,
-          "Pale roof": 0,
-          "Sand / bare ground": 10,
-          "Vegetation": 0
-        },
-        "Vegetation": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 0,
-          "Pale roof": 0,
-          "Sand / bare ground": 0,
-          "Vegetation": 11
-        }
-      },
-      "osm_check_confusion": {
-        "OSM roof": {
-          "Asphalt / paved": 130,
-          "Dusty roof": 262,
-          "Pale roof": 317,
-          "Sand / bare ground": 87,
-          "Unclassified": 362
-        },
-        "Open ground": {
-          "Asphalt / paved": 1205,
-          "Dusty roof": 310,
-          "Pale roof": 49,
-          "Sand / bare ground": 6307,
-          "Unclassified": 1088
-        }
-      },
-      "class_shares": {
-        "Sand / bare ground": 0.3181,
-        "Asphalt / paved": 0.3069,
-        "Unclassified": 0.1762,
-        "Dusty roof": 0.1435,
-        "Pale roof": 0.0501,
-        "Vegetation": 0.0052
-      }
-    },
-    "angle_brightness": {
-      "max_distance": 2.99,
-      "leave_one_out_confusion": {
-        "Asphalt / paved": {
-          "Asphalt / paved": 9,
-          "Dusty roof": 0,
-          "Pale roof": 0,
-          "Sand / bare ground": 0,
-          "Vegetation": 0
-        },
-        "Dusty roof": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 6,
-          "Pale roof": 0,
-          "Sand / bare ground": 0,
-          "Vegetation": 0
-        },
-        "Pale roof": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 1,
-          "Pale roof": 6,
-          "Sand / bare ground": 3,
-          "Vegetation": 0
-        },
-        "Sand / bare ground": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 0,
-          "Pale roof": 0,
-          "Sand / bare ground": 11,
-          "Vegetation": 0
-        },
-        "Vegetation": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 0,
-          "Pale roof": 0,
-          "Sand / bare ground": 0,
-          "Vegetation": 11
-        }
-      },
-      "osm_check_confusion": {
-        "OSM roof": {
-          "Asphalt / paved": 167,
-          "Dusty roof": 520,
-          "Pale roof": 197,
-          "Sand / bare ground": 30,
-          "Unclassified": 243,
-          "Vegetation": 1
-        },
-        "Open ground": {
-          "Asphalt / paved": 52,
-          "Dusty roof": 1059,
-          "Pale roof": 191,
-          "Sand / bare ground": 7495,
-          "Unclassified": 162,
-          "Vegetation": 0
-        }
-      },
-      "class_shares": {
-        "Asphalt / paved": 0.3525,
-        "Dusty roof": 0.3332,
-        "Sand / bare ground": 0.1784,
-        "Unclassified": 0.1072,
-        "Pale roof": 0.0211,
-        "Vegetation": 0.0075
-      }
-    },
-    "angle_brightness_depths": {
-      "max_distance": 4.99,
-      "leave_one_out_confusion": {
-        "Asphalt / paved": {
-          "Asphalt / paved": 9,
-          "Dusty roof": 0,
-          "Pale roof": 0,
-          "Sand / bare ground": 0,
-          "Vegetation": 0
-        },
-        "Dusty roof": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 4,
-          "Pale roof": 1,
+          "Dusty roof": 2,
+          "Pale roof": 7,
           "Sand / bare ground": 1,
           "Vegetation": 0
         },
-        "Pale roof": {
-          "Asphalt / paved": 0,
-          "Dusty roof": 2,
-          "Pale roof": 6,
-          "Sand / bare ground": 2,
-          "Vegetation": 0
-        },
         "Sand / bare ground": {
           "Asphalt / paved": 0,
-          "Dusty roof": 0,
+          "Dusty roof": 2,
           "Pale roof": 0,
-          "Sand / bare ground": 11,
+          "Sand / bare ground": 9,
           "Vegetation": 0
         },
         "Vegetation": {
@@ -216,29 +218,29 @@
       },
       "osm_check_confusion": {
         "OSM roof": {
-          "Asphalt / paved": 181,
-          "Dusty roof": 510,
-          "Pale roof": 280,
-          "Sand / bare ground": 32,
-          "Unclassified": 149,
-          "Vegetation": 6
+          "Asphalt / paved": 141,
+          "Dusty roof": 481,
+          "Pale roof": 300,
+          "Sand / bare ground": 30,
+          "Unclassified": 199,
+          "Vegetation": 7
         },
         "Open ground": {
-          "Asphalt / paved": 105,
-          "Dusty roof": 1246,
-          "Pale roof": 398,
-          "Sand / bare ground": 7165,
-          "Unclassified": 45,
+          "Asphalt / paved": 112,
+          "Dusty roof": 1039,
+          "Pale roof": 410,
+          "Sand / bare ground": 7267,
+          "Unclassified": 135,
           "Vegetation": 0
         }
       },
       "class_shares": {
-        "Dusty roof": 0.3958,
-        "Asphalt / paved": 0.3352,
-        "Sand / bare ground": 0.1215,
-        "Pale roof": 0.0747,
-        "Unclassified": 0.0616,
-        "Vegetation": 0.0113
+        "Dusty roof": 0.3433,
+        "Asphalt / paved": 0.3363,
+        "Sand / bare ground": 0.1264,
+        "Unclassified": 0.0987,
+        "Pale roof": 0.0819,
+        "Vegetation": 0.0134
       }
     }
   },

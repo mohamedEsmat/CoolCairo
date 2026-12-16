@@ -1,16 +1,16 @@
 features,model,split,tile_m,r2,mae_c,bias_c,spearman
-Sentinel-2 materials + buildings,linear,random 5-fold,0,0.351,1.1716,-0.0005,0.5987
-Sentinel-2 materials + buildings,linear,0.5 km tiles,500,0.3418,1.1789,-0.0019,0.5921
-Sentinel-2 materials + buildings,linear,1 km tiles,1000,0.3364,1.1823,-0.0029,0.5905
-Sentinel-2 materials + buildings,linear,2 km tiles,2000,0.3332,1.1877,-0.006,0.5886
-Sentinel-2 materials + buildings,linear,3 km tiles,3000,0.3388,1.1806,0.0027,0.5918
-EnMAP materials + buildings,linear,random 5-fold,0,0.4311,1.0762,-0.0003,0.6725
-EnMAP materials + buildings,linear,0.5 km tiles,500,0.4218,1.0842,-0.0003,0.6659
-EnMAP materials + buildings,linear,1 km tiles,1000,0.4153,1.0898,0.0016,0.6657
-EnMAP materials + buildings,linear,2 km tiles,2000,0.4111,1.093,-0.0041,0.6644
-EnMAP materials + buildings,linear,3 km tiles,3000,0.4152,1.0884,-0.0051,0.6645
-Our features + EnMAP spectra,ridge,random 5-fold,0,0.7007,0.7759,-0.0013,0.8302
-Our features + EnMAP spectra,ridge,0.5 km tiles,500,0.6824,0.7966,0.0017,0.8217
-Our features + EnMAP spectra,ridge,1 km tiles,1000,0.6676,0.8152,-0.003,0.8147
-Our features + EnMAP spectra,ridge,2 km tiles,2000,0.6461,0.8436,0.0159,0.8032
-Our features + EnMAP spectra,ridge,3 km tiles,3000,0.6271,0.8675,0.0324,0.7896
+Sentinel-2 materials + buildings,linear,random 5-fold,0,0.3963,1.0738,-0.0002,0.6374
+Sentinel-2 materials + buildings,linear,0.5 km tiles,500,0.3946,1.0752,-0.0001,0.6359
+Sentinel-2 materials + buildings,linear,1 km tiles,1000,0.3892,1.0819,-0.0035,0.6316
+Sentinel-2 materials + buildings,linear,2 km tiles,2000,0.3852,1.0834,0.0026,0.6325
+Sentinel-2 materials + buildings,linear,3 km tiles,3000,0.379,1.0923,-0.0045,0.6201
+EnMAP materials + buildings,linear,random 5-fold,0,0.4336,1.0536,0.0001,0.6692
+EnMAP materials + buildings,linear,0.5 km tiles,500,0.4319,1.0556,-0.0008,0.6677
+EnMAP materials + buildings,linear,1 km tiles,1000,0.421,1.0644,-0.0038,0.6614
+EnMAP materials + buildings,linear,2 km tiles,2000,0.4156,1.0691,-0.0065,0.6588
+EnMAP materials + buildings,linear,3 km tiles,3000,0.4131,1.0771,-0.006,0.6495
+Our features + EnMAP spectra,ridge,random 5-fold,0,0.6937,0.7706,-0.0007,0.8213
+Our features + EnMAP spectra,ridge,0.5 km tiles,500,0.6736,0.7957,0.0011,0.8095
+Our features + EnMAP spectra,ridge,1 km tiles,1000,0.6628,0.8055,-0.0079,0.805
+Our features + EnMAP spectra,ridge,2 km tiles,2000,0.6452,0.8282,-0.0045,0.7911
+Our features + EnMAP spectra,ridge,3 km tiles,3000,0.6418,0.8326,-0.0034,0.7894
