@@ -1,0 +1,6 @@
+,Sand / bare ground,Pale roof,Dusty roof,Asphalt / paved,Vegetation
+Sand / bare ground,0.0,2.5,2.3,3.1,23.0
+Pale roof,2.5,0.0,2.4,2.9,24.7
+Dusty roof,2.3,2.4,0.0,3.4,23.6
+Asphalt / paved,3.1,2.9,3.4,0.0,24.5
+Vegetation,23.0,24.7,23.6,24.5,0.0

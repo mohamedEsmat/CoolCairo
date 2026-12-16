@@ -3,6 +3,11 @@
 Usage (from /analysis, after the pipeline has cached EnMAP, OSM and Open Buildings data):
     uv run python make_library_candidates.py
 
+Another city (app v1.10): run with its COOLCAIRO_CONFIG / COOLCAIRO_DATA_DIR; the sheet goes to
+docs/spectral_library/<city>/ and its paved-surface snapshot to data/osm/paved_osm_<city>.gpkg.
+A city without Open Buildings heights (Dubai, Riyadh) gets no modelled shadow screen: the person
+checking each pixel also rejects shaded ones, and shadow_check.json says so.
+
 Writes docs/spectral_library/:
   candidates.xlsx         confirmation sheet (one row per candidate pixel, Google Maps links)
   candidates.kml          the same pixels as exact 30 m squares, for Google Earth
@@ -38,11 +43,20 @@ from coolcairo.pipeline import (
 
 OUT = REPO_ROOT / "docs" / "spectral_library"
 PAVED_SNAPSHOT = REPO_ROOT / "data" / "osm" / "paved_osm_2026-11-16.gpkg"
+
+
+def city_paths(cfg: object) -> tuple[object, object]:
+    """(sheet folder, paved snapshot) for the configured city; Cairo keeps its original paths."""
+    city = str(cfg["display_aoi"]["city"]).lower()
+    if city == "cairo":
+        return OUT, PAVED_SNAPSHOT
+    return OUT / city, REPO_ROOT / "data" / "osm" / f"paved_osm_{city}.gpkg"
 PAVED_TAGS = {"highway": ["motorway", "trunk", "primary", "motorway_link", "trunk_link"],
               "aeroway": ["runway", "apron", "taxiway"], "amenity": ["parking"]}
 
 
 def load_paved(cfg: object) -> gpd.GeoDataFrame:
+    PAVED_SNAPSHOT = city_paths(cfg)[1]
     if not PAVED_SNAPSHOT.exists():
         raw = ox.features_from_bbox(tuple(cfg["model_aoi"]["bbox_wgs84"]), tags=PAVED_TAGS)
         keep = [c for c in ("highway", "aeroway", "amenity", "name") if c in raw]
@@ -63,7 +77,7 @@ def sun_angles(scene_id: str) -> tuple[float, float]:
     return mean("sunElevationAngle"), mean("sunAzimuthAngle")
 
 
-def plot(spectra: object, path: object, scene: str) -> None:
+def plot(spectra: object, path: object, scene: str, city: str = "east Cairo") -> None:
     fig, ax = plt.subplots(figsize=(9, 4.5), dpi=150)
     wl = spectra.index.to_numpy()
     gap = np.r_[False, np.diff(wl) > 30]  # Break the line over dropped water-vapour bands.
@@ -77,7 +91,7 @@ def plot(spectra: object, path: object, scene: str) -> None:
     for w in (1730, 2310, 2340):
         ax.axvline(w, color="#999", lw=0.6, ls=":")
     ax.set(xlabel="Wavelength (nm)", ylabel="Reflectance",
-           title="Provisional class spectra, east Cairo (before confirmation by eye)")
+           title=f"Provisional class spectra, {city} (before confirmation by eye)")
     ax.legend(frameon=False, fontsize=8, ncol=3)
     ax.grid(alpha=0.25)
     fig.text(0.01, 0.01, enmap.attribution(scene), fontsize=7, color="#555")
@@ -88,13 +102,18 @@ def plot(spectra: object, path: object, scene: str) -> None:
 
 def main() -> None:
     cfg = load_config()
+    OUT = city_paths(cfg)[0]
     refl = load_enmap(cfg)
     scene = refl.attrs.get("scene") or enmap.scene_ids()[0]
     elevation, azimuth = sun_angles(scene)
 
-    heights = load_open_buildings_heights(cfg)
-    shadow_30m = lib.to_pixels(lib.shadow_mask(heights, elevation, azimuth).astype(float),
-                               heights, refl)
+    has_heights = bool(cfg.raw.get("open_buildings", True))
+    if has_heights:
+        heights = load_open_buildings_heights(cfg)
+        shadow_30m = lib.to_pixels(lib.shadow_mask(heights, elevation, azimuth).astype(float),
+                                   heights, refl)
+    else:  # No 4 m heights here: no modelled shadow screen (checked by eye instead).
+        shadow_30m = np.zeros(refl.shape[1:], dtype=float)
     fine = geobox_for(cfg, "model_aoi", FINE_RESOLUTION)
     roof_10m = footprint_mask(load_osm_buildings(cfg), fine).values
     paved_10m = lib.paved_mask(load_paved(cfg), fine)
@@ -108,9 +127,11 @@ def main() -> None:
     lib.write_kml(picks, cfg.crs, OUT / "candidates.kml")
     picks.round({"lat": 6, "lon": 6}).to_csv(OUT / "candidates.csv", index_label="id")
     lib.angle_matrix(spectra).to_csv(OUT / "provisional_angles.csv")
-    plot(spectra, OUT / "provisional_spectra.png", scene)
+    city = str(cfg["display_aoi"]["city"])
+    plot(spectra, OUT / "provisional_spectra.png", scene, "east Cairo" if city == "Cairo" else city)
     (OUT / "shadow_check.json").write_text(json.dumps({
         "scene": scene, "sun_elevation_deg": round(elevation, 2),
+        "shadow_modelled": has_heights,
         "sun_azimuth_deg": round(azimuth, 2),
         "shadow_length_per_metre_height": round(1 / np.tan(np.radians(elevation)), 3),
         "pixels": int(np.isfinite(shadow_30m).sum()),

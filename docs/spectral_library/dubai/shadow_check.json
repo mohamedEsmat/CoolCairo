@@ -1,0 +1,13 @@
+{
+  "scene": "ENMAP01-____L2A-DT0000002184_20220805T074757Z_001_V010502_20251014T005126Z",
+  "sun_elevation_deg": 77.95,
+  "shadow_modelled": false,
+  "sun_azimuth_deg": 132.1,
+  "shadow_length_per_metre_height": 0.214,
+  "pixels": 195804,
+  "max_shadow_fraction": 0.0,
+  "pixels_over_half_shadow": 0,
+  "pixels_over_quarter_shadow": 0,
+  "mean_shadow_fraction": 0.0,
+  "attribution": "Contains modified EnMAP data \u00a9 DLR [2022] \u00b7 Google Open Buildings 2.5D (CC BY 4.0)"
+}
