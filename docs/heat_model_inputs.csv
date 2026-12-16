@@ -9,6 +9,7 @@ mean_height_m,mean_height_m,own block,building,Open Buildings 2.5D / GHSL,m,no,,
 depth_1730,depth_1730,own block,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
 depth_2310,depth_2310,own block,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
 depth_2340,depth_2340,own block,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+shadow_share,shadow_share,own block,building,Open Buildings 2.5D heights + Landsat sun angle,share of block,no,,cast shadow at the ~10:30 overpass
 r0-150 enmap: Pale roof,enmap: Pale roof,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r0-150 enmap: Dusty roof,enmap: Dusty roof,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r0-150 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 0-150 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
@@ -19,6 +20,7 @@ r0-150 mean_height_m,mean_height_m,neighbours 0-150 m,building,Open Buildings 2.
 r0-150 depth_1730,depth_1730,neighbours 0-150 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
 r0-150 depth_2310,depth_2310,neighbours 0-150 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
 r0-150 depth_2340,depth_2340,neighbours 0-150 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r0-150 shadow_share,shadow_share,neighbours 0-150 m,building,Open Buildings 2.5D heights + Landsat sun angle,share of block,no,,cast shadow at the ~10:30 overpass
 r150-300 enmap: Pale roof,enmap: Pale roof,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r150-300 enmap: Dusty roof,enmap: Dusty roof,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r150-300 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 150-300 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
@@ -29,6 +31,7 @@ r150-300 mean_height_m,mean_height_m,neighbours 150-300 m,building,Open Building
 r150-300 depth_1730,depth_1730,neighbours 150-300 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
 r150-300 depth_2310,depth_2310,neighbours 150-300 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
 r150-300 depth_2340,depth_2340,neighbours 150-300 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r150-300 shadow_share,shadow_share,neighbours 150-300 m,building,Open Buildings 2.5D heights + Landsat sun angle,share of block,no,,cast shadow at the ~10:30 overpass
 r300-500 enmap: Pale roof,enmap: Pale roof,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r300-500 enmap: Dusty roof,enmap: Dusty roof,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,yes (cool roofs),,surface material: roof type
 r300-500 enmap: Asphalt / paved,enmap: Asphalt / paved,neighbours 300-500 m,material,"EnMAP FCLS, confirmed library",share of block,"yes (trees, pavements, parks)",,dark impervious surface
@@ -39,6 +42,7 @@ r300-500 mean_height_m,mean_height_m,neighbours 300-500 m,building,Open Building
 r300-500 depth_1730,depth_1730,neighbours 300-500 m,spectral,EnMAP band depth 1730 nm,depth,yes (with the material),,"hydrocarbon (bitumen, plastics) absorption"
 r300-500 depth_2310,depth_2310,neighbours 300-500 m,spectral,EnMAP band depth 2310 nm,depth,yes (with the material),,hydrocarbon absorption
 r300-500 depth_2340,depth_2340,neighbours 300-500 m,spectral,EnMAP band depth 2340 nm,depth,yes (with the material),,"carbonate (concrete, limestone) absorption"
+r300-500 shadow_share,shadow_share,neighbours 300-500 m,building,Open Buildings 2.5D heights + Landsat sun angle,share of block,no,,cast shadow at the ~10:30 overpass
 elevation_m,elevation_m,own block,context,Copernicus DEM GLO-30,m,no,,terrain
 rel_elev_m,rel_elev_m,own block,context,Copernicus DEM GLO-30,m,no,,height above the 2 km surroundings
 dist_desert_m,dist_desert_m,own block,context,EnMAP sand + OSM,m,no,,warm air and dust from open desert

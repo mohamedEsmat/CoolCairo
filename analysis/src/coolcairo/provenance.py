@@ -37,6 +37,8 @@ FEATURE_NOTES: dict[str, tuple[str, str, str, str, str]] = {
                    "hydrocarbon absorption"),
     "depth_2340": ("spectral", "EnMAP band depth 2340 nm", "depth", "yes (with the material)",
                    "carbonate (concrete, limestone) absorption"),
+    "shadow_share": ("building", "Open Buildings 2.5D heights + Landsat sun angle", "share of block",
+                     "no", "cast shadow at the ~10:30 overpass"),
     "elevation_m": ("context", "Copernicus DEM GLO-30", "m", "no", "terrain"),
     "rel_elev_m": ("context", "Copernicus DEM GLO-30", "m", "no", "height above the 2 km surroundings"),
     "dist_desert_m": ("context", "EnMAP sand + OSM", "m", "no", "warm air and dust from open desert"),

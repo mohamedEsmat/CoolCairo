@@ -79,3 +79,15 @@ def test_make_model_monotone_columns():
     m = v3.make_model(["enmap: Vegetation", "r0-150 enmap: Vegetation", "roof_frac"],
                       ("enmap: Vegetation",))
     assert list(m.monotonic_cst) == [-1, -1, 0]
+
+
+def test_shadow_share_of_blocks_from_a_tower():
+    import xarray as xr
+    h = np.zeros((90, 90))
+    h[40:50, 40:50] = 30.0                               # 40 m tower block, 1 m grid
+    grid = xr.DataArray(h, dims=("y", "x"),
+                        coords={"y": np.arange(89.5, 0, -1.0), "x": np.arange(0.5, 90, 1.0)})
+    s = v3.shadow_share(grid, 45.0, 90.0, np.array([45.0]), np.array([45.0]), 90.0)
+    # Sun in the east at 45 deg: 30 m tall, 10 m wide -> 30 x 10 m2 of shadow west of it.
+    assert abs(s[0] - 300 / 8100) < 0.01
+

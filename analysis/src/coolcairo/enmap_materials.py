@@ -191,6 +191,49 @@ def _ols_cv(x: np.ndarray, y: np.ndarray, groups: np.ndarray, folds: int) -> tup
 V3_DECREASING = (f"enmap: {lib.VEGETATION}", f"enmap: {SHADE}")
 
 
+def landsat_sun(cfg: Config) -> tuple[float, float]:
+    """Median sun elevation and azimuth of the city's summer Landsat scenes (STAC metadata),
+    cached in the data folder as landsat_sun.json."""
+    import json
+
+    from coolcairo import stac
+    from coolcairo.config import DATA_DIR
+
+    cache = DATA_DIR / "landsat_sun.json"
+    if cache.exists():
+        d = json.loads(cache.read_text(encoding="utf-8"))
+        return d["sun_elevation_deg"], d["sun_azimuth_deg"]
+    items = stac.search(cfg, stac.LANDSAT_COLLECTION, cfg["model_aoi"]["bbox_wgs84"],
+                        stac.LANDSAT_QUERY)
+    elev = float(np.median([i.properties["view:sun_elevation"] for i in items]))
+    azim = float(np.median([i.properties["view:sun_azimuth"] for i in items]))
+    cache.write_text(json.dumps({"sun_elevation_deg": elev, "sun_azimuth_deg": azim,
+                                 "scenes": len(items)}, indent=1), encoding="utf-8")
+    return elev, azim
+
+
+def block_shadow(cfg: Config, pool: pd.DataFrame) -> np.ndarray:
+    """Heat model v3's shadow input: share of each block in cast shadow at the Landsat overpass
+    (Open Buildings 2.5D heights, 4 m). 0 everywhere when the city has no Open Buildings heights
+    (`open_buildings: false`). Cached in the data folder as shadow_blocks.csv."""
+    from coolcairo import heat_model_v3 as v3
+    from coolcairo.config import DATA_DIR
+    from coolcairo.pipeline import load_open_buildings_heights
+
+    if not cfg.raw.get("open_buildings", True):
+        return np.zeros(len(pool))
+    cache = DATA_DIR / "shadow_blocks.csv"
+    if cache.exists():
+        m = pool[["x", "y"]].merge(pd.read_csv(cache), on=["x", "y"], how="left")
+        if m[v3.SHADOW].notna().all():
+            return m[v3.SHADOW].to_numpy()
+    elev, azim = landsat_sun(cfg)
+    s = v3.shadow_share(load_open_buildings_heights(cfg), elev, azim, pool.x.to_numpy(),
+                        pool.y.to_numpy(), cfg.block_size)
+    pd.DataFrame({"x": pool.x, "y": pool.y, v3.SHADOW: s}).to_csv(cache, index=False)
+    return s
+
+
 def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: pd.DataFrame,
               all_blocks: pd.DataFrame):
     """Heat model v3 design (heat_model_v3.Design) on every block with a temperature and inputs,
@@ -204,6 +247,8 @@ def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: 
     pool = all_blocks[all_blocks.lst_c.notna()].reset_index(drop=True)
     pool = pd.concat([pool, model_features(refl, endmembers, pool, cfg.block_size)], axis=1)
     pool = pool[pool[base_cols].notna().all(axis=1)].reset_index(drop=True)
+    pool[v3.SHADOW] = block_shadow(cfg, pool)
+    base_cols = base_cols + [v3.SHADOW]
     cache = DATA_DIR / "dem_blocks.csv"
     elev = None
     if cache.exists():

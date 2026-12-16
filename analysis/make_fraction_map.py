@@ -83,6 +83,7 @@ def main() -> None:
     (OUT / "fractions_30m.json").write_text(json.dumps(side, indent=1), encoding="utf-8")
 
     cols = [f"enmap: {n}" for n in names if n != lib.SAND] + BUILDING_FEATURES + DEPTHS
+    cols = cols + [v3.SHADOW]  # App v1.10 (row 75a); 0 where a city has no 4 m heights.
     table = prov.feature_table(cols + v3.ring_columns(cols) + v3.CONTEXT, V3_DECREASING)
     table.to_csv(REPO_ROOT / "docs" / "heat_model_inputs.csv", index=False)
     print(f"{tif.name}: {tif.stat().st_size / 1e6:.2f} MB, {share:.2%} of land pixels; "

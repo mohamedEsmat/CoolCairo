@@ -14,7 +14,13 @@ R2 0.52 on 1 km tiles in Cairo. v3 keeps those inputs and adds three things:
                    interactions: one smooth curve per input, like a GAM / EBM), with fixed
                    directions where physics is clear: more vegetation or shade never warms.
 
-Cairo, held-out 1 km tiles: R2 0.52 -> 0.70, mean error 0.97 -> 0.73 C. Against real
+App v1.10 (row 75a) adds a fourth: the share of each block in cast shadow at the Landsat overpass
+(building heights from Open Buildings 2.5D at 4 m, the scenes' median sun angle), as an own input
+with its rings. No plan changes it. Where a city has no 4 m heights it is 0 everywhere (constant:
+the model ignores it). Cairo: R2 0.70 -> 0.75 (0.71 -> 0.77 with map coordinates also in, so it is
+not location in disguise).
+
+Cairo v1.9, held-out 1 km tiles: R2 0.52 -> 0.70, mean error 0.97 -> 0.73 C. Against real
 2016-18 -> 2023-25 Landsat changes (row 74b) v3 no longer over-states desert -> built (v2 -2.2 C
 predicted vs -0.95 measured; v3 -0.5) and gets greening right (-0.99 vs -0.87).
 
@@ -103,6 +109,33 @@ def context_features(xy: np.ndarray, elevation_m: np.ndarray, sand: np.ndarray,
     span = float(np.hypot(*(xy.max(axis=0) - xy.min(axis=0))))
     dist = cKDTree(xy[desert]).query(xy)[0] if desert.any() else np.full(len(xy), span)
     return pd.DataFrame({"elevation_m": elevation_m, "rel_elev_m": rel, "dist_desert_m": dist})
+
+
+SHADOW = "shadow_share"
+
+
+def shadow_share(heights, sun_elevation: float, sun_azimuth: float, x: np.ndarray, y: np.ndarray,
+                 block_size: float) -> np.ndarray:
+    """Share of each block (centres x, y) in cast shadow at the given sun, from a regular height
+    grid (library.shadow_mask). Blocks outside the grid get 0."""
+    from coolcairo import library as lib
+
+    shadow = lib.shadow_mask(heights, sun_elevation, sun_azimuth)
+    gx, gy = heights.x.values, heights.y.values
+    x0, y1 = x.min() - block_size / 2, y.max() + block_size / 2
+    nx = int(round((x.max() - x.min()) / block_size)) + 1
+    ny = int(round((y.max() - y.min()) / block_size)) + 1
+    cols = np.floor((gx - x0) / block_size).astype(int)
+    rows = np.floor((y1 - gy) / block_size).astype(int)
+    rr, cc = np.meshgrid(rows, cols, indexing="ij")
+    ok = (rr >= 0) & (rr < ny) & (cc >= 0) & (cc < nx) & np.isfinite(heights.values)
+    idx = rr[ok] * nx + cc[ok]
+    total = np.bincount(idx, weights=shadow[ok].astype(float), minlength=nx * ny)
+    count = np.bincount(idx, minlength=nx * ny)
+    share = np.divide(total, count, out=np.zeros(nx * ny), where=count > 0)
+    br = np.round((y1 - block_size / 2 - y) / block_size).astype(int)
+    bc = np.round((x - x0 - block_size / 2) / block_size).astype(int)
+    return share[br * nx + bc]
 
 
 def dem_at_points(crs: str, x: np.ndarray, y: np.ndarray, block_size: float) -> np.ndarray:
@@ -233,3 +266,4 @@ def conversion_effects(model, design: Design, frm_col: str | None, frm_level: np
     out["full"] = float((full - p0)[tr].sum() / area)
     out["treated_blocks"] = int(hot.sum())
     return out
+
