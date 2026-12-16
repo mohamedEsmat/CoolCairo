@@ -12,7 +12,7 @@ CoolCairo maps summer heat risk block by block from free satellite data (how hot
 
 **Quick links:** [30 s demo clip, app v1.4 (MP4)](docs/demo/CoolCairo_demo_v1.4.mp4) · [full demo video (YouTube, earlier app version)](https://youtu.be/jkDC3HfMiQc) · [quick example notebook (runs in seconds, offline)](analysis/notebooks/00_quick_example.ipynb) · [upgrade results notebook (EnMAP plan, −94 %; Colab)](analysis/notebooks/07_upgrade_results.ipynb) · [slides, Dec 2026, app v1.4 numbers (PDF)](docs/CoolCairo_Slides.pdf) · [methodology report (PDF)](docs/CoolCairo_Methodology_Report.pdf) · [heat model worked by hand (PDF)](docs/CoolCairo_Heat_Model_Workbook.pdf) · [course methods notebook](analysis/notebooks/08_course_methods.ipynb) · [example results](results/summary.md)
 
-**Download the app (Windows 10/11, 64-bit):** [CoolCairo-Windows-v1.9.zip (latest release)](https://github.com/mohamedEsmat/CoolCairo/releases/latest). Unzip, run `CoolCairo.exe`; no install or Unity needed. Windows may warn about an unknown publisher (the app is not code-signed): **More info › Run anyway**. Internet is optional (the start-up archive check falls back to the prepared data).
+**Download the app (Windows 10/11, 64-bit):** [CoolCairo-Windows-v1.10.zip (latest release)](https://github.com/mohamedEsmat/CoolCairo/releases/latest). Unzip, run `CoolCairo.exe`; no install or Unity needed. Windows may warn about an unknown publisher (the app is not code-signed): **More info › Run anyway**. Internet is optional (the start-up archive check falls back to the prepared data).
 
 ## 1. Business use case
 
