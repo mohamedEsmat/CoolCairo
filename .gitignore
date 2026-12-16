@@ -30,3 +30,9 @@ analysis/cache/
 
 # Local project notes (not published)
 CLAUDE.md
+
+# Local working files (not part of the release)
+docs/spectral_library/candidates.ods
+unity/Assets/CoolCairo/Figures/fig7_air_check.png
+unity/Assets/CoolCairo/Figures/fig7_air_check.png.meta
+unity/Assets/Resources.meta
