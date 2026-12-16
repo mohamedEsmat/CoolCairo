@@ -79,7 +79,7 @@ def main() -> None:
 
         refl = load_enmap(cfg)
         endmembers, _, _ = city_endmembers(cfg, refl, REPO_ROOT / "docs" / "spectral_library")
-        ye, pe = heat_model_cv(cfg, refl, endmembers, train)
+        ye, pe = heat_model_cv(cfg, refl, endmembers, train, all_blocks=blocks)
         out["fitEnmap"] = density(ye, pe, r2_score(ye, pe), mean_absolute_error(ye, pe))
         if "--no-hyperspectral" not in sys.argv:
             table = heat_r2_table(cfg, train, refl)

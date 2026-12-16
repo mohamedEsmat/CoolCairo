@@ -60,10 +60,13 @@ def main() -> None:
         # Material fractions from the confirmed library: the city's own (Cairo) or Cairo's
         # (enmap_library: cairo). The heat model record goes next to district.json.
         fractions, materials, heat = app_materials(cfg, load_enmap(cfg), disp_blocks, train,
-                                                   REPO_ROOT / "docs" / "spectral_library")
+                                                   REPO_ROOT / "docs" / "spectral_library",
+                                                   all_blocks=blocks)
         EXPORT_DIR.mkdir(parents=True, exist_ok=True)
         (EXPORT_DIR / "heat_model.json").write_text(json.dumps(heat, indent=1), encoding="utf-8")
         print("Heat model v2:", json.dumps(heat["scores"]))
+        if heat.get("v3"):
+            print("Heat model v3:", json.dumps(heat["v3"]["scores"]), json.dumps(heat["v3"]["effects"]))
         disp_blocks = disp_blocks.join(fractions)
         materials.update(plan_figures(cfg, disp_blocks, materials, reference))
         print("EnMAP materials:", {k: round(v, 3) if isinstance(v, float) else v

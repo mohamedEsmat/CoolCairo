@@ -188,8 +188,89 @@ def _ols_cv(x: np.ndarray, y: np.ndarray, groups: np.ndarray, folds: int) -> tup
     return float(r2_score(y, pred)), float(mean_absolute_error(y, pred))
 
 
+V3_DECREASING = (f"enmap: {lib.VEGETATION}", f"enmap: {SHADE}")
+
+
+def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: pd.DataFrame,
+              all_blocks: pd.DataFrame):
+    """Heat model v3 design (heat_model_v3.Design) on every block with a temperature and inputs,
+    and that block table. Training blocks = `train`'s blocks among them. Elevations are cached in
+    the data folder (dem_blocks.csv)."""
+    from coolcairo import heat_model_v3 as v3
+    from coolcairo.config import DATA_DIR
+
+    classes = [n for n in endmembers.columns if n != lib.SAND]
+    base_cols = [f"enmap: {n}" for n in classes] + BUILDING_FEATURES + DEPTHS
+    pool = all_blocks[all_blocks.lst_c.notna()].reset_index(drop=True)
+    pool = pd.concat([pool, model_features(refl, endmembers, pool, cfg.block_size)], axis=1)
+    pool = pool[pool[base_cols].notna().all(axis=1)].reset_index(drop=True)
+    cache = DATA_DIR / "dem_blocks.csv"
+    elev = None
+    if cache.exists():
+        m = pool[["x", "y"]].merge(pd.read_csv(cache), on=["x", "y"], how="left")
+        if m.elevation_m.notna().all():
+            elev = m.elevation_m.to_numpy()
+    if elev is None:
+        elev = v3.dem_at_points(cfg.crs, pool.x.to_numpy(), pool.y.to_numpy(), cfg.block_size)
+        pd.DataFrame({"x": pool.x, "y": pool.y, "elevation_m": elev}).to_csv(cache, index=False)
+    xy = pool[["x", "y"]].to_numpy()
+    ctx = v3.context_features(xy, elev, pool[f"enmap: {lib.SAND}"].to_numpy(),
+                              pool.roof_frac.to_numpy())
+    keys = set(map(tuple, train[["x", "y"]].to_numpy()))
+    is_train = np.array([k in keys for k in map(tuple, xy)]) & ctx.notna().all(axis=1).to_numpy()
+    idx = np.flatnonzero(is_train)
+    design = v3.Design(base=pool[base_cols].reset_index(drop=True), context=ctx,
+                       rings=v3.Rings.from_xy(xy), train=idx, y=pool.lst_c.to_numpy()[idx])
+    return design, pool
+
+
+def fit_v3(cfg: Config, design, pool: pd.DataFrame, endmembers: pd.DataFrame) -> dict:
+    """Heat model v3: held-out scores, street-tree and pocket-park effects (weak / central /
+    strong, heat_model_v3 docstring)."""
+    from coolcairo import heat_model_v3 as v3
+
+    xy = pool[["x", "y"]].to_numpy()[design.train]
+    scores, _ = v3.cv_scores(design, V3_DECREASING, cfg["cv_folds"], TILES_M, xy)
+    X = design.matrix()[design.train]
+    veg = f"enmap: {lib.VEGETATION}"
+    lst_all = pool.lst_c.to_numpy()
+    conversions = {
+        "trees": (f"enmap: {lib.ASPHALT}", pool[f"enmap: {lib.ASPHALT}"].to_numpy(),
+                  depth_contrast(endmembers, lib.VEGETATION, lib.ASPHALT)),
+        "parks": (None, pool[f"enmap: {lib.SAND}"].to_numpy(),
+                  depth_contrast(endmembers, lib.VEGETATION, lib.SAND)),
+    }
+
+    def effects(model) -> dict:
+        return {k: v3.conversion_effects(model, design, frm, lvl, veg, DEPTHS, dd, lst_all)
+                for k, (frm, lvl, dd) in conversions.items()}
+
+    central = effects(v3.make_model(design.cols, V3_DECREASING).fit(X, design.y))
+    rng = np.random.default_rng(v3.BOOTSTRAP_SEED)
+    tile = (np.floor(xy[:, 0] / 1000).astype(int) * 100_000 + np.floor(xy[:, 1] / 1000).astype(int))
+    tiles = np.unique(tile)
+    rows_of = {t: np.flatnonzero(tile == t) for t in tiles}
+    draws = {k: {"direct": [], "adjacent": [], "full": []} for k in conversions}
+    for _ in range(v3.BOOTSTRAP_DRAWS):
+        idx = np.concatenate([rows_of[t] for t in rng.choice(tiles, len(tiles))])
+        e = effects(v3.make_model(design.cols, V3_DECREASING).fit(X[idx], design.y[idx]))
+        for k in conversions:
+            for part in draws[k]:
+                draws[k][part].append(e[k][part])
+    pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
+    return {"scores": scores, "blocks": int(len(design.train)), "pool_blocks": int(len(pool)),
+            "inputs": design.cols, "rings_m": [list(r) for r in v3.RINGS_M],
+            "effects": central,
+            "bootstrap": {"draws": v3.BOOTSTRAP_DRAWS, "tile_m": 1000, "tiles": int(len(tiles)),
+                          **{f"{k}_{part}_p5_p95": pct(v) for k, d in draws.items()
+                             for part, v in d.items()},
+                          # Raw draws of the central effects, for the refinement Monte Carlo.
+                          "trees_adjacent_draws": [round(v, 4) for v in draws["trees"]["adjacent"]],
+                          "parks_adjacent_draws": [round(v, 4) for v in draws["parks"]["adjacent"]]}}
+
+
 def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
-                   train: pd.DataFrame) -> dict:
+                   train: pd.DataFrame, all_blocks: pd.DataFrame | None = None) -> dict:
     """Heat model v2 on the training blocks: coefficients and held-out scores.
 
     Scores are spatial CV (GroupKFold on 1, 2 and 3 km tiles), all on the same blocks: v2, the
@@ -243,7 +324,9 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
                           "trees_full_delta_p5_p95": pct(trees_full),
                           "parks_full_delta_p5_p95": pct(parks_full)},
             "scores": {n: {str(t): {"r2": round(r, 4), "mae_c": round(m, 4)}
-                           for t, (r, m) in s.items()} for n, s in scores.items()}}
+                           for t, (r, m) in s.items()} for n, s in scores.items()},
+            "v3": (fit_v3(cfg, *v3_design(cfg, refl, endmembers, train, all_blocks), endmembers)
+                   if all_blocks is not None else None)}
 
 
 def cairo_library() -> tuple[pd.DataFrame, int]:
@@ -271,9 +354,18 @@ def city_endmembers(cfg: Config, refl: xr.DataArray,
 
 
 def heat_model_cv(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
-                  train: pd.DataFrame, tile_m: int = 1000) -> tuple[np.ndarray, np.ndarray]:
-    """Observed and held-out predicted block temperature for heat model v2 (spatial CV on
-    `tile_m` tiles), on the same blocks fit_heat_model scores; for the model-fit figure."""
+                  train: pd.DataFrame, tile_m: int = 1000,
+                  all_blocks: pd.DataFrame | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Observed and held-out predicted block temperature (spatial CV on `tile_m` tiles), on the
+    same blocks fit_heat_model scores; for the model-fit figure. With `all_blocks`: heat model
+    v3 (the app's), else v2."""
+    if all_blocks is not None:
+        from coolcairo import heat_model_v3 as v3
+
+        design, pool = v3_design(cfg, refl, endmembers, train, all_blocks)
+        xy = pool[["x", "y"]].to_numpy()[design.train]
+        _, pred = v3.cv_scores(design, V3_DECREASING, cfg["cv_folds"], (tile_m,), xy)
+        return design.y, pred
     from sklearn.linear_model import LinearRegression
     from sklearn.model_selection import GroupKFold
 
@@ -296,7 +388,8 @@ def heat_model_cv(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
 
 
 def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train: pd.DataFrame,
-                  library_dir: Path) -> tuple[pd.DataFrame, dict, dict]:
+                  library_dir: Path, all_blocks: pd.DataFrame | None = None
+                  ) -> tuple[pd.DataFrame, dict, dict]:
     """EnMAP block fractions for the display blocks, the `enmap` object of district.json and the
     full model record (fit_heat_model).
 
@@ -305,14 +398,17 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
     """
     endmembers, n_pixels, local = city_endmembers(cfg, refl, library_dir)
     fractions = block_fractions(refl, endmembers, display, cfg.block_size)
-    model = fit_heat_model(cfg, refl, endmembers, train)
+    model = fit_heat_model(cfg, refl, endmembers, train, all_blocks)
     coef, sc = model["coefficients"], model["scores"]
+    v3 = model.get("v3")
     albedo = {name: broadband_albedo(endmembers[name]) for name in endmembers.columns}
     cr, cp = cfg["cool_roof"], cfg["cool_pavement"]
     per_albedo = cr["dts_per_albedo"]
     scene = refl.attrs.get("scene") or enmap.scene_ids()[0]
     eff = model["effects"]  # Fractions and band depths move together (surface_effects).
     trees, parks = eff["trees"], eff["parks"]
+    if v3:  # Heat model v3 (heat_model_v3): treated blocks + adjacent ring, hottest third.
+        trees, parks = v3["effects"]["trees"]["adjacent"], v3["effects"]["parks"]["adjacent"]
     warnings = []
     if trees >= 0:  # Sign checks, as interventions.plausibility_warnings: no cooling then.
         warnings.append("Vegetation is not cooler than asphalt: street-tree effect set to 0.")
@@ -337,6 +433,21 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
                                               *boot["trees_full_delta_p5_p95"]])
     parks_weak, parks_strong = bounds(parks, [eff["parks_fractions_only"],
                                               *boot["parks_full_delta_p5_p95"]])
+    if v3:
+        # v3 range: the widest ends of the bootstrap draws of the three ways of counting the
+        # effect (treated block only, + adjacent ring, full spread; 5th-95th percentiles). In Cairo
+        # the weak end is the treated block only and the strong end the full spread; where the
+        # wider rings take cooling away (Algiers parks) the ends still hold the central value.
+        # 0 when switched off.
+        vb = v3["bootstrap"]
+
+        def v3_ends(k: str, central: float) -> list[float]:
+            lo = min(vb[f"{k}_{p}_p5_p95"][0] for p in ("direct", "adjacent", "full"))
+            hi = max(vb[f"{k}_{p}_p5_p95"][1] for p in ("direct", "adjacent", "full"))
+            return [min(lo, central), max(hi, central)]
+
+        trees_weak, trees_strong = bounds(trees, v3_ends("trees", trees))
+        parks_weak, parks_strong = bounds(parks, v3_ends("parks", parks))
     dts_weak, dts_strong = cr.get("dts_per_albedo_range", DTS_RANGE_DEFAULT)
     info = {
         "available": 1,
@@ -348,14 +459,21 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
                     else f"Cairo's library ({n_pixels} pixels checked by eye in Cairo), "
                          "not yet checked in this city"),
         # Held-out 1 km tiles, same blocks for all three models (fit_heat_model).
-        "modelVersion": 2,
+        "modelVersion": 3 if v3 else 2,
         "footprintFwhmM": FOOTPRINT_FWHM_M,
-        "modelBlocks": model["blocks"],
+        "modelBlocks": v3["blocks"] if v3 else model["blocks"],
         "r2Sentinel2": sc["sentinel2"]["1000"]["r2"],
         "maeSentinel2": sc["sentinel2"]["1000"]["mae_c"],
         "r2EnmapV1": sc["v1"]["1000"]["r2"], "maeEnmapV1": sc["v1"]["1000"]["mae_c"],
-        "r2Enmap": sc["v2"]["1000"]["r2"], "maeEnmap": sc["v2"]["1000"]["mae_c"],
-        "r2Enmap2km": sc["v2"]["2000"]["r2"], "r2Enmap3km": sc["v2"]["3000"]["r2"],
+        "r2EnmapV2": sc["v2"]["1000"]["r2"], "maeEnmapV2": sc["v2"]["1000"]["mae_c"],
+        **({"r2Enmap": v3["scores"]["1000"]["r2"], "maeEnmap": v3["scores"]["1000"]["mae_c"],
+            "r2Enmap2km": v3["scores"]["2000"]["r2"], "r2Enmap3km": v3["scores"]["3000"]["r2"],
+            "treesDeltaCDirect": v3["effects"]["trees"]["direct"],
+            "treesDeltaCFullSpread": v3["effects"]["trees"]["full"],
+            "pocketParkDeltaCDirect": v3["effects"]["parks"]["direct"],
+            "pocketParkDeltaCFullSpread": v3["effects"]["parks"]["full"]} if v3 else
+           {"r2Enmap": sc["v2"]["1000"]["r2"], "maeEnmap": sc["v2"]["1000"]["mae_c"],
+            "r2Enmap2km": sc["v2"]["2000"]["r2"], "r2Enmap3km": sc["v2"]["3000"]["r2"]}),
         "warnings": warnings,
         # Broadband albedo measured from each library spectrum.
         "albedoPaleRoof": albedo[lib.PALE_ROOF],

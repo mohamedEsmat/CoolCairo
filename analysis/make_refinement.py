@@ -3,10 +3,10 @@
 1. Threshold sensitivity: heat exposure removed against the share of blocks treated (the plan
    uses the riskiest third; how much does that choice matter, and where does it stop paying?).
 2. Monte Carlo: the targeted plan rerun 2,000 times with its uncertain inputs redrawn:
-   - heat-model coefficients (street trees): the app's heat model v2 refitted on 1 km tiles
-     resampled with replacement; each draw's tree effect moves the band depths with the surface
-     (enmap_materials.surface_effects), as the app's (before 16 Dec 2026 a fractions + buildings
-     model without footprint or depths was drawn here);
+   - street-tree effect: with heat model v3 (app v1.9) the effect's spatial bootstrap draws
+     (1 km tiles resampled with replacement, export/heat_model.json), resampled; with heat model
+     v2 the model refitted on resampled 1 km tiles, each draw's tree effect moving the band depths
+     with the surface (enmap_materials.surface_effects);
    - albedo of pale roof, dusty roof and asphalt: library pixels resampled with replacement;
    - block surface temperature: + noise of a 3-summer composite. Between two summers, stable
      blocks differ by 0.61 °C (SD, after the weather offset; docs/validity), so one summer is
@@ -329,10 +329,20 @@ def main() -> None:
     refit = pd.Series(full.coef_, index=cols)
     for cls, key in ((lib.VEGETATION, "coefVegetation"), (lib.ASPHALT, "coefAsphalt")):
         assert abs(refit[cls] - info0[key]) < 0.002, f"heat model differs from the app: {cls}"
-    assert abs(surface_effects(refit.to_dict(), endmembers)["trees"] - info0["treesDeltaC"]) < 0.002
-    coefs = coefficient_draws(feats, cols, rng, DRAWS)
-    coefs["trees"] = [surface_effects(r, endmembers)["trees"]
-                      for r in coefs[cols].to_dict(orient="records")]
+    if info0.get("modelVersion", 2) >= 3:
+        heat = json.loads((REPO_ROOT / "export" / "heat_model.json").read_text(encoding="utf-8"))
+        tree_draws = np.array(heat["v3"]["bootstrap"]["trees_adjacent_draws"])
+        assert abs(heat["v3"]["effects"]["trees"]["adjacent"] - info0["treesDeltaC"]) < 0.002
+        coefs = pd.DataFrame({"trees": rng.choice(tree_draws, DRAWS)})
+        heat_source = (f"heat model v3: the street-tree effect's {len(tree_draws)} spatial "
+                       "bootstrap draws (1 km tiles resampled with replacement), resampled")
+    else:
+        assert abs(surface_effects(refit.to_dict(), endmembers)["trees"] - info0["treesDeltaC"]) < 0.002
+        coefs = coefficient_draws(feats, cols, rng, DRAWS)
+        coefs["trees"] = [surface_effects(r, endmembers)["trees"]
+                          for r in coefs[cols].to_dict(orient="records")]
+        heat_source = ("heat model v2 refitted on 1 km tiles resampled with replacement "
+                       f"({len(np.unique(spatial_groups(feats, 1000)))} tiles, {len(feats):,} blocks)")
     albedos = albedo_draws(refl, used, rng, DRAWS)
     for cls, key in ((lib.PALE_ROOF, "albedoPaleRoof"), (lib.DUSTY_ROOF, "albedoDustyRoof"),
                      (lib.ASPHALT, "albedoAsphalt")):
@@ -362,9 +372,7 @@ def main() -> None:
             "draws": DRAWS,
             "published_targeted_pct": info0["targetedPct"],
             "sources": {
-                "heat model": "heat model v2 refitted on 1 km tiles resampled with replacement "
-                              f"({len(np.unique(spatial_groups(feats, 1000)))} tiles, "
-                              f"{len(feats):,} blocks)",
+                "heat model": heat_source,
                 "albedo": "library pixels resampled with replacement "
                           f"(pale roof {int((used['class'] == lib.PALE_ROOF).sum())}, dusty roof "
                           f"{int((used['class'] == lib.DUSTY_ROOF).sum())}, asphalt "
@@ -373,7 +381,8 @@ def main() -> None:
                 "cool-roof range": f"dTs per unit albedo uniform {DTS_RANGE[1]} to {DTS_RANGE[0]}"
                                    " K (published range; the app uses -8)",
             },
-            "coefficient_sd": coefs[[lib.VEGETATION, lib.ASPHALT]].std().round(3).to_dict(),
+            "coefficient_sd": (coefs[[lib.VEGETATION, lib.ASPHALT]].std().round(3).to_dict()
+                               if lib.VEGETATION in coefs else None),
             "trees_delta_p5_p95": [round(float(coefs["trees"].quantile(q)), 2)
                                    for q in (0.05, 0.95)],
             "albedo_p5_p95": {c: [round(float(albedos[c].quantile(q)), 3) for q in (0.05, 0.95)]

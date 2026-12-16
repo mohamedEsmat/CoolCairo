@@ -36,7 +36,7 @@ def main() -> None:
     train = training_rows(blocks, cfg["min_building_coverage"])
     refl = load_enmap(cfg)
     endmembers, _, _ = city_endmembers(cfg, refl, REPO_ROOT / "docs" / "spectral_library")
-    y, pred = heat_model_cv(cfg, refl, endmembers, train)
+    y, pred = heat_model_cv(cfg, refl, endmembers, train, all_blocks=blocks)
     from sklearn.metrics import mean_absolute_error, r2_score
 
     r2, mae = r2_score(y, pred), mean_absolute_error(y, pred)
