@@ -819,8 +819,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"{ace_sum['sites_total']} sites, {ace_sum['detected_share_on_roofs']:.0%} of them on "
             "building footprints. Whether these are metal roofs, and whether metal roofs explain "
             f"why pale roofs are no cooler than dusty ones (<i>docs/spectral_library/README.md</i>), is open: {ace_sum['sites_in_sheet']} sites plus "
-            f"{ace_sum['controls_in_sheet']} hidden control roofs are being checked blind against "
-            "very-high-resolution imagery (<i>docs/ace/</i>)."),
+            f"{ace_sum['controls_in_sheet']} hidden control roofs are in a blind check sheet for "
+            "very-high-resolution imagery (<i>docs/ace/</i>); it has not been labelled yet."),
           KeepTogether([table([["Roof fills", "SAM", "MF", "CEM", "ACE"]]
                 + [[f"{f:.0%} of pixel"] + [f"{ace_pd.loc[f, d]:.0%} ({ace_auc.loc[f, d]:.2f})"
                                             for d in ("SAM", "MF", "CEM", "ACE")]
@@ -1065,10 +1065,20 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "footprint completeness (against Google Open Buildings 2023 presence), the share of "
               "measured heights, and the population source; machine-learned footprints cap a "
               "block at medium.",
-              "<b>131 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
+              "<b>264 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
               "including that every test city's data and maps load; all pass in the build from "
               "this commit, and the app exits with an error if any fails.",
               f"<b>Material classes (milestone M2).</b> {m2_text}",
+              "<b>EnMAP material map, blind check (Dec 2026).</b> 150 random points, 30 per mapped "
+              "class, were labelled by a team member on high-resolution imagery without seeing the "
+              "map. The map's class matches the main material at <b>31%</b> of points and the main or "
+              "second material at <b>47%</b> (area-weighted 27% and 43%; Cohen's kappa 0.32 and "
+              "macro-F1 0.47 on the 100 points with one clear material). Sand and vegetation are "
+              "mapped well (F1 0.71 and 0.72); pale roofs, dusty roofs and asphalt are not (F1 "
+              "0.30–0.33), as they look alike at 30 m. Without the 68 borderline points (hazy "
+              "imagery, near-equal shares) strict agreement rises only to 40%. The app therefore "
+              "takes roof location from building footprints and uses the fractions as averages over "
+              "100 m blocks.",
           ])]
     ad, an = air["district"], air["n_scenes"]
     s += [p("6.1  Surface and air temperature", H2),
@@ -1358,7 +1368,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "the heat model gained the dense housing the footprints missed (12,451 → "
               f"{en['modelBlocks']:,} training blocks). Heights still come from footprints only.",
               "<b>One EnMAP scene per city</b> (Cairo in April; only Dubai's is mid-summer). The "
-              "hyperspectral result is a strong, repeated signal, not yet a production model.",
+              "hyperspectral result is a strong, repeated signal, not yet a production model. "
+              "Per pixel, the material map separates sand and vegetation well but not pale roofs, "
+              "dusty roofs and asphalt (blind check: 31% strict, 47% lenient agreement; Section 6).",
               "<b>Test cities use Cairo's settings unchanged</b> (material thresholds, cut-offs, "
               "measures) and have no local validation; they show that the method transfers, not "
               "that their numbers are final. A fitted model does not travel: each city needs its own "
