@@ -642,7 +642,14 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "roofs), which is physically implausible and most likely building shadow being "
             "classified as dark roof at 10 m. An automatic sign check flags this and the model "
             "therefore uses the literature value for cool roofs; switching to the regression is "
-            "one config line if better material data fixes the sign."),
+            "one config line if better material data fixes the sign.")
+          if c["dark_roof_frac"] < 0 else
+          p(f"The fitted dark-roof coefficient is now positive ({m(c['dark_roof_frac'])} °C: dark "
+            "roofs warmer than pale ones) since roofs the footprints miss are filled from Google "
+            "Open Buildings (Section 4.4); with the OSM and Overture footprints alone it was "
+            "negative (dark roofs looking cooler, most likely building shadow classified as dark "
+            "roof at 10 m). Dark roofs are only about 1% of the district, so the coefficient rests "
+            "on few blocks, and cool roofs keep the literature value (Table 2)."),
           p("<b>Cool coatings in practice.</b> Reflective coatings are proven and entering mass "
             "production. A radiative-cooling coating kept container-house roofs about 24 °C cooler "
             "at the surface than concrete in a 2.5-year field trial in Hong Kong and cut "
@@ -700,11 +707,15 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     coef_rows = [["Feature", "Coefficient", "Reading"],
                  ["Intercept", f"{m(f.intercept)} °C", "Block of pale ground, no buildings"],
                  ["Vegetation share", m(c["veg_frac"]), "Vegetation cools"],
-                 ["Dark roof share", m(c["dark_roof_frac"]), "Implausible sign: shadow (see 4.7)"],
+                 ["Dark roof share", m(c["dark_roof_frac"]),
+                  "Implausible sign: shadow (see 4.7)" if c["dark_roof_frac"] < 0
+                  else "Dark roofs warmer than pale roofs"],
                  ["Dark ground share", m(c["dark_ground_frac"]),
                   "Warmer than pale ground" if c["dark_ground_frac"] > 0.5 else "About as hot as pale ground"],
                  ["Bare sand share", m(c["soil_frac"]), "Sand is the hottest surface"],
-                 ["Roof share", m(c["roof_frac"]), "Pale roofs warmer than pale ground"],
+                 ["Roof share", m(c["roof_frac"]),
+                  "Pale roofs warmer than pale ground" if c["roof_frac"] > 0
+                  else "Pale roofs cooler than pale ground"],
                  ["Mean building height", f"{m(c['mean_height_m'], 3)} per m",
                   "Taller blocks are cooler (shade)"]]
     s += [CondPageBreak(90 * mm), p("5  Results", H1),
@@ -959,7 +970,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "predictors; the first EnMAP model (v1, app v1.3) used the 90 m block means.",
           ]),
           table([
-              ["Same 12,451 blocks", "Sentinel-2 classes", "EnMAP fractions v1 (app v1.3)",
+              [f"Same {en['modelBlocks']:,} blocks", "Sentinel-2 classes", "EnMAP fractions v1 (app v1.3)",
                "EnMAP heat model v2 (app v1.4)", "EnMAP spectra + our features"],
               ["Spatial R², 1 km tiles", m(en["r2Sentinel2"]), m(en["r2EnmapV1"]), m(en["r2Enmap"]),
                m(val["split_r2"]["Our features + EnMAP spectra"]["1 km tiles"])],
@@ -1033,7 +1044,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "of 1 km and, for the hyperspectral tests, 2 and 3 km.",
               "<b>Coefficient sign checks</b> run with every fit: dark roofs warmer than pale "
               "roofs, vegetation cooler than dark ground and than bare sand. A failed check "
-              "switches the measure to literature values (the case for cool roofs today).",
+              "switches the measure to literature values. Cool roofs use the literature value "
+              "in any case (the regression's dark-roof term rests on about 1% of the district).",
               f"<b>Building heights</b> checked against OSM-tagged heights (n = {hv['n']}): bias "
               f"{m(hv['bias_m'], 1)} m, mean absolute error {hv['mae_m']:.1f} m, median "
               f"{hv['median_abs_err_m']:.1f} m, RMSE {hv['rmse_m']:.1f} m, R² about the 1:1 line "
@@ -1319,7 +1331,13 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "Microsoft outlines): they fill OpenStreetMap's gaps but are detections, not surveys. "
               "With OpenStreetMap footprints alone (this report's first edition, October 2026) the "
               "model had 2,538 urban blocks, spatial R² 0.25 and a targeted-plan reduction of 74%; "
-              "removing <i>footprint_fill</i> from the config reproduces those numbers.",
+              "removing <i>footprint_fill</i> from the config reproduces those numbers. Since "
+              "December 2026 a block's roof area also counts the 4 m cells Google Open Buildings "
+              "2023 sees as built (presence 0.5 or more) where no footprint lies "
+              "(<i>roof_presence_fill</i>): a blind check of 150 points against high-resolution "
+              "imagery matched that roof cover at r 0.83, against 0.64 for footprints alone, and "
+              "the heat model gained the dense housing the footprints missed (12,451 → "
+              f"{en['modelBlocks']:,} training blocks). Heights still come from footprints only.",
               "<b>One EnMAP scene per city</b> (Cairo in April; only Dubai's is mid-summer). The "
               "hyperspectral result is a strong, repeated signal, not yet a production model.",
               "<b>Test cities use Cairo's settings unchanged</b> (material thresholds, cut-offs, "
