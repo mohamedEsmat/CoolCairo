@@ -62,8 +62,16 @@ the EnMAP date counts, and in sharpness or colour, the sharper one.
   README) fill the footprints, so the model sees 12,451 urban blocks instead of 2,538. Same library
   and folds: EnMAP fractions + buildings R² **0.415 / 0.411 / 0.415** (MAE 1.09 °C) vs the PoC's
   0.336 / 0.333 / 0.339 (1.18 °C). The gain over Sentinel-2 holds but is smaller (+0.08 instead of
-  +0.14), because better footprints also help the PoC. `unmixing/` now holds this run; the table
-  above is the 19 Nov run on OSM footprints only.
+  +0.14), because better footprints also help the PoC. The table above is the 19 Nov run on OSM
+  footprints only.
+- **With roofs filled from Open Buildings (16 Dec 2026, `roof_presence_fill`):** a block's roof area
+  also counts the 4 m cells Google Open Buildings 2023 sees as built where no footprint lies (a
+  150-point blind check matched this roof cover at r 0.83, footprints alone 0.64). The model now
+  sees 14,986 urban blocks. Same library and folds: EnMAP fractions + buildings R²
+  **0.419 / 0.414 / 0.411** (MAE 1.06 °C) vs the PoC's 0.389 / 0.385 / 0.379 (1.08 °C); heat
+  model v2 0.524. The gain over Sentinel-2 shrinks to +0.03, because the filled roofs help the
+  PoC most. `unmixing/` now holds this run. A whole-pixel shift of the cube onto Sentinel-2 was
+  tested and not kept (`enmap_shift_px: [0, 0]`, course check row 73).
 - **Checking by eye fixed the sand / pale-roof confusion:** open ground is now 86 % sand (was 71 %),
   because mixed "sand" and "pale roof" candidates were removed.
 - **Still open:** pale roof +0.2 °C vs sand, dusty roof −2.3 °C: pale roofs are still not cooler
