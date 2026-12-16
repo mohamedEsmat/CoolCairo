@@ -53,6 +53,11 @@ DESERT_ROOF_MAX = 0.02    # ... and roof cover below this
 STEP = 0.10               # share of block area converted when measuring an effect
 MIN_FROM = 0.15           # eligible block: at least this share of the surface being converted
 TARGET_SHARE = 1 / 3      # central / strong: the hottest third of eligible blocks
+# App v1.10 (master list 2.6, 2.9): a city whose effect rests on fewer than MIN_ELIGIBLE blocks
+# borrows Cairo's; no street-tree or park effect goes beyond EFFECT_CAP_C per unit area (Cairo's
+# strongest bootstrap end is about -9.3; Dubai's 23-block estimate was -14.6).
+MIN_ELIGIBLE = 100
+EFFECT_CAP_C = -10.0
 BOOTSTRAP_DRAWS = 30
 BOOTSTRAP_SEED = 20261216
 
@@ -267,3 +272,29 @@ def conversion_effects(model, design: Design, frm_col: str | None, frm_level: np
     out["treated_blocks"] = int(hot.sum())
     return out
 
+
+def dissimilarity(X_train: np.ndarray, xy_train: np.ndarray, X_new: np.ndarray,
+                  folds: int, tile_m: float = 1000.0) -> tuple[float, np.ndarray]:
+    """Area of applicability (Meyer & Pebesma 2021): dissimilarity index of new input vectors and
+    the threshold beyond which the model is extrapolating.
+
+    Inputs are standardised with the training mean and s.d. DI = distance to the nearest
+    training block / mean nearest-neighbour distance within the training blocks. The threshold
+    is the largest cross-validated DI of the training blocks (each against the blocks outside its
+    own 1 km fold) that is not a box-plot outlier (above Q3 + 1.5 IQR).
+    Returns (threshold, DI of X_new).
+    """
+    from sklearn.model_selection import GroupKFold
+
+    mu, sd = X_train.mean(axis=0), X_train.std(axis=0)
+    sd[sd == 0] = 1.0
+    Z, Zn = (X_train - mu) / sd, (X_new - mu) / sd
+    dbar = float(np.mean(cKDTree(Z).query(Z, k=2)[0][:, 1]))
+    g = np.floor(xy_train[:, 0] / tile_m).astype(int) * 100_000 + \
+        np.floor(xy_train[:, 1] / tile_m).astype(int)
+    di_cv = np.empty(len(Z))
+    for tr, te in GroupKFold(n_splits=folds).split(Z, groups=g):
+        di_cv[te] = cKDTree(Z[tr]).query(Z[te])[0] / dbar
+    q1, q3 = np.percentile(di_cv, [25, 75])
+    threshold = float(di_cv[di_cv <= q3 + 1.5 * (q3 - q1)].max())
+    return threshold, cKDTree(Z).query(Zn)[0] / dbar

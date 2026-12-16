@@ -45,7 +45,8 @@ from sklearn.linear_model import LinearRegression
 from coolcairo import enmap
 from coolcairo import library as lib
 from coolcairo.config import REPO_ROOT, load_config
-from coolcairo.enmap_materials import DEPTHS, broadband_albedo, model_features, surface_effects
+from coolcairo.enmap_materials import (DEPTHS, DTS_LITERATURE, broadband_albedo, model_features,
+                                       surface_effects)
 from coolcairo.model import spatial_groups, training_rows
 from coolcairo.pipeline import build_blocks, load_enmap, load_sentinel2
 from coolcairo.refinement import (
@@ -354,8 +355,18 @@ def main() -> None:
               for s, g in mc.groupby("scenario", sort=False)}
     print(json.dumps(ranges, indent=1))
 
+    # Published cool-roof sensitivities (DTS_LITERATURE): the plan at each end, all else central.
+    alb0 = {lib.PALE_ROOF: info0["albedoPaleRoof"], lib.DUSTY_ROOF: info0["albedoDustyRoof"],
+            lib.ASPHALT: info0["albedoAsphalt"]}
+    literature = {f"{dts:g} K per unit albedo": {
+        k: round(v, 2) for k, v in plan_pct(cfg, blocks, info_for(info0, cfg, dts, alb0,
+                                                                  info0["treesDeltaC"]), ref).items()}
+        for dts in (*DTS_LITERATURE, cfg["cool_roof"]["dts_per_albedo"])}
+    print("Cool-roof literature span:", json.dumps(literature))
+
     scene = refl.attrs.get("scene") or enmap.scene_ids()[0]
     summary = {
+        "cool_roof_literature_span": literature,
         "session": "Course 3 week 4, advanced hyperspectral analytics (25 Nov 2026)",
         "threshold_sensitivity": {
             "plan_share": round(float(third.share), 4), "plan_blocks": int(third.blocks),

@@ -107,6 +107,10 @@ TILES_M = (1000, 2000, 3000)
 #   street trees, pocket parks  5th and 95th percentile of the fitted effect when the model is
 #                               refitted on 1 km tiles resampled with replacement (bootstrap)
 DTS_RANGE_DEFAULT = (-4.0, -8.0)  # (weak, strong)
+# Published cool-roof sensitivities span about -3 to -19 K per unit albedo, by scale and method
+# (research notes, Dec 2026: Menon et al. 2010; a 7-city STOTEN study; Krayenhoff); shown in
+# the app and the report as a sensitivity, not used for the plan.
+DTS_LITERATURE = (-3.0, -19.0)
 BOOTSTRAP_DRAWS = 500
 BOOTSTRAP_SEED = 20261206
 # Share of the band-depth part counted in the central street-tree and pocket-park effects (app v1.8).
@@ -361,6 +365,10 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
         trees_full.append(e["trees_full"])
         parks_full.append(e["parks_full"])
     pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
+    v3_record, v3_parts = None, None
+    if all_blocks is not None:
+        v3_parts = v3_design(cfg, refl, endmembers, train, all_blocks)
+        v3_record = fit_v3(cfg, *v3_parts, endmembers)
     return {"coefficients": coef, "effects": surface_effects(coef, endmembers),
             "intercept": float(model.intercept_), "blocks": int(len(feats)),
             "footprint_fwhm_m": FOOTPRINT_FWHM_M,
@@ -370,8 +378,9 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
                           "parks_full_delta_p5_p95": pct(parks_full)},
             "scores": {n: {str(t): {"r2": round(r, 4), "mae_c": round(m, 4)}
                            for t, (r, m) in s.items()} for n, s in scores.items()},
-            "v3": (fit_v3(cfg, *v3_design(cfg, refl, endmembers, train, all_blocks), endmembers)
-                   if all_blocks is not None else None)}
+            "v3": v3_record,
+            # (design, block table) of heat model v3, for plan_applicability; not saved.
+            "_v3_design": v3_parts}
 
 
 def cairo_library() -> tuple[pd.DataFrame, int]:
@@ -432,6 +441,9 @@ def heat_model_cv(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     return y, pred
 
 
+from coolcairo.heat_model_v3 import EFFECT_CAP_C, MIN_ELIGIBLE  # noqa: E402
+
+
 def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train: pd.DataFrame,
                   library_dir: Path, all_blocks: pd.DataFrame | None = None
                   ) -> tuple[pd.DataFrame, dict, dict]:
@@ -452,9 +464,11 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
     scene = refl.attrs.get("scene") or enmap.scene_ids()[0]
     eff = model["effects"]  # Fractions and band depths move together (surface_effects).
     trees, parks = eff["trees"], eff["parks"]
-    if v3:  # Heat model v3 (heat_model_v3): treated blocks + adjacent ring, hottest third.
-        trees, parks = v3["effects"]["trees"]["adjacent"], v3["effects"]["parks"]["adjacent"]
     warnings = []
+    source = {"trees": "city", "parks": "city"}
+    if v3:  # Heat model v3 (heat_model_v3): treated blocks + adjacent ring, hottest third.
+        v3 = borrow_thin_effects(v3, source, warnings)
+        trees, parks = v3["effects"]["trees"]["adjacent"], v3["effects"]["parks"]["adjacent"]
     if trees >= 0:  # Sign checks, as interventions.plausibility_warnings: no cooling then.
         warnings.append("Vegetation is not cooler than asphalt: street-tree effect set to 0.")
         trees = 0.0
@@ -493,6 +507,16 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
 
         trees_weak, trees_strong = bounds(trees, v3_ends("trees", trees))
         parks_weak, parks_strong = bounds(parks, v3_ends("parks", parks))
+    capped = {}
+    for k, vals in (("trees", [trees, trees_weak, trees_strong]),
+                    ("parks", [parks, parks_weak, parks_strong])):
+        capped[k] = int(min(vals) < EFFECT_CAP_C)
+        if capped[k]:
+            warnings.append(f"{'Street-tree' if k == 'trees' else 'Pocket-park'} effect capped at "
+                            f"{EFFECT_CAP_C:.0f} C per unit area (was {min(vals):.1f}).")
+    trees, trees_weak, trees_strong = (max(v, EFFECT_CAP_C) for v in (trees, trees_weak, trees_strong))
+    parks, parks_weak, parks_strong = (max(v, EFFECT_CAP_C) for v in (parks, parks_weak, parks_strong))
+    lit = cr.get("dts_per_albedo_literature", DTS_LITERATURE)
     dts_weak, dts_strong = cr.get("dts_per_albedo_range", DTS_RANGE_DEFAULT)
     info = {
         "available": 1,
@@ -520,6 +544,14 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
            {"r2Enmap": sc["v2"]["1000"]["r2"], "maeEnmap": sc["v2"]["1000"]["mae_c"],
             "r2Enmap2km": sc["v2"]["2000"]["r2"], "r2Enmap3km": sc["v2"]["3000"]["r2"]}),
         "warnings": warnings,
+        # v1.10: where each effect comes from ("city" or "cairo": too few eligible blocks here),
+        # whether it hit the cap, and the published span of cool-roof sensitivities.
+        "treesSource": source["trees"], "pocketParkSource": source["parks"],
+        "treesCapped": capped["trees"], "pocketParkCapped": capped["parks"],
+        "effectCapC": EFFECT_CAP_C, "minEligibleBlocks": MIN_ELIGIBLE,
+        "treesEligibleBlocks": v3["effects"]["trees"]["eligible"] if v3 else 0,
+        "pocketParkEligibleBlocks": v3["effects"]["parks"]["eligible"] if v3 else 0,
+        "dtsPerAlbedoLiteratureWeak": lit[0], "dtsPerAlbedoLiteratureStrong": lit[1],
         # Broadband albedo measured from each library spectrum.
         "albedoPaleRoof": albedo[lib.PALE_ROOF],
         "albedoDustyRoof": albedo[lib.DUSTY_ROOF],
@@ -559,7 +591,73 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         "coefDepth2340": coef["depth_2340"],
         "attribution": enmap.attribution(scene),
     }
+    model["_tree_depth_delta"] = depth_contrast(endmembers, lib.VEGETATION, lib.ASPHALT)
     return fractions, info, model
+
+
+def borrow_thin_effects(v3: dict, source: dict, warnings: list) -> dict:
+    """A copy of the v3 record in which an effect that rests on fewer than MIN_ELIGIBLE blocks is
+    replaced by Cairo's (export/heat_model.json): with so few blocks the bootstrap swings widely
+    (Dubai v1.9: 23 blocks, trees -14.6, range -6 to -18). Marks `source` and adds a warning."""
+    import copy
+    import json
+
+    from coolcairo.config import REPO_ROOT
+
+    out = copy.deepcopy(v3)
+    for k, label in (("trees", "Street trees"), ("parks", "Pocket parks")):
+        n = out["effects"][k]["eligible"]
+        if n >= MIN_ELIGIBLE:
+            continue
+        cairo = json.loads((REPO_ROOT / "export" / "heat_model.json").read_text(encoding="utf-8"))
+        cv3 = cairo.get("v3")
+        if not cv3:
+            continue
+        out["effects"][k] = dict(cv3["effects"][k], eligible=n)
+        for p in ("direct", "adjacent", "full"):
+            out["bootstrap"][f"{k}_{p}_p5_p95"] = cv3["bootstrap"][f"{k}_{p}_p5_p95"]
+        source[k] = "cairo"
+        warnings.append(f"{label}: only {n} blocks here have enough of the surface to convert "
+                        f"(minimum {MIN_ELIGIBLE}); Cairo's value is used.")
+    return out
+
+
+def plan_applicability(cfg: Config, design, pool: pd.DataFrame, display: pd.DataFrame,
+                       tree_depth_delta: dict[str, float], reference_c: float) -> dict:
+    """Area of applicability (heat_model_v3.dissimilarity) of the display district today and of
+    the targeted plan's treated blocks after it: street trees move asphalt to vegetation in the
+    model's inputs (cool roofs and pavements use published physics, not the model). A block
+    beyond the threshold has inputs unlike any block the model learned from."""
+    from coolcairo import heat_model_v3 as v3
+    from coolcairo.refinement import _ranking
+
+    cols = design.base_cols
+    X_train = design.base.to_numpy()[design.train]
+    xy_train = pool[["x", "y"]].to_numpy()[design.train]
+    d = display.dropna(subset=["lst_c"])
+    m = d[["x", "y"]].reset_index().merge(pool[["x", "y"]].reset_index(names="row"),
+                                          on=["x", "y"], how="inner")
+    rows, idx = m.row.to_numpy(), m["index"].to_numpy()
+    today = design.base.to_numpy()[rows]
+    chosen = set(_ranking(d, d.lst_c, reference_c)[: len(d) // 3])
+    treated = np.array([i in chosen for i in idx])
+    planted = (cfg["interventions"]["tree_max_share_of_dark_ground"]
+               * treatable_areas(d.loc[idx]).asphalt.to_numpy())
+    after = today.copy()
+    ai, vi = cols.index(f"enmap: {lib.ASPHALT}"), cols.index(f"enmap: {lib.VEGETATION}")
+    after[:, ai] -= planted
+    after[:, vi] += planted
+    for dname, delta in tree_depth_delta.items():
+        after[:, cols.index(dname)] += planted * delta
+    thr, di = v3.dissimilarity(X_train, xy_train, np.vstack([today, after[treated]]),
+                               cfg["cv_folds"])
+    di_today, di_after = di[: len(today)], di[len(today):]
+    return {"aoaThreshold": round(thr, 3),
+            "aoaBlocks": int(len(today)),
+            "aoaOutsideToday": int((di_today > thr).sum()),
+            "aoaPlanTreated": int(treated.sum()),
+            "aoaPlanOutside": int((di_after > thr).sum()),
+            "aoaPlanOutsideBefore": int((di_today[treated] > thr).sum())}
 
 
 def treatable_areas(blocks: pd.DataFrame) -> pd.DataFrame:

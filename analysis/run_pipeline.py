@@ -11,7 +11,7 @@ import time
 
 from coolcairo import enmap, quality
 from coolcairo.config import EXPORT_DIR, REPO_ROOT, load_config
-from coolcairo.enmap_materials import app_materials, plan_figures
+from coolcairo.enmap_materials import app_materials, plan_applicability, plan_figures
 from coolcairo.export import grid_origin, grid_shape, write_district
 from coolcairo.interventions import (
     cool_pavement_surface_delta,
@@ -62,6 +62,7 @@ def main() -> None:
         fractions, materials, heat = app_materials(cfg, load_enmap(cfg), disp_blocks, train,
                                                    REPO_ROOT / "docs" / "spectral_library",
                                                    all_blocks=blocks)
+        v3_parts, tree_depths = heat.pop("_v3_design", None), heat.pop("_tree_depth_delta", {})
         EXPORT_DIR.mkdir(parents=True, exist_ok=True)
         (EXPORT_DIR / "heat_model.json").write_text(json.dumps(heat, indent=1), encoding="utf-8")
         print("Heat model v2:", json.dumps(heat["scores"]))
@@ -69,6 +70,9 @@ def main() -> None:
             print("Heat model v3:", json.dumps(heat["v3"]["scores"]), json.dumps(heat["v3"]["effects"]))
         disp_blocks = disp_blocks.join(fractions)
         materials.update(plan_figures(cfg, disp_blocks, materials, reference))
+        if v3_parts is not None:  # Area of applicability of today's blocks and of the plan.
+            materials.update(plan_applicability(cfg, *v3_parts, disp_blocks, tree_depths,
+                                                reference))
         print("EnMAP materials:", {k: round(v, 3) if isinstance(v, float) else v
                                    for k, v in materials.items()})
     # Where each block's inputs come from and the confidence label the app shows (quality.py).

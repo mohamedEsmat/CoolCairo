@@ -81,6 +81,14 @@ def test_make_model_monotone_columns():
     assert list(m.monotonic_cst) == [-1, -1, 0]
 
 
+def test_dissimilarity_flags_inputs_far_from_training():
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(600, 3))
+    xy = rng.uniform(0, 5000, size=(600, 2))
+    thr, di = v3.dissimilarity(X, xy, np.array([[0.0, 0.0, 0.0], [8.0, 8.0, 8.0]]), folds=5)
+    assert di[0] < thr < di[1]
+
+
 def test_shadow_share_of_blocks_from_a_tower():
     import xarray as xr
     h = np.zeros((90, 90))
@@ -91,3 +99,11 @@ def test_shadow_share_of_blocks_from_a_tower():
     # Sun in the east at 45 deg: 30 m tall, 10 m wide -> 30 x 10 m2 of shadow west of it.
     assert abs(s[0] - 300 / 8100) < 0.01
 
+
+def test_heat_model_is_flat_outside_the_training_range():
+    rng = np.random.default_rng(2)
+    X = rng.uniform(0, 1, size=(500, 2))
+    y = -3 * X[:, 0] + X[:, 1] + rng.normal(0, 0.1, 500)
+    m = v3.make_model(["enmap: Vegetation", "other"], ("Vegetation",)).fit(X, y)
+    edge, beyond = m.predict([[1.0, 0.5], [3.0, 0.5]])
+    assert abs(edge - beyond) < 1e-9          # no extrapolation past the largest share seen
