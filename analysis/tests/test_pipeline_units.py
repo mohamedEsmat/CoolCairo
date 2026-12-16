@@ -692,3 +692,20 @@ def test_high_performance_coating_matches_app():
     assert const("DtsPerAlbedo") == cr["dts_per_albedo"]
     assert const("StandardCoatingAlbedo") == cr["albedo_after"]
     assert const("HighPerformanceCoatingAlbedo") == cr["albedo_high_performance"]
+
+
+def test_enmap_noise_report_recovers_known_noise_and_flags_noisy_band():
+    from coolcairo.enmap import noise_report
+    rng = np.random.default_rng(0)
+    wl = np.arange(500.0, 570.0, 10.0)                       # 7 bands, one detector
+    pixels = rng.uniform(0.1, 0.5, size=(1, 60, 60))         # Textured scene, ...
+    cube = pixels * (1 + (wl[:, None, None] - 500) / 1000)   # ... smooth spectra.
+    noise = np.array([0.002, 0.002, 0.002, 0.01, 0.002, 0.002, 0.002])[:, None, None]
+    cube = cube + rng.normal(size=cube.shape) * noise
+    rep = noise_report(cube, wl)
+    snr, sig = rep["snr_per_band"], np.median(cube.reshape(7, -1), axis=1)
+    assert snr[0] is None and snr[6] is None                 # Detector ends: no estimate.
+    for b in (1, 5):                                         # Neighbours equally noisy: exact.
+        assert abs(snr[b] - sig[b] / 0.002) / (sig[b] / 0.002) < 0.1
+    assert rep["bands_below_min"] == [530.0]                 # The noisy band only.
+

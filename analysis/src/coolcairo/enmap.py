@@ -170,8 +170,64 @@ def preprocess(geobox: GeoBox, scene_id: str | None = None) -> tuple[xr.DataArra
             "above_one_values": int((values > 1).sum()),
         },
         "versions": _versions(),
+        "noise": noise_report(values, wl[keep]),
     }
     return refl, report
+
+
+SNR_MIN = 50.0  # Bands below this estimated SNR are listed in the report (flagged, not dropped).
+
+
+NOISE_NEIGHBOUR_SPAN_NM = 40.0  # Two bands either side of a band must lie within this span.
+
+
+def noise_report(values: np.ndarray, wavelengths: np.ndarray, snr_min: float = SNR_MIN) -> dict:
+    """Image-based noise estimate per band (an L2A product has no dark frames).
+
+    Spectral-neighbour method: sensor noise is independent from band to band, while surface
+    spectra change smoothly over EnMAP's 6-12 nm band spacing. Each band is predicted from the
+    band before and after it on the same detector (linear in wavelength, both within
+    `NOISE_NEIGHBOUR_SPAN_NM`); the robust spread (1.4826 x MAD) of the prediction error over all
+    pixels, divided by sqrt(1 + w1^2 + w2^2), estimates the band's noise, assuming its
+    neighbours are about as noisy. Real spectral curvature (absorption bands) adds to it, so this
+    is an upper bound on the noise and the SNR a lower bound. Signal: median reflectance.
+    The first and last band of each detector get no estimate. (Spatial methods were tried and
+    rejected: in a 30 m city even the flattest windows hold real texture, giving SNR 20-30.)
+    """
+    v = np.asarray(values, dtype="float64")
+    nb = v.shape[0]
+    flat = v.reshape(nb, -1)
+    flat = flat[:, np.isfinite(flat).all(axis=0)]
+    wl = np.asarray(wavelengths, dtype=float)
+    signal = np.median(flat, axis=1)
+    sigma = np.full(nb, np.nan)
+    for b in range(1, nb - 1):
+        lo, hi = wl[b - 1], wl[b + 1]
+        if not (lo < wl[b] < hi and hi - lo <= NOISE_NEIGHBOUR_SPAN_NM):
+            continue  # Detector boundary or a dropped-band gap.
+        t = (wl[b] - lo) / (hi - lo)
+        err = flat[b] - ((1 - t) * flat[b - 1] + t * flat[b + 1])
+        mad = 1.4826 * np.median(np.abs(err - np.median(err)))
+        sigma[b] = mad / np.sqrt(1 + (1 - t) ** 2 + t ** 2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        snr = signal / sigma
+    low = np.flatnonzero(snr < snr_min)
+    return {
+        "method": ("spectral neighbours: robust spread of each band's error when predicted from "
+                   "the bands either side (same detector); SNR = median reflectance / noise, "
+                   "a lower bound"),
+        "bands_estimated": int(np.isfinite(snr).sum()),
+        "snr_min": snr_min,
+        "snr_median": round(float(np.nanmedian(snr)), 1),
+        "snr_p5": round(float(np.nanpercentile(snr, 5)), 1),
+        "snr_by_region": {name: round(float(np.nanmedian(snr[(wl >= lo) & (wl < hi)])), 1)
+                          for name, (lo, hi) in {"VNIR 420-1000": (420, 1000),
+                                                 "SWIR1 1000-1800": (1000, 1800),
+                                                 "SWIR2 1950-2450": (1950, 2450)}.items()
+                          if ((wl >= lo) & (wl < hi)).any()},
+        "bands_below_min": [round(float(wl[i]), 1) for i in low],
+        "snr_per_band": [None if not np.isfinite(x) else round(float(x), 1) for x in snr],
+    }
 
 
 def write_report(report: dict, path: Path) -> None:
