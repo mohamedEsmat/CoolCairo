@@ -57,7 +57,8 @@ def block_features(
         return block_mean(mask.where(valid).astype(float), fine_factor)
 
     height_da = xr.DataArray(heights, dims=roof.dims, coords=roof.coords)
-    roof_heights = height_da.where(is_roof)
+    # Footprint pixels only: roof cells added from Open Buildings presence carry no height.
+    roof_heights = height_da.where(is_roof & (height_da > 0))
 
     layers = {
         "veg_frac": frac(material == Material.VEGETATION),

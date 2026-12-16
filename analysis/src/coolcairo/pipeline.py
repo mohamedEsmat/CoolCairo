@@ -236,6 +236,11 @@ def build_blocks(cfg: Config) -> tuple[pd.DataFrame, xr.DataArray, gpd.GeoDataFr
 
     material = classify_sentinel2(cfg, s2)
     roof = footprint_mask(buildings, fine_box)
+    fill = cfg.raw.get("roof_presence_fill")
+    if fill:  # Roofs the footprints miss: 10 m cells mostly built in Open Buildings presence.
+        share = growth.built_share_fine(load_presence(cfg, fill["year"]), cfg,
+                                        cfg["growth"]["presence_min"])
+        roof = (roof.astype(bool) | (share.fillna(0).values >= fill["share_min"])).astype("uint8")
     heights = height_raster(buildings, fine_box)
     blocks = block_features(
         material=material,

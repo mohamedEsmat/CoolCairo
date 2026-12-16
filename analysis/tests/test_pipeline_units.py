@@ -59,6 +59,28 @@ def test_block_fractions():
     assert df.dark_frac.sum() == pytest.approx(1.0)
 
 
+def test_roof_cells_without_height_count_as_roof_but_not_in_mean_height():
+    # Roof cells added from Open Buildings presence (roof_presence_fill) have no footprint height.
+    coords = _fine_grid(18)
+    material = np.full((18, 18), Material.BRIGHT, dtype=np.uint8)
+    roof = np.zeros((18, 18), dtype=np.uint8)
+    roof[:9, :9] = 1                      # whole north-west block is roof ...
+    heights = np.zeros((18, 18), dtype="float32")
+    heights[:3, :9] = 20.0                # ... but only a third of it is a footprint with a height
+    lst = xr.DataArray(np.full((6, 6), 40.0), dims=("y", "x"),
+                       coords={"y": np.arange(6)[::-1] * 30.0 + 15, "x": np.arange(6) * 30.0 + 15})
+    df = block_features(
+        material=xr.DataArray(material, dims=("y", "x"), coords=coords),
+        roof=xr.DataArray(roof, dims=("y", "x"), coords=coords),
+        heights=heights,
+        ndvi=xr.DataArray(np.zeros((18, 18)), dims=("y", "x"), coords=coords),
+        lst=lst, fine_factor=9, lst_factor=3,
+    )
+    nw = df[(df.row == 0) & (df.col == 0)].iloc[0]
+    assert nw.roof_frac == pytest.approx(1.0)
+    assert nw.mean_height_m == pytest.approx(20.0)
+
+
 def _synthetic_blocks(n: int = 400, seed: int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     df = pd.DataFrame({

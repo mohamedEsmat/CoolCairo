@@ -116,6 +116,12 @@ interventions:
 # Only outlines less than 10 % inside an OSM footprint are added. OSM alone maps 3.4 % of east
 # Cairo as roof; 157 of Nasr City's 576 blocks had no footprint at all. Remove to use OSM only.
 footprint_fill: data/footprints/overture_buildings_2026-11-18.0_cairo.csv.gz
+# Roofs the footprints still miss: a 10 m cell is also roof when at least share_min of it is built
+# in Google Open Buildings presence (4 m, growth.presence_min) for that year. The row-69 blind
+# check (150 points, Dec 2026) found footprints alone track the checker's roof share at r 0.64,
+# Open Buildings at 0.85, both together 0.83, and the footprints miss dense housing and towers.
+# Heights stay footprint-based. Remove to use footprints only.
+roof_presence_fill: {year: 2023, share_min: 0.5}
 
 # Building heights: OSM `height` -> OSM `building:levels` x storey height
 #   -> Google Open Buildings 2.5D Temporal 2023 (median inside footprint) -> default.
