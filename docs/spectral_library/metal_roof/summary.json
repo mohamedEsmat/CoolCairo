@@ -1,0 +1,26 @@
+{
+  "sites": {
+    "metal_roof": 22,
+    "other_roof": 5,
+    "mixed": 17
+  },
+  "pixels_metal": 277,
+  "angle_metal_vs_other_roof_deg": 1.67,
+  "angle_metal_to_library_deg": {
+    "Sand / bare ground": 3.65,
+    "Pale roof": 0.88,
+    "Dusty roof": 2.05,
+    "Asphalt / paved": 3.83,
+    "Vegetation": 24.07
+  },
+  "nearest_library_class": "Pale roof",
+  "brightness_metal": 0.3345,
+  "brightness_other_roof": 0.3261,
+  "leave_one_site_out": {
+    "metal_correct": 14,
+    "metal_n": 22,
+    "other_correct": 3,
+    "other_n": 5,
+    "balanced_accuracy": 0.618
+  }
+}
