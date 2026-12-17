@@ -75,6 +75,7 @@ namespace CoolCairo
             var geo = _dash.MakeButton(row, GeoJsonButton, "Blocks GeoJSON", 10, out _);
             PlanDashboard.Flex(geo.gameObject);
             geo.onClick.AddListener(() => ExportGeoJson());
+            BuildMediaRow(panel);
             _exportText = _dash.Label(panel, ExportText, "", 10, HudStyle.Muted, wrap: true);
             _exportText.gameObject.SetActive(false);
 
