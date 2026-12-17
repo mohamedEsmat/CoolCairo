@@ -291,7 +291,11 @@ namespace CoolCairo
         string CostLine()
         {
             var s = PlanSummary.Of(_district.Model, "Current plan");
-            return s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> (published unit costs, see Compare)" : "";
+            var cost = s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> (published unit costs, see Compare)" : "";
+            // Summer irrigation for the trees and parks; roofs and pavements need none.
+            var water = s.HasWater && s.HasPlan
+                ? $"\n<color=#E6F1FF>Summer water {s.WaterText}</color> (trees and parks; roofs and pavements need none)" : "";
+            return cost + water;
         }
 
         // Heat exposure removed with every effect weak / strong (the self-test reads them).

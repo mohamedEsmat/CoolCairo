@@ -1,0 +1,25 @@
+{
+  "note": "Summer irrigation water for planted measures: reference evapotranspiration (ET0) x a plant factor x the planted area (street-tree canopy, pocket-park area). Cool roofs and cool pavements need none. Low end: the water the plants use; high end: a landscape water allowance that includes irrigation losses. An estimate for planning, not an irrigation design. Full notes: docs/water_use_sources.md.",
+  "et0Source": "FAO-56 Penman-Monteith reference evapotranspiration from ERA5 reanalysis (Open-Meteo historical weather API, et0_fao_evapotranspiration), mean of June-August 2023-2025 at the district centre",
+  "cities": [
+    { "city": "Cairo",      "et0MmDay": 8.15, "monthlyMin": 7.19, "monthlyMax": 9.30 },
+    { "city": "Algiers",    "et0MmDay": 5.53, "monthlyMin": 4.89, "monthlyMax": 6.13 },
+    { "city": "Casablanca", "et0MmDay": 4.98, "monthlyMin": 4.54, "monthlyMax": 5.27 },
+    { "city": "Dubai",      "et0MmDay": 7.48, "monthlyMin": 6.80, "monthlyMax": 7.80 },
+    { "city": "Riyadh",     "et0MmDay": 9.60, "monthlyMin": 7.94, "monthlyMax": 10.99 }
+  ],
+  "items": [
+    {
+      "measure": "Trees",
+      "low": 0.5, "high": 0.7,
+      "source": "Low: UC ANR, Estimating Water Requirements of Landscape Trees (plant factor 0.5 for established trees, x canopy area). High: California Model Water Efficient Landscape Ordinance, ET adjustment factor 0.7 (landscape water allowance, includes irrigation losses)",
+      "note": "Per square metre of planted canopy. Young trees with smaller crowns need less; drip irrigation and mulch move use toward the low end."
+    },
+    {
+      "measure": "PocketPark",
+      "low": 0.55, "high": 0.7,
+      "source": "California Model Water Efficient Landscape Ordinance, ET adjustment factors 0.55 (non-residential) and 0.7 (residential) per square metre of landscape; UC Davis CCUH ETAF project: lawn-only landscapes use more than 0.7",
+      "note": "Per square metre of greened park. A park that is all lawn needs more than the high end; trees, shrubs and mulch less."
+    }
+  ]
+}

@@ -61,6 +61,32 @@ namespace CoolCairo
                   Find(PlanDashboard.LeanName).GetComponentInChildren<TextMeshProUGUI>().text.Contains($"{lean.TreatedBlocks} of {full.TreatedBlocks}"),
                   $"targeted {full.Pct:0.00}% on {full.TreatedBlocks} blocks, ${full.TotalCentral / 1e6f:0.0} M; " +
                   $"lean {lean.Pct:0.00}% on {lean.TreatedBlocks} blocks, ${lean.TotalCentral / 1e6f:0.0} M");
+
+            // Water: trees use ET0 × 0.5–0.7 per m² of canopy; roofs and pavements none; the no-water plan none.
+            var w = WaterUse.Load();
+            var cairo = w.For("Cairo");
+            var tree = w.For(Intervention.Trees);
+            float canopy = full.AreaM2[(int)Intervention.Trees];
+            m.ResetAll();
+            foreach (var b in m.TargetedPlanBlocks())
+            {
+                m.Apply(Intervention.CoolRoof, b, 1f);
+                m.Apply(Intervention.CoolPavement, b, 1f);
+            }
+            var dry = PlanSummary.Of(m, "no water");
+            m.ResetAll();
+            m.ApplyTargetedPlan();
+            yield return null;
+            string resultsText = string.Join(" ", Find(PlanDashboard.PanelName).GetComponentsInChildren<TextMeshProUGUI>(true).Select(t => t.text));
+            m.ResetAll();
+            Check("water use: trees and parks need summer irrigation (ET0 × plant factor × area), roofs and pavements none",
+                  cairo != null && cairo.et0MmDay > 7f && cairo.et0MmDay < 9.5f && tree != null && full.HasWater &&
+                  Mathf.Abs(full.WaterLow[(int)Intervention.Trees] - canopy * cairo.et0MmDay * tree.low / 1000f) < 0.01f &&
+                  full.WaterLow[(int)Intervention.CoolRoof] == 0f && full.WaterHigh[(int)Intervention.CoolPavement] == 0f &&
+                  full.TotalWaterHigh > full.TotalWaterLow && lean.TotalWaterHigh < full.TotalWaterHigh &&
+                  dry.HasPlan && dry.WaterText == "none" && resultsText.Contains("Summer water"),
+                  $"ET0 {cairo?.et0MmDay:0.00} mm/day; targeted {full.WaterText} ({canopy:N0} m² canopy, " +
+                  $"{full.AreaM2[(int)Intervention.PocketPark]:N0} m² parks); lean {lean.WaterText}; roofs + pavements {dry.WaterText}");
         }
     }
 }

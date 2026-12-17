@@ -60,6 +60,8 @@ namespace CoolCairo
         public int Version { get; private set; }
         public bool CanUndo => _undo.Count > 0;
 
+        public string CityName => _d.CityName;   // picks the city's summer evaporation for water use
+
         public InterventionModel(DistrictData district)
         {
             _d = district;

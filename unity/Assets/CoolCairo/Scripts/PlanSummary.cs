@@ -45,6 +45,36 @@ namespace CoolCairo
         public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>().All(k => For(k) != null);
     }
 
+    // Summer irrigation water for the planted measures (Resources/water_use.json, with sources):
+    // reference evapotranspiration (ET0, mm/day = litres per m² per day) × a plant factor × the planted area.
+    // Low end: what the plants use; high end: a landscape allowance that includes irrigation losses.
+    [Serializable]
+    public class WaterUse
+    {
+        [Serializable]
+        public class City { public string city; public float et0MmDay, monthlyMin, monthlyMax; }
+
+        [Serializable]
+        public class Item { public string measure; public float low, high; public string source, note; }
+
+        public string note, et0Source;
+        public City[] cities;
+        public Item[] items;
+
+        static WaterUse s_loaded;
+
+        public static WaterUse Load()
+        {
+            if (s_loaded != null) return s_loaded;
+            var text = Resources.Load<TextAsset>("water_use");
+            s_loaded = text != null ? JsonUtility.FromJson<WaterUse>(text.text) : new WaterUse { cities = new City[0], items = new Item[0] };
+            return s_loaded;
+        }
+
+        public City For(string city) => cities?.FirstOrDefault(c => c.city == city);
+        public Item For(Intervention kind) => items?.FirstOrDefault(i => i.measure == kind.ToString());
+    }
+
     // Everything one plan does, in numbers: the plan panel's compare page and the exports read it.
     public class PlanSummary
     {
@@ -63,6 +93,12 @@ namespace CoolCairo
         public float Trees;                        // tree canopy / canopy per tree
         public float[] CostLow = new float[4], CostCentral = new float[4], CostHigh = new float[4];
         public bool HasCosts;
+        public float[] WaterLow = new float[4], WaterHigh = new float[4];   // m³ per summer day; roofs and pavements 0
+        public bool HasWater;                                               // the city's summer ET0 is known
+        public float Et0;                                                   // mm/day, June–August 2023–25
+
+        public float TotalWaterLow => WaterLow.Sum();
+        public float TotalWaterHigh => WaterHigh.Sum();
 
         public float TotalLow => CostLow.Sum();
         public float TotalCentral => CostCentral.Sum();
@@ -109,6 +145,21 @@ namespace CoolCairo
                 s.CostCentral[k] = qty * item.central;
                 s.CostHigh[k] = qty * item.high;
             }
+            var water = WaterUse.Load();
+            var city = water.For(m.CityName);
+            s.HasWater = city != null && city.et0MmDay > 0f;
+            if (s.HasWater)
+            {
+                s.Et0 = city.et0MmDay;
+                for (int k = 0; k < 4; k++)
+                {
+                    var item = water.For((Intervention)k);
+                    if (item == null) continue;   // cool roofs and pavements: no water
+                    // mm/day over m² = litres/day; /1000 = m³/day.
+                    s.WaterLow[k] = s.AreaM2[k] * city.et0MmDay * item.low / 1000f;
+                    s.WaterHigh[k] = s.AreaM2[k] * city.et0MmDay * item.high / 1000f;
+                }
+            }
             return s;
         }
 
@@ -145,6 +196,23 @@ namespace CoolCairo
         }
 
         public string CostText => !HasCosts ? "unit costs missing" : !HasPlan ? "–" : MoneyRange(TotalLow, TotalHigh);
+
+        // "420–590 m³/day", "none" for a plan with no planting, "–" without a plan or without the city's ET0.
+        // Two significant figures: the plant factors are not more precise than that.
+        public string WaterText => WaterRange("m³/day");
+        public string WaterCell => WaterRange("m³/d");   // the compare table's narrow cell
+
+        string WaterRange(string unit) => !HasPlan || !HasWater ? "–"
+            : TotalWaterHigh < 0.5f ? "none"
+            : TotalWaterHigh < 10f ? $"{TotalWaterLow:0.0}–{TotalWaterHigh:0.0} {unit}"
+            : $"{Sig2(TotalWaterLow):N0}–{Sig2(TotalWaterHigh):N0} {unit}";
+
+        static float Sig2(float v)
+        {
+            if (v <= 0f) return 0f;
+            float step = Mathf.Pow(10f, Mathf.Floor(Mathf.Log10(v)) - 1f);
+            return Mathf.Round(v / step) * step;
+        }
 
         // "$13.8–47.8 M", "$260–1,200 k": one unit for both ends, short enough for a table cell.
         public static string MoneyRange(float low, float high)
@@ -190,12 +258,20 @@ namespace CoolCairo
             Row($"capital cost, high ({c.PriceLabel})", c.currency, p => F(p.TotalHigh, "0"));
             Row("central cost per person·°C removed", c.currency, p => F(p.CostPerExposure, "0"));
             Row("central cost per resident out of above-typical heat", c.currency, p => F(p.CostPerResident, "0"));
+            var w = WaterUse.Load();
+            Row("summer irrigation water, low", "m³/day", p => p.HasWater ? F(p.TotalWaterLow, "0.0") : "");
+            Row("summer irrigation water, high", "m³/day", p => p.HasWater ? F(p.TotalWaterHigh, "0.0") : "");
+            Row("summer reference evapotranspiration (ET0)", "mm/day", p => p.HasWater ? F(p.Et0, "0.00") : "");
             sb.AppendLine();
             sb.AppendLine("# unit costs (published; capital only, no maintenance or water; each at its source's price year, not inflation-adjusted)");
             sb.AppendLine("measure,unit,low,central,high,price_year,source,url,note");
             foreach (var i in c.items ?? new UnitCosts.Item[0])
                 sb.AppendLine($"{Q(i.measure)},{Q(i.unit)},{F(i.low)},{F(i.central)},{F(i.high)},{i.year},{Q(i.source)},{Q(i.url)},{Q(i.note)}");
             if (c.treeCanopyM2 > 0f) sb.AppendLine($"\"tree canopy per tree\",\"m²\",,{F(c.treeCanopyM2)},,,{Q(c.treeCanopySource)},,");
+            sb.AppendLine($"# water: {w.note} ET0: {w.et0Source}.");
+            sb.AppendLine("measure,plant_factor_low,plant_factor_high,source,note");
+            foreach (var i in w.items ?? new WaterUse.Item[0])
+                sb.AppendLine($"{Q(i.measure)},{F(i.low)},{F(i.high)},{Q(i.source)},{Q(i.note)}");
             sb.AppendLine("# surface temperature = Landsat land surface temperature, not air temperature. Heat exposure = residents × °C above the typical block.");
             return sb.ToString();
         }
