@@ -129,6 +129,12 @@ LINKS = {
     "isd": "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database",
     "era5land": "https://doi.org/10.5194/essd-13-4349-2021",
     "workbook": "https://github.com/mohamedEsmat/CoolCairo/blob/master/docs/CoolCairo_Heat_Model_Workbook.pdf",
+    "worldcover": "https://doi.org/10.5281/zenodo.7254221",
+    "tolan2024": "https://doi.org/10.1016/j.rse.2023.113888",
+    "chakraborty2019": "https://doi.org/10.1016/j.jag.2018.09.015",
+    "haarsma2016": "https://doi.org/10.5194/gmd-9-4185-2016",
+    "openmeteo": "https://open-meteo.com/en/docs/climate-api",
+    "hengl2007": "https://doi.org/10.1016/j.cageo.2007.05.001",
 }
 
 
@@ -184,6 +190,8 @@ def screenshot_grid(shots: list[tuple[str, str]]) -> Table:
             w, h = im.size
         img = RLImage(str(SHOT_DIR / name), width=col_w, height=col_w * h / w)
         cells.append([img, p(caption, CAPTION)])
+    if len(cells) % 2:
+        cells.append("")
     rows = [cells[i:i + 2] for i in range(0, len(cells), 2)]
     t = Table(rows, colWidths=[col_w + 3 * mm] * 2, hAlign="LEFT")
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -1137,7 +1145,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "footprint completeness (against Google Open Buildings 2023 presence), the share of "
               "measured heights, and the population source; machine-learned footprints cap a "
               "block at medium.",
-              "<b>264 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
+              "<b>294 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
               "including that every test city's data and maps load; all pass in the build from "
               "this commit, and the app exits with an error if any fails.",
               f"<b>Material classes (milestone M2).</b> {m2_text}",
@@ -1255,6 +1263,25 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     bh = vc["Building heights: Open Buildings vs OSM tags"]
     hot_word = "too cool" if hm["hot_bias"] < 0 else "too hot"
     pairs, yrs = st["pairs"], st["years"]
+    rk_path = REPO_ROOT / "results" / "residual_kriging.json"
+    if rk_path.exists():
+        rk = json.loads(rk_path.read_text(encoding="utf-8"))
+        vg, kr, ho = rk["variogram"], rk["regressionKriging"], rk["heldOut"]
+        s += [p(f"<b>Where the model's errors lie (December 2026, diagnostic only).</b> The held-out "
+                f"errors of the app's EnMAP heat model v3 ({rk['blocks']:,} blocks, {rk['folds']} folds of "
+                f"1 km tiles) are not random in space: neighbouring blocks err the same way (Moran's I "
+                f"{rk['moransI']['I']:.2f}, z = {rk['moransI']['z']:.0f}), and an exponential variogram puts "
+                f"the reach of that pattern at about <b>{vg['practicalRangeM']:,.0f} m</b> with almost no "
+                f"nugget ({vg['structuredShare']:.0%} of the error variance is spatially structured). "
+                f"Kriging the residuals of training blocks onto held-out ones (regression-kriging, "
+                f"{cite('Hengl et al. 2007', 'hengl2007')}; residuals from an inner cross-validation, so "
+                f"the gain is honest) raises held-out R² from {ho['r2']:.2f} to <b>{kr['r2']:.2f}</b> "
+                f"(error {ho['mae_c']:.2f} → {kr['mae_c']:.2f} °C). The app does not use it: kriging "
+                "fills in the measured temperature of a place, and a plan changes surfaces, not "
+                "places, so no plan result would change. The ~1 km reach points to one missing "
+                "neighbourhood-scale input (wind exposure, the wider terrain or building age) "
+                "(<i>docs/residual_kriging.md</i>).")]
+
     s += [p("6.3  Validation design and agreement", H2),
           p("Checks from the course's accuracy-assessment session (week 3), following "
             f"{cite('Stehman &amp; Foody 2019', 'stehman2019')}: state how the test was designed, "
@@ -1469,6 +1496,10 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "the effect on air is smaller and spreads beyond the treated blocks.",
               "<b>Block level only.</b> Landsat's thermal band is 100 m, so no per-building "
               "temperature is claimed.",
+              "<b>The ~2045 view is a shift, not a local projection.</b> It adds the median change in "
+              "summer daily maximum <i>air</i> temperature of seven global climate models to every "
+              "block's surface; how surfaces warm, and how the city changes by then, are not modelled "
+              "(Section 8.1).",
               f"<b>Model fit</b> (spatial R² {f.r2_spatial_cv:.2f} for this report's "
               f"Sentinel-2 model, {s2v3['r2SpatialCv']:.2f} for heat model v3 on Sentinel-2, "
               f"{en['r2Enmap']:.2f} for the app's EnMAP heat model v3). Effects are averages "
@@ -1545,6 +1576,84 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               ("08_heat_after_plan.png", "<b>j</b> Surface heat after the same plan; the ring "
                                          "key is in the legend."),
           ])]
+
+    d12 = r.district
+    sp, sh, lc, cn = (d12.get(k) or {} for k in ("scenePlayback", "shadeByHour", "landCover", "canopy"))
+    gh, uh, ag, cl = (d12.get(k) or {} for k in ("ghslContext", "uhiCard", "sensorAgreement", "climate2050"))
+    if sp and cl and ag:
+        blk, mdl = d12["blocks"], d12["model"]
+        ref12 = mdl["heatReferenceC"]
+
+        def exposure(shift: float) -> float:
+            return sum(pp * max(0.0, t + shift - ref12) for v, t, pp in
+                       zip(blk["valid"], blk["lstC"], blk["population"]) if v)
+        e_now, e_45 = exposure(0.0), exposure(cl["deltaC"])
+        med = sp["districtMedianC"]
+        hrs = sh["hours"]
+        n_blk = len(blk["valid"])
+        shade = [sum(sh["share"][k * n_blk:(k + 1) * n_blk]) / n_blk for k in range(len(hrs))]
+        corr = dict(zip(ag["correlationNames"], ag["correlations"]))
+        veg = [v for k, v in corr.items() if k.endswith("_veg")]
+        s += [CondPageBreak(60 * mm), p("8.1  Added in app v1.12 (December 2026)", H2),
+              p("Six additions, all for Nasr City, each built by a script in <i>analysis/</i> and "
+                "checked by the app's self-test. None changes the heat model or a plan result."),
+              bullets([
+                  f"<b>Each scene</b> (Surface heat → DAYS): the {sp['scenes']} clear summer Landsat "
+                  f"scenes of {sp['dates'][0][:4]}–{sp['dates'][-1][:4]} one by one, on one colour scale "
+                  f"(district median {min(med):.1f} to {max(med):.1f} °C); cloudy blocks are grey. "
+                  "It shows how much a single morning differs from the typical summer the plans use.",
+                  "<b>Summers ~2045</b> (Surface heat and "
+                  f"Heat risk → SUMMERS): +{cl['deltaC']:.1f} °C, the median change in summer daily maximum "
+                  f"temperature at the district, {cl['futureYears'][0]}–{cl['futureYears'][1]} against "
+                  f"{cl['baseYears'][0]}–{cl['baseYears'][1]}, in {len(cl['models'])} CMIP6 high-resolution "
+                  f"models ({cite('Haarsma et al. 2016', 'haarsma2016')}, through the "
+                  f"{cite('Open-Meteo climate API', 'openmeteo')}; range +{cl['deltaMinC']:.2f} to "
+                  f"+{cl['deltaMaxC']:.2f} °C). Days as hot as today's hottest 10% rise from "
+                  f"{cl['hotDaysBase']:.0f} to {cl['hotDaysFuture']:.0f} per summer. Heat exposure keeps "
+                  f"today's reference ({ref12:.1f} °C), so it rises from {e_now:,.0f} to "
+                  f"<b>{e_45:,.0f}</b> person·°C before any plan: nearly every block passes today's "
+                  "typical block. Every plan is then scored against the warmer summers.",
+                  f"<b>Land cover and tree canopy</b> (Materials → LAYER): ESA WorldCover 10 m "
+                  f"({cite('Zanaga et al. 2022', 'worldcover')}) finds {lc['builtShare']:.0%} of the district "
+                  f"built-up and {lc['treeShare']:.0%} trees; the Meta / WRI 1 m canopy-height map "
+                  f"({cite('Tolan et al. 2024', 'tolan2024')}) finds {cn['districtCover']:.1%} under trees "
+                  f"of {cn['minHeightM']:.0f} m or more (mean height {cn['meanHeightM']:.1f} m). The note adds "
+                  f"GHSL context: built-up area in east Cairo grew from {gh['eastCairoBuiltKm2'][0]:.0f} to "
+                  f"{gh['eastCairoBuiltKm2'][-1]:.0f} km² between {gh['epochs'][0]} and {gh['epochs'][-1]}, "
+                  f"and the district is an \"{gh['smodName']}\". A surface heat-island line by the "
+                  f"method of the Yale Global Surface UHI Explorer "
+                  f"({cite('Chakraborty &amp; Lee 2019', 'chakraborty2019')}) on our own Landsat gives "
+                  f"<b>{uh['suhiC']:+.1f} °C</b> by day: the desert around east Cairo is hotter than the "
+                  "city, as in many arid cities, so the useful contrast is between blocks, not city "
+                  "against countryside.",
+                  f"<b>Shade by hour</b> (Materials → LAYER → Shade): each block's share in building "
+                  f"shadow from {hrs[0]:02d}:00 to {hrs[-1]:02d}:00 on {sh['date'][8:10].lstrip('0')} July, "
+                  f"from the 4 m building heights: {shade[0]:.0%} at {hrs[0]:02d}:00, "
+                  f"{min(shade):.1%} at midday. Trees and awnings are not in the height data.",
+                  f"<b>Do three satellites agree?</b> (Data confidence → CHECK): vegetation and sand "
+                  f"shares per block from Sentinel-2, EnMAP and Landsat ({ag['landsatScenes']} summer "
+                  f"scenes). {ag['agreeShare']:.0%} of blocks agree within 0.10, "
+                  f"{ag['partlyShare']:.0%} partly, {ag['disagreeShare']:.0%} disagree. Vegetation agrees "
+                  f"well (r {min(veg):.2f}–{max(veg):.2f}); sand does not (EnMAP against Sentinel-2 r "
+                  f"{corr['s2_enmap_sand']:.2f}), as the blind check found (Section 6).",
+                  "<b>Exports and a spot check.</b> The Tools panel writes the block grid as a "
+                  "GeoTIFF (five bands: today's and the plan's temperature and heat exposure, "
+                  "residents; in the district's UTM grid) and a 12 s flythrough video. MENU → "
+                  "<i>Spot-check 20 random blocks</i> shows random blocks from straight above on the "
+                  "Sentinel-2 image with buildings hidden; the user picks what covers most of each, "
+                  "and the agreement is saved and shown next to the TESTED badge.",
+              ]),
+              screenshot_grid([
+                  ("11_scene_hottest.jpg", "<b>k</b> Each scene: the hottest of the 32 summer "
+                                           "mornings, on the shared colour scale."),
+                  ("12_risk_2045.jpg", "<b>l</b> Heat risk in summers ~2045, today's reference kept."),
+                  ("13_landcover.jpg", "<b>m</b> Land cover (ESA WorldCover) with the GHSL and "
+                                       "heat-island note."),
+                  ("14_canopy.jpg", "<b>n</b> Tree canopy ≥ 3 m (Meta / WRI)."),
+                  ("15_shade.jpg", "<b>o</b> Building shade by hour; the scene's sun turns to match."),
+                  ("16_sensor_agreement.jpg", "<b>p</b> Three-satellite agreement per block."),
+                  ("17_spot_check.jpg", "<b>q</b> Spot-check mode: one random block from above."),
+              ])]
 
     # ---------------------------------------------------------------- 9 reproducibility
     s += [p("9  Reproducibility", H1),
@@ -1633,6 +1742,21 @@ def story(r: Results, figs: dict[str, Path]) -> list:
         ref("Muñoz-Sabater, J. et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for "
             "land applications. Earth System Science Data 13, 4349–4383. Hourly data read through the "
             "Open-Meteo historical weather API.", "era5land"),
+        ref("Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo.", "worldcover"),
+        ref("Tolan, J. et al. (2024). Very high resolution canopy height maps from RGB imagery using "
+            "self-supervised vision transformer and convolutional decoder trained on aerial lidar. "
+            "<i>Remote Sensing of Environment</i> 300, 113888.", "tolan2024"),
+        ref("Chakraborty, T. &amp; Lee, X. (2019). A simplified urban-extent algorithm to characterize "
+            "surface urban heat islands on a global scale and examine vegetation control on their "
+            "spatiotemporal variability. <i>International Journal of Applied Earth Observation and "
+            "Geoinformation</i> 74, 269–280.", "chakraborty2019"),
+        ref("Haarsma, R. J. et al. (2016). High Resolution Model Intercomparison Project (HighResMIP "
+            "v1.0) for CMIP6. <i>Geoscientific Model Development</i> 9, 4185–4208.", "haarsma2016"),
+        ref("Open-Meteo. Climate change API (CMIP6 HighResMIP, daily, downscaled to 10 km).",
+            "openmeteo"),
+        ref("Hengl, T., Heuvelink, G. B. M. &amp; Rossiter, D. G. (2007). About regression-kriging: "
+            "from equations to case studies. <i>Computers &amp; Geosciences</i> 33(10), 1301–1315.",
+            "hengl2007"),
         ref("Further intervention and cost sources, each with its link:", "interventions",
             "docs/intervention_research.md"),
         ref("CoolCairo Team 46 (2026). The heat model and the hidden-area test, by hand "
@@ -1645,7 +1769,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
           p("<b>Data attribution.</b> Contains modified Copernicus Sentinel data "
             f"[{years[0]}–{years[-1]}]. Landsat courtesy of the U.S. Geological Survey. "
             f"{ENMAP_CREDIT_ALL}. Building footprints © OpenStreetMap contributors (ODbL) and Overture Maps "
-            "(ODbL). Google Open Buildings (CC BY 4.0 / ODbL). GHSL © European Union (CC BY 4.0). WorldPop (CC BY 4.0). NASA Blue Marble.", SMALL)]
+            "(ODbL). Google Open Buildings (CC BY 4.0 / ODbL). GHSL © European Union (CC BY 4.0). WorldPop (CC BY 4.0). ESA WorldCover (CC BY 4.0). Meta / WRI canopy height (CC BY 4.0). CMIP6 HighResMIP via Open-Meteo (CC BY 4.0). NASA Blue Marble.", SMALL)]
     return s
 
 
