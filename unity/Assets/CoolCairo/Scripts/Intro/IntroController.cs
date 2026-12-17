@@ -517,7 +517,7 @@ namespace CoolCairo
                 {
                     case CityAnalysis.Phase.Checking:
                     case CityAnalysis.Phase.Checked:
-                    case CityAnalysis.Phase.Requested: return 266f;
+                    case CityAnalysis.Phase.Requested: return 288f;
                     case CityAnalysis.Phase.Running: return 196f;
                     case CityAnalysis.Phase.Failed: return 188f;
                     default: return 170f;
@@ -532,6 +532,18 @@ namespace CoolCairo
             var b = new Rect(c.x + 16, c.y + y, width, 30);
             Panel(b, brackets: false);
             return GUI.Button(b, text, _exitStyle) && !globeCamera.Busy;
+        }
+
+        // The free Tanager check: date and cloud of the clearest scene, or none (the pipeline then
+        // uses Sentinel-2 alone, as everywhere).
+        static string Tanager(CityAnalysis job)
+        {
+            if (job.Tanager == null) return "…";
+            if (job.Tanager.Count == 0) return "none here (Sentinel-2 only)";
+            var best = job.Tanager[0];
+            string when = best.datetime.Length >= 10 ? best.datetime.Substring(0, 10) : best.datetime;
+            string colour = best.cloud <= 20 ? Green : Amber;
+            return $"<color={colour}>{job.Tanager.Count} · best {when}, {best.cloud:0}% cloud</color>";
         }
 
         void DrawAnalysis(Rect c, GlobeSearch.Result s)
@@ -558,26 +570,27 @@ namespace CoolCairo
                     Row(Line(162), $"Residents · WorldPop 2024{(job.Iso3 != null ? $" ({job.Iso3})" : "")}",
                         job.WorldPop == 1 ? $"<color={Green}>✓</color>" : job.WorldPop == 0 ? $"<color={Amber}>GHS-POP 2025 instead</color>"
                         : job.WorldPop == -2 ? "not checked" : "…");
+                    Row(Line(184), "Tanager hyperspectral · Planet free scenes", Tanager(job));
                     if (state == CityAnalysis.Phase.Checking) break;
                     if (state == CityAnalysis.Phase.Requested)
                     {
-                        GUI.Label(Line(188, 36), $"<color={Green}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: " +
+                        GUI.Label(Line(210, 36), $"<color={Green}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: " +
                                                  $"the command is in {job.Dir}\\request.json", _small);
-                        if (CardButton(c, 226, "OPEN FOLDER  ›", 180)) Application.OpenURL("file:///" + job.Dir.Replace('\\', '/'));
+                        if (CardButton(c, 248, "OPEN FOLDER  ›", 180)) Application.OpenURL("file:///" + job.Dir.Replace('\\', '/'));
                         break;
                     }
                     if (!job.Ready)
                     {
-                        GUI.Label(Line(188, 36), $"<color={Amber}>{job.CheckError ?? "Too few clear summer scenes or mapped buildings here for a reliable district."}</color>", _small);
-                        if (job.CheckError != null && CardButton(c, 226, "CHECK AGAIN  ›", 180)) StartCoroutine(job.Check());
+                        GUI.Label(Line(210, 36), $"<color={Amber}>{job.CheckError ?? "Too few clear summer scenes or mapped buildings here for a reliable district."}</color>", _small);
+                        if (job.CheckError != null && CardButton(c, 248, "CHECK AGAIN  ›", 180)) StartCoroutine(job.Check());
                         break;
                     }
-                    GUI.Label(Line(188, 36), CityAnalysis.CanRun
+                    GUI.Label(Line(210, 36), CityAnalysis.CanRun
                         ? $"<color={Green}>Ready.</color> The pipeline runs here in the background, about 20–30 min the first time " +
                           "(it downloads the scenes). You can keep using the app."
                         : $"<color={Green}>Ready.</color> This build has no pipeline: SAVE REQUEST writes the place and the command " +
                           "to run on a PC with the CoolCairo repository.", _small);
-                    if (CardButton(c, 226, CityAnalysis.CanRun ? "RUN ANALYSIS  ›" : "SAVE REQUEST  ›")) job.Start();
+                    if (CardButton(c, 248, CityAnalysis.CanRun ? "RUN ANALYSIS  ›" : "SAVE REQUEST  ›")) job.Start();
                     break;
 
                 case CityAnalysis.Phase.Running:

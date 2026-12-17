@@ -33,12 +33,13 @@ namespace CoolCairo
         {
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
-            // `analyze`: a searched place without a district, after the ANALYZE archive check;
+            // `analyze`: a searched place without a district, after the ANALYZE archive check
+            // (Alexandria; `analyze:<place>` another place, e.g. analyze:Riyadh for a Tanager scene);
             // `analyzeat:<lat>,<lon>`: the card for an analysis under way (or done) at that point.
-            if (view == "analyze" || view.StartsWith("analyzeat:"))
+            if (view == "analyze" || view.StartsWith("analyze:") || view.StartsWith("analyzeat:"))
             {
-                bool check = view == "analyze";
-                intro.Search(check ? "Alexandria" : view.Substring("analyzeat:".Length));
+                bool check = !view.StartsWith("analyzeat:");
+                intro.Search(view == "analyze" ? "Alexandria" : view.Substring(view.IndexOf(':') + 1));
                 float waited = 0f;
                 while ((intro.Searching || intro.LastSearch == null) && waited < 15f) { waited += Time.deltaTime; yield return null; }
                 if (check)

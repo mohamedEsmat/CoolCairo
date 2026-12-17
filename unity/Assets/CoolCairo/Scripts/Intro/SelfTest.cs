@@ -998,6 +998,14 @@ namespace CoolCairo
                   CityAnalysis.RepoRoot ?? "no repository found");
             Check("v1.11 analyse any city: the build carries its own analysis (Analysis/python + analyze_city.py), for PCs without the repository",
                   CityAnalysis.BundleRoot != null, CityAnalysis.BundleRoot ?? "no Analysis folder next to the exe");
+            var tanagerIndex = CityAnalysis.TanagerOpen;
+            var riyadh = CityAnalysis.TanagerOpenAt(24.6f, 46.8f);
+            var cairo = CityAnalysis.TanagerOpenAt(30.06f, 31.33f);
+            Check("v1.11 analyse any city: Planet's free Tanager scenes are indexed in the build and found by place (Riyadh yes, east Cairo none)",
+                  tanagerIndex != null && tanagerIndex.scenes.Length >= 200 &&
+                  tanagerIndex.scenes.All(t => t.lon.Length >= 4 && t.lon.Length == t.lat.Length) &&
+                  riyadh.Count >= 1 && riyadh[0].collection == "urban" && cairo.Count == 0,
+                  $"{tanagerIndex?.scenes.Length ?? 0} scenes; Riyadh {riyadh.Count} ({(riyadh.Count > 0 ? riyadh[0].datetime : "-")}), Cairo {cairo.Count}");
 
             // A pipeline run, faked through its status file: running -> done -> a live city.
             CityAnalysis.ResetForTest();

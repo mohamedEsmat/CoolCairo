@@ -16,7 +16,9 @@ namespace CoolCairo
     //   1. Check (works anywhere, needs internet): how many clear summer Landsat and Sentinel-2
     //      scenes the archive has over the point (Microsoft Planetary Computer, the pipeline's own
     //      source), how many OpenStreetMap buildings the ~2.2 km district holds (Overpass), and
-    //      whether WorldPop has the country (else the pipeline uses GHS-POP).
+    //      whether WorldPop has the country (else the pipeline uses GHS-POP), and whether one of
+    //      Planet's free Tanager hyperspectral scenes (open data, CC BY 4.0) covers the point: an
+    //      offline lookup in Resources/tanager_open_index.json (analysis/tools/make_tanager_open_index.py).
     //   2. Run: starts analysis/analyze_city.py in the background, from the repository and its
     //      Python environment when the app runs inside it, else from the analysis bundled next
     //      to the exe (<exe folder>/Analysis: its own Python + the pipeline, made by
@@ -42,6 +44,7 @@ namespace CoolCairo
         public string Iso2, Iso3, Country;
         public int Landsat = -1, Sentinel2 = -1, Buildings = -1;   // -1 not checked yet, -2 lookup failed
         public int WorldPop = -1;                                  // 1 yes, 0 no (GHS-POP instead), -2 unknown
+        public List<TanagerScene> Tanager;                         // free Tanager scenes over the point; null not checked
         public string CheckError;
         public Phase State;
         public string Stage = "", Detail = "";
@@ -121,6 +124,7 @@ namespace CoolCairo
             State = Phase.Checking;
             CheckError = null;
             Landsat = Sentinel2 = Buildings = WorldPop = -1;
+            Tanager = TanagerOpenAt(Lat, Lon);
             // Country (for WorldPop) and a proper name for typed coordinates. Nominatim: one request
             // per second, and the search itself may have just used one.
             yield return new WaitForSeconds(1.1f);
@@ -196,6 +200,65 @@ namespace CoolCairo
                              : req.responseCode == 404 ? 0 : -2;
                 }
             State = Phase.Checked;
+        }
+
+        // ---------- free Tanager hyperspectral scenes ----------
+
+        [Serializable] public class TanagerIndex { public string source, licence, made; public TanagerScene[] scenes; }
+        [Serializable] public class TanagerScene
+        {
+            public string id, collection, datetime, srHref;
+            public float cloud;
+            public long srBytes;
+            public float[] lon, lat;   // the footprint ring, filled from "ring" when the index loads
+        }
+        [Serializable] class RawIndex { public string source, licence, made; public RawScene[] scenes; }
+        [Serializable] class RawScene { public string id, collection, datetime, srHref; public float cloud; public long srBytes; }
+
+        static TanagerIndex s_tanager;
+
+        // Planet's open Tanager catalogue as shipped with the app (null if the file is missing).
+        public static TanagerIndex TanagerOpen
+        {
+            get
+            {
+                if (s_tanager != null) return s_tanager;
+                var file = Resources.Load<TextAsset>("tanager_open_index");
+                if (file == null) return null;
+                var raw = JsonUtility.FromJson<RawIndex>(file.text);
+                // JsonUtility cannot read nested arrays, so the rings are parsed by hand, in order.
+                var rings = Regex.Matches(file.text, "\"ring\":\\[(\\[[^\\]]*\\](?:,\\[[^\\]]*\\])*)\\]");
+                var scenes = new List<TanagerScene>();
+                for (int i = 0; i < raw.scenes.Length && i < rings.Count; i++)
+                {
+                    var nums = Regex.Matches(rings[i].Groups[1].Value, "-?\\d+(?:\\.\\d+)?")
+                        .Cast<Match>().Select(m => float.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
+                    var r = raw.scenes[i];
+                    scenes.Add(new TanagerScene
+                    {
+                        id = r.id, collection = r.collection, datetime = r.datetime, srHref = r.srHref,
+                        cloud = r.cloud, srBytes = r.srBytes,
+                        lon = nums.Where((_, k) => k % 2 == 0).ToArray(), lat = nums.Where((_, k) => k % 2 == 1).ToArray(),
+                    });
+                }
+                return s_tanager = new TanagerIndex { source = raw.source, licence = raw.licence, made = raw.made, scenes = scenes.ToArray() };
+            }
+        }
+
+        // The free scenes whose footprint holds the point, clearest first.
+        public static List<TanagerScene> TanagerOpenAt(float lat, float lon)
+        {
+            var index = TanagerOpen;
+            if (index == null) return new List<TanagerScene>();
+            return index.scenes.Where(t => Inside(t.lon, t.lat, lon, lat)).OrderBy(t => t.cloud).ToList();
+        }
+
+        static bool Inside(float[] xs, float[] ys, float x, float y)
+        {
+            bool c = false;
+            for (int i = 0, j = xs.Length - 1; i < xs.Length; j = i++)
+                if ((ys[i] > y) != (ys[j] > y) && x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i]) c = !c;
+            return c;
         }
 
         public static string WorldPopUrl(string iso3) =>
