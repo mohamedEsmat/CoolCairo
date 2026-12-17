@@ -9,6 +9,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import osmnx as ox
+import requests
 import pandas as pd
 import shapely
 import xarray as xr
@@ -37,7 +38,10 @@ def _osm_buildings(bbox: tuple[float, float, float, float]) -> gpd.GeoDataFrame:
                 ox.settings.overpass_url = url
                 try:
                     return ox.features_from_bbox(bbox, tags={"building": True})
-                except (ox._errors.ResponseStatusCodeError, ConnectionError, OSError) as err:
+                # A busy server answers with an HTML page instead of JSON (JSONDecodeError, a
+                # ValueError) or osmnx's InsufficientResponseError; all of them get the next try.
+                except (ox._errors.ResponseStatusCodeError, ox._errors.InsufficientResponseError,
+                        requests.exceptions.RequestException, ValueError, ConnectionError, OSError) as err:
                     last = err
                     wait = 0   # the mirror right away, then the next round waits
     finally:
