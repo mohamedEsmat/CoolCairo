@@ -129,6 +129,51 @@ namespace CoolCairo
             FindButton(PlanDashboard.ExportPage)?.onClick.Invoke();
             yield return null;
             while (dash.Exporting) yield return null;
+            // App v1.12 layers, after the report's shots so those stay as they were.
+            dash.SetOpen(false);
+            model.ResetAll();
+            FindButton(DistrictUI.SourceButtonPrefix + MaterialSource.Enmap)?.onClick.Invoke();
+            var d = district.Data;
+            if (d.HasScenes)
+            {
+                district.SetMode(ViewMode.Heat);
+                FindButton(DistrictUI.DaysButtonPrefix + "Scene")?.onClick.Invoke();
+                district.SetScene(System.Array.IndexOf(d.scenePlayback.districtMedianC, d.scenePlayback.districtMedianC.Max()));
+                yield return Shot(folder, "11_scene_hottest");
+                FindButton(DistrictUI.DaysButtonPrefix + "Typical")?.onClick.Invoke();
+            }
+            if (d.HasClimate)
+            {
+                district.SetMode(ViewMode.Risk);
+                FindButton(DistrictUI.ClimateFutureButton)?.onClick.Invoke();
+                yield return new WaitForSeconds(2f);
+                yield return Shot(folder, "12_risk_2045");
+                FindButton(DistrictUI.ClimateTodayButton)?.onClick.Invoke();
+            }
+            district.SetMode(ViewMode.Materials);
+            foreach (var (layer, name) in new[] { (MaterialLayer.LandCover, "13_landcover"), (MaterialLayer.Canopy, "14_canopy"),
+                                                  (MaterialLayer.Shade, "15_shade") })
+            {
+                if (!district.HasMaterialLayer(layer)) continue;
+                FindButton(DistrictUI.LayerButtonPrefix + layer)?.onClick.Invoke();
+                yield return Shot(folder, name);
+            }
+            FindButton(DistrictUI.LayerButtonPrefix + MaterialLayer.Materials)?.onClick.Invoke();
+            if (d.HasAgreement)
+            {
+                district.SetMode(ViewMode.Confidence);
+                FindButton(DistrictUI.CheckButtonPrefix + ConfidenceLayer.Sensors)?.onClick.Invoke();
+                yield return Shot(folder, "16_sensor_agreement");
+                FindButton(DistrictUI.CheckButtonPrefix + ConfidenceLayer.Inputs)?.onClick.Invoke();
+            }
+            var spot = FindFirstObjectByType<SpotCheck>();
+            if (spot != null)
+            {
+                spot.Begin(seed: 7);
+                yield return new WaitForSeconds(0.5f);
+                yield return ShotNow(folder, "17_spot_check");
+                spot.Stop();
+            }
             Debug.Log($"[AutoTest] screenshots saved to {folder}");
             Application.Quit();
         }
