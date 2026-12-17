@@ -35,3 +35,8 @@ Findings
 
 Limits: one rater plus one AI check, not two independent people; metal vs concrete judged from
 shape and clutter (no ground visits); 12 controls only.
+
+Imagery note: the second review looked at Esri World Imagery basemap tiles that a script fetched
+from the public tile server, for viewing only. Esri's terms do not cover automated download or
+AI analysis of the basemap, so that review is not a licensed automated check and is not reused
+(the tiles were deleted on 17 Dec). The final answers are the rater's, made in the browser viewer.
