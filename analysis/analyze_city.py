@@ -102,6 +102,9 @@ def main() -> int:
     ap.add_argument("--lon", type=float, required=True)
     ap.add_argument("--iso3", required=True, help="country code for the WorldPop file, e.g. SAU")
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--cache-dir", type=Path, default=None,
+                    help="download cache for this place (default data/user/<key> next to this script; "
+                         "the bundled app passes a folder under its own data)")
     a = ap.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -129,7 +132,7 @@ def main() -> int:
 
     # Downloads are cached per place; a different area (another point under the same key, or a
     # changed district box) would not fit the cached grids, so they go.
-    data_dir = HERE / "data" / "user" / a.key
+    data_dir = a.cache_dir.resolve() if a.cache_dir else HERE / "data" / "user" / a.key
     stamp = data_dir / "area.sha1"
     area = json.dumps([display, model, utm_epsg(a.lat, a.lon), a.iso3.upper()])
     digest = hashlib.sha1(area.encode("utf-8")).hexdigest()
@@ -142,7 +145,7 @@ def main() -> int:
                COOLCAIRO_CONFIG=str(config),
                COOLCAIRO_DATA_DIR=str(data_dir),
                COOLCAIRO_EXPORT_DIR=str(out / "export"),
-               PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+               PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", MPLBACKEND="Agg")
     step = 1
     status.write("running", step)
     last = ""

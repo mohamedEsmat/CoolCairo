@@ -179,8 +179,31 @@ namespace CoolCairo.EditorTools
             });
             Debug.Log($"Build {report.summary.result}: {report.summary.totalSize / (1024 * 1024)} MB, " +
                       $"{report.summary.totalErrors} errors -> {report.summary.outputPath}");
+            // The city analysis next to the exe (own Python + pipeline), so ANALYZE runs on any PC.
+            // `-nobundle` skips it (faster test builds; the build then only runs inside the repo).
+            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded &&
+                !System.Environment.GetCommandLineArgs().Contains("-nobundle"))
+                BundleAnalysis(Path.Combine(Path.GetDirectoryName(report.summary.outputPath), "Analysis"));
             if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 EditorApplication.Exit(1);
+        }
+
+        // Runs analysis/tools/make_analysis_bundle.py with the repository's Python environment.
+        static void BundleAnalysis(string target)
+        {
+            string analysis = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "analysis"));
+            string python = Path.Combine(analysis, ".venv", "Scripts", "python.exe");
+            if (!File.Exists(python)) { Debug.LogWarning("No analysis/.venv: build has no bundled analysis."); return; }
+            var info = new System.Diagnostics.ProcessStartInfo(python, $"tools/make_analysis_bundle.py \"{target}\"")
+            {
+                WorkingDirectory = analysis, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+            };
+            using var proc = System.Diagnostics.Process.Start(info);
+            string output = proc.StandardOutput.ReadToEnd() + proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+            if (proc.ExitCode == 0) Debug.Log("Analysis " + output.Trim());
+            else Debug.LogError($"Analysis bundle failed (exit {proc.ExitCode}): {output}");
         }
 
         static UniversalRenderPipelineAsset EnsurePipeline()

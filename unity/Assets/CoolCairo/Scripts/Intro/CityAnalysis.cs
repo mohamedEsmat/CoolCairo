@@ -17,11 +17,13 @@ namespace CoolCairo
     //      scenes the archive has over the point (Microsoft Planetary Computer, the pipeline's own
     //      source), how many OpenStreetMap buildings the ~2.2 km district holds (Overpass), and
     //      whether WorldPop has the country (else the pipeline uses GHS-POP).
-    //   2. Run (only on a PC with this repository and its Python environment): starts
-    //      analysis/analyze_city.py in the background. It writes the city config, runs the
-    //      pipeline and leaves district.json + city.json in <app data>/Cities/<key>; the app
-    //      follows its status.json and lists the place as analysed when it is done. Elsewhere
-    //      (the judges' build) the button saves a request file with the command to run instead.
+    //   2. Run: starts analysis/analyze_city.py in the background, from the repository and its
+    //      Python environment when the app runs inside it, else from the analysis bundled next
+    //      to the exe (<exe folder>/Analysis: its own Python + the pipeline, made by
+    //      analysis/tools/make_analysis_bundle.py). It writes the city config, runs the pipeline
+    //      and leaves district.json + city.json in <app data>/Cities/<key>; the app follows its
+    //      status.json and lists the place as analysed when it is done. With neither, the button
+    //      saves a request file with the command to run instead.
     public class CityAnalysis
     {
         public enum Phase { Idle, Checking, Checked, Running, Done, Failed, Requested }
@@ -235,6 +237,8 @@ namespace CoolCairo
             {
                 if (s_repoChecked) return s_repo;
                 s_repoChecked = true;
+                // `-usebundle`: ignore the repository, as on a PC without it (testing the bundle in place).
+                if (Environment.GetCommandLineArgs().Contains("-usebundle")) return s_repo = null;
                 var dir = new DirectoryInfo(Application.dataPath);
                 for (int i = 0; i < 6 && dir != null; i++, dir = dir.Parent)
                 {
@@ -249,18 +253,47 @@ namespace CoolCairo
         static bool s_repoChecked;
 
         static string PythonIn(string repo) => Path.Combine(repo, "analysis", ".venv", "Scripts", "python.exe");
-        public static bool CanRun => RepoRoot != null;
+
+        // The analysis shipped with the app: <exe folder>/Analysis with python/ and analysis/; else null.
+        public static string BundleRoot
+        {
+            get
+            {
+                if (s_bundleChecked) return s_bundle;
+                s_bundleChecked = true;
+                var root = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Analysis");
+                return s_bundle = File.Exists(Path.Combine(root, "python", "python.exe")) &&
+                                  File.Exists(Path.Combine(root, "analysis", "analyze_city.py")) ? root : null;
+            }
+        }
+        static string s_bundle;
+        static bool s_bundleChecked;
+
+        public static bool CanRun => RepoRoot != null || BundleRoot != null;
+        public static bool UsesBundle => RepoRoot == null && BundleRoot != null;
+
+        // (python, script, working folder) for this PC: the repository first, then the bundle.
+        static (string python, string script, string work) Runner()
+        {
+            if (RepoRoot != null)
+                return (PythonIn(RepoRoot), Path.Combine(RepoRoot, "analysis", "analyze_city.py"), Path.Combine(RepoRoot, "analysis"));
+            if (BundleRoot != null)
+                return (Path.Combine(BundleRoot, "python", "python.exe"), Path.Combine(BundleRoot, "analysis", "analyze_city.py"),
+                        Path.Combine(BundleRoot, "analysis"));
+            return ("analysis/.venv/Scripts/python.exe", "analysis/analyze_city.py", null);
+        }
 
         public string Command(string python, string script) =>
             $"\"{python}\" \"{script}\" --key {Key} --name \"{Name.Replace("\"", "")}\" " +
-            $"--lat {F(Lat)} --lon {F(Lon)} --iso3 {Iso3 ?? "XXX"} --out \"{Dir}\"";
+            $"--lat {F(Lat)} --lon {F(Lon)} --iso3 {Iso3 ?? "XXX"} --out \"{Dir}\"" +
+            // The bundle sits in the app's folder, which may be read-only: downloads go to app data.
+            (UsesBundle ? $" --cache-dir \"{Path.Combine(Dir, "cache")}\"" : "");
 
         // Saves request.json (what to analyse and the command); on a PC with the pipeline, starts it.
         public void Start()
         {
             Directory.CreateDirectory(Dir);
-            string script = CanRun ? Path.Combine(RepoRoot, "analysis", "analyze_city.py") : "analysis/analyze_city.py";
-            string python = CanRun ? PythonIn(RepoRoot) : "analysis/.venv/Scripts/python.exe";
+            var (python, script, work) = Runner();
             var request = new RequestFile
             {
                 key = Key, name = Name, lat = Lat, lon = Lon, iso3 = Iso3 ?? "", landsatScenes = Landsat,
@@ -273,10 +306,14 @@ namespace CoolCairo
             var args = Command(python, script).Substring(python.Length + 3);   // drop the quoted python
             var info = new ProcessStartInfo(python, args)
             {
-                WorkingDirectory = Path.Combine(RepoRoot, "analysis"),
+                WorkingDirectory = work,
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
+            // A Python installed on the PC must not leak into the bundled one.
+            info.EnvironmentVariables.Remove("PYTHONPATH");
+            info.EnvironmentVariables.Remove("PYTHONHOME");
+            info.EnvironmentVariables["MPLCONFIGDIR"] = Path.Combine(Dir, "mpl");
             try
             {
                 Process.Start(info);

@@ -996,6 +996,8 @@ namespace CoolCairo
             Check("analyze: this build runs inside the repository, so RUN ANALYSIS can start the pipeline",
                   CityAnalysis.CanRun && System.IO.File.Exists(System.IO.Path.Combine(CityAnalysis.RepoRoot, "analysis", "analyze_city.py")),
                   CityAnalysis.RepoRoot ?? "no repository found");
+            Check("v1.11 analyse any city: the build carries its own analysis (Analysis/python + analyze_city.py), for PCs without the repository",
+                  CityAnalysis.BundleRoot != null, CityAnalysis.BundleRoot ?? "no Analysis folder next to the exe");
 
             // A pipeline run, faked through its status file: running -> done -> a live city.
             CityAnalysis.ResetForTest();
