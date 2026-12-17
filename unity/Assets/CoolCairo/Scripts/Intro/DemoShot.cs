@@ -150,6 +150,18 @@ namespace CoolCairo
                 district.Model.ApplyPlan(new[] { true, false, false, true }, RankBy.HeatRisk, 1f / 3f, 1f);
                 FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
             }
+            // `paint`: the PAINT panel open (its measure buttons), no plan (v1.10).
+            else if (view == "paint")
+            {
+                FindFirstObjectByType<GameDock>()?.Show(GameDock.Panel.Paint);
+            }
+            // `lean`: the lean targeted plan, PLAN RESULTS open (v1.10).
+            else if (view == "lean")
+            {
+                district.SetMode(ViewMode.Risk);
+                district.Model.ApplyLeanPlan();
+                FindFirstObjectByType<PlanDashboard>()?.SetOpen(true);
+            }
             // `trees`: street trees on the riskiest third, close up, PLAN RESULTS open (v1.5).
             else if (view == "trees")
             {
