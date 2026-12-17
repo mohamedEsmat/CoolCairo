@@ -1,0 +1,75 @@
+{
+ "model": "EnMAP heat model v3 (app), 1 km tile spatial CV",
+ "blocks": 14986,
+ "folds": 5,
+ "tileM": 1000,
+ "heldOut": {
+  "r2": 0.7466,
+  "mae_c": 0.6798
+ },
+ "moransI": {
+  "I": 0.6919,
+  "z": 156.6,
+  "neighbourMaxM": 130
+ },
+ "variogram": {
+  "model": "exponential",
+  "nugget": 0.0118,
+  "partialSill": 0.6934,
+  "practicalRangeM": 935.0,
+  "structuredShare": 0.983,
+  "lagM": [
+   108.0,
+   194.0,
+   273.0,
+   367.0,
+   513.0,
+   695.0,
+   897.0,
+   1158.0,
+   1457.0,
+   1809.0,
+   2259.0,
+   2757.0
+  ],
+  "gamma": [
+   0.1938,
+   0.3462,
+   0.4394,
+   0.5074,
+   0.5615,
+   0.6041,
+   0.6497,
+   0.6792,
+   0.6959,
+   0.7144,
+   0.7162,
+   0.7178
+  ],
+  "pairs": [
+   8201,
+   11664,
+   15427,
+   29595,
+   60519,
+   89724,
+   119838,
+   224220,
+   248750,
+   423241,
+   593652,
+   718612
+  ]
+ },
+ "regressionKriging": {
+  "r2": 0.8374,
+  "mae_c": 0.5301,
+  "neighbours": 40,
+  "nearEdge300m": {
+   "blocks": 9277,
+   "r2": 0.7537,
+   "r2_kriged": 0.8665
+  }
+ },
+ "note": "Diagnostic only: plans change surfaces, not location, so a kriged location term changes no plan result. Inner-CV residuals are used for kriging, so the gain is honest."
+}
