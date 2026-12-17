@@ -119,6 +119,8 @@ def main() -> int:
     text = text.replace("(checked 24 Oct 2026)", f"(set up {today})")
     text = text.replace("# No Google Open Buildings 2.5D Temporal tiles here (HDX country lists, 24 Oct 2026):\n",
                         "# Open Buildings 2.5D tiles not looked up for this place:\n")
+    # The most accurate heat model without EnMAP: v3 on Sentinel-2 (heat_model_s2).
+    text += "\n# Heat model v3 on Sentinel-2 inputs (heat_model_s2.py, app v1.11).\nheat_model_s2: v3\n"
     config = out / "aoi.yaml"
     config.write_text(text, encoding="utf-8")
     # The app writes request.json before starting this; a run by hand writes it here, so the app

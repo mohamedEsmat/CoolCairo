@@ -110,6 +110,10 @@ def main() -> int:
         shutil.copy2(HERE / name, ana / name)
     shutil.copytree(HERE / "config", ana / "config", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(HERE / "src", ana / "src", ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
+    # Cairo's heat model record: a city with too few blocks to convert borrows its tree / park
+    # effects (enmap_materials.borrow_thin_effects reads REPO_ROOT/export/heat_model.json).
+    (target / "export").mkdir()
+    shutil.copy2(HERE.parent / "export" / "heat_model.json", target / "export" / "heat_model.json")
     (site / "coolcairo_src.pth").write_text("../../../analysis/src\n", encoding="utf-8")
 
     size = sum(p.stat().st_size for p in target.rglob("*") if p.is_file())

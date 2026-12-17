@@ -89,6 +89,16 @@ def main() -> None:
     print("Heat exposure, display district:")
     measured = disp_blocks.dropna(subset=["lst_c"])
     print(exposure_reduction_summary(cfg, result, measured, reference).round(2))
+    # Cities without EnMAP materials: heat model v3 on Sentinel-2 (heat_model_s2), when the config
+    # asks for it (cities analysed from the app). Cairo and the test cities keep their files.
+    model_v3 = None
+    if materials is None and cfg.raw.get("heat_model_s2") == "v3":
+        from coolcairo import heat_model_s2
+        model_v3 = heat_model_s2.fit(cfg, blocks)
+        print("Heat model v3 (Sentinel-2):", json.dumps({k: v for k, v in model_v3.items()
+                                                       if k != "warnings"}))
+        for w in model_v3["warnings"]:
+            print("WARNING:", w)
     rows, cols = grid_shape(disp_blocks)
     write_district(
         EXPORT_DIR / "district.json",
@@ -130,6 +140,7 @@ def main() -> None:
         city=cfg["display_aoi"].get("city", "Cairo"),
         population_source=pop_source,
         data_quality=dq,
+        model_v3=model_v3,
     )
     print(f"[{time.time() - t0:.0f}s] display: {rows}x{cols} blocks, "
           f"{len(disp_buildings)} buildings -> export/district.json")

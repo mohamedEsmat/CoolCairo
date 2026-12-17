@@ -147,6 +147,7 @@ def write_district(
     city: str = "",
     population_source: str = "worldpop",
     data_quality: dict | None = None,
+    model_v3: dict | None = None,
 ) -> dict:
     c = fit.coefficients
     payload = {
@@ -182,6 +183,10 @@ def write_district(
             "parkMaxShare": (caps or {}).get("park_max_share_of_sand", 0.5),
             # Heat exposure = residents x max(0, LST - heatReferenceC), person-degrees.
             "heatReferenceC": heat_reference_c,
+            # Heat model v3 on Sentinel-2 (heat_model_s2, app v1.11): replaces the scores and the
+            # tree / park effects above, which stay as linear* for comparison.
+            **({"linearR2SpatialCv": fit.r2_spatial_cv, "linearMaeSpatialCv": fit.mae_spatial_cv,
+                **model_v3} if model_v3 else {"heatModel": "linear-sentinel2"}),
         },
         "provenance": provenance,
         # Satellite scenes used, re-verified against the archive by the app at startup.
