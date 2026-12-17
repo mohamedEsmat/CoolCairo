@@ -202,7 +202,11 @@ def test_cities() -> list[dict]:
         lst = sorted(t for t, _ in rows)
         out.append({
             "city": d["city"], "district": d["name"], "n_model": mdl["nBlocks"],
+            # App v1.11: the model block holds heat model v3 on Sentinel-2; the straight-line
+            # scores stay as linear*.
             "r2": mdl["r2SpatialCv"], "mae": mdl["maeSpatialCv"],
+            "r2_lin": mdl.get("linearR2SpatialCv", mdl["r2SpatialCv"]),
+            "v3": mdl.get("heatModel") == "v3-sentinel2",
             "lst_median": lst[len(lst) // 2],
             "residents": sum(n for _, n in rows),
             "exposure": sum(n * max(0.0, t - ref) for t, n in rows),
@@ -260,6 +264,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     fp_osm = fs.get('osm', 0.0)
     fp_ml = 1.0 - fp_osm
     en = r.district.get('enmap', {})
+    # App v1.11: heat model v3 on Sentinel-2 inputs (analysis/src/coolcairo/heat_model_s2.py),
+    # written to district.json's model block; this report's model is the straight-line one.
+    s2v3 = r.district["model"]
     hv = r.heights
     air = json.loads((REPO_ROOT / "results" / "air_temperature_check.json").read_text(encoding="utf-8"))
     sep = {row["features"]: row for row in r.separability.to_dict("records")}
@@ -389,7 +396,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"<b>Heat model (Sentinel-2, the proof of concept this report was built on):</b> "
               f"spatially cross-validated R² <b>{f.r2_spatial_cv:.2f}</b>, mean "
               f"absolute error ±{f.mae_spatial_cv:.1f} °C, {f.n_blocks:,} urban blocks, 1 km tiles "
-              "held out together.",
+              "held out together. Heat model v3 on the same Sentinel-2 inputs (app v1.11): "
+              f"<b>{s2v3['r2SpatialCv']:.2f}</b> (±{s2v3['maeSpatialCv']:.1f} °C).",
               f"<b>Heat risk, Nasr City display district:</b> {e.residents:,.0f} residents and "
               f"{e.exposure_person_degC:,.0f} person·°C of heat exposure above the east-Cairo urban "
               f"median ({r.reference_c:.1f} °C).",
@@ -408,7 +416,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"{h.loc['Our features + Sentinel-2', 1000]:.2f} with Sentinel-2. For separating "
               "buildings from desert, EnMAP adds nothing beyond a multi-year Sentinel-2 composite.",
               "<b>Four test cities</b> (Section 5.6): the unchanged pipeline reaches spatial R² "
-              f"{min(c['r2'] for c in tc):.2f}–{max(c['r2'] for c in tc):.2f}, and in every test city "
+              f"{min(c['r2_lin'] for c in tc):.2f}–{max(c['r2_lin'] for c in tc):.2f} with the straight "
+              f"line and {min(c['r2'] for c in tc):.2f}–{max(c['r2'] for c in tc):.2f} with heat model v3 "
+              "(app v1.11), and in every test city "
               "with a cloud-free EnMAP scene (Algiers, Dubai, Riyadh) EnMAP again explains block "
               "heat better than Sentinel-2.",
           ])]
@@ -630,7 +640,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "Open Buildings 2.5D heights at the Landsat scenes' median sun (66.6° elevation, "
               "108.5° azimuth), with its rings: 0.70 → 0.75; with map coordinates also in, 0.71 → "
               "0.77, so it is not location in disguise. A 200 m buffer between test tiles and "
-              "training blocks lowers v1.9's 0.70 only to 0.68 (course check row 75j).",
+              "training blocks lowers v1.9's 0.70 only to 0.68 (course check row 75j). App v1.11 "
+              "runs the same machinery on the Sentinel-2 shares plus GHSL's built-up share, for "
+              f"every city without EnMAP materials: R² {m(s2v3['r2SpatialCv'])} in Cairo (Section 5.3).",
               f"<b>Reference.</b> Using the full EnMAP spectrum directly reaches "
               f"{m(h.loc['Our features + EnMAP', 1000])}, but a planner cannot change band values, "
               "only what a block is made of, so the app uses the step-5 model.",
@@ -779,6 +791,23 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"residents) cut district heat exposure from {t['exposure_before']:,.0f} to "
             f"{t['exposure_after']:,.0f} person·°C (<b>{m(t['exposure_change_pct'], 0)}%</b>), more "
             "than any single measure applied everywhere."),
+          p(f"<b>App v1.11: heat model v3 on Sentinel-2.</b> The figures above come from this "
+            "report's straight-line model. Since app v1.11 the app's Sentinel-2 view, every test "
+            "city and any city analysed in the app use heat model v3's machinery (Section 4.6, "
+            "step 5: neighbour rings, terrain, distance to open desert, one smooth curve per "
+            "input) on the Sentinel-2 shares plus GHSL's built-up share, on every built-up block: "
+            f"spatial R² {f.r2_spatial_cv:.2f} → <b>{s2v3['r2SpatialCv']:.2f}</b> (MAE "
+            f"±{s2v3['maeSpatialCv']:.2f} °C, {s2v3['nBlocks']:,} blocks; "
+            f"{s2v3['r2SpatialCv2km']:.2f} and {s2v3['r2SpatialCv3km']:.2f} with 2 and 3 km "
+            "tiles). Street trees and pocket parks are then measured on the model as in the EnMAP "
+            f"model: {m(s2v3['treesDeltaC'])} °C per unit area ({m(s2v3['treesDeltaCWeak'])} to "
+            f"{m(s2v3['treesDeltaCStrong'])}) and {m(s2v3['pocketParkDeltaC'])} °C "
+            f"({m(s2v3['pocketParkDeltaCWeak'])} to {m(s2v3['pocketParkDeltaCStrong'])}), close to the "
+            f"EnMAP model's {m(en['treesDeltaC'])} and {m(en['pocketParkDeltaC'])}. In the app, one "
+            "measure in every block then removes 68 / 37 / 55 / 55% of heat exposure (cool roofs, "
+            "street trees, cool pavements, pocket parks; street trees 26% with the straight line) "
+            "and the targeted cool roofs + pocket parks plan still −89% (527 instead of 530 "
+            "person·°C); the app's self-test checks these figures."),
           figure(figs["interventions"], 0.92 * TEXT_W,
                  "<b>Figure 4.</b> Change in Nasr City heat exposure. Blue: each measure at full "
                  "adoption within its cap in every block. Orange: the targeted plan shown in the "
@@ -865,7 +894,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"(heat model v3 since app v1.9: spatial R² {en.get('r2Enmap', float('nan')):.2f} against "
             f"{en.get('r2Sentinel2', float('nan')):.2f} for the Sentinel-2 shares on the same "
             "blocks and folds; <i>docs/spectral_library/README.md</i>), with this report's "
-            "Sentinel-2 model one click away; the test cities stay on Sentinel-2.")]
+            "Sentinel-2 model one click away (heat model v3 on Sentinel-2 since app v1.11); the "
+            "test cities stay on Sentinel-2.")]
 
     s += [p("5.5  Urban growth and heat", H2),
           p(f"Across the model area, building footprint area grew from {gam[g0]:.1f} km² in {g0} "
@@ -915,29 +945,33 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "<i>make_city_configs.py</i>). Each city gets its own model area, model fit, heat "
             "reference (its own urban median) and app district, with the same data window "
             f"({period}). All four run in the app next to Nasr City."),
-          table([["City (district)", "Model blocks", "Spatial R² (MAE)", "Median block LST",
+          table([["City (district)", "Model blocks", "Spatial R², straight line → v3 (MAE)", "Median block LST",
                   "Residents (display)", "Heat exposure", "Sentinel-2 → EnMAP R²"]]
-                + [["Cairo (Nasr City)", f"{f.n_blocks:,}",
-                    f"{f.r2_spatial_cv:.2f} (±{f.mae_spatial_cv:.1f} °C)",
+                + [["Cairo (Nasr City)", f"{s2v3['nBlocks']:,}",
+                    f"{f.r2_spatial_cv:.2f} → <b>{s2v3['r2SpatialCv']:.2f}</b> (±{s2v3['maeSpatialCv']:.1f} °C)",
                     f"{float(d.lst_c.median()):.1f} °C", f"{e.residents:,.0f}",
                     f"{e.exposure_person_degC:,.0f}",
                     f"{h.loc['Our features + Sentinel-2', 1000]:.2f} → "
                     f"<b>{h.loc['Our features + EnMAP', 1000]:.2f}</b> "
                     f"({date.fromisoformat(r.district['hyperspectral']['acquired']):%d %b %Y})"]]
                 + [[f"{c['city']} ({c['district']})", f"{c['n_model']:,}",
-                    f"{c['r2']:.2f} (±{c['mae']:.1f} °C)", f"{c['lst_median']:.1f} °C",
+                    f"{c['r2_lin']:.2f} → <b>{c['r2']:.2f}</b> (±{c['mae']:.1f} °C)", f"{c['lst_median']:.1f} °C",
                     f"{c['residents']:,.0f}", f"{c['exposure']:,.0f}", enmap_cell(c)]
                    for c in tc],
                 [0.19, 0.1, 0.14, 0.12, 0.13, 0.11, 0.21]),
-          p("<b>Table 7.</b> Test cities next to Cairo. Spatial R² with 1 km held-out tiles; "
+          p("<b>Table 7.</b> Test cities next to Cairo. Spatial R² with 1 km held-out tiles, for "
+            "this report's straight-line Sentinel-2 model and for heat model v3 on the same "
+            "Sentinel-2 inputs (app v1.11; model blocks and MAE for v3); "
             "median LST, residents and heat exposure (person·°C above each city's own urban "
             "median) for the app's display district; last column: block-heat R² with our features "
             "plus Sentinel-2 versus plus EnMAP spectra, same blocks and folds (Section 5.4).",
             CAPTION),
-          p(f"<b>The model transfers at a similar, modest level.</b> Spatial R² ranges from "
-            f"{min(c['r2'] for c in tc):.2f} to {max(c['r2'] for c in tc):.2f}, against "
-            f"{f.r2_spatial_cv:.2f} in Cairo: enough to rank blocks, as in Cairo, not to predict "
-            "one block. As in Cairo, every city uses the literature value for cool roofs. What "
+          p(f"<b>The model transfers.</b> With this report's straight-line model, spatial R² ranges "
+            f"from {min(c['r2_lin'] for c in tc):.2f} to {max(c['r2_lin'] for c in tc):.2f}, against "
+            f"{f.r2_spatial_cv:.2f} in Cairo: enough to rank blocks, not to predict one block. Heat "
+            "model v3 on the same Sentinel-2 inputs (app v1.11, Section 5.3) raises it to "
+            f"{min(c['r2'] for c in tc):.2f}–{max(c['r2'] for c in tc):.2f}, against "
+            f"{s2v3['r2SpatialCv']:.2f} in Cairo. As in Cairo, every city uses the literature value for cool roofs. What "
             "transfers is the method, refitted on each city's own data: Cairo's fitted model "
             "applied unchanged fails elsewhere (Section 6.2)."),
           p(f"<b>Hyperspectral data helps in every city tested.</b> In all {len(tch)} test cities "
@@ -1436,7 +1470,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "<b>Block level only.</b> Landsat's thermal band is 100 m, so no per-building "
               "temperature is claimed.",
               f"<b>Model fit</b> (spatial R² {f.r2_spatial_cv:.2f} for this report's "
-              f"Sentinel-2 model, {en['r2Enmap']:.2f} for the app's EnMAP heat model v3). Effects are averages "
+              f"Sentinel-2 model, {s2v3['r2SpatialCv']:.2f} for heat model v3 on Sentinel-2, "
+              f"{en['r2Enmap']:.2f} for the app's EnMAP heat model v3). Effects are averages "
               "for blocks like the treated one, not guarantees for a single block.",
               "<b>Interim material classes.</b> Rules on Sentinel-2 confuse dark roofs with "
               f"shadow and dusty surfaces with sand; the spot check found {m2_short}, from "
