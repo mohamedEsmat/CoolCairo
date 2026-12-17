@@ -28,6 +28,11 @@ guess: **S** about a day, **M** a few days, **L** a week or more.
 | Present mode (F5) | StoryMaps | `3e9e8fa` (v1.5) |
 | Residents as dots, coloured by excess heat (R) | deck.gl | `b8da128` (v1.5) |
 | Walk to the nearest clinic and cool public place (OSM) | — | `c75cac3` (v1.5) |
+| Short block card (6 lines) and a DETAILS window with everything about the block | ArcGIS Urban | `216266f` (v1.6) |
+| Clean map: slim left dock (VIEW, PAINT, TOOLS, ASK, PLAN), one panel at a time; colour-key options fold away | Kepler, deck.gl | `6cf1cbb`, `2078531` (v1.6) |
+| Satellite photo ground under the blocks, and photo vs layer drag-compare in the analysis maps | NASA Earth Observatory | `36cd861`, `d327bcc` (v1.6) |
+| Camera presets: 3D, TOP (north up) and LOW, keys 1 / 2 / 3 | Google Earth | `6c03bcc` (v1.6) |
+| Plan safeguards: effect cap, Cairo's value for thin cities, area-of-applicability check | Meyer & Pebesma 2021 | `f23f700` (v1.10) |
 
 ## Left from the top 8 (the rest are done in v1.5)
 
@@ -88,10 +93,9 @@ API. Until then the app has a rule-based assistant (ASK) that answers from the s
 
 ## Suggested order
 
-1. **Small, no new data:** PDF scope line, heat-island index, hottest-days (p95) option, spread box
-   plot. The last two need the per-scene values in the export; check that first.
-2. **Bigger step:** #3 vulnerability score (WorldPop age), then #2 "where to act first" sliders on top
-   of it. These two change the pitch the most.
+The first order (scope line, heat-island index, p95, box plot, then vulnerability and "where to act
+first") was all built in v1.5. What is left is tracked on the master list
+(`CoolCairo_pitch/ALL_REMAINING_POINTS.md`, section 5), where night heat (ECOSTRESS) comes first.
 
 ## Worth knowing
 

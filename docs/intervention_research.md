@@ -1,7 +1,8 @@
 # Cooling interventions: research notes (1 Oct 2026)
 
-Web research for extra cooling options and their costs. Costs are **not in the app yet** (deferred);
-they are recorded here for the report and a possible later cost feature.
+Web research for extra cooling options and their costs. Since app v1.4 the published unit costs are
+in the app (`Resources/unit_costs.json`, low / central / high per measure, capital only); the notes
+below are the background for those numbers and for options the app does not model.
 Conversions at 51.5 EGP per USD (rate on 29 Sep 2026).
 
 ## Options
