@@ -995,9 +995,13 @@ namespace CoolCairo
                   CityAnalysis.ToIso3("sa") == "SAU" && CityAnalysis.ToIso3("EG") == "EGY" && CityAnalysis.ToIso3("ma") == "MAR" &&
                   Mathf.Abs(kmNS - 2.2f) < 0.01f && Mathf.Abs(kmEW - 2.2f) < 0.01f,
                   $"{CityAnalysis.ToIso3("sa")} {kmNS:0.000}×{kmEW:0.000} km");
-            Check("analyze: this build runs inside the repository, so RUN ANALYSIS can start the pipeline",
-                  CityAnalysis.CanRun && System.IO.File.Exists(System.IO.Path.Combine(CityAnalysis.RepoRoot, "analysis", "analyze_city.py")),
-                  CityAnalysis.RepoRoot ?? "no repository found");
+            // Inside the repository (developer builds) or from the bundled analysis (a release unzipped
+            // anywhere, v1.11): either way RUN ANALYSIS has a pipeline to start.
+            Check("analyze: RUN ANALYSIS can start the pipeline (the repository's, or the one bundled with the build)",
+                  CityAnalysis.CanRun && (CityAnalysis.RepoRoot != null
+                      ? System.IO.File.Exists(System.IO.Path.Combine(CityAnalysis.RepoRoot, "analysis", "analyze_city.py"))
+                      : CityAnalysis.UsesBundle),
+                  CityAnalysis.RepoRoot ?? ("bundle: " + (CityAnalysis.BundleRoot ?? "none")));
             Check("v1.11 analyse any city: the build carries its own analysis (Analysis/python + analyze_city.py), for PCs without the repository",
                   CityAnalysis.BundleRoot != null, CityAnalysis.BundleRoot ?? "no Analysis folder next to the exe");
             var tanagerIndex = CityAnalysis.TanagerOpen;
