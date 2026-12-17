@@ -47,18 +47,18 @@ guess: **S** about a day, **M** a few days, **L** a week or more.
 - [x] **Open space indicator (UN SDG 11.7.1)** before and after a plan, using pocket parks (UN-Habitat). **S**
 - [x] **Tree benefits over time**: years slider (1 / 10 / 20) plus tree loss %, because trees grow and roofs don't (i-Tree Planting). **M**
 - [x] **Where trees can actually go**: stop painting trees where they can't fit, e.g. away from buildings and intersections (WRI Cool Cities Lab rules). **M**
-- [ ] **Confidence from agreement**: a block is more trusted where EnMAP, Sentinel-2 and Landsat agree (Global Forest Watch). **M**
-- [ ] **Spot-check mode**: classify ~100 random points by eye against the EnMAP materials, giving an accuracy number for the TESTED badge (i-Tree Canopy). **M**
-- [ ] **2050 hot-day toggle** from climate projections (Boston, World Bank climate portal). **L**
+- [x] **Confidence from agreement**: a block is more trusted where EnMAP, Sentinel-2 and Landsat agree (Global Forest Watch). **M** *(Done in v1.12: Data confidence → CHECK → 3 satellites agree?, vegetation and sand shares; 14 % agree, 67 % partly, 19 % disagree.)*
+- [x] **Spot-check mode**: classify ~100 random points by eye against the EnMAP materials, giving an accuracy number for the TESTED badge (i-Tree Canopy). **M** *(Done in v1.12: MENU → spot-check 20 random blocks on the Sentinel-2 photo; the tally shows next to the trust badge, with the 150-point blind check for Cairo.)*
+- [x] **2050 hot-day toggle** from climate projections (Boston, World Bank climate portal). **L** *(Done in v1.12: SUMMERS → ~2045, +1.5 °C from 7 CMIP6 HighResMIP models via Open-Meteo; hot days 9 → 23 per summer.)*
 
 ## Data (all free)
 
 - [ ] **ECOSTRESS** night surface temperature (70 m) and water-stress maps (where trees would need the most water).
 - [ ] **ERA5-Land** hourly air temperature (~9 km), for an honest "surface vs air" side panel.
 - [x] **WorldPop age/sex** (100 m), for the vulnerability score (#3).
-- [ ] **Meta/WRI tree canopy height** (1 m) and **ESA WorldCover** (10 m), to separate street trees from parks.
-- [ ] **Yale Global Surface UHI** (day/night, 10,000+ cities), for a city comparison card.
-- [ ] **GHSL** building height, building age and urban centres, for a context card on any searched city.
+- [x] **Meta/WRI tree canopy height** (1 m) and **ESA WorldCover** (10 m), to separate street trees from parks. *(Done in v1.12: Materials → LAYER → Land cover / Tree canopy.)*
+- [ ] **Yale Global Surface UHI** (day/night, 10,000+ cities), for a city comparison card. *(Partly, v1.12: a heat-island line by Yale's method on our own Landsat, −4.0 °C by day; no city comparison yet.)*
+- [ ] **GHSL** building height, building age and urban centres, for a context card on any searched city. *(Partly, v1.12: built-up 1975–2020 and degree of urbanisation for Cairo; heights were already used; not yet for any searched city.)*
 - [x] **OpenStreetMap** clinics and cooling places, with walking distance from the riskiest blocks.
 
 ## UI/UX
@@ -69,11 +69,11 @@ guess: **S** about a day, **M** a few days, **L** a week or more.
 - [x] **Spread per block**: a box plot of all summer scenes in the block card, not only the median (AppEEARS). **S**
 - [x] **Present mode**: step through globe → district → hottest blocks → plan → result, with a caption at each stop (StoryMaps). **M**
 - [x] **Filter blocks**, e.g. above 47 °C and more than 200 residents, with a histogram (Kepler). **M**
-- [ ] **Scene playback**: animate surface temperature across all 2023–25 summer scenes (Kepler, Copernicus Climate Pulse). **M**
+- [x] **Scene playback**: animate surface temperature across all 2023–25 summer scenes (Kepler, Copernicus Climate Pulse). **M** *(Done in v1.12: Surface heat → DAYS → Each scene, 32 scenes, ◀ ▶ and Play.)*
 - [x] **Residents as dots** that turn from red to blue when cooled (deck.gl). **M**
 - [x] **Save or share a plan file** that restores camera, view and painted blocks (Global Forest Watch). **M**
-- [ ] **More export formats**: PNG snapshot, flythrough video, GeoJSON/GeoTIFF. *(PNG and GeoJSON done in v1.5; video and GeoTIFF left.)* **M**
-- [ ] **Shade slider** by hour of day over the 3D blocks (deck.gl Radiance). **L**
+- [x] **More export formats**: PNG snapshot, flythrough video, GeoJSON/GeoTIFF. *(PNG and GeoJSON done in v1.5; video and GeoTIFF left.)* **M** *(Done in v1.12: Grid GeoTIFF and a flythrough video, Motion-JPEG AVI.)*
+- [x] **Shade slider** by hour of day over the 3D blocks (deck.gl Radiance). **L** *(Done in v1.12: Materials → LAYER → Shade, 07:00–18:00 on 15 July; the scene's sun follows.)*
 
 ## Later: local AI agent (offline, no API)
 
