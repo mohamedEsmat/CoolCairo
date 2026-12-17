@@ -252,7 +252,25 @@ namespace CoolCairo
 
         public bool IsValid(int block) => _d.blocks.valid[block] == 1;
 
-        public float BaselineLst(int block) => _d.blocks.lstC[block];
+        public float BaselineLst(int block) => _d.blocks.lstC[block] + _climateShift;
+
+        // Summers around 2045 (app v1.12): every block's surface temperature rises by the CMIP6
+        // models' median change in summer daily maximum air temperature (make_climate_2050.py),
+        // assuming the surface warms like the air. Exposure keeps today's reference temperature,
+        // so it grows; plans are scored against the warmer baseline. 0 = today.
+        float _climateShift;
+        public float ClimateShiftC
+        {
+            get => _climateShift;
+            set
+            {
+                if (value == _climateShift) return;
+                _climateShift = value;
+                Version++;
+                Changed?.Invoke();
+            }
+        }
+        public bool Future => _climateShift != 0f;
 
         // Block-area shares changed by each intervention (used for the maths and for colouring).
         public float TreePlantedFrac(int block) =>

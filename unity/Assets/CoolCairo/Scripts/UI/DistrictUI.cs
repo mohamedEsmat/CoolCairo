@@ -10,7 +10,7 @@ namespace CoolCairo
 {
     // Behaviour for the district HUD built by HudBuilder (elements looked up by HudStyle names).
     // Every number shown comes from district.json (analysis notebooks) or the live InterventionModel.
-    public class DistrictUI : MonoBehaviour
+    public partial class DistrictUI : MonoBehaviour
     {
         [SerializeField] DistrictView district;
         [SerializeField] InterventionBrush brush;
@@ -73,7 +73,7 @@ namespace CoolCairo
         readonly Dictionary<RiskClassing, Button> _classButtons = new Dictionary<RiskClassing, Button>();
         GameObject _classRow, _classKeys;
         public const string DaysRow = "LegendDays", DaysButtonPrefix = "Days_", SpreadPlot = "SpreadPlot";
-        readonly Button[] _daysButtons = new Button[2];
+        readonly Button[] _daysButtons = new Button[3];
         GameObject _daysRow;
         bool _shownHotDays;
         RectTransform _spread, _spreadWhisker, _spreadBox, _spreadMedian, _spreadP95, _spreadShown;
@@ -207,6 +207,7 @@ namespace CoolCairo
             BuildTreeAgeRow();
             BuildClassRow();
             BuildDaysRow();
+            BuildLayerRows();
             _tooltip =Find<RectTransform>(HudStyle.Tooltip);
             _tooltipTitle = Find<TextMeshProUGUI>(HudStyle.TooltipTitle);
             _tooltipBody = Find<TextMeshProUGUI>(HudStyle.TooltipBody);
@@ -306,6 +307,7 @@ namespace CoolCairo
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
             if (district.Mode != _shownMode || district.Palette != _shownPalette) ShowView(district.Mode);
             if (brush.Tool != _shownTool) ShowTool(brush.Tool);
+            UpdateLayers();
             if (_figurePopup.activeSelf)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) CloseFigures();
@@ -383,15 +385,18 @@ namespace CoolCairo
             _daysRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = "DAYS";
             var buttons = _daysRow.GetComponentsInChildren<Button>(true);
             int pct = district.Data.hotDays?.percentile ?? 95;
-            var options = new[] { (false, "Typical"), (true, $"Hottest {100 - pct}%") };
+            // v1.12: a third option steps through the clear summer scenes one by one.
+            var options = new List<(int kind, string text)> { (0, "Typical"), (1, $"Hottest {100 - pct}%") };
+            if (district.Data.HasScenes) options.Add((2, "Each scene"));
             for (int k = 0; k < buttons.Length; k++)
             {
-                if (k >= options.Length) { Destroy(buttons[k].gameObject); continue; }
-                var (hot, text) = options[k];
+                if (k >= options.Count) { Destroy(buttons[k].gameObject); continue; }
+                var (kind, text) = options[k];
                 var b = buttons[k];
-                b.name = DaysButtonPrefix + (hot ? "Hottest" : "Typical");
+                b.name = DaysButtonPrefix + (kind == 2 ? "Scene" : kind == 1 ? "Hottest" : "Typical");
                 b.onClick.RemoveAllListeners();
-                b.onClick.AddListener(() => district.SetHotDays(hot));
+                if (kind == 2) b.onClick.AddListener(() => district.SetScene(Mathf.Max(0, district.Scene)));
+                else b.onClick.AddListener(() => district.SetHotDays(kind == 1));
                 b.GetComponentInChildren<TextMeshProUGUI>().text = text;
                 _daysButtons[k] = b;
             }
@@ -401,8 +406,10 @@ namespace CoolCairo
         void ShowDays()
         {
             _shownHotDays = district.HotDays;
-            Highlight(_daysButtons[0], !_shownHotDays);
-            Highlight(_daysButtons[1], _shownHotDays);
+            bool scene = district.Scene >= 0;
+            Highlight(_daysButtons[0], !_shownHotDays && !scene);
+            Highlight(_daysButtons[1], _shownHotDays && !scene);
+            if (_daysButtons[2] != null) Highlight(_daysButtons[2], scene);
             ShowLegend(district.Mode);
         }
 
@@ -1073,20 +1080,21 @@ namespace CoolCairo
             if (_classRow != null) _classRow.SetActive(mode == ViewMode.Risk);
             if (_classKeys != null) _classKeys.SetActive(classes);
             _legendScale.SetActive(scale);
-            _legendSwatches.SetActive(mode == ViewMode.Materials);
+            _legendSwatches.SetActive(mode == ViewMode.Materials && district.MaterialLayer == MaterialLayer.Materials);
             _riskKeys.SetActive(mode == ViewMode.Risk);
             _growthKeys.SetActive(mode == ViewMode.Growth);
-            _confidenceKeys.SetActive(mode == ViewMode.Confidence);
+            _confidenceKeys.SetActive(mode == ViewMode.Confidence && district.ConfidenceLayer == ConfidenceLayer.Inputs);
+            ShowLayerRows(mode);
             _legendPalettes.SetActive(mode == ViewMode.Heat);
             if (_daysRow != null) _daysRow.SetActive(mode == ViewMode.Heat && district.Data.HasHotDays);
             if (mode == ViewMode.Materials)
             {
-                _legendTitle.text = "Surface materials (share per block)";
+                _legendTitle.text = LayerTitle(mode) ?? "Surface materials (share per block)";
                 return;
             }
             if (mode == ViewMode.Confidence)
             {
-                _legendTitle.text = "Data confidence (inputs per block)";
+                _legendTitle.text = LayerTitle(mode) ?? "Data confidence (inputs per block)";
                 return;
             }
             if (mode == ViewMode.Growth)
@@ -1107,7 +1115,9 @@ namespace CoolCairo
             _rampTex.Apply(false);
             if (mode == ViewMode.Heat)
             {
-                string days = district.HotDays ? $", hottest days ({district.Data.hotDays.percentile}th pct.)" : "";
+                string days = district.Scene >= 0 ? $", scene {district.SceneDate}"
+                            : district.HotDays ? $", hottest days ({district.Data.hotDays.percentile}th pct.)" : "";
+                if (district.Model.Future) days += ", summers ~2045";
                 _legendTitle.text = district.Palette == HeatPalette.Report
                     ? $"Land surface temperature{days} (grey = typical block, {district.HeatReference:0.0} °C)"
                     : $"Land surface temperature{days}";
@@ -1122,6 +1132,7 @@ namespace CoolCairo
                 _legendMin.text = "> 0";
                 _legendMax.text = $"{district.RiskMax:N0}+";
             }
+                if (district.Model.Future) _legendTitle.text += ", summers ~2045";
         }
 
         void BuildSwatches()
@@ -1260,6 +1271,8 @@ namespace CoolCairo
                 lines.Add("<color=#FFB84D>Little to treat here</color>");
             lines.Add(pinnedCard ? "<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>"
                                  : "<size=90%><color=#8FA3BF>Press I for all about this block</color></size>");
+            string layer = LayerCardLine(h);
+            if (layer.Length > 0) lines.Add(layer);
             _tooltipBody.text = string.Join("\n", lines);
             if (_detailsButton != null) _detailsButton.gameObject.SetActive(pinnedCard);
             if (Input.GetKeyDown(KeyCode.I) && !Typing) _details.Show(h);

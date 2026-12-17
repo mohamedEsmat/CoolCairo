@@ -19,7 +19,7 @@ namespace CoolCairo
 
     // Loads district.json, builds the buildings mesh and the block-level ground overlay,
     // and recolours both whenever the view mode or interventions change.
-    public class DistrictView : MonoBehaviour
+    public partial class DistrictView : MonoBehaviour
     {
         [SerializeField] TextAsset districtJson;
         [SerializeField] Material buildingMaterial;  // CoolCairo/VertexColorLit
@@ -71,13 +71,14 @@ namespace CoolCairo
         // clear summer scenes instead of the median. Heat exposure and every plan number stay on
         // the median; painted measures still cool the shown value by the same amount.
         public bool HotDays { get; private set; }
-        public float HeatReference => HotDays ? _hotReference : Data.model.heatReferenceC;
+        public float HeatReference => (Scene >= 0 ? _sceneReference : HotDays ? _hotReference : Data.model.heatReferenceC) + Model.ClimateShiftC;
         float _hotReference, _medMin, _medMax, _hotMin, _hotMax;
 
         public void SetHotDays(bool on)
         {
             on &= Data.HasHotDays;
-            if (on != HotDays) StartFade();
+            if (on != HotDays || Scene >= 0) StartFade();
+            Scene = -1;   // the median or hottest days replace a single scene (v1.12)
             HotDays = on;
             HeatMin = on ? _hotMin : _medMin;
             HeatMax = on ? _hotMax : _medMax;
@@ -98,8 +99,10 @@ namespace CoolCairo
         }
 
         // The temperature the Surface heat view shows for a block, plan included.
+        // A single scene (v1.12) is NaN where that scene was cloudy. The 2045 shift applies to all three.
         public float ShownLst(int block) =>
-            HotDays ? Data.blocks.lstP95C[block] + Model.DeltaLst(block) : Model.Lst(block);
+            Scene >= 0 ? Data.SceneLst(Scene, block) + Model.ClimateShiftC + Model.DeltaLst(block)
+            : HotDays ? Data.blocks.lstP95C[block] + Model.ClimateShiftC + Model.DeltaLst(block) : Model.Lst(block);
         public float RiskMax { get; private set; }  // Person-degrees at the top of the risk scale.
 
         public event Action Loaded;
@@ -136,6 +139,7 @@ namespace CoolCairo
         {
             if (mode != Mode) StartFade();
             Mode = mode;
+            ApplySun();
             Refresh();
         }
 
@@ -205,6 +209,7 @@ namespace CoolCairo
 
         public Color BlockConfidenceColor(int block)
         {
+            if (ConfidenceLayer == ConfidenceLayer.Sensors && Data.HasAgreement) return AgreementColor(block);
             if (!Data.HasQuality) return noData;
             return Data.blocks.confidence[block] switch
             {
@@ -466,7 +471,8 @@ namespace CoolCairo
                 Color roof, walls;
                 if (Mode == ViewMode.Heat)
                 {
-                    roof = Model.IsValid(block) ? HeatColor(ShownLst(block)) : noData;
+                    float shown = Model.IsValid(block) ? ShownLst(block) : float.NaN;
+                    roof = float.IsNaN(shown) ? noData : HeatColor(shown);
                     walls = roof * 0.85f;
                 }
                 else if (Mode == ViewMode.Risk)
@@ -482,6 +488,13 @@ namespace CoolCairo
                 else if (Mode == ViewMode.Confidence)
                 {
                     roof = BlockConfidenceColor(block);
+                    walls = roof * 0.85f;
+                }
+                else if (MaterialLayer != MaterialLayer.Materials)
+                {
+                    // Land cover, canopy, shade (v1.12): roofs take their block's colour, so the
+                    // map reads as one layer; shade by hour keeps neutral roofs, lit by the hour's sun.
+                    roof = Model.IsValid(block) && MaterialLayer != MaterialLayer.Shade ? LayerGround(block) : wall;
                     walls = roof * 0.85f;
                 }
                 else
@@ -527,8 +540,13 @@ namespace CoolCairo
             // Confidence is about the inputs, so it also covers blocks without a temperature.
             if (Mode == ViewMode.Confidence) return BlockConfidenceColor(i);
             if (!Model.IsValid(i)) return noData;
-            if (Mode == ViewMode.Heat) return HeatColor(ShownLst(i));
+            if (Mode == ViewMode.Heat)
+            {
+                float shown = ShownLst(i);
+                return float.IsNaN(shown) ? noData : HeatColor(shown);
+            }
             if (Mode == ViewMode.Risk) return BlockRiskColor(i);
+            if (MaterialLayer != MaterialLayer.Materials) return LayerGround(i);
 
             if (Model.UsesEnmap) return EnmapGroundColor(i);
             var bl = Data.blocks;

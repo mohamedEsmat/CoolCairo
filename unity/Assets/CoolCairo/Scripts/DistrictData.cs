@@ -36,6 +36,33 @@ namespace CoolCairo
         public OpenSpaceInfo openSpace;          // OSM public open space per block (v1.5)
         public TreeSpotsInfo treeSpots;          // street-tree spots along OSM kerbs (v1.5)
         public HelpPlacesInfo helpPlaces;        // walks to the nearest clinic / cool public place (v1.5)
+        // App v1.12 add-on layers (analysis make_<layer>.py; Cairo).
+        public ScenePlaybackInfo scenePlayback;  // every clear summer scene per block (make_scene_playback.py)
+        public ShadeByHourInfo shadeByHour;      // building shade per block, 07:00-18:00 (make_shade_by_hour.py)
+        public LandCoverInfo landCover;          // ESA WorldCover shares (make_context_layers.py)
+        public CanopyInfo canopy;                // Meta / WRI tree canopy height
+        public GhslContextInfo ghslContext;      // built-up 1975-2020, degree of urbanisation
+        public UhiCardInfo uhiCard;              // surface urban heat island, Yale method, our Landsat
+        public SensorAgreementInfo sensorAgreement;  // EnMAP vs Sentinel-2 vs Landsat (make_sensor_agreement.py)
+        public Climate2050Info climate2050;      // CMIP6 summers around 2045 (make_climate_2050.py)
+
+        public bool HasScenes => scenePlayback != null && scenePlayback.available == 1 && scenePlayback.dates != null &&
+                                 scenePlayback.lstC != null && scenePlayback.lstC.Length == scenePlayback.dates.Length * BlockCount;
+        public float SceneLst(int scene, int block)
+        {
+            float v = scenePlayback.lstC[scene * BlockCount + block];
+            return v > -100f ? v : float.NaN;
+        }
+        public bool HasShade => shadeByHour != null && shadeByHour.available == 1 && shadeByHour.hours != null &&
+                                shadeByHour.share != null && shadeByHour.share.Length == shadeByHour.hours.Length * BlockCount;
+        public float ShadeShare(int hourIndex, int block) => shadeByHour.share[hourIndex * BlockCount + block];
+        public bool HasLandCover => landCover != null && landCover.available == 1 && blocks.wcTree != null &&
+                                    blocks.wcTree.Length == BlockCount && blocks.wcBuilt != null;
+        public bool HasCanopy => canopy != null && canopy.available == 1 && blocks.canopyCover != null &&
+                                 blocks.canopyCover.Length == BlockCount;
+        public bool HasAgreement => sensorAgreement != null && sensorAgreement.available == 1 &&
+                                    blocks.agreeClass != null && blocks.agreeClass.Length == BlockCount;
+        public bool HasClimate => climate2050 != null && climate2050.available == 1;
 
         public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
                                         blocks.vulnerableShare != null && blocks.vulnerableShare.Length == BlockCount;
@@ -172,6 +199,92 @@ namespace CoolCairo
 
     [Serializable]
     public class VulnerabilityInfo
+        // App v1.12: ESA WorldCover shares, Meta / WRI canopy (>= 3 m) and the three sensors' shares.
+        public float[] wcTree, wcGreen, wcBuilt, wcBare, wcWater;
+        public float[] canopyCover, canopyHeightM;
+        public float[] landsatVeg, landsatSand, agreeSpread;
+        public int[] agreeClass;             // 2 agree, 1 partly, 0 disagree, -1 not measured
+    }
+
+    [Serializable]
+    public class ScenePlaybackInfo
+    {
+        public int available;
+        public int scenes;
+        public string[] dates;
+        public float[] lstC;                 // scene-major, -999 = cloudy there
+        public float[] districtMedianC;
+        public string method;
+    }
+
+    [Serializable]
+    public class ShadeByHourInfo
+    {
+        public int available;
+        public string date;
+        public int utcOffset;
+        public int[] hours;
+        public float[] sunElevation, sunAzimuth;
+        public float[] share;                // hour-major
+        public string method;
+    }
+
+    [Serializable]
+    public class LandCoverInfo
+    {
+        public int available;
+        public string source, item;
+        public float treeShare, greenShare, builtShare, bareShare, waterShare;
+    }
+
+    [Serializable]
+    public class CanopyInfo
+    {
+        public int available;
+        public float minHeightM, districtCover, meanHeightM;
+        public string tile, source;
+    }
+
+    [Serializable]
+    public class GhslContextInfo
+    {
+        public int available;
+        public int[] epochs;
+        public float[] districtBuiltKm2, eastCairoBuiltKm2;
+        public int smodCode;
+        public string smodName, source;
+    }
+
+    [Serializable]
+    public class UhiCardInfo
+    {
+        public int available;
+        public float urbanC, ruralC, suhiC;
+        public int urbanPixels, ruralPixels;
+        public string method;
+    }
+
+    [Serializable]
+    public class SensorAgreementInfo
+    {
+        public int available;
+        public float agreeMax, partlyMax;
+        public int landsatScenes;
+        public float agreeShare, partlyShare, disagreeShare;
+        public float[] correlations;
+        public string[] correlationNames;
+        public string method;
+    }
+
+    [Serializable]
+    public class Climate2050Info
+    {
+        public int available;
+        public int[] baseYears, futureYears;
+        public float deltaC, deltaMinC, deltaMaxC, hotDaysBase, hotDaysFuture;
+        public string[] models;
+        public float[] modelDeltaC;
+        public string source, method;
     {
         public int available;
         public float under5;
