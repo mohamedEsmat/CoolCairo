@@ -242,7 +242,10 @@ def build_blocks(cfg: Config) -> tuple[pd.DataFrame, xr.DataArray, gpd.GeoDataFr
     material = classify_sentinel2(cfg, s2)
     roof = footprint_mask(buildings, fine_box)
     fill = cfg.raw.get("roof_presence_fill")
-    if fill:  # Roofs the footprints miss: 10 m cells mostly built in Open Buildings presence.
+    # Roofs the footprints miss: 10 m cells mostly built in Open Buildings presence. Only where
+    # Open Buildings covers the city: a city config copied from Cairo's (analyze_city.py) keeps
+    # the setting even where there are no tiles (`open_buildings: false`).
+    if fill and cfg.raw.get("open_buildings", True):
         share = growth.built_share_fine(load_presence(cfg, fill["year"]), cfg,
                                         cfg["growth"]["presence_min"])
         roof = (roof.astype(bool) | (share.fillna(0).values >= fill["share_min"])).astype("uint8")
