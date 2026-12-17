@@ -519,6 +519,7 @@ namespace CoolCairo
                     case CityAnalysis.Phase.Checked:
                     case CityAnalysis.Phase.Requested: return 288f;
                     case CityAnalysis.Phase.Running: return 196f;
+                    case CityAnalysis.Phase.Done: return 204f;
                     case CityAnalysis.Phase.Failed: return 188f;
                     default: return 170f;
                 }
@@ -606,7 +607,8 @@ namespace CoolCairo
 
                 case CityAnalysis.Phase.Done:
                     GUI.Label(Line(98), $"<color={Green}>✓ Analysed</color> in {Mathf.Max(1, job.ElapsedSeconds / 60)} min. The district is on the city list now.", _small);
-                    if (CardButton(c, 126, "OPEN 3D DISTRICT  ›") && job.Result != null)
+                    GUI.Label(Line(120, 36), job.ModelLine, _small);
+                    if (CardButton(c, 160, "OPEN 3D DISTRICT  ›") && job.Result != null)
                         OnCityChosen(System.Array.IndexOf(CityCatalog.All, job.Result));
                     break;
 

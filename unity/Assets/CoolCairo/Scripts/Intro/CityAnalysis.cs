@@ -51,6 +51,10 @@ namespace CoolCairo
         public int Step, Steps = 4;
         public int ElapsedSeconds;
         public CityCatalog.City Result;   // the analysed city, once done
+        // The heat model's held-out score once done (district.json "model"): R2 and mean error on
+        // 1 km areas it never saw, and which model ("v3-sentinel2" from app v1.11). R2 -1 unknown.
+        public float ModelR2 = -1f, ModelMae = -1f;
+        public string HeatModel = "";
 
         public string Dir => Path.Combine(CityCatalog.UserDir, Key);
         public bool Ready => Landsat >= MinScenes && Sentinel2 >= MinScenes && (Buildings >= MinBuildings || Buildings == -2);
@@ -407,6 +411,41 @@ namespace CoolCairo
             public int step, steps, elapsedSeconds, pid;
         }
 
+        // The model block's score in district.json, without parsing the whole file into classes.
+        public void ReadModelScore()
+        {
+            string path = Path.Combine(Dir, "district.json");
+            if (!File.Exists(path)) return;
+            string text = File.ReadAllText(path);
+            int at = text.IndexOf("\"model\"", StringComparison.Ordinal);
+            if (at < 0) return;
+            string model = text.Substring(at, Math.Min(4000, text.Length - at));
+            float Num(string key)
+            {
+                var m = Regex.Match(model, $"\"{key}\":\\s*(-?[0-9.eE+-]+)");
+                return m.Success ? float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : -1f;
+            }
+            ModelR2 = Num("r2SpatialCv");
+            ModelMae = Num("maeSpatialCv");
+            var h = Regex.Match(model, "\"heatModel\":\\s*\"([^\"]*)\"");
+            HeatModel = h.Success ? h.Groups[1].Value : "linear-sentinel2";
+        }
+
+        // How far to trust a new city's model, from its held-out R2: green from 0.5, amber from
+        // 0.3, else "rough" (Cairo's Sentinel-2 v3: 0.70; Alexandria: 0.50; linear models 0.15-0.39).
+        public string ModelLine
+        {
+            get
+            {
+                if (ModelR2 < 0f) return "";
+                string colour = ModelR2 >= 0.5f ? "#4CD08A" : ModelR2 >= 0.3f ? "#FFB547" : "#FF7A59";
+                string verdict = ModelR2 >= 0.5f ? "good for comparing plans" : ModelR2 >= 0.3f ? "fair: compare plans, not single blocks"
+                               : "rough: treat the numbers as indicative";
+                string name = HeatModel == "v3-sentinel2" ? "Heat model v3" : "Heat model (straight-line)";
+                return $"{name}: <color={colour}>R² {ModelR2:0.00}</color>, ±{ModelMae:0.0} °C on hidden 1 km areas · {verdict}";
+            }
+        }
+
         // Read status.json; on "done" the place joins the city list.
         public void Poll()
         {
@@ -424,6 +463,7 @@ namespace CoolCairo
             if (s.state == "done")
             {
                 Result = CityCatalog.AddUser(Dir);
+                ReadModelScore();
                 State = Result != null ? Phase.Done : Phase.Failed;
                 if (Result == null) Detail = "Finished, but the district could not be read: " + Dir;
             }

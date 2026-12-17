@@ -77,6 +77,7 @@ namespace CoolCairo
         public string TrustReason => Tested
             ? "materials checked by eye, model tested on hidden areas and on 2016–2023 change"
             : HasEnmap ? "materials library borrowed from Cairo, not yet checked by eye here"
+                       : model.IsV3 ? "no EnMAP scene: Sentinel-2 materials, heat model v3"
                        : "no usable EnMAP scene: Sentinel-2 materials only";
         public string TrustLine =>
             $"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas";
@@ -449,5 +450,14 @@ namespace CoolCairo
         public float parkMaxShare;
         // Heat exposure = residents x max(0, LST - heatReferenceC), in person-degrees.
         public float heatReferenceC;
+        // App v1.11: "v3-sentinel2" when the scores above and the tree / park effects below come
+        // from heat model v3 on Sentinel-2 (analysis heat_model_s2.py; cities analysed in the
+        // app); "linear-sentinel2" or empty for the straight-line model (linear* keep its scores).
+        public string heatModel;
+        public float linearR2SpatialCv, linearMaeSpatialCv, r2SpatialCv2km, r2SpatialCv3km;
+        public float treesDeltaC, treesDeltaCWeak, treesDeltaCStrong;
+        public float pocketParkDeltaCWeak, pocketParkDeltaCStrong;
+        public string treesSource, pocketParkSource;
+        public bool IsV3 => heatModel == "v3-sentinel2";
     }
 }

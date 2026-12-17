@@ -167,6 +167,11 @@ namespace CoolCairo
         float Pick(float central, float weak, float strong) =>
             _end == EffectEnd.Central || !EnmapRanges ? central : _end == EffectEnd.Weak ? weak : strong;
 
+        // Sentinel-2 heat model v3 (app v1.11): tree and park effects with their bootstrap range.
+        bool S2V3 => !UsesEnmap && _d.model.IsV3;
+        float PickS2(float central, float weak, float strong) =>
+            _end == EffectEnd.Central ? central : _end == EffectEnd.Weak ? weak : strong;
+
         // Cool-roof and cool-pavement scale for the Sentinel-2 effects and the coating extra.
         float DtsScale => _end switch
         {
@@ -231,12 +236,14 @@ namespace CoolCairo
             : _d.model.coolRoofPaleDeltaC * DtsScale) + CoatingExtraDelta;
         public float TreesDelta => UsesEnmap
             ? Pick(_d.enmap.treesDeltaC, _d.enmap.treesDeltaCWeak, _d.enmap.treesDeltaCStrong)
+            : S2V3 ? PickS2(_d.model.treesDeltaC, _d.model.treesDeltaCWeak, _d.model.treesDeltaCStrong)
             : _d.model.vegFrac - _d.model.darkGroundFrac;
         public float CoolPavementDelta => UsesEnmap
             ? Pick(_d.enmap.coolPavementDeltaC, _d.enmap.coolPavementDeltaCWeak, _d.enmap.coolPavementDeltaCStrong)
             : _d.model.coolPavementDeltaC * DtsScale;
         public float PocketParkDelta => UsesEnmap
             ? Pick(_d.enmap.pocketParkDeltaC, _d.enmap.pocketParkDeltaCWeak, _d.enmap.pocketParkDeltaCStrong)
+            : S2V3 ? PickS2(_d.model.pocketParkDeltaC, _d.model.pocketParkDeltaCWeak, _d.model.pocketParkDeltaCStrong)
             : _d.model.pocketParkDeltaC;
 
         // Adoption caps exported from config (fallbacks for older district.json files).

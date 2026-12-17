@@ -1027,7 +1027,11 @@ namespace CoolCairo
             yield return new WaitForSeconds(1.2f);
             bool following = intro.Job == job && job.State == CityAnalysis.Phase.Running && job.Stage == "Downloading Landsat" &&
                              job.ElapsedSeconds == 125 && !place.Analysed;
-            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "district.json"), Resources.Load<TextAsset>("Districts/casablanca").text);
+            // Casablanca's district as a v1.11 analysis would write it: heat model v3 on Sentinel-2.
+            const string v3Fields = "\"model\":{\"heatModel\":\"v3-sentinel2\",\"treesDeltaC\":-3.5,\"treesDeltaCWeak\":-1.25," +
+                                    "\"treesDeltaCStrong\":-6.5,\"pocketParkDeltaCWeak\":-0.75,\"pocketParkDeltaCStrong\":-4.5,";
+            string v3Json = Resources.Load<TextAsset>("Districts/casablanca").text.Replace("\"model\":{", v3Fields);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "district.json"), v3Json);
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "city.json"),
                 "{\"key\":\"selftest_place\",\"name\":\"Selftestville\",\"district\":\"Selftestville\",\"lat\":10.5,\"lon\":10.5}");
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "status.json"),
@@ -1041,6 +1045,17 @@ namespace CoolCairo
                   CityCatalog.All.Length == citiesBefore + 1 && intro.LastSearch.Analysed && markers == 1 &&
                   again != null && again.Analysed && CityCatalog.Data(city, null)?.blocks != null,
                   $"following {following}, state {job.State}, cities {citiesBefore} -> {CityCatalog.All.Length}, markers {markers}");
+
+            var v3Data = DistrictData.FromJson(v3Json);
+            var v3Plan = new InterventionModel(v3Data);
+            float trees = v3Plan.TreesDelta, treesWeak = v3Plan.AtEnd(EffectEnd.Weak, () => v3Plan.TreesDelta),
+                  treesStrong = v3Plan.AtEnd(EffectEnd.Strong, () => v3Plan.TreesDelta);
+            Check("v1.11 analyse any city: heat model v3 on Sentinel-2 drives the tree effect (with its range) and the done card shows its score",
+                  v3Data.model.IsV3 && !v3Plan.UsesEnmap && Mathf.Approximately(trees, -3.5f) && Mathf.Approximately(treesWeak, -1.25f) &&
+                  Mathf.Approximately(treesStrong, -6.5f) && job.HeatModel == "v3-sentinel2" &&
+                  Mathf.Abs(job.ModelR2 - v3Data.model.r2SpatialCv) < 1e-4f && job.ModelLine.Contains("Heat model v3") &&
+                  v3Data.TrustReason.Contains("heat model v3"),
+                  $"trees {treesWeak} / {trees} / {treesStrong}; card \"{job.ModelLine}\"");
 
             // A run whose process is gone (closed, PC restarted) is reported, not followed for ever.
             var lost = new CityAnalysis { Key = "selftest_lost", Name = "Lost", Lat = -10f, Lon = -10f, State = CityAnalysis.Phase.Running };
