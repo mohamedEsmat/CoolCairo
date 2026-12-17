@@ -13,7 +13,7 @@ namespace CoolCairo
     // Everything is placed in the chart's own 0-1 coordinates, so it scales with the window.
     public class ChartView
     {
-        public enum Kind { None, Fit, FitEnmap, Interventions, InterventionsEnmap, Hyperspectral, Growth, Swipe }
+        public enum Kind { None, Fit, FitEnmap, Interventions, InterventionsEnmap, Hyperspectral, Growth, Swipe, SurfaceAir }
         public const string PhotoName = "district_photo", SwipeHandle = "CompareHandle";
         public float SwipeAt { get; private set; } = 0.5f;
         RectTransform _swipeMask, _swipeLayer, _swipeLine;
@@ -58,6 +58,7 @@ namespace CoolCairo
                 case "fig5_interventions_enmap": return Kind.InterventionsEnmap;
                 case PhotoName: return Kind.Swipe;
                 case "fig6_growth": return d.growth != null && d.growth.Has ? Kind.Growth : Kind.None;
+                case "fig9_surface_air": return d.surfaceAir != null && d.surfaceAir.Has ? Kind.SurfaceAir : Kind.None;
                 default: return Kind.None;
             }
         }
@@ -67,6 +68,7 @@ namespace CoolCairo
         {
             Kind.Fit or Kind.FitEnmap => 1.45f,
             Kind.Growth => 1.75f,
+            Kind.SurfaceAir => 1.9f,
             Kind.Swipe => 1f,
             _ => 2.3f,
         };
@@ -91,6 +93,7 @@ namespace CoolCairo
                 case Kind.InterventionsEnmap: DrawEnmapMeasures(d); break;
                 case Kind.Hyperspectral: DrawHyperspectral(data.hyperspectral); break;
                 case Kind.Growth: DrawGrowth(data.growth, picture); break;
+                case Kind.SurfaceAir: DrawSurfaceAir(data.surfaceAir); break;
             }
         }
 
@@ -395,6 +398,76 @@ namespace CoolCairo
                 Dot(rx, Mathf.Lerp(cy0, cy1, i / 24f), 2, new Color(1, 1, 1, i % 2 == 0 ? 0.8f : 0f));
             Label($"°C   (dots: urban median {g.referenceC:0.0} °C; number of blocks in brackets)", cx0, 0.03f, 11, HudStyle.Muted,
                   TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
+        }
+
+        // ---------- surface vs air over a summer day (v1.11) ----------
+
+        static readonly Color Ground = new Color(0.92f, 0.41f, 0.20f, 0.95f);
+
+        // Two hourly curves (air measured at the airport, ERA5-Land ground) and the district's Landsat
+        // surface at the overpass with its 10th-90th percentile bar. Bars = curve samples + the marker.
+        void DrawSurfaceAir(ChartData.SurfaceAir s)
+        {
+            float x0 = 0.07f, x1 = 0.97f, y0 = 0.17f, y1 = 0.80f;
+            float lo = Mathf.Floor(Mathf.Min(s.airStation.Min(), s.groundEra5.Min()) / 5f) * 5f;
+            float hi = Mathf.Ceil(Mathf.Max(s.groundEra5.Max(), s.surfaceHiC) / 5f) * 5f;
+            float X(float hour) => Mathf.Lerp(x0, x1, hour / 23f);
+            float Y(float c) => Mathf.Lerp(y0, y1, (c - lo) / (hi - lo));
+
+            Title("A summer day: surface vs air temperature");
+            for (float v = lo; v <= hi + 0.01f; v += 5)
+            {
+                Box(x0, Y(v), x1, Y(v), Grid, 0, 1);
+                Label($"{v:0}", x0 - 0.008f, Y(v), 12, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
+            }
+            Box(x0, y0, x1, y0, Axis, 0, 1);
+            for (int hr = 0; hr <= 21; hr += 3)
+                Label($"{hr:00}:00", X(hr), y0 - 0.015f, 12, HudStyle.Muted, TextAlignmentOptions.Top, new Vector2(0.5f, 1));
+            Label("°C", x0 - 0.008f, y1 + 0.05f, 12, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
+
+            void Curve(float[] v, Color colour)
+            {
+                for (int i = 0; i < v.Length; i++)
+                {
+                    Dot(X(i), Y(v[i]), 6, colour);
+                    Bars++;
+                    if (i + 1 >= v.Length) continue;
+                    for (int k = 1; k < 8; k++)   // dotted joins between the hours
+                    {
+                        float t = k / 8f;
+                        Dot(X(i + t), Y(Mathf.Lerp(v[i], v[i + 1], t)), 3, colour);
+                    }
+                }
+            }
+            Curve(s.groundEra5, Ground);
+            Curve(s.airStation, Series[0]);
+
+            // The district's surface at the overpass, its spread across mornings, and the gap to the air.
+            float xo = X(s.overpassHour);
+            Box(xo, Y(s.surfaceLoC), xo, Y(s.surfaceHiC), Color.white, 2, 0);
+            Box(xo, Y(s.surfaceLoC), xo, Y(s.surfaceLoC), Color.white, 10, 2);
+            Box(xo, Y(s.surfaceHiC), xo, Y(s.surfaceHiC), Color.white, 10, 2);
+            Dot(xo, Y(s.surfaceMeanC), 13, Color.white);
+            Bars++;
+            for (int i = 0; i <= 16; i++)
+                Dot(xo + 0.012f, Mathf.Lerp(Y(s.airAtOverpassC), Y(s.surfaceMeanC), i / 16f), 2, new Color(1, 1, 1, i % 2 == 0 ? 0.7f : 0f));
+            Label($"<b>+{s.surfaceMeanC - s.airAtOverpassC:0} °C</b> surface above air at the satellite pass",
+                  xo + 0.022f, (Y(s.airAtOverpassC) + Y(s.surfaceMeanC)) / 2, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
+            Label($"air peaks {s.airPeakC:0.0} °C at {s.airPeakHour}:00", X(s.airPeakHour), Y(s.airPeakC) - 0.035f, 12, Series[0],
+                  TextAlignmentOptions.Top, new Vector2(0.5f, 1));
+
+            // Legend along the top.
+            float ly = 0.90f;
+            Dot(0.08f, ly, 10, Color.white);
+            Label($"Surface, Landsat {Mathf.FloorToInt(s.overpassHour)}:{Mathf.RoundToInt(s.overpassHour % 1 * 60):00} (Nasr City, {s.nScenes} mornings)",
+                  0.095f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+            Box(0.47f, ly, 0.50f, ly, Series[0], 0, 4);
+            Label($"Air 2 m, {s.station}", 0.51f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+            Box(0.78f, ly, 0.81f, ly, Ground, 0, 4);
+            Label("Ground, ERA5-Land", 0.82f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+            string yrs = s.years != null && s.years.Length > 0 ? $"{s.years[0]}–{s.years[s.years.Length - 1]}" : "";
+            Label($"Mean June–August hour {yrs}, Egypt standard time (UTC+{s.utcOffsetH}). Satellites see surfaces; people feel the air.",
+                  x0, 0.03f, 11, HudStyle.Muted, TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
         }
 
         // ---------- primitives (0-1 chart coordinates) ----------

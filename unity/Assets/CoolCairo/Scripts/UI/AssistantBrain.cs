@@ -330,8 +330,9 @@ namespace CoolCairo
 
         AssistantAnswer SurfaceVsAir() => Say("surface_air",
             "The map shows <b>land surface temperature</b>: how hot roofs, roads and ground are, measured by Landsat's thermal " +
-            "sensor around 10:30 in the morning. On a summer day surfaces run much hotter than the air (often 10–20 °C), and " +
-            "dark roofs and asphalt more so. Air temperature follows the surface but more weakly, so the cooling shown is surface " +
+            "sensor around 10:30 in the morning. On an average summer morning Nasr City's surface is about 13 °C hotter than the " +
+            "air measured at Cairo Airport at the same time, and the air peaks later, around 35 °C at 15:00 (see <i>Surface vs " +
+            "air temperature</i> in the Heat view's analysis maps). Dark roofs and asphalt run hotter still. Air temperature follows the surface but more weakly, so the cooling shown is surface " +
             "cooling; the air near the ground cools by less. That's why results are given as heat exposure, a comparison between " +
             "blocks, not as a forecast of what a thermometer would read.",
             "How accurate is this?", "What is heat exposure?");

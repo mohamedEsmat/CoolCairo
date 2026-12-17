@@ -358,6 +358,11 @@ namespace CoolCairo.EditorTools
                   "How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km " +
                   "areas. EnMAP's full spectrum explains heat at R² 0.53 vs 0.33 for the same scene at Sentinel-2's bands. " +
                   "Contains modified EnMAP data © DLR [2025]."),
+                F(ViewMode.Heat, "fig9_surface_air.png", "Surface vs air temperature",
+                  "Our maps are surface temperature at the satellite's 10:30 pass. On an average summer day the district's " +
+                  "surface is about 13 °C hotter than the air measured at Cairo Airport at that moment; the air peaks around " +
+                  "35 °C at 15:00. Orange: ERA5-Land ground temperature (Copernicus, 9 km), the shape of the day, not a roof " +
+                  "value. Cooling a surface cools the air above it much less (report section 6.1)."),
                 F(ViewMode.Risk, "fig2_district.png", "Nasr City: photo, materials, heat and risk", district),
                 F(ViewMode.Risk, "fig5_interventions.png", "What each cooling measure would do",
                   "Change in Nasr City's heat exposure. Blue: each measure at full adoption in every block. Orange: cool " +

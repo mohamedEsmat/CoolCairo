@@ -59,6 +59,10 @@ namespace CoolCairo
             bool measures = (seen.TryGetValue(ChartView.Kind.InterventionsEnmap, out var m) || seen.TryGetValue(ChartView.Kind.Interventions, out m)) && m.bars == 5;
             bool growth = seen.TryGetValue(ChartView.Kind.Growth, out var g) && g.bars == ui.Charts.growth.years.Length + ui.Charts.growth.classes.Length;
             Check("v1.6 charts: model fit, hyperspectral, measures and growth are drawn in the app", fit && hyper && measures && growth, Got());
+            bool surfaceAir = ui.Charts.surfaceAir != null && ui.Charts.surfaceAir.Has &&
+                              seen.TryGetValue(ChartView.Kind.SurfaceAir, out var sa) && sa.bars == 49;
+            Check("v1.11 surface vs air: the summer-day chart (air, ground, surface at the pass) is drawn in the Heat view",
+                  surfaceAir, ui.Charts.surfaceAir == null ? "no data" : Got());
             Check("v1.6 charts: the analysis window draws above the slim dock",
                   Find(HudStyle.FigurePopup).transform.GetSiblingIndex() > Find(GameDock.DockName).transform.GetSiblingIndex());
             Button(HudStyle.FiguresButton).onClick.Invoke();

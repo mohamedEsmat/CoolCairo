@@ -181,11 +181,11 @@ namespace CoolCairo
         IEnumerator AnalysisMaps(DistrictView d, DistrictUI ui)
         {
             var figures = (AnalysisFigure[])typeof(DistrictUI).GetField("figures", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(ui);
-            Check("figures: 9 linked, all with an image", figures != null && figures.Length == 9 && figures.All(f => f.image != null),
+            Check("figures: 10 linked, all with an image", figures != null && figures.Length == 10 && figures.All(f => f.image != null),
                   $"{figures?.Length} linked, {figures?.Count(f => f.image == null)} without image");
             int Count(ViewMode m) => figures.Count(f => f.view == m);
-            Check("figures: Materials 3 (two EnMAP maps first), Surface heat 3, Heat risk 2, Growth 1",
-                  Count(ViewMode.Materials) == 3 && figures.First(f => f.view == ViewMode.Materials).image.name.Contains("enmap") && Count(ViewMode.Heat) == 3 && Count(ViewMode.Risk) == 2 && Count(ViewMode.Growth) == 1);
+            Check("figures: Materials 3 (two EnMAP maps first), Surface heat 4 (with surface vs air), Heat risk 2, Growth 1",
+                  Count(ViewMode.Materials) == 3 && figures.First(f => f.view == ViewMode.Materials).image.name.Contains("enmap") && Count(ViewMode.Heat) == 4 && Count(ViewMode.Risk) == 2 && Count(ViewMode.Growth) == 1);
             Check("figures: images are sharp but not oversized (500-2048 px wide)",
                   figures.All(f => f.image.width >= 500 && f.image.width <= 2048),
                   string.Join(", ", figures.Select(f => f.image.width)));
@@ -205,7 +205,7 @@ namespace CoolCairo
             yield return null;
             var open = Button("FiguresButton");
             Check("figures button: shows the count for Surface heat",
-                  open.GetComponentInChildren<TextMeshProUGUI>().text.Contains("(4)"), open.GetComponentInChildren<TextMeshProUGUI>().text);
+                  open.GetComponentInChildren<TextMeshProUGUI>().text.Contains("(5)"), open.GetComponentInChildren<TextMeshProUGUI>().text);
 
             open.onClick.Invoke();
             yield return null;
@@ -213,7 +213,7 @@ namespace CoolCairo
             var image = Find("FigureImage").GetComponent<RawImage>();
             var first = figures.First(f => f.view == ViewMode.Heat);
             Check("popup: opens on the photo-vs-layer compare page, then the first Surface heat map",
-                  popup.activeSelf && ui.Chart.Shown == ChartView.Kind.Swipe && Text("FigureCount") == "1 / 4",
+                  popup.activeSelf && ui.Chart.Shown == ChartView.Kind.Swipe && Text("FigureCount") == "1 / 5",
                   $"active {popup.activeSelf}, count {Text("FigureCount")}, shown {ui.Chart?.Shown}");
             Button("FigureNext").onClick.Invoke();
             Check("popup: page 2 is the first Surface heat map", image.texture == first.image && image.enabled, image.texture?.name);
@@ -222,8 +222,8 @@ namespace CoolCairo
             Button("FigurePrev").onClick.Invoke();
             Check("popup: Previous disabled on the first page", !Button("FigurePrev").interactable && Button("FigureNext").interactable);
 
-            for (int k = 0; k < 3; k++) Button("FigureNext").onClick.Invoke();
-            Check("popup: Next pages to the last map and stops", Text("FigureCount") == "4 / 4" && !Button("FigureNext").interactable,
+            for (int k = 0; k < 4; k++) Button("FigureNext").onClick.Invoke();
+            Check("popup: Next pages to the last map and stops", Text("FigureCount") == "5 / 5" && !Button("FigureNext").interactable,
                   Text("FigureCount"));
 
             Button("FigureClose").onClick.Invoke();
@@ -246,7 +246,7 @@ namespace CoolCairo
                   riskEnmap.Contains("fig5_interventions_enmap") && !riskEnmap.Contains("fig5_interventions") &&
                   heatS2.Contains("fig3_model_fit") && !heatS2.Contains("fig3_model_fit_enmap") &&
                   riskS2.Contains("fig5_interventions") && !riskS2.Contains("fig5_interventions_enmap") &&
-                  heatEnmap.Count == 4 && heatS2.Count == 4 && heatEnmap[0] == ChartView.PhotoName,
+                  heatEnmap.Count == 5 && heatS2.Count == 5 && heatEnmap[0] == ChartView.PhotoName,
                   $"EnMAP {string.Join(",", heatEnmap)} | {string.Join(",", riskEnmap)}; S2 {string.Join(",", heatS2)} | {string.Join(",", riskS2)}");
 
             d.SetMode(ViewMode.Growth);

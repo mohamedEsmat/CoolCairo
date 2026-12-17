@@ -14,6 +14,7 @@ namespace CoolCairo
         public Interventions interventions;
         public Hyperspectral hyperspectral;
         public Growth growth;
+        public SurfaceAir surfaceAir;
 
         [Serializable]
         public class Density
@@ -70,6 +71,19 @@ namespace CoolCairo
             public float referenceC;
             public GrowthClass[] classes;
             public bool Has => years != null && areaKm2 != null && years.Length > 1 && years.Length == areaKm2.Length;
+        }
+
+        // A mean summer day (v1.11, make_surface_air.py): air at Cairo Airport and ERA5-Land ground by
+        // hour, and the district's Landsat surface temperature at the morning overpass.
+        [Serializable]
+        public class SurfaceAir
+        {
+            public float[] airStation, groundEra5;
+            public float overpassHour, surfaceMeanC, surfaceLoC, surfaceHiC, airAtOverpassC, airPeakC;
+            public int airPeakHour, nScenes, utcOffsetH;
+            public int[] years;
+            public string station;
+            public bool Has => airStation != null && airStation.Length == 24 && groundEra5 != null && groundEra5.Length == 24 && surfaceMeanC > 0;
         }
 
         public static ChartData Load(string key)
