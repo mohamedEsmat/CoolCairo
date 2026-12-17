@@ -35,8 +35,13 @@ namespace CoolCairo
         public int RingCount { get; private set; }   // rings drawn now (self-test)
         public int LeftRingCount { get; private set; }
 
-        void Start()
+        // Built on first use: SwipeView can call SetLeft before this Start runs (script order
+        // follows the scene's object order, which the setup rewrites).
+        void Start() => EnsureBuilt();
+
+        void EnsureBuilt()
         {
+            if (_mesh != null) return;
             var go = new GameObject("TreatmentRings", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
             _mesh = MakeRenderer(go, 1f);
@@ -69,6 +74,7 @@ namespace CoolCairo
         // The rings of a saved plan left of the swipe divider; null (today) or swipe off: none.
         public void SetLeft(bool swipeOn, InterventionModel.Snapshot plan)
         {
+            EnsureBuilt();
             _leftPlan = plan;
             _leftGo.SetActive(swipeOn && plan != null);
             LeftRingCount = plan == null ? 0 : Build(_leftMesh, (k, b) => InterventionModel.Share(plan, k, b));
