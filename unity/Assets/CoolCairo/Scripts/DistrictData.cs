@@ -107,7 +107,11 @@ namespace CoolCairo
                        : model.IsV3 ? "no EnMAP scene: Sentinel-2 materials, heat model v3"
                        : "no usable EnMAP scene: Sentinel-2 materials only";
         public string TrustLine =>
-            $"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas";
+            $"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas" +
+            (string.IsNullOrEmpty(spotCheckNote) ? "" : $" · {spotCheckNote}");
+
+        // The user's own spot check of the materials map (SpotCheck, v1.12); not in district.json.
+        [NonSerialized] public string spotCheckNote;
 
         // EnMAP fractions for every block and the heat model built on them (a confirmed library).
         public bool HasEnmap => enmap != null && enmap.available == 1 && blocks.enmapSand != null
@@ -195,10 +199,6 @@ namespace CoolCairo
         public int[] treeSpotCount;          // street-tree spots in the block
         public float[] clinicWalkM;          // walk to the nearest hospital / clinic / doctor (make_help_places.py)
         public float[] coolWalkM;            // walk to the nearest cool public place (mall, library, ...)
-    }
-
-    [Serializable]
-    public class VulnerabilityInfo
         // App v1.12: ESA WorldCover shares, Meta / WRI canopy (>= 3 m) and the three sensors' shares.
         public float[] wcTree, wcGreen, wcBuilt, wcBare, wcWater;
         public float[] canopyCover, canopyHeightM;
@@ -285,6 +285,10 @@ namespace CoolCairo
         public string[] models;
         public float[] modelDeltaC;
         public string source, method;
+    }
+
+    [Serializable]
+    public class VulnerabilityInfo
     {
         public int available;
         public float under5;

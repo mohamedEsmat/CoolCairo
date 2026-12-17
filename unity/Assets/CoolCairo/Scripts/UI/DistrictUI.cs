@@ -280,6 +280,9 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
             controls.text += "\n<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low";
             controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
+            // Spot check (v1.12): before the menu, which offers it and reads its tally.
+            _spotCheck = gameObject.AddComponent<SpotCheck>();
+            _spotCheck.Init(district, dash);
             // MENU (v1.6): data confidence, model notes, controls and settings leave the sidebar for one big window.
             gameObject.AddComponent<GameMenu>().Init(district, this, dash, GetComponent<PanelFolds>(),
                                                      Find<TextMeshProUGUI>(HudStyle.ModelText), controls);
@@ -304,10 +307,10 @@ namespace CoolCairo
             if (district.Model.TreeYears != _shownTreeYears) ShowTreeAge();
             if (district.Classing != _shownClassing || _classKeys == null) ShowClasses();
             if (district.HotDays != _shownHotDays) ShowDays();
+            UpdateLayers();
             // Mode and tool can also change from code (e.g. the soak test), so poll them.
             if (district.Mode != _shownMode || district.Palette != _shownPalette) ShowView(district.Mode);
             if (brush.Tool != _shownTool) ShowTool(brush.Tool);
-            UpdateLayers();
             if (_figurePopup.activeSelf)
             {
                 if (Input.GetKeyDown(KeyCode.Escape)) CloseFigures();
@@ -1129,10 +1132,10 @@ namespace CoolCairo
                 _legendTitle.text = classes
                     ? $"Heat exposure (person·°C per block), {(district.Classing == RiskClassing.Fixed ? "5 fixed steps" : "5 groups, same block count")}"
                     : "Heat exposure (person·°C per block)";
+                if (district.Model.Future) _legendTitle.text += ", summers ~2045";
                 _legendMin.text = "> 0";
                 _legendMax.text = $"{district.RiskMax:N0}+";
             }
-                if (district.Model.Future) _legendTitle.text += ", summers ~2045";
         }
 
         void BuildSwatches()
@@ -1188,6 +1191,7 @@ namespace CoolCairo
         // A block chosen in the plan panel's riskiest list: outlined and its card kept open, next
         // to the block, until another is chosen, Esc is pressed or the map is clicked.
         int _pinned = -1;
+        SpotCheck _spotCheck;
         public int PinnedBlock => _pinned;
         BlockDetails _details;
         Button _detailsButton;
@@ -1232,12 +1236,14 @@ namespace CoolCairo
         {
             int h = brush.HoverBlock;
             var model = district.Model;
-            bool hovering = h >= 0 && model.IsValid(h) && !PointerOverUI;
+            // No block card during a spot check (v1.12): it would give the answer away.
+            bool spotCheck = _spotCheck != null && _spotCheck.Running;
+            bool hovering = h >= 0 && model.IsValid(h) && !PointerOverUI && !spotCheck;
             if (_pinned >= 0 && (Input.GetKeyDown(KeyCode.Escape) || (hovering && Input.GetMouseButtonDown(0)))) Unpin();
             // While a block is pinned its card stays, whatever the mouse hovers.
             bool pinnedCard = _pinned >= 0;
             if (pinnedCard) h = _pinned;
-            bool show = hovering || pinnedCard;
+            bool show = (hovering || pinnedCard) && !spotCheck;
             if (_tooltip.gameObject.activeSelf != show) _tooltip.gameObject.SetActive(show);
             if (!show) return;
 
@@ -1265,14 +1271,14 @@ namespace CoolCairo
                 "Mostly " + string.Join(", ", Materials(district.Data, model, h).Take(2)
                                                   .Select(m => $"<color=#E8EEF6>{m.name.ToLower()} {m.share:P0}</color>")),
             };
+            string layer = LayerCardLine(h);
+            if (layer.Length > 0) lines.Add(layer);
             string trust = ConfidenceText(district.Data, h);
             if (trust.Length > 0) lines.Add(trust.Split('\n')[0]);
             if (TreatNote(model, district.Data, h).Length > 0)
                 lines.Add("<color=#FFB84D>Little to treat here</color>");
             lines.Add(pinnedCard ? "<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>"
                                  : "<size=90%><color=#8FA3BF>Press I for all about this block</color></size>");
-            string layer = LayerCardLine(h);
-            if (layer.Length > 0) lines.Add(layer);
             _tooltipBody.text = string.Join("\n", lines);
             if (_detailsButton != null) _detailsButton.gameObject.SetActive(pinnedCard);
             if (Input.GetKeyDown(KeyCode.I) && !Typing) _details.Show(h);

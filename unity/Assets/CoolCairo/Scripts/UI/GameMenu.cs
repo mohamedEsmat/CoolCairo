@@ -27,6 +27,21 @@ namespace CoolCairo
         readonly Dictionary<Tab, GameObject> _pages = new Dictionary<Tab, GameObject>();
         readonly Dictionary<string, TextMeshProUGUI> _settingLabels = new Dictionary<string, TextMeshProUGUI>();
         TextMeshProUGUI _confidenceText;
+        TextMeshProUGUI _spotText;
+
+        // The Cairo blind check (150 points, 16 Dec 2026) and the user's own spot checks.
+        public string SpotText()
+        {
+            var spot = _ui.GetComponent<SpotCheck>();
+            string s = "The app shows random blocks from straight above on the satellite photo, buildings hidden, and you pick what " +
+                       "covers most of each. It compares your answer with the materials map's largest share and keeps the tally.";
+            if (_district.Data.Tested)
+                s += "\n<color=#E6F1FF>Cairo blind check:</color> 150 points rated from high-resolution photos without seeing the map: " +
+                     "macro-F1 0.47 (sand 0.71, green 0.72, roofs and asphalt 0.30–0.33); strict agreement 31%, 40% without the 68 borderline points.";
+            string mine = spot != null ? spot.Summary() : "";
+            s += mine.Length > 0 ? $"\n<color=#4CD08A>So far, {mine}.</color>" : "\nNo spot check yet in this city.";
+            return s;
+        }
 
         public bool Open => _backdrop != null && _backdrop.gameObject.activeSelf;
         public Tab Shown { get; private set; } = Tab.Notes;
@@ -136,6 +151,18 @@ namespace CoolCairo
             var notes = Page(pages, Tab.Notes);
             _dash.Section(notes, "HOW THE MODEL WORKS AND HOW WELL IT FITS");
             Adopt(modelText, notes);
+
+            // Spot check (v1.12): on the confidence page, or under the notes where a city has none.
+            var spotPage = _district.Data.HasQuality ? conf : notes;
+            _dash.Section(spotPage, "CHECK THE MATERIALS MAP YOURSELF");
+            _spotText = Body(spotPage, "MenuSpotCheckText");
+            var spotButton = _dash.MakeButton(spotPage, SpotCheck.StartName, $"SPOT-CHECK {SpotCheck.Blocks} RANDOM BLOCKS", 12, out _);
+            PlanDashboard.Fixed(spotButton.gameObject, -1, 38);
+            spotButton.onClick.AddListener(() =>
+            {
+                SetOpen(false);
+                _ui.GetComponent<SpotCheck>().Begin();
+            });
 
             // CONTROLS: the sidebar's key list, larger.
             var keysPage = Page(pages, Tab.Controls);
@@ -272,6 +299,7 @@ namespace CoolCairo
                     "area has mapped building outlines, how many building heights are measured rather than estimated, " +
                     "and where the resident counts come from. Hover a block to see its label; press I for the details.</color>";
             if (tab == Tab.Settings) RefreshSettings();
+            if (_spotText != null) _spotText.text = SpotText();
         }
 
         public void SetOpen(bool open)
