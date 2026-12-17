@@ -326,8 +326,9 @@ namespace CoolCairo
             // what applying it does.
             Button(PlanDashboard.TabBuild).onClick.Invoke();
             yield return null;
-            Check("plan builder: the default plan previews the analysis's −89% (530 person·°C, 192 blocks)",
-                  Mathf.Abs(panel.LastPreview.exposure - 529.6f) < 1f && panel.LastPreview.blocks == 192 &&
+            // v1.11: Sentinel-2 heat model v3's park effect (−6.32) moves 529.6 (report 5.3) to 526.6.
+            Check("plan builder: the default plan previews −89% (527 person·°C, 192 blocks; report 5.3: 530)",
+                  Mathf.Abs(panel.LastPreview.exposure - 526.6f) < 1f && panel.LastPreview.blocks == 192 &&
                   Text(PlanDashboard.BuildPreview) == "−89%",
                   $"{panel.LastPreview.exposure:N1}, {panel.LastPreview.blocks} blocks, {Text(PlanDashboard.BuildPreview)}");
             Button(PlanDashboard.BuildMeasurePrefix + Intervention.CoolRoof).onClick.Invoke();
@@ -336,7 +337,7 @@ namespace CoolCairo
             Find(PlanDashboard.BuildShare).GetComponent<Slider>().value = 100;
             yield return null;
             float treesEverywhere = model.ExposureIfEverywhere(Intervention.Trees);
-            Check("plan builder: street trees in every block preview the analysis's one-measure figure (−26%)",
+            Check("plan builder: street trees in every block preview the one-measure figure (−37%)",
                   Mathf.Abs(panel.LastPreview.exposure - treesEverywhere) < 0.5f,
                   $"{panel.LastPreview.exposure:N1} vs {treesEverywhere:N1}");
             Button(PlanDashboard.BuildApply).onClick.Invoke();
@@ -354,21 +355,22 @@ namespace CoolCairo
             Button(PlanDashboard.TabResults).onClick.Invoke();
             yield return null;
 
-            // One measure in every block, as the analysis (methodology report 5.3): −68 / −26 / −55 / −54 %.
+            // One measure in every block: −68 / −37 / −55 / −55 % (report 5.3, straight-line model:
+            // −68 / −26 / −55 / −54; v1.11's heat model v3 makes street trees stronger).
             float before = model.TotalExposure(false);
             var pct = new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement, Intervention.PocketPark }
                 .Select(k => 100f * (before - model.ExposureIfEverywhere(k)) / before).ToArray();
-            Check("plan panel: one measure everywhere matches the analysis (−68/−26/−55/−54%)",
-                  Mathf.RoundToInt(pct[0]) == 68 && Mathf.RoundToInt(pct[1]) == 26 &&
-                  Mathf.RoundToInt(pct[2]) == 55 && Mathf.RoundToInt(pct[3]) == 54,
+            Check("plan panel: one measure everywhere, Sentinel-2 heat model v3 (−68/−37/−55/−55%)",
+                  Mathf.RoundToInt(pct[0]) == 68 && Mathf.RoundToInt(pct[1]) == 37 &&
+                  Mathf.RoundToInt(pct[2]) == 55 && Mathf.RoundToInt(pct[3]) == 55,
                   string.Join(" / ", pct.Select(p => p.ToString("0.0"))));
 
-            // The targeted plan: the analysis's −89% (4,738 → 530 person·°C, 22,618 residents).
+            // The targeted plan: −89% (4,738 → 527 person·°C, 22,618 residents; report 5.3: 530).
             Button(PlanDashboard.TargetedName).onClick.Invoke();
             yield return null;
             float after = model.TotalExposure();
-            Check("plan panel: the targeted plan removes 89% (4,738 → 530 person·°C)",
-                  Mathf.Abs(after - 529.6f) < 1f && Text(PlanDashboard.HeadlineName) == "−89%",
+            Check("plan panel: the targeted plan removes 89% (4,738 → 527 person·°C)",
+                  Mathf.Abs(after - 526.6f) < 1f && Text(PlanDashboard.HeadlineName) == "−89%",
                   $"{after:N1}, headline {Text(PlanDashboard.HeadlineName)}");
             int valid = Enumerable.Range(0, d.Data.BlockCount).Count(model.IsValid);
             Check("plan panel: it treats the riskiest third of blocks, 22,618 residents cooled",
@@ -1181,7 +1183,7 @@ namespace CoolCairo
                   top.Contains("HAY MOHAMMADI") && Text(HudStyle.Subtitle).StartsWith("CASABLANCA"), top + " | " + Text(HudStyle.Subtitle));
             Check("trust: Casablanca says CHECKS PENDING (Sentinel-2 only); the borrowed-library cities too",
                   !d.Data.Tested && Text(HudStyle.Subtitle).Contains("CHECKS PENDING") &&
-                  Text(HudStyle.ModelText).Contains("Sentinel-2 materials only") &&
+                  Text(HudStyle.ModelText).Contains("Sentinel-2 materials, heat model v3") &&
                   new[] { "algiers", "dubai", "riyadh" }.All(k =>
                   {
                       var cd = DistrictData.FromJson(Resources.Load<TextAsset>("Districts/" + k).text);

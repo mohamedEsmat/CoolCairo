@@ -87,7 +87,7 @@ namespace CoolCairo
             _root.gameObject.SetActive(kind != Kind.None);
             switch (kind)
             {
-                case Kind.Fit: DrawDensity(data.fit, "Sentinel-2 model"); break;
+                case Kind.Fit: DrawDensity(data.fit, "Sentinel-2 straight-line model (proof of concept)"); break;
                 case Kind.FitEnmap: DrawDensity(data.fitEnmap, "EnMAP model v2"); break;
                 case Kind.Interventions: DrawMeasures(data.interventions.measures, data.interventions.targeted, null, d.name, "Sentinel-2 model"); break;
                 case Kind.InterventionsEnmap: DrawEnmapMeasures(d); break;

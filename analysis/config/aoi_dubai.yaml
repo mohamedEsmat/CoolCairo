@@ -141,3 +141,6 @@ open_buildings: false
 
 # EnMAP material fractions (enmap_materials.py) with Cairo's confirmed library: not checked by eye here.
 enmap_library: cairo
+# Sentinel-2 heat model: v3 (heat_model_s2.py, app v1.11): rings, terrain, additive boosted
+# model on Sentinel-2 + GHSL built share, all built-up blocks. Straight-line scores kept as linear*.
+heat_model_s2: v3

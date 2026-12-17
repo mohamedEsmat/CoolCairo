@@ -144,3 +144,6 @@ enmap_library: cairo
 # The one-click targeted plan adds pocket parks (enmap_materials.plan_figures): Riyadh's hot blocks
 # are open sand the street measures do not reach (parks everywhere -47 % vs trees -14 %).
 targeted_plan_parks: true
+# Sentinel-2 heat model: v3 (heat_model_s2.py, app v1.11): rings, terrain, additive boosted
+# model on Sentinel-2 + GHSL built share, all built-up blocks. Straight-line scores kept as linear*.
+heat_model_s2: v3

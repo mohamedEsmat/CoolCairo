@@ -32,12 +32,12 @@ TILES_M = (1000, 2000, 3000)
 
 def design(cfg: Config, blocks: pd.DataFrame) -> tuple[v3.Design, pd.DataFrame]:
     """v3 design on every block with a temperature (inputs missing -> 0, e.g. no GHSL), and that
-    block table. Elevations are cached in the data folder (dem_blocks.csv)."""
+    block table. Elevations are cached in the data folder (dem_blocks_s2.csv)."""
     from coolcairo.config import DATA_DIR
 
     pool = blocks[blocks.lst_c.notna()].reset_index(drop=True)
     base = pool[BASE].astype(float).fillna(0.0)
-    cache = DATA_DIR / "dem_blocks.csv"
+    cache = DATA_DIR / "dem_blocks_s2.csv"   # its own: the EnMAP model's pool differs
     elev = None
     if cache.exists():
         m = pool[["x", "y"]].merge(pd.read_csv(cache), on=["x", "y"], how="left")

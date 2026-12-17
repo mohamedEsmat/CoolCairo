@@ -28,7 +28,8 @@ namespace CoolCairo
             Check("v1.6 charts: Cairo's chart data loads (fit, EnMAP fit, measures, hyperspectral, growth)",
                   ui.Charts != null && ui.Charts.fit.Has && ui.Charts.fitEnmap.Has && ui.Charts.interventions.Has &&
                   ui.Charts.hyperspectral.Has && ui.Charts.growth.Has &&
-                  Mathf.Abs(ui.Charts.fitEnmap.r2 - d.Data.enmap.r2Enmap) < 0.005f && Mathf.Abs(ui.Charts.fit.r2 - d.Data.model.r2SpatialCv) < 0.005f,
+                  Mathf.Abs(ui.Charts.fitEnmap.r2 - d.Data.enmap.r2Enmap) < 0.005f && // The Sentinel-2 fit chart is the straight-line model; v1.11 keeps its score as linearR2SpatialCv.
+                  Mathf.Abs(ui.Charts.fit.r2 - (d.Data.model.IsV3 ? d.Data.model.linearR2SpatialCv : d.Data.model.r2SpatialCv)) < 0.005f,
                   ui.Charts == null ? "missing" : $"fit {ui.Charts.fit.r2}, enmap {ui.Charts.fitEnmap.r2}");
             var seen = new Dictionary<ChartView.Kind, (int bars, int cells)>();
             int pictures = 0, pictureShownAsChart = 0;

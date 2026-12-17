@@ -139,3 +139,6 @@ enmap: false
 # No Google Open Buildings 2.5D Temporal tiles here (HDX country lists, 24 Oct 2026):
 # heights from OSM tags, else the default; no urban-growth view.
 open_buildings: false
+# Sentinel-2 heat model: v3 (heat_model_s2.py, app v1.11): rings, terrain, additive boosted
+# model on Sentinel-2 + GHSL built share, all built-up blocks. Straight-line scores kept as linear*.
+heat_model_s2: v3
