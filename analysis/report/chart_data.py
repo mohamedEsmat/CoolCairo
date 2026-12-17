@@ -17,6 +17,7 @@ the slow band-set comparison.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -101,6 +102,11 @@ def main() -> None:
             "classes": [{"key": str(k), "name": names.get(k, str(k)), "meanC": round(float(r.mean_lst_c), 3),
                          "blocks": int(r.blocks)} for k, r in gr["heat"].dropna().iterrows()],
         }
+
+    # Surface vs air over a summer day (make_surface_air.py): Cairo only, one station.
+    surface_air = REPO_ROOT / "results" / "surface_air.json"
+    if surface_air.exists() and "COOLCAIRO_EXPORT_DIR" not in os.environ:
+        out["surfaceAir"] = json.loads(surface_air.read_text(encoding="utf-8"))
 
     path = EXPORT_DIR / "charts.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

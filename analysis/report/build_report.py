@@ -127,6 +127,7 @@ LINKS = {
     "enmap": "https://www.enmap.org/",
     "interventions": "https://github.com/mohamedEsmat/CoolCairo/blob/master/docs/intervention_research.md",
     "isd": "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database",
+    "era5land": "https://doi.org/10.5194/essd-13-4349-2021",
     "workbook": "https://github.com/mohamedEsmat/CoolCairo/blob/master/docs/CoolCairo_Heat_Model_Workbook.pdf",
 }
 
@@ -1139,6 +1140,26 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                  "<b>Figure 7.</b> Nasr City median Landsat surface temperature against air "
                  f"temperature at {air['station']} at the same time (NOAA ISD), one dot per clear "
                  "summer morning. Dashed: air plus the mean difference.")]
+    sa_path = REPO_ROOT / "results" / "surface_air.json"
+    if sa_path.exists() and "surface_air_day" in figs:
+        sa = json.loads(sa_path.read_text(encoding="utf-8"))
+        s += [p("Over a whole summer day the picture is the same (Figure 7b). Averaged over every "
+                f"June–August hour of {sa['years'][0]}–{sa['years'][-1]}, the air at the airport is "
+                f"coolest at dawn and peaks at <b>{sa['airPeakC']:.1f} °C around {sa['airPeakHour']}:00</b>, "
+                "hours after the satellite passes. The ground in ERA5-Land, the Copernicus reanalysis "
+                f"({cite('Muñoz-Sabater et al. 2021', 'era5land')}; top 7 cm of soil in the 9 km cell over "
+                "the district, read through the Open-Meteo archive), keeps heating until early afternoon. "
+                "So Landsat's 10:30 surface is not the day's hottest surface, and sunlit surfaces in the "
+                f"afternoon are likely hotter still. At the overpass the district's surface "
+                f"({sa['surfaceMeanC']:.1f} °C) is {sa['surfaceMeanC'] - sa['airAtOverpassC']:.0f} °C above the air. "
+                "ERA5-Land soil is a rural model value, not a roof or a street, so the chart shows the "
+                "shape of the day, not the district's surface temperature at other hours. The app shows the "
+                "same chart under <i>Analysis maps</i> in the Heat view."),
+              figure(figs["surface_air_day"], 0.75 * TEXT_W,
+                     "<b>Figure 7b.</b> Mean summer day: 2 m air temperature at "
+                     f"{sa['station']} (NOAA ISD), ERA5-Land top-soil temperature, and Nasr City's "
+                     f"median Landsat surface temperature at the overpass ({sa['nScenes']} mornings; bar: "
+                     "10th to 90th percentile).")]
 
     s2f, enf, spf = ("Sentinel-2 materials + buildings", "EnMAP materials + buildings",
                      "Our features + EnMAP spectra")
@@ -1574,6 +1595,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
         ref("DLR Earth Observation Center. EnMAP HSI L2A, EOC Geoservice.", "enmap"),
         ref("NOAA National Centers for Environmental Information. Integrated Surface Database "
             "(Global Hourly), station 623660 Cairo International Airport.", "isd"),
+        ref("Muñoz-Sabater, J. et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for "
+            "land applications. Earth System Science Data 13, 4349–4383. Hourly data read through the "
+            "Open-Meteo historical weather API.", "era5land"),
         ref("Further intervention and cost sources, each with its link:", "interventions",
             "docs/intervention_research.md"),
         ref("CoolCairo Team 46 (2026). The heat model and the hidden-area test, by hand "

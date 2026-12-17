@@ -365,6 +365,35 @@ def air_check(r, out: Path) -> Path:
     return _save(fig, out / "fig7_air_check.png")
 
 
+def surface_air_day(r, out: Path) -> Path:
+    """Mean summer day: air at Cairo Airport and ERA5-Land ground by hour, Landsat surface at 10:30."""
+    import json
+
+    from coolcairo.config import REPO_ROOT
+
+    d = json.loads((REPO_ROOT / "results" / "surface_air.json").read_text(encoding="utf-8"))
+    h = np.arange(24)
+    fig, ax = plt.subplots(figsize=(5.2, 2.9))
+    ax.plot(h, d["groundEra5"], color=ORANGE, lw=1.6, label="Ground, top 7 cm (ERA5-Land, 9 km cell)")
+    ax.plot(h, d["airStation"], color=BLUE, lw=1.8, label=f"Air, 2 m ({d['station']})")
+    x = d["overpassHour"]
+    ax.errorbar([x], [d["surfaceMeanC"]], yerr=[[d["surfaceMeanC"] - d["surfaceLoC"]], [d["surfaceHiC"] - d["surfaceMeanC"]]],
+                fmt="o", ms=6, color=INK, capsize=3, lw=1, zorder=4,
+                label=f"Surface, Landsat at {int(x)}:{round((x % 1) * 60):02d} (Nasr City median, {d['nScenes']} mornings, p10–p90)")
+    ax.annotate("", xy=(x + 0.25, d["airAtOverpassC"]), xytext=(x + 0.25, d["surfaceMeanC"]),
+                arrowprops=dict(arrowstyle="<->", color=MUTED, lw=0.8))
+    ax.text(x + 0.45, (d["airAtOverpassC"] + d["surfaceMeanC"]) / 2,
+            f"+{d['surfaceMeanC'] - d['airAtOverpassC']:.0f} °C", color=MUTED, fontsize=7.5, va="center")
+    ax.set_xlim(0, 23), ax.set_xticks(range(0, 24, 3))
+    ax.set_xlabel(f"Hour of day (Egypt standard time, UTC+{d['utcOffsetH']}), mean of June–August "
+                  f"{d['years'][0]}–{d['years'][-1]}")
+    ax.set_ylabel("°C")
+    ax.set_title("A summer day: surface vs air temperature", fontsize=9.5)
+    ax.grid(color=GRID, lw=0.5), ax.set_axisbelow(True)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.2), fontsize=6.8, ncol=1)
+    return _save(fig, out / "fig9_surface_air.png")
+
+
 def _save(fig: plt.Figure, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
@@ -386,4 +415,5 @@ def pad_to_4(path: Path) -> None:
 
 def all_figures(r, out: Path) -> dict[str, Path]:
     return {f.__name__: f(r, out) for f in (study_area, district, model_fit, hyperspectral,
-                                             interventions, urban_growth, air_check)}
+                                             interventions, urban_growth, air_check,
+                                             surface_air_day)}
