@@ -398,12 +398,14 @@ namespace CoolCairo
             var targeted = MakeButton(_resultsPage, TargetedName,
                 $"▶  Targeted plan: {_district.Model.TargetedPlanName} on the riskiest third", 10, out var tl);
             tl.fontStyle = FontStyles.Normal;
+            FitLine(tl);
             _targetedLabel = tl;
             Fixed(targeted.gameObject, -1, 28);
             targeted.onClick.AddListener(() => _district.Model.ApplyTargetedPlan());
 
             var lean = MakeButton(_resultsPage, LeanName, LeanText(_district.Model), 10, out var ll);
             ll.fontStyle = FontStyles.Normal;
+            FitLine(ll);
             _leanLabel = ll;
             Fixed(lean.gameObject, -1, 28);
             lean.onClick.AddListener(() => _district.Model.ApplyLeanPlan());
@@ -419,6 +421,14 @@ namespace CoolCairo
             for (int k = 0; k < Kinds.Length; k++)
                 _compareBars[k] = BarRow(_resultsPage, "PlanCompare_" + Kinds[k], MeasureNames[k], HudStyle.Chrome);
             _compareBars[4] = BarRow(_resultsPage, "PlanCompare_Plan", "Your plan", HudStyle.Good, bold: true);
+        }
+
+        // A one-line button label that shrinks (down to 7 pt) instead of being cut off.
+        static void FitLine(TextMeshProUGUI label)
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 7f;
+            label.fontSizeMax = label.fontSize;
         }
 
         // The lean plan's button: the targeted plan on only the blocks with heat exposure today.
