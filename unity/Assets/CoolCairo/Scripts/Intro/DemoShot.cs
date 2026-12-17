@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CoolCairo
 {
@@ -203,6 +204,22 @@ namespace CoolCairo
                 int block = Enumerable.Range(0, district.Data.BlockCount).Where(district.Model.IsValid)
                     .OrderByDescending(k => district.Model.Exposure(k, false)).First();
                 FindFirstObjectByType<DistrictUI>()?.PinBlock(block);
+            }
+            // `surfaceair`: the Heat view's analysis maps paged to the surface-vs-air chart (v1.11).
+            else if (view == "surfaceair")
+            {
+                district.SetMode(ViewMode.Heat);
+                var ui = FindFirstObjectByType<DistrictUI>();
+                Button Btn(string name) => Resources.FindObjectsOfTypeAll<Button>().FirstOrDefault(t => t.name == name && t.gameObject.scene.IsValid());
+                yield return null;
+                Btn(HudStyle.FiguresButton)?.onClick.Invoke();
+                for (int page = 0; page < 8 && ui.Chart.Shown != ChartView.Kind.SurfaceAir; page++)
+                {
+                    yield return null;
+                    var next = Btn(HudStyle.FigureNext);
+                    if (next == null || !next.interactable) break;
+                    next.onClick.Invoke();
+                }
             }
             else
             {
