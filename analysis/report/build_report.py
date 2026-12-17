@@ -838,10 +838,17 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"On the whole scene, ACE above the 99.8th percentile of background scores "
             f"({ace_sum['threshold_ace']:.3f}) flags {ace_sum['detected_pixels']} pixels in "
             f"{ace_sum['sites_total']} sites, {ace_sum['detected_share_on_roofs']:.0%} of them on "
-            "building footprints. Whether these are metal roofs, and whether metal roofs explain "
-            f"why heat model v2 found pale roofs no cooler than dusty ones (<i>docs/spectral_library/README.md</i>; on heat model v3 that gap is gone, Section 6.4), is open: {ace_sum['sites_in_sheet']} sites plus "
-            f"{ace_sum['controls_in_sheet']} hidden control roofs are in a blind check sheet for "
-            "very-high-resolution imagery (<i>docs/ace/</i>); it has not been labelled yet."),
+            "building footprints. A blind check (Dec 2026) labelled "
+            f"{ace_sum['sites_in_sheet']} of these sites and {ace_sum['controls_in_sheet']} hidden "
+            "control roofs of the same brightness on very-high-resolution imagery (one rater, a "
+            "second review of every site, disagreements settled before the key was opened). "
+            "Metal roof covered most of the pixels at 16 of 38 detections and 6 of 12 controls "
+            "(Fisher p = 0.74); metal roof or mixed at 30 of 38 and 9 of 12. So ACE finds roofs "
+            "like its target, a pale coated metal roof (all 7 elevated rail stations in the sheet "
+            "and most airport hangars are detections), not metal roofs in general; older metal "
+            "factory sheds were left out. Detections averaged 48.3 °C summer LST against 48.7 °C "
+            "for the controls, so these roofs are not hotter than other bright roofs "
+            "(<i>docs/ace/results.md</i>)."),
           KeepTogether([table([["Roof fills", "SAM", "MF", "CEM", "ACE"]]
                 + [[f"{f:.0%} of pixel"] + [f"{ace_pd.loc[f, d]:.0%} ({ace_auc.loc[f, d]:.2f})"
                                             for d in ("SAM", "MF", "CEM", "ACE")]
