@@ -16,7 +16,7 @@ namespace CoolCairo
     // Every number comes from the live InterventionModel (the same arithmetic as the analysis).
     public partial class PlanDashboard : MonoBehaviour
     {
-        public const string ToggleName = "PlanToggle", PanelName = "PlanPanel", TargetedName = "PlanTargeted";
+        public const string ToggleName = "PlanToggle", PanelName = "PlanPanel", TargetedName = "PlanTargeted", LeanName = "PlanLean";
         public const string TabResults = "PlanTab_Results", TabRiskiest = "PlanTab_Riskiest", TabBuild = "PlanTab_Build";
         public const string BuildMeasurePrefix = "PlanBuild_", BuildRankPrefix = "PlanRank_", BuildApply = "PlanBuildApply";
         public const string BuildShare = "PlanBuildShare", BuildAdoption = "PlanBuildAdoption", BuildPreview = "PlanBuildPreview";
@@ -59,7 +59,7 @@ namespace CoolCairo
         public InterventionModel.PlanPreview LastPreview { get; private set; }
         enum Page { Results, Build, Compare, Riskiest }
         Page _page;
-        TextMeshProUGUI _toggleLabel, _headline, _headlineSub, _treated, _targetedLabel;
+        TextMeshProUGUI _toggleLabel, _headline, _headlineSub, _treated, _targetedLabel, _leanLabel;
         TextMeshProUGUI _openSpace;
         public const string OpenSpaceName = "PlanOpenSpace";
         MaterialSource _builderSource;
@@ -103,6 +103,7 @@ namespace CoolCairo
         {
             var model = _district.Model;
             if (_targetedLabel != null) _targetedLabel.text = $"▶  Targeted plan: {model.TargetedPlanName} on the riskiest third";
+            if (_leanLabel != null) _leanLabel.text = LeanText(model);
             if (model.Source != _builderSource) BuilderDefaults();
             Refresh();
         }
@@ -401,6 +402,12 @@ namespace CoolCairo
             Fixed(targeted.gameObject, -1, 28);
             targeted.onClick.AddListener(() => _district.Model.ApplyTargetedPlan());
 
+            var lean = MakeButton(_resultsPage, LeanName, LeanText(_district.Model), 10, out var ll);
+            ll.fontStyle = FontStyles.Normal;
+            _leanLabel = ll;
+            Fixed(lean.gameObject, -1, 28);
+            lean.onClick.AddListener(() => _district.Model.ApplyLeanPlan());
+
             Divider(_resultsPage);
             Section(_resultsPage, "YOUR PLAN · EXPOSURE REMOVED BY MEASURE");
             for (int k = 0; k < Kinds.Length; k++)
@@ -413,6 +420,10 @@ namespace CoolCairo
                 _compareBars[k] = BarRow(_resultsPage, "PlanCompare_" + Kinds[k], MeasureNames[k], HudStyle.Chrome);
             _compareBars[4] = BarRow(_resultsPage, "PlanCompare_Plan", "Your plan", HudStyle.Good, bold: true);
         }
+
+        // The lean plan's button: the targeted plan on only the blocks with heat exposure today.
+        static string LeanText(InterventionModel m) =>
+            $"▶  Lean plan: the same on the {m.LeanPlanBlocks().Count} of {m.TargetedPlanBlocks().Count} hot blocks";
 
         void BuildBuilder()
         {

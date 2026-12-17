@@ -43,6 +43,24 @@ namespace CoolCairo
             }
             Check("v1.10 cities: thin tree and park effects use Cairo's, none beyond the cap, each plan checked for applicability",
                   bad.Count == 0, string.Join("; ", bad));
+
+            // The lean plan: the targeted plan on only the blocks with heat exposure today removes the
+            // same exposure (a block's cooling stays in the block) on fewer blocks, for less money.
+            var m = d.Model;
+            m.ResetAll();
+            m.ApplyTargetedPlan();
+            var full = PlanSummary.Of(m, "targeted");
+            m.ResetAll();
+            Button(PlanDashboard.LeanName).onClick.Invoke();
+            var lean = PlanSummary.Of(m, "lean");
+            m.ResetAll();
+            yield return null;
+            Check("v1.10 lean plan: the targeted plan's cut on only the blocks hotter than typical, for less",
+                  lean.TreatedBlocks > 0 && lean.TreatedBlocks < full.TreatedBlocks && Mathf.Abs(full.Pct - lean.Pct) < 0.05f &&
+                  (!full.HasCosts || lean.TotalCentral < full.TotalCentral) &&
+                  Find(PlanDashboard.LeanName).GetComponentInChildren<TextMeshProUGUI>().text.Contains($"{lean.TreatedBlocks} of {full.TreatedBlocks}"),
+                  $"targeted {full.Pct:0.00}% on {full.TreatedBlocks} blocks, ${full.TotalCentral / 1e6f:0.0} M; " +
+                  $"lean {lean.Pct:0.00}% on {lean.TreatedBlocks} blocks, ${lean.TotalCentral / 1e6f:0.0} M");
         }
     }
 }

@@ -486,14 +486,24 @@ namespace CoolCairo
             : "roofs + parks";
 
         // TargetedMeasures on TargetedPlanBlocks, added to the current plan; one undo step.
-        public void ApplyTargetedPlan()
+        public void ApplyTargetedPlan() => ApplyOn(TargetedPlanBlocks());
+
+        // The lean targeted plan: the same measures on the same riskiest third, but only on the
+        // blocks that carry heat exposure today (residents, and a surface above the typical block).
+        // Exposure counts only heat above the reference and a block's cooling stays in that block,
+        // so the lean plan removes the same exposure as the targeted plan for less money.
+        public List<int> LeanPlanBlocks() => TargetedPlanBlocks().Where(b => Exposure(b, false) > 0f).ToList();
+
+        public void ApplyLeanPlan() => ApplyOn(LeanPlanBlocks());
+
+        void ApplyOn(List<int> blocks)
         {
             SaveUndo();
             int before = Version;
             var kinds = TargetedMeasures;
             Batch(() =>
             {
-                foreach (int b in TargetedPlanBlocks())
+                foreach (int b in blocks)
                     foreach (var kind in kinds) Apply(kind, b, 1f);
             });
             if (Version == before) DropUndo();
