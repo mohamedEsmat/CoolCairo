@@ -1,0 +1,554 @@
+{
+ "scene_sun": {
+  "elevation_deg": 70.38,
+  "azimuth_deg": 152.89
+ },
+ "landsat_sun": {
+  "elevation_deg": 66.63866765,
+  "azimuth_deg": 108.50206186
+ },
+ "pixel_shadow": {
+  "mean": 0.021,
+  "over_10%": 0.0783,
+  "over_5%": 0.1411,
+  "over_2%": 0.1939
+ },
+ "block_shadow_limit": 0.02,
+ "sunlit_blocks": 6921,
+ "common_blocks": 14983,
+ "versions": {
+  "all pixels (the app)": {
+   "pixels_kept": 1.0,
+   "scores": {
+    "all": {
+     "r2": 0.7531,
+     "mae_c": 0.6708,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6658,
+     "mae_c": 0.7873,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6345,
+     "mae_c": 0.5708,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.84,
+    "parks": -7.189
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0,
+     "typical": 0.0
+    },
+    "Pale roof": {
+     "mean": 0.0,
+     "typical": 0.0
+    },
+    "Dusty roof": {
+     "mean": 0.0,
+     "typical": 0.0
+    },
+    "Asphalt / paved": {
+     "mean": 0.0,
+     "typical": 0.0
+    },
+    "Vegetation": {
+     "mean": 0.0,
+     "typical": 0.0
+    },
+    "Shade": {
+     "mean": 0.0,
+     "typical": 0.0
+    }
+   },
+   "same_main_material": 1.0
+  },
+  "sunlit, shadow <= 10%": {
+   "pixels_kept": 0.9217,
+   "scores": {
+    "all": {
+     "r2": 0.7526,
+     "mae_c": 0.6706,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6628,
+     "mae_c": 0.7893,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6383,
+     "mae_c": 0.5687,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.764,
+    "parks": -7.105
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0007,
+     "typical": 0.0049
+    },
+    "Pale roof": {
+     "mean": -0.0068,
+     "typical": 0.01
+    },
+    "Dusty roof": {
+     "mean": -0.0017,
+     "typical": 0.0068
+    },
+    "Asphalt / paved": {
+     "mean": 0.0105,
+     "typical": 0.0147
+    },
+    "Vegetation": {
+     "mean": 0.0018,
+     "typical": 0.0036
+    },
+    "Shade": {
+     "mean": -0.0044,
+     "typical": 0.0064
+    }
+   },
+   "same_main_material": 0.9752
+  },
+  "sunlit, shadow <= 5%": {
+   "pixels_kept": 0.8589,
+   "scores": {
+    "all": {
+     "r2": 0.7506,
+     "mae_c": 0.6741,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6605,
+     "mae_c": 0.7925,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6345,
+     "mae_c": 0.5724,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.527,
+    "parks": -6.899
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0009,
+     "typical": 0.0084
+    },
+    "Pale roof": {
+     "mean": -0.0094,
+     "typical": 0.0151
+    },
+    "Dusty roof": {
+     "mean": -0.0034,
+     "typical": 0.0111
+    },
+    "Asphalt / paved": {
+     "mean": 0.0154,
+     "typical": 0.0235
+    },
+    "Vegetation": {
+     "mean": 0.0032,
+     "typical": 0.0065
+    },
+    "Shade": {
+     "mean": -0.0066,
+     "typical": 0.0099
+    }
+   },
+   "same_main_material": 0.9602
+  },
+  "sunlit, shadow <= 2%": {
+   "pixels_kept": 0.8061,
+   "scores": {
+    "all": {
+     "r2": 0.7487,
+     "mae_c": 0.6769,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6589,
+     "mae_c": 0.7938,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6299,
+     "mae_c": 0.5764,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.401,
+    "parks": -6.819
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0012,
+     "typical": 0.0119
+    },
+    "Pale roof": {
+     "mean": -0.0114,
+     "typical": 0.0195
+    },
+    "Dusty roof": {
+     "mean": -0.0046,
+     "typical": 0.0144
+    },
+    "Asphalt / paved": {
+     "mean": 0.019,
+     "typical": 0.031
+    },
+    "Vegetation": {
+     "mean": 0.0044,
+     "typical": 0.0093
+    },
+    "Shade": {
+     "mean": -0.0086,
+     "typical": 0.0131
+    }
+   },
+   "same_main_material": 0.9463
+  },
+  "random, as many as 5% #1": {
+   "pixels_kept": 0.8598,
+   "scores": {
+    "all": {
+     "r2": 0.7534,
+     "mae_c": 0.6704,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6659,
+     "mae_c": 0.7865,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6357,
+     "mae_c": 0.5708,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.791,
+    "parks": -7.125
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0001,
+     "typical": 0.006
+    },
+    "Pale roof": {
+     "mean": 0.0002,
+     "typical": 0.0105
+    },
+    "Dusty roof": {
+     "mean": -0.0,
+     "typical": 0.0093
+    },
+    "Asphalt / paved": {
+     "mean": 0.0001,
+     "typical": 0.015
+    },
+    "Vegetation": {
+     "mean": 0.0002,
+     "typical": 0.0039
+    },
+    "Shade": {
+     "mean": -0.0004,
+     "typical": 0.0066
+    }
+   },
+   "same_main_material": 0.9641
+  },
+  "random, as many as 5% #2": {
+   "pixels_kept": 0.859,
+   "scores": {
+    "all": {
+     "r2": 0.7527,
+     "mae_c": 0.6715,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6653,
+     "mae_c": 0.7885,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.634,
+     "mae_c": 0.571,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.891,
+    "parks": -7.147
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": -0.0,
+     "typical": 0.006
+    },
+    "Pale roof": {
+     "mean": -0.0,
+     "typical": 0.0106
+    },
+    "Dusty roof": {
+     "mean": -0.0001,
+     "typical": 0.0092
+    },
+    "Asphalt / paved": {
+     "mean": 0.0003,
+     "typical": 0.0152
+    },
+    "Vegetation": {
+     "mean": 0.0,
+     "typical": 0.0039
+    },
+    "Shade": {
+     "mean": -0.0002,
+     "typical": 0.0067
+    }
+   },
+   "same_main_material": 0.963
+  },
+  "random, as many as 5% #3": {
+   "pixels_kept": 0.8587,
+   "scores": {
+    "all": {
+     "r2": 0.7522,
+     "mae_c": 0.6725,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6649,
+     "mae_c": 0.7872,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6324,
+     "mae_c": 0.5741,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.795,
+    "parks": -7.051
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0003,
+     "typical": 0.0061
+    },
+    "Pale roof": {
+     "mean": -0.0002,
+     "typical": 0.0105
+    },
+    "Dusty roof": {
+     "mean": -0.0,
+     "typical": 0.0092
+    },
+    "Asphalt / paved": {
+     "mean": -0.0002,
+     "typical": 0.0153
+    },
+    "Vegetation": {
+     "mean": 0.0002,
+     "typical": 0.0039
+    },
+    "Shade": {
+     "mean": -0.0001,
+     "typical": 0.0067
+    }
+   },
+   "same_main_material": 0.9618
+  },
+  "random, as many as 2% #1": {
+   "pixels_kept": 0.8068,
+   "scores": {
+    "all": {
+     "r2": 0.7522,
+     "mae_c": 0.6725,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6659,
+     "mae_c": 0.7872,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6309,
+     "mae_c": 0.574,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.648,
+    "parks": -6.994
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0004,
+     "typical": 0.0079
+    },
+    "Pale roof": {
+     "mean": 0.0002,
+     "typical": 0.0136
+    },
+    "Dusty roof": {
+     "mean": -0.0003,
+     "typical": 0.0121
+    },
+    "Asphalt / paved": {
+     "mean": -0.0001,
+     "typical": 0.0197
+    },
+    "Vegetation": {
+     "mean": 0.0002,
+     "typical": 0.0052
+    },
+    "Shade": {
+     "mean": -0.0004,
+     "typical": 0.0087
+    }
+   },
+   "same_main_material": 0.9517
+  },
+  "random, as many as 2% #2": {
+   "pixels_kept": 0.806,
+   "scores": {
+    "all": {
+     "r2": 0.7513,
+     "mae_c": 0.6737,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6629,
+     "mae_c": 0.7908,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6329,
+     "mae_c": 0.5731,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.719,
+    "parks": -6.965
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0004,
+     "typical": 0.0079
+    },
+    "Pale roof": {
+     "mean": 0.0002,
+     "typical": 0.0136
+    },
+    "Dusty roof": {
+     "mean": -0.0003,
+     "typical": 0.0125
+    },
+    "Asphalt / paved": {
+     "mean": -0.0005,
+     "typical": 0.02
+    },
+    "Vegetation": {
+     "mean": 0.0003,
+     "typical": 0.0052
+    },
+    "Shade": {
+     "mean": -0.0001,
+     "typical": 0.0087
+    }
+   },
+   "same_main_material": 0.9523
+  },
+  "random, as many as 2% #3": {
+   "pixels_kept": 0.8061,
+   "scores": {
+    "all": {
+     "r2": 0.7517,
+     "mae_c": 0.6742,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.6662,
+     "mae_c": 0.7879,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.6282,
+     "mae_c": 0.5765,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -6.715,
+    "parks": -7.063
+   },
+   "share_change": {
+    "Sand / bare ground": {
+     "mean": 0.0003,
+     "typical": 0.008
+    },
+    "Pale roof": {
+     "mean": -0.0,
+     "typical": 0.0136
+    },
+    "Dusty roof": {
+     "mean": 0.0001,
+     "typical": 0.0121
+    },
+    "Asphalt / paved": {
+     "mean": -0.0002,
+     "typical": 0.0196
+    },
+    "Vegetation": {
+     "mean": 0.0002,
+     "typical": 0.0052
+    },
+    "Shade": {
+     "mean": -0.0003,
+     "typical": 0.0086
+    }
+   },
+   "same_main_material": 0.9534
+  },
+  "sunlit blocks only (training)": {
+   "scores": {
+    "all": {
+     "r2": 0.6357,
+     "mae_c": 0.8581,
+     "blocks": 14983
+    },
+    "sunlit blocks": {
+     "r2": 0.662,
+     "mae_c": 0.8014,
+     "blocks": 6921
+    },
+    "shaded blocks": {
+     "r2": 0.1718,
+     "mae_c": 0.9069,
+     "blocks": 8062
+    }
+   },
+   "effects_c": {
+    "trees": -7.261,
+    "parks": -8.308
+   }
+  }
+ }
+}
