@@ -276,6 +276,10 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     # written to district.json's model block; this report's model is the straight-line one.
     s2v3 = r.district["model"]
     hv = r.heights
+    evs_all = json.loads((REPO_ROOT / "results" / "enmap_vs_s2.json").read_text(encoding="utf-8"))
+    evs = evs_all["results"]["main 1000 m"]["scores"]
+    evs_app = evs_all["results"]["main 1000 m"]["enmap_app_minus"]["s2 unmixed"]
+    evs_full = evs_all["results"]["main 1000 m"]["enmap_spectrum_minus"]["s2 everything"]
     air = json.loads((REPO_ROOT / "results" / "air_temperature_check.json").read_text(encoding="utf-8"))
     sep = {row["features"]: row for row in r.separability.to_dict("records")}
     bsi_acc = sep["Sentinel-2, BSI index only (rule in use)"]["balanced_accuracy"]
@@ -394,8 +398,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"<b>App's heat model (EnMAP materials, heat model v3 since app v1.9, Section 5.7):</b> "
               f"spatial R² <b>{en['r2Enmap']:.2f}</b> against {en['r2EnmapV2']:.2f} for heat model v2, "
               f"{en['r2EnmapV1']:.2f} for the first EnMAP "
-              f"model (November 2026) and {en['r2Sentinel2']:.2f} for Sentinel-2, on the same blocks "
-              f"and tiles. EnMAP measured the roofs as already fairly bright (albedo "
+              f"model (November 2026) and {en['r2Sentinel2']:.2f} for the first Sentinel-2 model, on the same blocks "
+              f"and tiles. Most of that rise is the better model: with heat model v3 on both, "
+              f"Sentinel-2 reaches {evs['s2 unmixed']['r2']:.2f} (Section 5.4). EnMAP measured the roofs as already fairly bright (albedo "
               f"{en['albedoDustyRoof']:.2f}–{en['albedoPaleRoof']:.2f}) and a third of the district as "
               f"asphalt, so the targeted plan became cool roofs + street trees + cool pavements: "
               f"<b>−{-en['targetedPct']:.0f}%</b> heat exposure (−{-en['targetedPctWeak']:.0f} to "
@@ -821,7 +826,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                  "adoption within its cap in every block. Orange: the targeted plan shown in the "
                  "app screenshots (Section 8)."),
           p("5.4  Value of hyperspectral data", H2),
-          p(f"<b>Block heat: EnMAP adds clear value.</b> EnMAP block spectra alone explain block LST "
+          p(f"<b>Block heat, straight-line models: EnMAP adds clear value.</b> EnMAP block spectra alone explain block LST "
             f"at R² {h.loc['EnMAP full spectrum', 1000]:.2f}, against "
             f"{h.loc['Sentinel-2 (6 bands)', 1000]:.2f} for Sentinel-2 and "
             f"{h.loc['EnMAP reduced to Sentinel-2 bands', 1000]:.2f} for the same EnMAP scene "
@@ -835,6 +840,35 @@ def story(r: Results, figs: dict[str, Path]) -> list:
           figure(figs["hyperspectral"], 0.95 * TEXT_W,
                  "<b>Figure 5.</b> Spatial cross-validated R² of block LST by predictor set and "
                  f"held-out tile size. {ENMAP_CREDIT}."),
+          p("<b>Block heat, today's model: the six EnMAP materials match Sentinel-2; the full "
+            f"spectrum beats it.</b> Heat model v3 was refitted on the same {evs_all['blocks']:,} "
+            "blocks with the same buildings, shadow, terrain, neighbour rings and thermal footprint, "
+            f"changing only the surface inputs, over {evs_all['repeats']} random splits of the 1 km "
+            "tiles (Table 4b; <i>check_enmap_vs_s2.py</i>). The app's EnMAP materials gain "
+            f"{evs_app['r2_gain']:+.3f} R² over Sentinel-2 unmixed with the same library (95% range "
+            f"{evs_app['range95'][0]:+.3f} to {evs_app['range95'][1]:+.3f}): no measurable "
+            "difference. EnMAP's full spectrum, as 20 principal components, gains "
+            f"{evs_full['r2_gain']:+.3f} ({evs_full['range95'][0]:+.3f} to "
+            f"{evs_full['range95'][1]:+.3f}) over everything Sentinel-2 offers together, and the "
+            "gain holds with 2 and 3 km tiles. The spectrum carries extra heat information that "
+            "the six materials do not yet pass on to the app. This second comparison was added "
+            "after a one-split trial run. One April EnMAP scene is compared with a three-summer "
+            "Sentinel-2 median."),
+          KeepTogether([table([["Surface inputs of heat model v3", "R², 1 km tiles", "2 km",
+                                "3 km", "Typical error (1 km)"]]
+                + [[label] + [f"{evs_all['results'][f'main {k} m']['scores'][key]['r2']:.3f}"
+                              for k in (1000, 2000, 3000)] + [f"{evs[key]['mae_c']:.2f} °C"]
+                   for label, key in (
+                       ("None (buildings, shadow, terrain)", "none"),
+                       ("Sentinel-2, simple classes", "s2 classes"),
+                       ("Sentinel-2, unmixed with our library", "s2 unmixed"),
+                       ("Sentinel-2, everything together", "s2 everything"),
+                       ("EnMAP cut to Sentinel-2 bands, unmixed", "enmap as s2"),
+                       ("EnMAP, the app's six materials + depths", "enmap app"),
+                       ("EnMAP, full spectrum", "enmap spectrum"))],
+                [0.4, 0.16, 0.12, 0.12, 0.2]),
+          p("<b>Table 4b.</b> Like-for-like test of surface inputs, December 2026. Mean over the "
+            "random splits, so they differ slightly from the app's fixed split.", CAPTION)]),
           p(f"<b>Built vs desert: EnMAP adds nothing here.</b> The single BSI index reaches a "
             f"balanced accuracy of {bsi_acc:.2f}; all six Sentinel-2 bands reach {s2_acc:.2f}, "
             f"more than EnMAP's full spectrum ({en_full:.2f}) or EnMAP reduced to Sentinel-2 bands "
