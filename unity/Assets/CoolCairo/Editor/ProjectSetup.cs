@@ -168,11 +168,14 @@ namespace CoolCairo.EditorTools
         [MenuItem("CoolCairo/Build Windows desktop app")]
         public static void BuildWindows()
         {
-            bool dev = System.Environment.GetCommandLineArgs().Contains("-devbuild");
+            var args = System.Environment.GetCommandLineArgs();
+            bool dev = args.Contains("-devbuild");
+            // `-out <folder>`: somewhere else than the release build, e.g. Builds/Presentation.
+            int to = System.Array.IndexOf(args, "-out");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { IntroScenePath, ScenePath },
-                locationPathName = dev ? "Builds/WindowsDev/CoolCairo.exe" : "Builds/Windows/CoolCairo.exe",
+                locationPathName = (to >= 0 && to + 1 < args.Length ? args[to + 1] : dev ? "Builds/WindowsDev" : "Builds/Windows") + "/CoolCairo.exe",
                 target = BuildTarget.StandaloneWindows64,
                 // `-devbuild` on the command line: development player (on-screen errors, full logs).
                 options = dev ? BuildOptions.Development : BuildOptions.None,
