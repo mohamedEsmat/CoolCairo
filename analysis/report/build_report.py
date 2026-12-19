@@ -1583,9 +1583,11 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "vulnerability such as age, housing quality and access to cooling, and WorldPop "
               "counts are modelled, not census.",
               "<b>Costs are capital only.</b> Since v1.4 the app prices each plan from published "
-              "unit costs (<i>docs/unit_costs_sources.md</i>; about US$5–18 million for the targeted "
-              "Nasr City plan); maintenance, irrigation water and Egyptian supplier quotes are not "
-              "included. Researched ranges are in <i>docs/intervention_research.md</i>.",
+              "unit costs (<i>docs/unit_costs_sources.md</i>; about US$6.4–20.0 million for the "
+              "targeted Nasr City plan and US$2.5–7.9 million for the lean plan on its 82 hottest "
+              "blocks). The app shows summer irrigation water separately, as a volume (about 590–830 m³ "
+              "a day for the targeted plan), not as a cost. Maintenance and Egyptian supplier quotes "
+              "are not included. Researched ranges are in <i>docs/intervention_research.md</i>.",
           ]),
           p("<b>Measures researched and left out of the app.</b> <i>Green roofs</i> cool roofs "
             "strongly but cost about EGP 5,500–11,000 per m² and need irrigation and structural "
