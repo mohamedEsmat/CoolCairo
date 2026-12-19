@@ -89,12 +89,15 @@ namespace CoolCairo
             {
                 var review = FindFirstObjectByType<PlanReview>();
                 review.Begin();
-                if (view != "planreviewempty") review.DrawExample();
+                // `planreviewdrawing` the example masterplan file, `planreviewdrawingheat` its hot spots,
+                // `planreviewdrawing=<path>` another file.
+                if (view.StartsWith("planreviewdrawing")) review.OpenDrawing(view.Contains("=") ? view.Substring(view.IndexOf('=') + 1) : System.IO.Path.Combine(PlanReview.DrawingsFolder, "Example_compound.dxf"));
+                else if (view != "planreviewempty") review.DrawExample();
                 if (view == "planreviewfixed")
                     foreach (PlanFix f in Enum.GetValues(typeof(PlanFix)))
                         Resources.FindObjectsOfTypeAll<UnityEngine.UI.Button>()
                             .First(x => x.name == PlanReview.FixPrefix + f && x.gameObject.scene.IsValid()).onClick.Invoke();
-                if (view == "planreviewheat") review.ShowHeat(true);
+                if (view.EndsWith("heat")) review.ShowHeat(true);
                 var at = review.Model.Site();
                 if (at.Count > 0)
                 {

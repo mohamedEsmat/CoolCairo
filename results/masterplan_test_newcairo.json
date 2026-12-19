@@ -1,0 +1,141 @@
+{
+ "conversion": {
+  "veg_frac": {
+   "ground": 0.26,
+   "green": 0.52,
+   "paving": 0.0
+  },
+  "dark_ground_frac": {
+   "ground": 0.0,
+   "green": 0.0,
+   "paving": 0.18
+  },
+  "soil_frac": {
+   "ground": 0.28,
+   "green": 0.04,
+   "paving": 0.41
+  }
+ },
+ "conversion_blocks": 7338,
+ "all": {
+  "developments": 31,
+  "pairs_1c_apart": 238,
+  "measured surfaces": {
+   "r2": 0.434,
+   "mae_c": 0.627,
+   "bias_c": 0.204,
+   "rank_correlation": 0.751,
+   "pairs_ranked_right": 0.903,
+   "agrees_with_measured": 1.0
+  },
+  "map": {
+   "r2": 0.104,
+   "mae_c": 0.766,
+   "bias_c": -0.302,
+   "rank_correlation": 0.456,
+   "pairs_ranked_right": 0.739,
+   "agrees_with_measured": 0.631
+  },
+  "map with its greenery": {
+   "r2": 0.386,
+   "mae_c": 0.605,
+   "bias_c": 0.227,
+   "rank_correlation": 0.71,
+   "pairs_ranked_right": 0.87,
+   "agrees_with_measured": 0.925
+  },
+  "map, no conversion": {
+   "r2": -1.669,
+   "mae_c": 1.405,
+   "bias_c": 1.323,
+   "rank_correlation": 0.288,
+   "pairs_ranked_right": 0.651,
+   "agrees_with_measured": 0.451
+  },
+  "same plan": {
+   "r2": 0.21,
+   "mae_c": 0.747,
+   "bias_c": 0.117,
+   "rank_correlation": 0.482,
+   "pairs_ranked_right": 0.735,
+   "agrees_with_measured": 0.798
+  }
+ },
+ "roads_mapped": {
+  "developments": 24,
+  "pairs_1c_apart": 121,
+  "measured surfaces": {
+   "r2": 0.105,
+   "mae_c": 0.64,
+   "bias_c": 0.284,
+   "rank_correlation": 0.632,
+   "pairs_ranked_right": 0.835,
+   "agrees_with_measured": 1.0
+  },
+  "map": {
+   "r2": 0.226,
+   "mae_c": 0.604,
+   "bias_c": -0.048,
+   "rank_correlation": 0.477,
+   "pairs_ranked_right": 0.769,
+   "agrees_with_measured": 0.678
+  },
+  "map with its greenery": {
+   "r2": 0.138,
+   "mae_c": 0.582,
+   "bias_c": 0.401,
+   "rank_correlation": 0.65,
+   "pairs_ranked_right": 0.851,
+   "agrees_with_measured": 0.939
+  },
+  "map, no conversion": {
+   "r2": -3.77,
+   "mae_c": 1.602,
+   "bias_c": 1.6,
+   "rank_correlation": 0.185,
+   "pairs_ranked_right": 0.587,
+   "agrees_with_measured": 0.383
+  },
+  "same plan": {
+   "r2": 0.012,
+   "mae_c": 0.686,
+   "bias_c": 0.327,
+   "rank_correlation": 0.358,
+   "pairs_ranked_right": 0.661,
+   "agrees_with_measured": 0.752
+  }
+ },
+ "drawn_paving_share": [
+  0.014,
+  0.037,
+  0.132,
+  0.217,
+  0.234,
+  0.156,
+  0.223,
+  0.025,
+  0.177,
+  0.233,
+  0.154,
+  0.139,
+  0.076,
+  0.16,
+  0.113,
+  0.18,
+  0.144,
+  0.037,
+  0.184,
+  0.126,
+  0.219,
+  0.126,
+  0.12,
+  0.116,
+  0.075,
+  0.122,
+  0.123,
+  0.048,
+  0.119,
+  0.127,
+  0.135
+ ]
+}

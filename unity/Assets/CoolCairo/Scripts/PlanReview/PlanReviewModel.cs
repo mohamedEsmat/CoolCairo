@@ -58,6 +58,7 @@ namespace CoolCairo
 
         // The drawing: block type per district block (-1 empty), and the accepted suggestions.
         readonly int[] _type;
+        readonly Dictionary<int, double[]> _own = new Dictionary<int, double[]>();   // blocks of an imported drawing: their own inputs
         readonly bool[][] _fix;
 
         public PlanReviewModel(PlanReviewData data, DistrictData district)
@@ -112,8 +113,9 @@ namespace CoolCairo
         public bool Set(int block, int type)
         {
             if (type >= 0 && !CanBuild(block)) return false;
-            if (_type[block] == type) return false;
+            if (_type[block] == type && !_own.ContainsKey(block)) return false;
             _type[block] = type;
+            _own.Remove(block);
             foreach (var f in _fix) f[block] = false;
             Version++;
             return true;
@@ -122,9 +124,31 @@ namespace CoolCairo
         public void Clear()
         {
             for (int b = 0; b < _type.Length; b++) _type[b] = -1;
+            _own.Clear();
             foreach (var f in _fix) Array.Clear(f, 0, f.Length);
             Version++;
         }
+
+        // An imported drawing: each block with its own surfaces instead of a block type's. The type
+        // kept beside them is only the nearest name.
+        public void Import(Dictionary<int, double[]> blocks)
+        {
+            Clear();
+            foreach (var kv in blocks)
+            {
+                if (!CanBuild(kv.Key)) continue;
+                var x = kv.Value;
+                _own[kv.Key] = x;
+                _type[kv.Key] = x[Roof] < BuildableRoofMax ? (x[Veg] >= x[DarkGround] + x[Soil] ? Park : Asphalt)
+                    : Enumerable.Range(0, Park).OrderBy(t => Math.Abs(Data.types[t].inputs[Roof] - x[Roof]) + Math.Abs(Data.types[t].inputs[Height] - x[Height]) / 30).First();
+            }
+        }
+
+        public bool Imported => _own.Count > 0;
+        // What is drawn on a block, before any suggestion.
+        public double[] InputsAt(int block) => _own.TryGetValue(block, out var x) ? x : Data.types[_type[block]].inputs;
+        // The ground as it is today.
+        public double[] Existing(int block) => Enumerable.Range(0, Inputs).Select(v => Base(Global(block), v)).ToArray();
 
         public List<int> Site() => Enumerable.Range(0, _type.Length).Where(b => _type[b] >= 0).ToList();
 
@@ -141,7 +165,7 @@ namespace CoolCairo
         double[] PlanInputs(int block, Func<PlanFix, int, bool> on, double[] area)
         {
             bool park = on(PlanFix.Park, block);
-            var x = (double[])Data.types[park ? Park : _type[block]].inputs.Clone();
+            var x = (double[])(park ? Data.types[Park].inputs : InputsAt(block)).Clone();
             if (park && _type[block] != Park) area[(int)PlanFix.Park] += x[Veg];
             if (on(PlanFix.Plant, block))
             {
@@ -337,7 +361,7 @@ namespace CoolCairo
             bool Suits(int b)
             {
                 int t = _type[b];
-                var x = Data.types[t].inputs;
+                var x = InputsAt(b);
                 return f switch
                 {
                     PlanFix.Plant => x[Soil] >= 0.1,

@@ -11,8 +11,8 @@ namespace CoolCairo
     // against finished neighbourhoods of the same city, see its hot spots, try the suggestions and
     // read the new score. Only in districts that have a Resources/PlanReview/<key>.json (New Cairo).
     // Left mouse draws the chosen block type, right mouse erases. Esc or CLOSE goes back; the
-    // drawing is kept until the district is left.
-    public class PlanReview : MonoBehaviour
+    // drawing is kept until the district is left. Or open a real masterplan: MasterplanPanel.cs.
+    public partial class PlanReview : MonoBehaviour
     {
         public const string StartName = "PlanReviewStart", PanelName = "PlanReviewPanel", TypePrefix = "PlanReviewType_",
                             FixPrefix = "PlanReviewFix_", ClearName = "PlanReviewClear", ExampleName = "PlanReviewExample",
@@ -115,12 +115,15 @@ namespace CoolCairo
             PlanDashboard.Fixed(close.gameObject, 32, 26);
             close.onClick.AddListener(Stop);
 
-            _dash.Section(_panel, "1 · DRAW ON EMPTY LAND");
-            var keys = Text("PlanReviewKeys", 11, HudStyle.Muted);
+            _dash.Section(_panel, "1 · DRAW, OR OPEN A MASTERPLAN");
+            var draw = Group("PlanReviewDrawRows");
+            _drawRows = draw.gameObject;
+            var keys = _dash.Label(draw, "PlanReviewKeys", "", 11, HudStyle.Muted, wrap: true, align: TextAlignmentOptions.TopLeft);
+            keys.overflowMode = TextOverflowModes.Overflow;
             keys.text = "Pick a block type, then left-drag on the map. Right-drag erases. One block is 90 m.";
             for (int k = 0; k < _model.Data.types.Length; k += 2)
             {
-                var row = PlanDashboard.Row(_panel, "PlanReviewTypes", 28, 6);
+                var row = PlanDashboard.Row(draw, "PlanReviewTypes", 28, 6);
                 for (int i = k; i < Mathf.Min(k + 2, _model.Data.types.Length); i++)
                 {
                     var b = _dash.MakeButton(row, TypePrefix + i, _model.Data.types[i].name, 10.5f, out _);
@@ -137,13 +140,19 @@ namespace CoolCairo
                     _types.Add(b);
                 }
             }
-            var more = PlanDashboard.Row(_panel, "PlanReviewMore", 26, 6);
+            var more = PlanDashboard.Row(draw, "PlanReviewMore", 26, 6);
             var example = _dash.MakeButton(more, ExampleName, "Example plan", 10, out _);
             PlanDashboard.Flex(example.gameObject);
             example.onClick.AddListener(DrawExample);
             var clear = _dash.MakeButton(more, ClearName, "Clear", 10, out _);
             PlanDashboard.Flex(clear.gameObject);
             clear.onClick.AddListener(() => { _model.Clear(); Refresh(); });
+            var open = _dash.MakeButton(draw, OpenName, "Open a masterplan drawing (DXF, GeoJSON)", 10.5f, out _);
+            PlanDashboard.Fixed(open.gameObject, -1, 28);
+            open.onClick.AddListener(ChooseDrawing);
+            var file = Group("PlanReviewFileRows");
+            _fileRows = file.gameObject;
+            BuildFileRows(file);
 
             _dash.Divider(_panel);
             _dash.Section(_panel, "2 · SCORE");
@@ -180,6 +189,7 @@ namespace CoolCairo
                          $"New Cairo developments hidden from the model, it picked the hotter of two {t.pairsRight * 100:0}% of the time when " +
                          "they differed by 1 °C or more. Layouts close in score are not really different. Whether following the suggestions " +
                          "cools a finished compound is not tested yet.";
+            _drawNote = _note.text;
             Pick(0);
             _panel.gameObject.SetActive(false);
         }
@@ -244,6 +254,7 @@ namespace CoolCairo
             if (!Running) return;
             if (Input.GetKeyDown(KeyCode.Escape) && !DistrictUI.Typing) { Stop(); return; }
             InterventionBrush.Suspended = true;   // the lasso and present mode also set this
+            if (_import != null) return;          // a drawing is open: the mouse only turns the camera
             bool left = Input.GetMouseButton(0), right = Input.GetMouseButton(1);
             if (!left && !right)
             {
@@ -269,6 +280,7 @@ namespace CoolCairo
         // park at the gate and one small park.
         public void DrawExample()
         {
+            _import = null;
             _model.Clear();
             var blocks = _model.Data.selftest.blocks.Select(_model.FromGlobal).Where(b => b >= 0).ToList();
             int cols = _district.Data.cols;
@@ -298,12 +310,13 @@ namespace CoolCairo
 
         void Refresh()
         {
+            ShowFile();
             Result = _model.Review();
             var r = Result;
             if (r == null)
             {
                 int left = _model.Data.minBlocks - _model.Count;
-                _score.text = $"Draw {left} more block{(left == 1 ? "" : "s")} to get a score.";
+                _score.text = _import != null ? $"Only {_model.Count} blocks of this drawing can be scored; it takes {_model.Data.minBlocks} (about 6 hectares)." : $"Draw {left} more block{(left == 1 ? "" : "s")} to get a score.";
                 _reason.text = "";
                 _total.text = "";
             }
@@ -385,7 +398,8 @@ namespace CoolCairo
             float s = d.blockSize;
             var lst = new Dictionary<int, double>();
             if (Result != null && !_stroke) for (int i = 0; i < Result.Site.Count; i++) lst[Result.Site[i]] = Result.Lst[i] - Result.TypicalLst;
-            foreach (int b in _model.Site())
+            if (_import != null) DrawImported(v, n, c, tris, lst);
+            else foreach (int b in _model.Site())
             {
                 int type = _model.ShownType(b);
                 var x = _model.Data.types[type].inputs;

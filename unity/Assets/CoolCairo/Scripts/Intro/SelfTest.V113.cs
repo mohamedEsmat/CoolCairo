@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 
@@ -105,12 +106,97 @@ namespace CoolCairo
             Check("plan review: it says it is a ranking in development, with the test behind it",
                   Text(PlanReview.NoteName).Contains("not a temperature forecast") && Text(PlanReview.NoteName).Contains("31 real"), Text(PlanReview.NoteName));
             Button(PlanReview.ClearName).onClick.Invoke();
+            yield return MasterplanChecks(d, review);
             Button(PlanReview.CloseName).onClick.Invoke();
             yield return null;
             Check("plan review: × puts the map and its panels back",
                   !review.Running && m.Count == 0 && !InterventionBrush.Suspended && !d.PhotoGround &&
                   !Find(PlanReview.PanelName).activeSelf && Find(HudStyle.Kpis).transform.localScale.x > 0.5f &&
                   Find(HudStyle.Legend).transform.localScale.x > 0.5f && Find(GameDock.ButtonPrefix + "View").activeSelf, $"running {review.Running}, {m.Count} blocks");
+        }
+
+        // Opening a real drawing: the example that ships with the app, a GeoJSON with map
+        // coordinates, and files that cannot be used.
+        IEnumerator MasterplanChecks(DistrictView d, PlanReview review)
+        {
+            var m = review.Model;
+            string example = Path.Combine(PlanReview.DrawingsFolder, "Example_compound.dxf");
+            bool opened = review.OpenDrawing(example);
+            yield return null;
+            var i = review.Import;
+            var r = review.Result;
+            Check("masterplan: the example DXF opens on empty land and gets a score",
+                  opened && r != null && m.Imported && i.Blocks.Count == 30 && i.BuiltAlready == 0 && i.OutsideBlocks == 0 &&
+                  r.Site.SequenceEqual(i.Blocks.Keys.OrderBy(b => b)) && review.DrawnVertices > 1000 && Text(PlanReview.FileTextName).Contains("Example_compound.dxf"),
+                  r == null ? Text(PlanReview.ScoreName) : $"score {r.Score}, {i.Blocks.Count} blocks, {review.DrawnVertices} vertices");
+            if (r == null) yield break;
+            var layers = i.Plan.Layers.ToDictionary(l => l.Name, l => l.Surface);
+            Check("masterplan: layers are recognised by name, heights from 'G+4', the frame is left out",
+                  layers["A-BLDG-VILLAS G+1"] == PlanSurface.Building && layers["A-ROAD-ASPHALT"] == PlanSurface.Paving && layers["L-TREES"] == PlanSurface.Green &&
+                  layers["SITE_BOUNDARY"] == PlanSurface.SiteEdge && layers["TITLE-FRAME"] == PlanSurface.Ignore && i.BuildingsNoHeight == 0 && i.Buildings == 73 &&
+                  i.Plan.Shapes.Where(s => s.Layer == "A-BLDG-APARTMENTS G+4").All(s => Math.Abs(s.HeightM - 16) < 0.01), $"{layers.Count} layers, {i.Buildings} buildings");
+            // The outlines in the file add up to 37,104 m2.
+            double roofs = i.Blocks.Values.Sum(x => x[4]) * d.Data.blockSize * d.Data.blockSize;
+            Check("masterplan: the roof area scored is the roof area drawn (within 5%)", Math.Abs(roofs / 37104 - 1) < 0.05, $"{roofs:N0} of 37,104 m2");
+            int first = r.Score;
+            string off = "";
+            foreach (PlanFix f in Enum.GetValues(typeof(PlanFix)))
+            {
+                var fix = review.Result.Fixes.FirstOrDefault(x => x.Kind == f);
+                if (fix == null) continue;
+                Button(PlanReview.FixPrefix + f).onClick.Invoke();
+                if (review.Result.Score != fix.ScoreWith || review.Result.Score < first) off += $"{f}: {fix.ScoreWith} promised, {review.Result.Score} given; ";
+                Button(PlanReview.FixPrefix + f).onClick.Invoke();
+            }
+            Check("masterplan: the suggestions work on a drawing too and give the score they promise",
+                  off == "" && review.Result.Score == first && review.Result.Fixes.Count >= 3, off + $"{review.Result.Fixes.Count} suggestions");
+
+            // Without its landscape layers the drawing must say the score is rough, and score no better.
+            foreach (string name in new[] { "L-PARK", "L-GARDEN", "L-TREES" })
+                while (i.Plan.Layers.First(l => l.Name == name).Surface != PlanSurface.Ignore) review.CycleLayer(i.Plan.Layers.FindIndex(l => l.Name == name));
+            Check("masterplan: changing a layer rescores; with no greenery drawn it warns that the score is rough",
+                  review.Result.Score <= first && Find(PlanReview.WarnName).activeSelf && Text(PlanReview.WarnName).Contains("No greenery"), $"{first} -> {review.Result.Score}; {Text(PlanReview.WarnName)}");
+            int yards = review.Result.Score;
+            Button(PlanReview.RestName).onClick.Invoke();
+            Check("masterplan: bare sand instead of yards scores worse", i.Rest == MasterplanImport.Undrawn.Sand && review.Result.Score < yards, $"{yards} -> {review.Result.Score}");
+            var before = i.Blocks.Keys.OrderBy(b => b).ToList();
+            Button(PlanReview.MovePrefix + "North").onClick.Invoke();
+            Button(PlanReview.MovePrefix + "South").onClick.Invoke();
+            Check("masterplan: moved north and back south, it stands where it was", i.Blocks.Keys.OrderBy(b => b).SequenceEqual(before), $"{before.Count} blocks");
+
+            string folder = Path.Combine(Application.temporaryCachePath, "masterplan-test");
+            Directory.CreateDirectory(folder);
+            string bad = Path.Combine(folder, "plan.dwg");
+            File.WriteAllText(bad, "AC1032");
+            bool dwg = review.OpenDrawing(bad);
+            string said = Text(PlanReview.ScoreName);
+            File.WriteAllText(bad = Path.Combine(folder, "broken.dxf"), "hello\nworld\n");
+            bool broken = review.OpenDrawing(bad);
+            Check("masterplan: a DWG is refused with the way out, a broken file with a reason, and the open drawing stays",
+                  !dwg && said.Contains("Save As, DXF") && !broken && Text(PlanReview.ScoreName).Contains("not a readable") && review.Import == i, said);
+
+            // 4 x 4 blocks of lawn with one building each, in longitude and latitude, over the example site.
+            int corner = before[0];
+            double s0 = d.Data.blockSize, x0 = d.Data.originX + corner % d.Data.cols * s0, y0 = d.Data.originY + corner / d.Data.cols * s0;
+            string Ring(double x, double y, double w, double h) => "[[" + string.Join(",", new[] { (x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y) }.Select(q =>
+            {
+                PlanTools.UtmToLonLat(d.Data.crs, q.Item1, q.Item2, out double lon, out double lat);
+                return string.Format(System.Globalization.CultureInfo.InvariantCulture, "[{0:R},{1:R}]", lon, lat);
+            })) + "]]";
+            var features = new System.Collections.Generic.List<string> { "{\"type\":\"Feature\",\"properties\":{\"landuse\":\"grass\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":" + Ring(x0, y0, 4 * s0, 4 * s0) + "}}" };
+            for (int k = 0; k < 16; k++)
+                features.Add("{\"type\":\"Feature\",\"properties\":{\"building\":\"yes\",\"building:levels\":\"4\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":" + Ring(x0 + k % 4 * s0 + 30, y0 + k / 4 * s0 + 30, 30, 30) + "}}");
+            string geo = Path.Combine(folder, "plan.geojson");
+            File.WriteAllText(geo, "{\"type\":\"FeatureCollection\",\"features\":[" + string.Join(",", features) + "]}");
+            bool placed = review.OpenDrawing(geo) && review.Import.Plan.Placed;
+            var want = Enumerable.Range(0, 16).Select(k => corner + k % 4 + k / 4 * d.Data.cols).OrderBy(b => b).ToList();
+            var got = review.Import.Blocks;
+            Check("masterplan: a GeoJSON with map coordinates lands on its own blocks with the right shares",
+                  placed && got.Keys.OrderBy(b => b).SequenceEqual(want) && got.Values.All(x => Math.Abs(x[4] - 1.0 / 9) < 0.02 && Math.Abs(x[5] - 12.8) < 0.1) && !Find(PlanReview.MovePrefix + "North").activeInHierarchy,
+                  $"{got.Count} blocks, roof share {got.Values.First()[4]:0.000}, {got.Values.First()[5]:0.0} m");
+            Directory.Delete(folder, true);
+            Button(PlanReview.CloseFileName).onClick.Invoke();
+            Check("masterplan: closing the drawing brings the block types back", review.Import == null && m.Count == 0 && Find(PlanReview.TypePrefix + "0").activeInHierarchy, $"{m.Count} blocks");
         }
     }
 }
