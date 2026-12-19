@@ -20,6 +20,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from app_images import CITIES, DATA_BBOX, OUT, fetch  # noqa: E402
 
+# The standard true-colour image is white on bright open desert: these cities get their own stretch
+# of the red, green and blue bands.
+BRIGHT = {
+    "newcairo": "assets=B04&assets=B03&assets=B02&rescale=1000,7000"
+    "&color_formula=gamma+RGB+1.4"
+}
+
 
 def main(only: list[str]) -> None:
     for key, src in CITIES.items():
@@ -35,7 +42,7 @@ def main(only: list[str]) -> None:
         x1, y1 = x0 + d["cols"] * s, y0 + d["rows"] * s
         epsg = d["crs"].split(":")[-1]
         url = (f"{DATA_BBOX}{x0},{y0},{x1},{y1}/1024x1024.png?collection={f['collection']}&item={f['item']}"
-               f"&{f['query']}&coord_crs=epsg:{epsg}&dst_crs=epsg:{epsg}")
+               f"&{BRIGHT.get(key, f['query'])}&coord_crs=epsg:{epsg}&dst_crs=epsg:{epsg}")
         folder = OUT / key
         folder.mkdir(parents=True, exist_ok=True)
         ok = fetch(url, folder / "district_photo.png")

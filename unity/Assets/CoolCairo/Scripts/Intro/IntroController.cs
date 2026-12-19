@@ -217,6 +217,7 @@ namespace CoolCairo
                 Destroy(outline.GetComponent<Collider>()); // Clicks go to the dot itself.
                 _outlines.Add(outline.transform);
                 _markers.Add(MarkerSphere(city.Name, city, DotCentre, size, city.Live ? LiveColor : SoonColor).transform);
+                if (city.Hidden) { _outlines[^1].gameObject.SetActive(false); _markers[^1].gameObject.SetActive(false); }
             }
         }
 
@@ -873,6 +874,7 @@ namespace CoolCairo
             var cam = Camera.main;
             for (int i = 0; i < Cities.Length; i++)
             {
+                if (Cities[i].Hidden) continue;
                 var p = _markers[i].position;
                 if (Vector3.Dot(p.normalized, (cam.transform.position - p).normalized) < 0.1f) continue;
                 var sp = cam.WorldToScreenPoint(p);

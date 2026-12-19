@@ -18,8 +18,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "unity" / "Assets" / "CoolCairo" / "Resources" / "Districts"
 DATA_BBOX = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/"
+OTHERS = ("casablanca", "algiers", "dubai", "riyadh", "newcairo")
 CITIES = {"cairo": REPO / "export" / "district.json",
-          **{k: REPO / "export" / k / "district.json" for k in ("casablanca", "algiers", "dubai", "riyadh")}}
+          **{k: REPO / "export" / k / "district.json" for k in OTHERS}}
 
 
 def slug(name: str) -> str:

@@ -17,6 +17,7 @@ namespace CoolCairo
             public string Key, Name, District;
             public float Lat, Lon;   // the district's centre for live cities
             public bool Live;
+            public bool Hidden;  // too close to another city for its own dot on the globe: city list and search only
             public string Dir;   // a place analysed from the app: its folder, else null
             public string Label => Live && District != Name ? $"{Name} — {District}" : Name;
             // "Nasr City, Cairo"; a place analysed from the app is named once ("Jeddah").
@@ -30,6 +31,7 @@ namespace CoolCairo
             new City { Key = "algiers", Name = "Algiers", District = "Bab El Oued", Lat = 36.782f, Lon = 3.048f, Live = true },
             new City { Key = "dubai", Name = "Dubai", District = "Al Karama", Lat = 25.248f, Lon = 55.305f, Live = true },
             new City { Key = "riyadh", Name = "Riyadh", District = "Al Malaz", Lat = 24.656f, Lon = 46.728f, Live = true },
+            new City { Key = "newcairo", Name = "Cairo", District = "New Cairo", Lat = 29.983f, Lon = 31.469f, Live = true, Hidden = true },
             new City { Key = "abudhabi", Name = "Abu Dhabi", Lat = 24.45f, Lon = 54.38f },
             new City { Key = "doha", Name = "Doha", Lat = 25.29f, Lon = 51.53f },
             new City { Key = "kuwait", Name = "Kuwait City", Lat = 29.38f, Lon = 47.99f },

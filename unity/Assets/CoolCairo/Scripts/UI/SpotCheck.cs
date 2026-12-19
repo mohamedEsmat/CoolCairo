@@ -45,7 +45,9 @@ namespace CoolCairo
         public bool Running => _at >= 0;
         public int Current => Running && _at < _queue.Count ? _queue[_at] : -1;
         public Record Saved { get; private set; }
-        public string FilePath => Path.Combine(Dir, Safe(_district.Data.CityName) + ".json");
+        public string FilePath => Path.Combine(Dir, Safe(FileCity) + ".json");
+        // Cairo has two districts: New Cairo keeps its own answers.
+        string FileCity => CityCatalog.Selected != null && CityCatalog.Selected.Hidden ? _district.Data.name : _district.Data.CityName;
 
         public void Init(DistrictView district, PlanDashboard dash)
         {
