@@ -377,6 +377,7 @@ namespace CoolCairo
 
         bool MouseOverUi()
         {
+            if (ShowMode.Presenting) return true;   // the presentation drives the globe
             if (HudHidden) return false;
             var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
             return HeadRect.Contains(m) || SearchRect.Contains(m) || ListRect.Contains(m) || (HasCard && CardRect.Contains(m));
@@ -637,6 +638,11 @@ namespace CoolCairo
         void OnGUI()
         {
             EnsureStyles();
+            if (ShowMode.HidesGlobeUi)
+            {
+                if (ShowMode.ShowsCityNames && _phase == Phase.Globe) DrawMarkerLabels(new List<Rect>());
+                return;
+            }
             if (_curtain > 0f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.01f, 0.015f, 0.03f, _curtain));
             if (_phase == Phase.CityLoading || _panelAlpha > 0f) DrawLoading(_panelAlpha);
             if (_phase == Phase.Globe && _curtain <= 0f)
@@ -657,7 +663,7 @@ namespace CoolCairo
                 GUI.Label(new Rect(28, Screen.height - 44, 700, 24),
                           $"Sentinel-2  ·  {_data.flyIn.date}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{_data.flyIn.date.Substring(0, 4)}]", _subtitle);
             bool intro = _phase != Phase.Globe || _curtain > 0f || !globeCamera.UserControl;
-            if (intro && _fadeToBlack <= 0f && _started)
+            if (intro && _fadeToBlack <= 0f && _started && !ShowMode.Presenting)
                 GUI.Label(new Rect(Screen.width - 220, Screen.height - 44, 192, 24), "SPACE  ·  skip", _skipHint);
             if (_fadeToBlack > 0f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, _fadeToBlack));
         }

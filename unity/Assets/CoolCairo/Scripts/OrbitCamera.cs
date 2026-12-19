@@ -25,6 +25,7 @@ namespace CoolCairo
         Vector3 _flyFrom, _flyTo;
         float _flyFromDist, _flyToDist, _flyT = 1f;
         const float FlySeconds = 0.9f;
+        float _flySeconds = FlySeconds;
 
         // Camera presets (v1.6): the start view, straight down with north up, and a low angle.
         public enum Preset { Overview, Top, Low }
@@ -71,6 +72,14 @@ namespace CoolCairo
             _flyAngles = true;
         }
 
+        // A slower glide to any view (the presentation's camera moves); 0 seconds jumps there.
+        public void GlideTo(Vector3 target, float toYaw, float toPitch, float toDistance, float seconds)
+        {
+            if (seconds <= 0f) { SetView(target, toYaw, toPitch, toDistance); return; }
+            Glide(target, toYaw, toPitch, toDistance);
+            _flySeconds = seconds;
+        }
+
         public Vector3 Target => _target;
         public float Yaw => yaw;
         public float Pitch => pitch;
@@ -97,6 +106,7 @@ namespace CoolCairo
             _flyFromDist = distance;
             _flyToDist = Mathf.Clamp(viewDistance, minDistance, maxDistance);
             _flyT = 0f;
+            _flySeconds = FlySeconds;
             _flyAngles = false;
             Current = null;
             _lastInput = Time.time;   // a fly-to is input: no idle drift right after it
@@ -123,8 +133,10 @@ namespace CoolCairo
                 Apply();
                 return;
             }
-            bool orbit = Input.GetMouseButton(2) && !Input.GetKey(KeyCode.LeftShift)
-                         || Input.GetMouseButton(0) && Input.GetKey(KeyCode.LeftAlt);
+            bool free = ShowMode.CameraFree;   // under a slide the mouse leaves the view alone
+            bool orbit = free && (Input.GetMouseButton(2) && !Input.GetKey(KeyCode.LeftShift)
+                         || Input.GetMouseButton(0) && (Input.GetKey(KeyCode.LeftAlt) ||
+                            ShowMode.Presenting && !district.SwipeOn && !DistrictUI.PointerOverUI));
             if (orbit)
             {
                 Current = null;
@@ -141,19 +153,19 @@ namespace CoolCairo
             var flatRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             var flatForward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
             float panScale = distance * 0.001f * panSpeed;
-            if (Input.GetMouseButton(2) && Input.GetKey(KeyCode.LeftShift))
+            if (free && Input.GetMouseButton(2) && Input.GetKey(KeyCode.LeftShift))
                 _target -= (flatRight * Input.GetAxis("Mouse X") + flatForward * Input.GetAxis("Mouse Y")) * panScale * 20f;
             if (keys)
                 _target += (flatRight * Input.GetAxis("Horizontal") + flatForward * Input.GetAxis("Vertical"))
                            * panScale * 600f * Time.deltaTime;
 
-            float scroll = Input.mouseScrollDelta.y;
+            float scroll = free ? Input.mouseScrollDelta.y : 0f;
             if (scroll != 0f && !DistrictUI.PointerOverUI)
                 distance = Mathf.Clamp(distance * (1f - scroll * zoomSpeed), minDistance, maxDistance);
 
             if (_flyT < 1f)
             {
-                _flyT = Mathf.Min(1f, _flyT + Time.deltaTime / FlySeconds);
+                _flyT = Mathf.Min(1f, _flyT + Time.deltaTime / _flySeconds);
                 float e = _flyT * _flyT * (3f - 2f * _flyT);   // ease in and out
                 _target = Vector3.Lerp(_flyFrom, _flyTo, e);
                 distance = Mathf.Lerp(_flyFromDist, _flyToDist, e);
@@ -169,7 +181,8 @@ namespace CoolCairo
                 _lastInput = Time.time;
             _lastMouse = Input.mousePosition;
             // The top view stays north-up: no drift there.
-            bool idle = Time.time - _lastInput > idleSeconds && Current != Preset.Top;
+            bool idle = Time.time - _lastInput > (ShowMode.Presenting ? 0.5f : idleSeconds) && Current != Preset.Top &&
+                        !(ShowMode.Presenting && _flyT < 1f);
             _drift = idle ? Mathf.MoveTowards(_drift, 1f, Time.deltaTime * 0.4f) : 0f;
             yaw += _drift * driftDegreesPerSecond * Time.deltaTime;
 

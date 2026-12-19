@@ -36,7 +36,7 @@ namespace CoolCairo
             }
             HoverBlock = -1;
             Painting = false;
-            if (DemoRecorder.Recording) return;   // the recorder paints; the real mouse does nothing
+            if (DemoRecorder.Recording || ShowMode.Presenting) return;   // the recorder or the show paints; the real mouse does nothing
             var ray = cam.ScreenPointToRay(Input.mousePosition);
             if (!_ground.Raycast(ray, out float dist)) return;
             HoverBlock = district.Data.BlockAt(ray.GetPoint(dist));

@@ -74,7 +74,7 @@ namespace CoolCairo
             {
                 // "H · show panels" stays a few seconds after hiding, then fades to a faint reminder.
                 float left = _hintUntil - Time.unscaledTime;
-                _hint.alpha = HudHidden ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(left)) : 0f;
+                _hint.alpha = HudHidden && !ShowMode.Presenting ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(left)) : 0f;
             }
         }
 

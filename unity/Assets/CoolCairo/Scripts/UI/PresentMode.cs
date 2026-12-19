@@ -199,7 +199,7 @@ namespace CoolCairo
 
         void Update()
         {
-            if (DistrictUI.Typing) return;
+            if (DistrictUI.Typing || ShowMode.Loaded) return;   // F5 belongs to the presentation when one is loaded
             if (!Active)
             {
                 if (Input.GetKeyDown(KeyCode.F5)) Begin();

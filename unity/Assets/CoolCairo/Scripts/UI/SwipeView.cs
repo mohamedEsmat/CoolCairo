@@ -228,7 +228,7 @@ namespace CoolCairo
         void Update()
         {
             var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-            bool typing = sel != null && sel.GetComponent<TMP_InputField>() != null;
+            bool typing = ShowMode.HoldsKeys || sel != null && sel.GetComponent<TMP_InputField>() != null;
             if (!typing)
             {
                 if (Input.GetKeyDown(KeyCode.B)) Cycle();

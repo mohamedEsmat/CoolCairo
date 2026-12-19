@@ -25,6 +25,7 @@ namespace CoolCairo
         {
             get
             {
+                if (ShowMode.HoldsKeys) return true;   // the presentation uses the keyboard
                 var sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
                 return sel != null && sel.GetComponent<TMP_InputField>() != null;
             }
