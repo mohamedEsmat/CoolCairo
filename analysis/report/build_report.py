@@ -1145,7 +1145,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "footprint completeness (against Google Open Buildings 2023 presence), the share of "
               "measured heights, and the population source; machine-learned footprints cap a "
               "block at medium.",
-              "<b>294 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
+              "<b>316 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
               "including that every test city's data and maps load; all pass in the build from "
               "this commit, and the app exits with an error if any fails.",
               f"<b>Material classes (milestone M2).</b> {m2_text}",
@@ -1254,6 +1254,52 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "to the test cities, against each city's own model, spatial R² with 1 km held-out "
             "tiles. Last column: own model trained on 300 random blocks per fold (mean of 10 "
             "draws).", CAPTION)])]
+
+    sun_path = REPO_ROOT / "results" / "sunlit_only.json"
+    if sun_path.exists():
+        sun = json.loads(sun_path.read_text(encoding="utf-8"))
+        sv, shw = sun["versions"], sun["pixel_shadow"]
+
+        def sun_row(label: str, key: str) -> list[str]:
+            v = sv[key]
+            a = v["scores"]["all"]
+            return [label, f"{1 - v['pixels_kept']:.0%}", f"{a['r2']:.3f}", f"±{a['mae_c']:.2f} °C",
+                    f"{m(v['effects_c']['trees'], 1)} °C", f"{m(v['effects_c']['parks'], 1)} °C",
+                    f"{v['same_main_material']:.0%}"]
+
+        rnd = [v for k, v in sv.items() if k.startswith("random, as many as 2%")]
+        rr = [v["scores"]["all"]["r2"] for v in rnd]
+        rs = [v["same_main_material"] for v in rnd]
+        only = sv["sunlit blocks only (training)"]["scores"]
+        base = sv["all pixels (the app)"]["scores"]
+        s += [p("<b>Sunlit pixels only (December 2026).</b> The jury of the UN review (10 December "
+                "2026) suggested repeating the analysis without shaded pixels. Building shadows were "
+                "modelled at 4 m for the sun at the EnMAP scene "
+                f"({sun['scene_sun']['elevation_deg']:.0f}° high); on average "
+                f"{shw['mean']:.1%} of a 30 m pixel is in shadow. Leaving out every pixel above a "
+                "shadow limit, then recomputing the fractions, the heat model and the tree and park "
+                f"effects on the same {sun['common_blocks']:,} blocks and 1 km tiles, changes almost "
+                f"nothing (Table 12). Dropping as many pixels at random as the 2% limit does gives R² "
+                f"{min(rr):.3f}–{max(rr):.3f} and the same main material in {min(rs):.0%} of blocks, so "
+                "most of the small change comes from having fewer pixels, not from shade "
+                "(<i>analysis/check_sunlit_only.py</i>)."),
+              KeepTogether([table([
+                  ["EnMAP pixels used", "Left out", "R²", "Error", "Street trees", "Pocket parks",
+                   "Same main material"],
+                  sun_row("All (the app)", "all pixels (the app)"),
+                  sun_row("Shadow up to 10%", "sunlit, shadow <= 10%"),
+                  sun_row("Shadow up to 5%", "sunlit, shadow <= 5%"),
+                  sun_row("Shadow up to 2%", "sunlit, shadow <= 2%"),
+              ], [0.22, 0.11, 0.1, 0.13, 0.14, 0.14, 0.16]),
+                  p("<b>Table 12.</b> Heat model v3 without shaded EnMAP pixels, scored on held-out 1 km "
+                    "tiles. Effects are per unit of block area. Last column: blocks whose largest "
+                    "material stays the same.", CAPTION)]),
+              p("Training only on blocks with almost no shade at the Landsat overpass (2% or less, "
+                f"{sun['sunlit_blocks']:,} blocks) is worse: R² falls from {base['all']['r2']:.2f} to "
+                f"{only['all']['r2']:.2f}, and on shaded blocks from {base['shaded blocks']['r2']:.2f} to "
+                f"{only['shaded blocks']['r2']:.2f}. Shade is part of what makes a block cool, so the model "
+                "measures it instead of removing it. One limit: the 100 m Landsat temperature cannot be "
+                "split into sunlit and shaded parts, so the temperatures themselves keep their shade.")]
 
     # ---------------------------------------------------------------- 6.3 validity
     sr, opt, vc, st = val["split_r2"], val["optimism_r2"], val["continuous"], val["stable"]
@@ -1500,6 +1546,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "summer daily maximum <i>air</i> temperature of seven global climate models to every "
               "block's surface; how surfaces warm, and how the city changes by then, are not modelled "
               "(Section 8.1).",
+              "<b>Plan Review is a first version.</b> It ranks plans for New Cairo; it has not been "
+              "tried on a real developer's masterplan (Section 8.2).",
               f"<b>Model fit</b> (spatial R² {f.r2_spatial_cv:.2f} for this report's "
               f"Sentinel-2 model, {s2v3['r2SpatialCv']:.2f} for heat model v3 on Sentinel-2, "
               f"{en['r2Enmap']:.2f} for the app's EnMAP heat model v3). Effects are averages "
@@ -1653,6 +1701,67 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                   ("15_shade.jpg", "<b>o</b> Building shade by hour; the scene's sun turns to match."),
                   ("16_sensor_agreement.jpg", "<b>p</b> Three-satellite agreement per block."),
                   ("17_spot_check.jpg", "<b>q</b> Spot-check mode: one random block from above."),
+              ])]
+
+    pr_path = REPO_ROOT / "results" / "plan_review_test_newcairo.json"
+    mp_path = REPO_ROOT / "results" / "masterplan_test_newcairo.json"
+    dn_path = REPO_ROOT / "results" / "plan_review_test_newcairo_built0.2.json"
+    if pr_path.exists() and mp_path.exists() and dn_path.exists():
+        mp = json.loads(mp_path.read_text(encoding="utf-8"))
+        dense = json.loads(dn_path.read_text(encoding="utf-8"))
+        ma, dp = mp["all"], dense["by_development"]["plan only"]
+
+        def mp_row(label: str, key: str) -> list[str]:
+            v = ma[key]
+            return [label, f"{v['pairs_ranked_right']:.0%}", f"±{v['mae_c']:.2f} °C", m(v["r2"])]
+
+        s += [CondPageBreak(60 * mm), p("8.2  Plan Review: scoring a compound before it is built", H2),
+              p("<b>In development, not in a public release yet</b> (December 2026). A developer's "
+                "plan for empty land in New Cairo is drawn from six block types, or opened as a "
+                "masterplan drawing (DXF or GeoJSON), and heat model v3, fitted on the Sentinel-2 "
+                "inputs a drawing can state, predicts its summer surface heat. The <b>score</b> (0–100) is the share of 142 "
+                "finished New Cairo neighbourhoods that would be hotter if they stood on the same site. "
+                "The app also marks the hottest third of the plan's blocks and offers four changes, each "
+                "with its cost, water and new score."),
+              bullets([
+                  "<b>Reading a drawing.</b> Layers are recognised by name (English or Arabic) and can be "
+                  "changed with a click. Heights come from the drawing, a layer name such as G+4, or a "
+                  "chosen number of floors. A DWG has to be saved as DXF first.",
+                  "<b>From a drawing to the model's inputs.</b> A satellite does not see a road or a "
+                  "lawn as pure asphalt or pure green. How much vegetation, dark ground and sand the "
+                  "satellite sees on each drawn surface was measured on "
+                  f"{mp['conversion_blocks']:,} finished blocks away from the test sites. Ground left "
+                  "undrawn counts as ordinary finished yards unless the user says otherwise.",
+              ]),
+              p(f"<b>Test on real developments.</b> {ma['developments']} New Cairo developments that were "
+                "desert in 2016 and built by 2023 were hidden from the model together with everything "
+                "within 500 m. Their predicted heat was then compared with Landsat, and the question was "
+                "the one the score answers: of two developments at least 1 °C apart "
+                f"({ma['pairs_1c_apart']} pairs), which is hotter?"),
+              KeepTogether([table([
+                  ["What the model was given", "Hotter one picked", "Mean error", "R²"],
+                  mp_row("Surfaces measured by satellite", "measured surfaces"),
+                  mp_row("Map of the development, greenery known", "map with its greenery"),
+                  mp_row("Map of the development, greenery mostly missing", "map"),
+                  mp_row("Location only (the same plan everywhere)", "same plan"),
+              ], [0.5, 0.18, 0.18, 0.14]),
+                  p("<b>Table 13.</b> Plan Review on hidden developments. Maps stand in for masterplans: "
+                    "buildings and heights from Google Open Buildings, roads and gardens from "
+                    "OpenStreetMap, which draws few gardens.", CAPTION)]),
+              p("So a drawing needs its landscape layers: without them it does no better than knowing "
+                "the location alone, and the app warns the user. On the "
+                f"{dense['developments']} denser developments the measured surfaces pick the hotter one in "
+                f"{dp['pairs_ranked_right']:.0%} of pairs, with a mean error of ±{dp['mae_c']:.2f} °C. Three limits: a "
+                "map of what was built is not a masterplan, and no developer's drawing has been tested "
+                "yet; the score ranks plans by summer-morning surface heat and is not a temperature "
+                "forecast; and whether following the suggestions cools a real compound by the predicted "
+                "amount has not been measured (<i>analysis/check_plan_review.py</i>, "
+                "<i>analysis/check_masterplan.py</i>)."),
+              screenshot_grid([
+                  ("18_masterplan.jpg", "<b>r</b> The example drawing (a made-up compound) opened on empty "
+                                        "land, with its layers, score and four priced changes."),
+                  ("19_masterplan_hotspots.jpg", "<b>s</b> Hot spots of the same plan: the hottest third "
+                                                 "outlined, mostly unplanted edges and apartment blocks."),
               ])]
 
     # ---------------------------------------------------------------- 9 reproducibility
