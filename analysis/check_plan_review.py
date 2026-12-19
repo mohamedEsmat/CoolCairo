@@ -18,7 +18,7 @@ Limits: the as-built surfaces seen by satellite stand in for the drawing, so err
 real drawing, and changes made while building, are not included.
 
 Area: east Cairo with the EnMAP heat model, or any area whose config says `enmap: false` with the
-Sentinel-2 one (its inputs are all plan-like, so "full" and "plan only" are the same there). New
+Sentinel-2 one ("plan only" then leaves out GHSL's built-up share, a 2020 satellite map). New
 Cairo (19 Dec 2026): COOLCAIRO_CONFIG / COOLCAIRO_DATA_DIR = data/user/newcairo(/aoi.yaml).
 
 Writes results/plan_review_test[_<data folder>].json.
@@ -57,6 +57,9 @@ OUT = (
 EMPTY_MAX = 0.03  # built share in 2016 below this: empty
 BUILT_MIN = 0.10  # built share in 2023 at least this: built
 MIN_BLOCKS = 8  # smallest development kept (8 blocks = 6.5 ha)
+# Inputs no drawing states: the SWIR band depths, and GHSL's built-up map (2020, so it misses or
+# half-sees compounds built since).
+NOT_IN_A_PLAN = (*DEPTHS, "ghsl_built_frac")
 BUFFER_M = 500.0  # training blocks this close to a development are hidden too
 
 
@@ -82,6 +85,14 @@ def scores(y: np.ndarray, p: np.ndarray) -> dict:
         "mae_c": round(float(mean_absolute_error(y, p)), 3),
         "bias_c": round(float(np.mean(p - y)), 3),
     }
+
+
+def developments(xy: np.ndarray, new: np.ndarray, size: float) -> list[np.ndarray]:
+    """Groups of touching new blocks (row numbers `new`) of at least MIN_BLOCKS blocks."""
+    pairs = cKDTree(xy[new]).query_pairs(size * 1.5, output_type="ndarray")
+    g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(new), len(new)))
+    _, lab = connected_components(g, directed=False)
+    return [new[lab == k] for k in np.unique(lab) if (lab == k).sum() >= MIN_BLOCKS]
 
 
 def main() -> int:
@@ -115,19 +126,14 @@ def main() -> int:
     after = built_share(2023, xy, cfg.block_size, pmin)
     new = np.flatnonzero((before < EMPTY_MAX) & (after >= built_min))
 
-    pairs = cKDTree(xy[new]).query_pairs(cfg.block_size * 1.5, output_type="ndarray")
-    g = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(new), len(new)))
-    _, lab = connected_components(g, directed=False)
-    devs = [new[lab == k] for k in np.unique(lab) if (lab == k).sum() >= MIN_BLOCKS]
+    devs = developments(xy, new, cfg.block_size)
     print(f"{len(new)} blocks built since 2016, {len(devs)} developments of {MIN_BLOCKS}+ blocks")
 
     X = design.matrix()
     cols = design.cols
     keep = {
         "full": np.arange(len(cols)),
-        "plan only": np.array(
-            [i for i, c in enumerate(cols) if not any(c.endswith(d) for d in DEPTHS)]
-        ),
+        "plan only": np.array([i for i, c in enumerate(cols) if not c.endswith(NOT_IN_A_PLAN)]),
     }
     pred = {k: np.full(len(pool), np.nan) for k in [*keep, "same plan", "baseline"]}
     for d in devs:

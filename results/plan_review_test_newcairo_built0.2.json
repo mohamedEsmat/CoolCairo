@@ -14,14 +14,14 @@
    "bias_c": 0.466
   },
   "plan only": {
-   "r2": 0.089,
-   "mae_c": 0.976,
-   "bias_c": 0.466
+   "r2": 0.076,
+   "mae_c": 0.981,
+   "bias_c": 0.497
   },
   "same plan": {
-   "r2": -0.253,
-   "mae_c": 1.197,
-   "bias_c": 0.644
+   "r2": -0.229,
+   "mae_c": 1.194,
+   "bias_c": 0.737
   },
   "baseline": {
    "r2": -0.005,
@@ -42,25 +42,25 @@
    "inside_developments": 5
   },
   "plan only": {
-   "r2": 0.259,
-   "mae_c": 0.782,
-   "bias_c": 0.177,
-   "rank_correlation": 0.51,
-   "p": 0.03657,
+   "r2": 0.318,
+   "mae_c": 0.747,
+   "bias_c": 0.176,
+   "rank_correlation": 0.593,
+   "p": 0.01209,
    "pairs_1c_apart": 69,
-   "pairs_ranked_right": 0.797,
-   "inside_median_rank_corr": 0.53,
+   "pairs_ranked_right": 0.855,
+   "inside_median_rank_corr": 0.584,
    "inside_developments": 5
   },
   "same plan": {
-   "r2": -0.12,
-   "mae_c": 0.928,
-   "bias_c": 0.438,
-   "rank_correlation": 0.277,
-   "p": 0.28184,
+   "r2": -0.078,
+   "mae_c": 0.896,
+   "bias_c": 0.487,
+   "rank_correlation": 0.331,
+   "p": 0.19454,
    "pairs_1c_apart": 69,
-   "pairs_ranked_right": 0.638,
-   "inside_median_rank_corr": 0.613,
+   "pairs_ranked_right": 0.667,
+   "inside_median_rank_corr": 0.588,
    "inside_developments": 5
   },
   "baseline": {
@@ -70,13 +70,13 @@
   }
  },
  "design_effect": {
-  "rank_correlation": 0.419,
-  "p": 0.09402,
+  "rank_correlation": 0.495,
+  "p": 0.04331,
   "layout_moves_score_c": [
-   -1.16,
-   0.76
+   -1.2,
+   0.31
   ],
-  "by_block_rank_correlation": 0.427
+  "by_block_rank_correlation": 0.329
  },
  "list": [
   {
@@ -91,112 +91,112 @@
    "y": 3327649,
    "blocks": 8,
    "measured_c": 45.11,
-   "plan_only_c": 46.48
+   "plan_only_c": 46.36
   },
   {
    "x": 346350,
    "y": 3327472,
    "blocks": 12,
    "measured_c": 45.05,
-   "plan_only_c": 43.86
+   "plan_only_c": 44.29
   },
   {
    "x": 356008,
    "y": 3327319,
    "blocks": 14,
    "measured_c": 44.59,
-   "plan_only_c": 45.85
+   "plan_only_c": 45.76
   },
   {
    "x": 346945,
    "y": 3323825,
    "blocks": 9,
    "measured_c": 45.66,
-   "plan_only_c": 45.35
+   "plan_only_c": 45.24
   },
   {
    "x": 346331,
    "y": 3322226,
    "blocks": 8,
    "measured_c": 45.96,
-   "plan_only_c": 45.24
+   "plan_only_c": 45.14
   },
   {
    "x": 356777,
    "y": 3321419,
    "blocks": 13,
    "measured_c": 45.59,
-   "plan_only_c": 45.45
+   "plan_only_c": 45.44
   },
   {
    "x": 346230,
    "y": 3321495,
    "blocks": 8,
    "measured_c": 48.04,
-   "plan_only_c": 46.9
+   "plan_only_c": 46.88
   },
   {
    "x": 353194,
    "y": 3320932,
    "blocks": 8,
    "measured_c": 45.23,
-   "plan_only_c": 45.73
+   "plan_only_c": 45.61
   },
   {
    "x": 356845,
    "y": 3320735,
    "blocks": 9,
    "measured_c": 44.44,
-   "plan_only_c": 44.18
+   "plan_only_c": 44.07
   },
   {
    "x": 356231,
    "y": 3319718,
    "blocks": 8,
    "measured_c": 44.05,
-   "plan_only_c": 44.66
+   "plan_only_c": 44.58
   },
   {
    "x": 356949,
    "y": 3317196,
    "blocks": 35,
    "measured_c": 44.49,
-   "plan_only_c": 45.82
+   "plan_only_c": 45.93
   },
   {
    "x": 352861,
    "y": 3316632,
    "blocks": 33,
    "measured_c": 46.65,
-   "plan_only_c": 46.84
+   "plan_only_c": 46.49
   },
   {
    "x": 355939,
    "y": 3316605,
    "blocks": 21,
    "measured_c": 45.2,
-   "plan_only_c": 45.93
+   "plan_only_c": 46.02
   },
   {
    "x": 355886,
    "y": 3315844,
    "blocks": 14,
    "measured_c": 46.84,
-   "plan_only_c": 46.38
+   "plan_only_c": 46.58
   },
   {
    "x": 356224,
    "y": 3314575,
    "blocks": 125,
    "measured_c": 44.56,
-   "plan_only_c": 45.64
+   "plan_only_c": 45.72
   },
   {
    "x": 350527,
    "y": 3314616,
    "blocks": 37,
    "measured_c": 46.77,
-   "plan_only_c": 45.85
+   "plan_only_c": 46.02
   }
  ]
 }
