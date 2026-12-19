@@ -283,6 +283,8 @@ namespace CoolCairo
             // Spot check (v1.12): before the menu, which offers it and reads its tally.
             _spotCheck = gameObject.AddComponent<SpotCheck>();
             _spotCheck.Init(district, dash);
+            // Plan Review (v1.13, in development): only where its data exists (New Cairo).
+            gameObject.AddComponent<PlanReview>().Init(district, dash);
             // MENU (v1.6): data confidence, model notes, controls and settings leave the sidebar for one big window.
             gameObject.AddComponent<GameMenu>().Init(district, this, dash, GetComponent<PanelFolds>(),
                                                      Find<TextMeshProUGUI>(HudStyle.ModelText), controls);

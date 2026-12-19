@@ -83,7 +83,28 @@ namespace CoolCairo
             DistrictView district = null;
             while ((district = FindFirstObjectByType<DistrictView>()) == null || district.Model == null) yield return null;
             yield return new WaitForSeconds(1f);
-            if (view == "confidence" && district.Data.HasQuality)
+            // `city:newcairo:planreview` the example compound, `planreviewheat` its hot spots,
+            // `planreviewfixed` with every suggestion accepted.
+            if (view.StartsWith("planreview"))
+            {
+                var review = FindFirstObjectByType<PlanReview>();
+                review.Begin();
+                if (view != "planreviewempty") review.DrawExample();
+                if (view == "planreviewfixed")
+                    foreach (PlanFix f in Enum.GetValues(typeof(PlanFix)))
+                        Resources.FindObjectsOfTypeAll<UnityEngine.UI.Button>()
+                            .First(x => x.name == PlanReview.FixPrefix + f && x.gameObject.scene.IsValid()).onClick.Invoke();
+                if (view == "planreviewheat") review.ShowHeat(true);
+                var at = review.Model.Site();
+                if (at.Count > 0)
+                {
+                    float s = district.Data.blockSize;
+                    var centre = new Vector3(((float)at.Average(x => x % district.Data.cols) + 2.2f) * s, 0f,
+                                             ((float)at.Average(x => x / district.Data.cols) + 0.5f) * s);
+                    FindFirstObjectByType<OrbitCamera>()?.SetView(centre, 20f, 48f, 1000f);
+                }
+            }
+            else if (view == "confidence" && district.Data.HasQuality)
             {
                 district.SetMode(ViewMode.Confidence);
                 var b = district.Data.blocks;

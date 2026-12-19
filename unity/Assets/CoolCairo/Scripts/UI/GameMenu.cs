@@ -323,10 +323,12 @@ namespace CoolCairo
             var ask = GetComponent<AssistantPanel>();
             var info = GetComponent<LayerInfo>();
             var present = GetComponent<PresentMode>();
+            var review = GetComponent<PlanReview>();
             return _ui.PinnedBlock >= 0 || _ui.FiguresOpen || (_ui.Details != null && _ui.Details.Open) ||
                    (drill != null && drill.Shown != KpiDrill.Card.None) ||
                    (tools != null && (tools.LassoArmed || tools.Selection.Count > 0)) ||
-                   (ask != null && ask.Open) || (info != null && info.Open) || (present != null && present.Active);
+                   (ask != null && ask.Open) || (info != null && info.Open) || (present != null && present.Active) ||
+                   (review != null && review.Running);
         }
     }
 }

@@ -60,6 +60,7 @@ namespace CoolCairo
         Gradient riskRamp;
         Gradient[] heatRamps;
 
+        public Material BuildingMaterial => buildingMaterial;   // also draws Plan Review's compound
         public DistrictData Data { get; private set; }
         public InterventionModel Model { get; private set; }
         public ViewMode Mode { get; private set; } = ViewMode.Heat;

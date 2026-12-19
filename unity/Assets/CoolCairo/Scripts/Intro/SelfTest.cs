@@ -71,6 +71,7 @@ namespace CoolCairo
             yield return FrameTime(district);
             Unchanged(district);
             yield return SecondCity();
+            yield return PlanReviewMode();
 
             Debug.Log($"[SelfTest] SUMMARY {_passed} passed, {_failed} failed" +
                       (_failed > 0 ? ": " + string.Join("; ", _failures) : ""));
@@ -972,7 +973,8 @@ namespace CoolCairo
                 var d = DistrictData.FromJson(text.text);
                 int valid = d.blocks.valid.Count(v => v == 1);
                 int maps = DistrictUI.CityFigures(city, d).Length;
-                if (d.CityName != city.Name || d.name != city.District || valid < 100 || d.buildings.count < 100 ||
+                // New Cairo (hidden): OpenStreetMap maps few buildings there.
+                if (d.CityName != city.Name || d.name != city.District || valid < 100 || (d.buildings.count < 100 && !city.Hidden) ||
                     d.model.r2SpatialCv <= 0f || d.sources == null || d.sources.Length == 0 || !d.HasHeightSources || !d.HasQuality ||
                     maps != 5 + (d.HasGrowth ? 1 : 0) + (d.hyperspectral != null && d.hyperspectral.available == 1 ? 1 : 0) + (d.HasEnmap ? 2 : 0))
                     bad.Add($"{city.Name} ({d.CityName}/{d.name}, {valid} blocks, {d.buildings.count} buildings, " +
