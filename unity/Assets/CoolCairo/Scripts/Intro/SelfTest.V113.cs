@@ -12,7 +12,7 @@ namespace CoolCairo
     {
         IEnumerator OpenCity(string key, string district)
         {
-            Button(HudStyle.GlobeButton).onClick.Invoke();
+            LeaveForGlobe();
             IntroController intro = null;
             float waited = 0f;
             while (((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) && waited < 20f)

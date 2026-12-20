@@ -189,7 +189,7 @@ namespace CoolCairo
             _dash.Section(settings, "SESSION");
             Setting(settings, "Globe", "Back to the globe to pick another city", () => "‹ GLOBE",
                     () => _ui.transform.GetComponentsInChildren<Button>(true).First(b => b.name == HudStyle.GlobeButton).onClick.Invoke());
-            Setting(settings, "Exit", "Quit CoolCairo (press twice)", () => "EXIT", () => QuitGuard.Press());
+            Setting(settings, "Exit", "Close CoolCairo", () => "EXIT", _ui.AskExit);
 
             Show(_district.Data.HasQuality ? Tab.Confidence : Tab.Notes);
         }
@@ -311,7 +311,7 @@ namespace CoolCairo
         // Esc opens the menu only when it would close nothing else.
         void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.Escape) || DistrictUI.Typing) return;
+            if (!Input.GetKeyDown(KeyCode.Escape) || DistrictUI.Typing || ConfirmPopup.HasKeys) return;
             if (Open) { SetOpen(false); return; }
             if (!SomethingOpen()) SetOpen(true);
         }

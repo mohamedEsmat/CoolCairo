@@ -34,7 +34,7 @@ namespace CoolCairo
         readonly Dictionary<Intervention, Button> _toolButtons = new Dictionary<Intervention, Button>();
         readonly Dictionary<HeatPalette, Button> _paletteButtons = new Dictionary<HeatPalette, Button>();
         TextMeshProUGUI _viewHint, _toolHint, _brushValue, _legendTitle, _legendMin, _legendMax;
-        TextMeshProUGUI _tooltipTitle, _tooltipBody, _exitLabel;
+        TextMeshProUGUI _tooltipTitle, _tooltipBody;
         HudMotion _motion;
 
         // KPI readouts: the number glides to its new value and the card glows green when a
@@ -167,13 +167,12 @@ namespace CoolCairo
             Find<Button>(HudStyle.FigureClose).onClick.AddListener(CloseFigures);
             _figurePopup.SetActive(false);
             var globeButton = Find<Button>(HudStyle.GlobeButton);
-            // Exit sits right of GLOBE, styled like it; a second click within 3 s quits (QuitGuard).
+            // Exit sits right of GLOBE, styled like it; both ask first (ConfirmPopup).
             var exitButton = Instantiate(globeButton, globeButton.transform.parent);
             exitButton.name = HudStyle.ExitButton;
-            _exitLabel = exitButton.GetComponentInChildren<TextMeshProUGUI>();
-            _exitLabel.text = "EXIT";
-            exitButton.onClick.AddListener(() => QuitGuard.Press());
-            globeButton.onClick.AddListener(() => { QuitGuard.Disarm(); SceneManager.LoadScene(0); });
+            exitButton.GetComponentInChildren<TextMeshProUGUI>().text = "EXIT";
+            exitButton.onClick.AddListener(AskExit);
+            globeButton.onClick.AddListener(AskGlobe);
             Find<Button>(HudStyle.ResetButton).onClick.AddListener(() => district.Model.ResetAll());
             _undoButton = Find<Button>(HudStyle.UndoButton);
             _undoButton.onClick.AddListener(() => district.Model.Undo());
@@ -253,6 +252,8 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
             var dash = gameObject.AddComponent<PlanDashboard>();
             dash.Init(district, _legendTitle.font, _tooltipBody.font, Find<RectTransform>(HudStyle.KpiDelta));
+            _confirm = gameObject.AddComponent<ConfirmPopup>();
+            _confirm.Init(dash);
             // ASK: offline questions about the district, the plan and the app (rule-based, no AI model).
             gameObject.AddComponent<AssistantPanel>().Init(district, dash, this, brush);
             // Before/after: today or a saved plan beside the plan on screen (rows on the colour key).
@@ -296,6 +297,23 @@ namespace CoolCairo
             _tooltip.SetAsLastSibling();
         }
 
+        ConfirmPopup _confirm;
+
+        // What would be lost by leaving, in plain words.
+        string Unsaved()
+        {
+            var review = GetComponent<PlanReview>();
+            bool drawn = review != null && review.Available && review.Model.Count > 0;
+            return district.Model.HasPlan ? "The plan on the map will be lost unless you saved it (Tools, Save plan)."
+                 : drawn ? "The compound you drew or opened will be cleared." : "Nothing on this map will be lost.";
+        }
+
+        void AskGlobe() => _confirm.Ask("Go back to the globe?", $"You will leave {district.Data.name}. {Unsaved()}",
+                                        "Go to globe", "Stay here", () => SceneManager.LoadScene(0));
+
+        internal void AskExit() => _confirm.Ask(ConfirmPopup.ExitTitle, $"The app will close. {Unsaved()}",
+                                                ConfirmPopup.ExitYes, ConfirmPopup.ExitNo, QuitGuard.Quit);
+
         void OnDestroy()
         {
             if (district != null && district.Model != null) district.Model.Changed -= RefreshKpis;
@@ -304,7 +322,6 @@ namespace CoolCairo
         void Update()
         {
             SyncPhotoButton();
-            _exitLabel.text = QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT";
             if (district.Model.Source != _shownSource) ShowSource();
             if (district.Model.Coating != _shownCoating) ShowCoating();
             if (district.Model.TreeYears != _shownTreeYears) ShowTreeAge();

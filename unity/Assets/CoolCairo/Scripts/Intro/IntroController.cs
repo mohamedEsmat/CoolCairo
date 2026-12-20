@@ -10,7 +10,7 @@ namespace CoolCairo
     // sync and which data the city has) -> fly-in -> 3D district.
     // IMGUI, styled like the district HUD: dark glass panels, thin cyan outlines with corner
     // brackets, monospaced titles and section labels.
-    public class IntroController : MonoBehaviour
+    public partial class IntroController : MonoBehaviour
     {
         enum Phase { Globe, CityLoading, FlyIn }
 
@@ -268,7 +268,8 @@ namespace CoolCairo
             PollAnalyses();
             if (Input.GetKeyDown(KeyCode.Space) && GUIUtility.keyboardControl == 0) SkipIntro();
             // H, unless it is being typed into the search field.
-            if (Input.GetKeyDown(KeyCode.H) && GUIUtility.keyboardControl == 0 && _phase == Phase.Globe) SetHudHidden(!HudHidden);
+            if (AskingExit && Input.GetKeyDown(KeyCode.Escape)) AskExit(false);
+            if (!Modal && Input.GetKeyDown(KeyCode.H) && GUIUtility.keyboardControl == 0 && _phase == Phase.Globe) SetHudHidden(!HudHidden);
         }
 
         public void SkipIntro()
@@ -306,7 +307,10 @@ namespace CoolCairo
         bool _started;   // Start has run (the phase defaults to Globe before it)
 
         // Index into CityCatalog.All (0 = Cairo).
-        public void ChooseCity(int index) => OnCityChosen(index);
+        public void ChooseCity(int index)
+        {
+            OnCityChosen(index);
+        }
 
         void OnCityChosen(int index)
         {
@@ -377,6 +381,7 @@ namespace CoolCairo
 
         bool MouseOverUi()
         {
+            if (Modal) return true;
             if (HudHidden) return false;
             var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
             return HeadRect.Contains(m) || SearchRect.Contains(m) || ListRect.Contains(m) || (HasCard && CardRect.Contains(m));
@@ -641,6 +646,7 @@ namespace CoolCairo
             if (_phase == Phase.CityLoading || _panelAlpha > 0f) DrawLoading(_panelAlpha);
             if (_phase == Phase.Globe && _curtain <= 0f)
             {
+                GUI.enabled = !AskingExit;   // behind the question the panels stay visible but do not react
                 if (!HudHidden) DrawGlobeUI();
                 else
                 {
@@ -652,6 +658,8 @@ namespace CoolCairo
                     GUI.Label(new Rect(Screen.width / 2f - 200, Screen.height - 42, 400, 24), "H  ·  SHOW PANELS", _foldHint);
                     GUI.color = prev;
                 }
+                GUI.enabled = true;
+                if (AskingExit) DrawExitQuestion();
             }
             if (_showFlyInCaption && _data.flyIn != null)
                 GUI.Label(new Rect(28, Screen.height - 44, 700, 24),
@@ -826,10 +834,7 @@ namespace CoolCairo
             GUI.Label(new Rect(head.x + 22, head.y + 12, 600, 40), "[ COOLCAIRO <color=#4FD6FF>//</color> MENA ]", _title);
             GUI.Label(new Rect(head.x + 24, head.y + 54, 600, 30), "Urban heat across the Middle East & North Africa", _subtitle);
 
-            // Exit, bottom right; a second click within 3 s quits (QuitGuard).
-            var exit = new Rect(Screen.width - 136, Screen.height - 60, 120, 40);
-            Panel(exit, brackets: false);
-            if (GUI.Button(exit, QuitGuard.Armed ? "<color=#FF8A3D>CONFIRM?</color>" : "EXIT", _exitStyle)) QuitGuard.Press();
+            DrawExitButton();   // bottom right; asks first
 
             // City list: live districts first, then where the method scales next.
             var list = ListRect;

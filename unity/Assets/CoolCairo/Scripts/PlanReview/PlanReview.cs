@@ -255,7 +255,7 @@ namespace CoolCairo
         void Update()
         {
             if (!Running) return;
-            if (Input.GetKeyDown(KeyCode.Escape) && !DistrictUI.Typing) { Stop(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape) && !DistrictUI.Typing && !ConfirmPopup.HasKeys) { Stop(); return; }
             InterventionBrush.Suspended = true;   // the lasso and present mode also set this
             if (_import != null || (OrbitCamera.DragMoves && !_stroke)) return;   // the mouse only moves the map
             bool left = Input.GetMouseButton(0), right = Input.GetMouseButton(1);

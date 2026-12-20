@@ -36,6 +36,7 @@ namespace CoolCairo
             Debug.Log("[SelfTest] start");
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            StartQuestion(intro);
             CityFiles();
             yield return Search(intro);
             yield return Analyze(intro);
@@ -864,11 +865,8 @@ namespace CoolCairo
             yield return new WaitForSeconds(0.3f);
             Check("ticker: scrolls", !Mathf.Approximately(x0, tickerRt.anchoredPosition.x), $"{x0:0} → {tickerRt.anchoredPosition.x:0}");
 
-            // Exit next to GLOBE: the first click only asks to confirm, so the app keeps running.
-            Check("header: an EXIT button next to GLOBE; one click only asks to confirm",
-                  Find(HudStyle.ExitButton) != null &&
-                  InvokeAndReturn(() => Button(HudStyle.ExitButton).onClick.Invoke(), () => QuitGuard.Armed));
-            QuitGuard.Disarm();
+            // EXIT and GLOBE ask in a popup; the mouse drags the map.
+            yield return ConfirmAndDrag(d);
 
             // Legend title fits now (it used to be cut off), model notes fold out.
             var title = Find(HudStyle.LegendTitle).GetComponent<TextMeshProUGUI>();
@@ -1164,7 +1162,7 @@ namespace CoolCairo
         // Back to the globe, choose Casablanca: its own district, title and data, no Cairo maps.
         IEnumerator SecondCity()
         {
-            Button(HudStyle.GlobeButton).onClick.Invoke();
+            LeaveForGlobe();
             IntroController intro = null;
             float waited = 0f;
             while (((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) && waited < 20f)
