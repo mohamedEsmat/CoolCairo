@@ -33,6 +33,17 @@ namespace CoolCairo
         {
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            // `modes`: the question the app opens with; `exit`: the globe's exit question.
+            if (view != "modes") intro.ChooseMode(AppMode.Explore);
+            if (view == "modes" || view == "exit")
+            {
+                if (view == "exit") intro.AskExit(true);
+                yield return new WaitForSeconds(1f);
+                ScreenCapture.CaptureScreenshot(path);
+                yield return new WaitForSeconds(1.5f);
+                Application.Quit(0);
+                yield break;
+            }
             // `analyze`: a searched place without a district, after the ANALYZE archive check
             // (Alexandria; `analyze:<place>` another place, e.g. analyze:Riyadh for a Tanager scene);
             // `analyzeat:<lat>,<lon>`: the card for an analysis under way (or done) at that point.
@@ -106,6 +117,13 @@ namespace CoolCairo
                                              ((float)at.Average(x => x / district.Data.cols) + 0.5f) * s);
                     FindFirstObjectByType<OrbitCamera>()?.SetView(centre, 20f, 48f, 1000f);
                 }
+            }
+            // `leave`: the targeted plan on the map and the question GLOBE asks.
+            else if (view == "leave")
+            {
+                district.Model.ApplyTargetedPlan();
+                Resources.FindObjectsOfTypeAll<UnityEngine.UI.Button>()
+                    .First(x => x.name == HudStyle.GlobeButton && x.gameObject.scene.IsValid()).onClick.Invoke();
             }
             else if (view == "confidence" && district.Data.HasQuality)
             {

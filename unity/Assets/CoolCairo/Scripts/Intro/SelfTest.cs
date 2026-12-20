@@ -73,6 +73,7 @@ namespace CoolCairo
             Unchanged(district);
             yield return SecondCity();
             yield return PlanReviewMode();
+            yield return ReviewFromTheStart();
 
             Debug.Log($"[SelfTest] SUMMARY {_passed} passed, {_failed} failed" +
                       (_failed > 0 ? ": " + string.Join("; ", _failures) : ""));

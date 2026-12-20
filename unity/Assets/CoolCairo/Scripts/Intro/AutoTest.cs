@@ -39,6 +39,7 @@ namespace CoolCairo
             // Globe first: the loading list only appears once a city is chosen.
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            intro.ChooseMode(AppMode.Explore);
             yield return new WaitForSeconds(1f);
             yield return Shot(folder, "02_globe");
             // Globe search (v1.4): a city we have not analysed, looked up on OpenStreetMap.

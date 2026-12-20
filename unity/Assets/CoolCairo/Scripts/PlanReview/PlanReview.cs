@@ -64,6 +64,14 @@ namespace CoolCairo
             _drawing.SetActive(false);
             BuildStart();
             BuildPanel();
+            if (AppModes.Current == AppMode.Review) StartCoroutine(BeginSoon());
+        }
+
+        // "Review a plan" was chosen when the app opened: start once every panel is built.
+        System.Collections.IEnumerator BeginSoon()
+        {
+            yield return null;
+            Begin();
         }
 
         void OnDestroy()
@@ -115,12 +123,16 @@ namespace CoolCairo
             PlanDashboard.Fixed(close.gameObject, 32, 26);
             close.onClick.AddListener(Stop);
 
-            _dash.Section(_panel, "1 · DRAW, OR OPEN A MASTERPLAN");
+            _dash.Section(_panel, "1 · OPEN A MASTERPLAN, OR DRAW ONE");
             var draw = Group("PlanReviewDrawRows");
             _drawRows = draw.gameObject;
+            var open = _dash.MakeButton(draw, OpenName, "Open a masterplan (DXF, GeoJSON)", 11.5f, out _);
+            PlanDashboard.Fixed(open.gameObject, -1, 36);
+            open.onClick.AddListener(ChooseDrawing);
+            _dash.Tab(open, true);
             var keys = _dash.Label(draw, "PlanReviewKeys", "", 11, HudStyle.Muted, wrap: true, align: TextAlignmentOptions.TopLeft);
             keys.overflowMode = TextOverflowModes.Overflow;
-            keys.text = "Pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.";
+            keys.text = "Or pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.";
             for (int k = 0; k < _model.Data.types.Length; k += 2)
             {
                 var row = PlanDashboard.Row(draw, "PlanReviewTypes", 28, 6);
@@ -147,9 +159,6 @@ namespace CoolCairo
             var clear = _dash.MakeButton(more, ClearName, "Clear", 10, out _);
             PlanDashboard.Flex(clear.gameObject);
             clear.onClick.AddListener(() => { _model.Clear(); Refresh(); });
-            var open = _dash.MakeButton(draw, OpenName, "Open a masterplan drawing (DXF, GeoJSON)", 10.5f, out _);
-            PlanDashboard.Fixed(open.gameObject, -1, 28);
-            open.onClick.AddListener(ChooseDrawing);
             var file = Group("PlanReviewFileRows");
             _fileRows = file.gameObject;
             BuildFileRows(file);

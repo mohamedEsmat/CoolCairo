@@ -83,6 +83,7 @@ namespace CoolCairo
             Begin("A1");
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;
+            intro.ChooseMode(AppMode.Explore);
             yield return Hold(1.2f);
 
             // A2: the globe settles on the Middle East, then the fly-in into Nasr City.

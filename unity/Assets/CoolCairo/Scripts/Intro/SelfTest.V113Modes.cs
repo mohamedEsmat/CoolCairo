@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using UnityEngine;
 
 namespace CoolCairo
@@ -8,9 +9,12 @@ namespace CoolCairo
     {
         void StartQuestion(IntroController intro)
         {
+            Check("modes: the app opens asking what to do", intro.Choosing && AppModes.Current == AppMode.Explore);
             intro.AskExit(true);
             Check("popup: EXIT on the globe asks first", intro.AskingExit);
             intro.AskExit(false);
+            intro.ChooseMode(AppMode.Explore);
+            Check("modes: 'Explore a city' opens the globe", !intro.Choosing && intro.ReadyForInput);
         }
 
         // GLOBE asks first; this says yes.
@@ -62,6 +66,37 @@ namespace CoolCairo
                   cam.Target.x >= 0 && cam.Target.x <= w && cam.Target.z >= 0 && cam.Target.z <= h, $"{cam.Target}");
             cam.SetView(target, yaw, pitch, dist);
             yield return null;
+        }
+
+        // "Review a plan" goes straight into Plan Review; leaving asks again what to do.
+        IEnumerator ReviewFromTheStart()
+        {
+            LeaveForGlobe();
+            IntroController intro = null;
+            float waited = 0f;
+            while (((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) && waited < 20f)
+            { waited += Time.unscaledDeltaTime; yield return null; }
+            intro.ChooseMode(AppMode.Review);
+            for (int i = 0; i < 5; i++) yield return null;
+            intro.SkipIntro();
+            PlanReview review = null;
+            waited = 0f;
+            while (((review = FindFirstObjectByType<PlanReview>()) == null || !review.Running) && waited < 60f)
+            { waited += Time.unscaledDeltaTime; yield return null; }
+            bool running = review != null && review.Running;
+            Check("modes: 'Review a plan' opens New Cairo with Plan Review running and the mouse drawing",
+                  running && FindFirstObjectByType<DistrictView>().Data.name == "New Cairo" && !OrbitCamera.DragMoves, $"{waited:0} s");
+            if (!running) yield break;
+            review.OpenDrawing(Path.Combine(PlanReview.DrawingsFolder, "Example_compound.dxf"));
+            Check("modes: with a masterplan open it is scored and the mouse moves the map", OrbitCamera.DragMoves && review.Result != null);
+            Button(HudStyle.GlobeButton).onClick.Invoke();
+            Check("popup: leaving Plan Review says the compound will be cleared",
+                  Text(ConfirmPopup.BodyName).Contains("will be cleared"), Text(ConfirmPopup.BodyName));
+            Button(ConfirmPopup.YesName).onClick.Invoke();
+            waited = 0f;
+            while (((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) && waited < 20f)
+            { waited += Time.unscaledDeltaTime; yield return null; }
+            Check("modes: back on the globe it asks again what to do", intro != null && intro.Choosing);
         }
     }
 }

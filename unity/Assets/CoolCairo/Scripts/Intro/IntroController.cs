@@ -73,6 +73,8 @@ namespace CoolCairo
             ListFolded = PanelFolds.Remembered(ListFold);
             SearchFolded = PanelFolds.Remembered(SearchFold);
             // The app opens on the globe: fade in from black on launch, at once when coming back.
+            // First it asks what to do; back from Plan Review it asks again (one district has it).
+            Choosing = !s_globeSeen || AppModes.Current == AppMode.Review;
             EnterGlobe(immediate: s_globeSeen);
             s_globeSeen = true;
             _started = true;
@@ -309,6 +311,7 @@ namespace CoolCairo
         // Index into CityCatalog.All (0 = Cairo).
         public void ChooseCity(int index)
         {
+            ChooseMode(AppMode.Explore);
             OnCityChosen(index);
         }
 
@@ -647,7 +650,8 @@ namespace CoolCairo
             if (_phase == Phase.Globe && _curtain <= 0f)
             {
                 GUI.enabled = !AskingExit;   // behind the question the panels stay visible but do not react
-                if (!HudHidden) DrawGlobeUI();
+                if (Choosing) DrawChooser();
+                else if (!HudHidden) DrawGlobeUI();
                 else
                 {
                     DrawMarkerLabels(new List<Rect>());
@@ -835,6 +839,7 @@ namespace CoolCairo
             GUI.Label(new Rect(head.x + 24, head.y + 54, 600, 30), "Urban heat across the Middle East & North Africa", _subtitle);
 
             DrawExitButton();   // bottom right; asks first
+            DrawModeButton();
 
             // City list: live districts first, then where the method scales next.
             var list = ListRect;
