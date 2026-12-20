@@ -337,13 +337,16 @@ namespace CoolCairo
             "blocks, not as a forecast of what a thermometer would read.",
             "How accurate is this?", "What is heat exposure?");
 
+        // Today's Sentinel-2 model where the city has one (v1.11), else the first one.
+        float S2Score => D.model.IsV3 ? D.model.r2SpatialCv : D.enmap.r2Sentinel2;
+
         AssistantAnswer Accuracy()
         {
             var m = D.model;
             string model = M.UsesEnmap && D.HasEnmap
-                ? $"The heat model on EnMAP materials explains {D.enmap.r2Enmap:P0} of the block-to-block differences in surface temperature " +
+                ? $"The heat model on EnMAP materials{(D.enmap.UsesSpectrum ? " and the full spectrum" : "")} explains {D.enmap.r2Enmap:P0} of the block-to-block differences in surface temperature " +
                   $"(R² {D.enmap.r2Enmap:0.00}, typical error ±{D.enmap.maeEnmap:0.0} °C), tested on 1 km tiles it never saw " +
-                  $"(spatial cross-validation). With Sentinel-2 materials: R² {D.enmap.r2Sentinel2:0.00}."
+                  $"(spatial cross-validation). With Sentinel-2 materials: R² {S2Score:0.00}."
                 : $"The heat model explains {m.r2SpatialCv:P0} of the block-to-block differences (R² {m.r2SpatialCv:0.00}, " +
                   $"typical error ±{m.maeSpatialCv:0.0} °C), tested on 1 km tiles it never saw (spatial cross-validation, {m.nBlocks:N0} blocks).";
             string quality = D.HasQuality
@@ -393,7 +396,7 @@ namespace CoolCairo
                 $"EnMAP is a German hyperspectral satellite (~220 bands). The scene from {e.acquired} was unmixed into sand, pale roof, " +
                 $"dusty roof, asphalt, vegetation and shade with a spectral library of {e.libraryPixels} pixels" +
                 (e.LibraryCheckedHere ? " checked by eye." : " borrowed from Cairo (not yet checked here).") +
-                $"\nIt explains surface heat better than Sentinel-2: R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} on held-out tiles. " +
+                $"\nIt explains surface heat better than Sentinel-2: R² {e.r2Enmap:0.00} vs {S2Score:0.00} on held-out tiles. " +
                 $"Switch with DATA: EnMAP / Sentinel-2 on the colour key{(M.UsesEnmap ? " (EnMAP is on now)" : "")}.",
                 "What are surfaces made of?", "How accurate is this?");
         }

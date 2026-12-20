@@ -738,9 +738,9 @@ namespace CoolCairo
                     view = ViewMode.Heat, image = Img("fig3_model_fit_enmap"),
                     title = $"Heat model v{Mathf.Max(e.modelVersion, 2)} (EnMAP): tested on areas it never saw",
                     caption = "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned. " +
-                              "Inputs: EnMAP material fractions and three SWIR absorption depths, seen through Landsat's ~100 m " +
+                              $"Inputs: EnMAP material fractions{(e.UsesSpectrum ? ", the full EnMAP spectrum" : "")} and three SWIR absorption depths, seen through Landsat's ~100 m " +
                               $"thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the " +
-                              $"Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. " +
+                              $"first Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. " +
                               $"Contains modified EnMAP data © DLR [{e.acquired.Substring(0, 4)}].",
                 },
                 ["fig5_interventions"] = new AnalysisFigure
@@ -1472,11 +1472,14 @@ namespace CoolCairo
                 if (e.modelVersion >= 3)
                     v2 += ", the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height, distance to open desert " +
                           "and the block's share in building shadow at the satellite's 10:30 pass " +
-                          $"(heat model v3: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})";
+                          $"(heat model v{e.modelVersion}: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})";
                 int n = e.modelBlocks > 0 ? e.modelBlocks : m.nBlocks;
                 text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. " +
                        $"Heat model on EnMAP fractions{v2}: spatial cross-validated R² {e.r2Enmap:0.00} " +
-                       $"(Sentinel-2 shares: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {n:N0} urban blocks.";
+                       $"(first Sentinel-2 model: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {n:N0} urban blocks.";
+                if (e.UsesSpectrum)
+                    text += $" The full EnMAP spectrum ({e.spectrumComponents} components) is one of its inputs: R² {e.r2EnmapV3:0.00} without it. " +
+                            "Planting trees in a plan moves a block's spectrum from asphalt towards vegetation.";
             }
             else
                 text = $"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, " +
@@ -1532,7 +1535,7 @@ namespace CoolCairo
             }
             var m = d.model;
             if (district.Model.UsesEnmap)
-                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP MATERIAL FRACTIONS · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {(d.enmap.modelBlocks > 0 ? d.enmap.modelBlocks : m.nBlocks):N0} BLOCKS");
+                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP {(d.enmap.UsesSpectrum ? "MATERIALS + FULL SPECTRUM" : "MATERIAL FRACTIONS")} · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {(d.enmap.modelBlocks > 0 ? d.enmap.modelBlocks : m.nBlocks):N0} BLOCKS");
             else
                 parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · R² {m.r2SpatialCv:0.00} SPATIAL CV · ±{m.maeSpatialCv:0.0} °C · {m.nBlocks:N0} BLOCKS");
             parts.Add($"<color=#4FD6FF>></color> {(d.ResidentsFromGhsl ? "GHS-POP 2025" : "WORLDPOP 2024")} · {district.Model.TotalResidents():N0} RESIDENTS IN THIS DISTRICT");

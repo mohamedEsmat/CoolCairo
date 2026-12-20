@@ -123,7 +123,7 @@ namespace CoolCairo
                         (e.LibraryCheckedHere ? "checked by eye here" : "borrowed from Cairo"),
                         e.acquired,
                         "30 m pixels, averaged to 90 m blocks",
-                        $"shares not checked against ground surveys; the plan model built on them: R² {e.r2Enmap:0.00}, " +
+                        $"shares not checked against ground surveys; the plan model built on them{(e.UsesSpectrum ? " and the full spectrum" : "")}: R² {e.r2Enmap:0.00}, " +
                         $"mean error ±{e.maeEnmap:0.0} °C on held-out 1 km tiles",
                     };
                 case ViewMode.Materials:

@@ -402,6 +402,11 @@ namespace CoolCairo
         public float r2Enmap;
         // Heat model v3 (app v1.9) keeps v2's held-out score here for comparison.
         public float r2EnmapV2;
+        // Heat model v4 (v1.13) adds the whole spectrum as principal components: v3's score, and
+        // how many components (0: the city stays on v3).
+        public float r2EnmapV3;
+        public int spectrumComponents;
+        public bool UsesSpectrum => modelVersion >= 4 && spectrumComponents > 0;
         public float maeEnmap;
         public float r2Enmap2km;
         public float r2Enmap3km;
