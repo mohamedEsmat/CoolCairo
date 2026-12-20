@@ -20,6 +20,12 @@ with its rings. No plan changes it. Where a city has no 4 m heights it is 0 ever
 the model ignores it). Cairo: R2 0.70 -> 0.75 (0.71 -> 0.77 with map coordinates also in, so it is
 not location in disguise).
 
+Heat model v4 (20 Dec 2026, `enmap_spectrum` in the config) is this model with more own inputs: the
+first principal components of the block's whole EnMAP spectrum (enmap_materials.v3_design), with
+their rings. A plan moves them by area x (new material's spectrum - old one's), exact because a
+mixed pixel's spectrum is the area-weighted mean. Cairo: R2 0.75 -> 0.81, and closer to the real
+2016-18 -> 2023-25 changes than v3 (check_spectral_model.py).
+
 Cairo v1.9, held-out 1 km tiles: R2 0.52 -> 0.70, mean error 0.97 -> 0.73 C. Against real
 2016-18 -> 2023-25 Landsat changes (row 74b) v3 no longer over-states desert -> built (v2 -2.2 C
 predicted vs -0.95 measured; v3 -0.5) and gets greening right (-0.99 vs -0.87).
@@ -193,6 +199,9 @@ class Design:
     rings: Rings
     train: np.ndarray           # row indices of the training blocks
     y: np.ndarray               # their temperature
+    # Per measure ("trees", "parks"): how the inputs that are not fractions (band depths, spectrum
+    # components) move per unit of block area converted.
+    moves: dict[str, dict[str, float]] | None = None
 
     @property
     def base_cols(self) -> list[str]:

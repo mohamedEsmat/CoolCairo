@@ -192,6 +192,16 @@ def _ols_cv(x: np.ndarray, y: np.ndarray, groups: np.ndarray, folds: int) -> tup
     return float(r2_score(y, pred)), float(mean_absolute_error(y, pred))
 
 
+def footprint_spectra(refl: xr.DataArray, pool: pd.DataFrame, block_size: float) -> np.ndarray:
+    """Mean spectrum per block (blocks x bands) through the 100 m thermal footprint."""
+    half, res = block_size / 2, abs(float(refl.x[1] - refl.x[0]))
+    sub = refl.sel(x=slice(pool.x.min() - half, pool.x.max() + half),
+                   y=slice(pool.y.max() + half, pool.y.min() - half))
+    smooth = np.stack([_nan_blur(b, FOOTPRINT_FWHM_M / 2.355 / res) for b in sub.values])
+    return np.asarray(sep.block_spectra(xr.DataArray(smooth, dims=sub.dims, coords=sub.coords),
+                                        int(round(block_size / res)), pool), dtype=float)
+
+
 V3_DECREASING = (f"enmap: {lib.VEGETATION}", f"enmap: {SHADE}")
 
 
@@ -239,10 +249,11 @@ def block_shadow(cfg: Config, pool: pd.DataFrame) -> np.ndarray:
 
 
 def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: pd.DataFrame,
-              all_blocks: pd.DataFrame):
+              all_blocks: pd.DataFrame, spectrum: int = 0):
     """Heat model v3 design (heat_model_v3.Design) on every block with a temperature and inputs,
     and that block table. Training blocks = `train`'s blocks among them. Elevations are cached in
-    the data folder (dem_blocks.csv)."""
+    the data folder (dem_blocks.csv). `spectrum` > 0 (heat model v4): that many principal components
+    of the block's whole spectrum join the own inputs, as "spectrum 1", "spectrum 2" ..."""
     from coolcairo import heat_model_v3 as v3
     from coolcairo.config import DATA_DIR
 
@@ -253,6 +264,18 @@ def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: 
     pool = pool[pool[base_cols].notna().all(axis=1)].reset_index(drop=True)
     pool[v3.SHADOW] = block_shadow(cfg, pool)
     base_cols = base_cols + [v3.SHADOW]
+    moves = {k: depth_contrast(endmembers, lib.VEGETATION, frm)
+             for k, frm in (("trees", lib.ASPHALT), ("parks", lib.SAND))}
+    if spectrum:
+        from sklearn.decomposition import PCA
+
+        pca = PCA(spectrum, svd_solver="full")
+        names = [f"spectrum {i + 1}" for i in range(spectrum)]
+        pool[names] = pca.fit_transform(footprint_spectra(refl, pool, cfg.block_size))
+        base_cols = base_cols + names
+        for k, frm in (("trees", lib.ASPHALT), ("parks", lib.SAND)):
+            step = (endmembers[lib.VEGETATION] - endmembers[frm]).to_numpy() @ pca.components_.T
+            moves[k] |= dict(zip(names, map(float, step), strict=True))
     cache = DATA_DIR / "dem_blocks.csv"
     elev = None
     if cache.exists():
@@ -269,11 +292,12 @@ def v3_design(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame, train: 
     is_train = np.array([k in keys for k in map(tuple, xy)]) & ctx.notna().all(axis=1).to_numpy()
     idx = np.flatnonzero(is_train)
     design = v3.Design(base=pool[base_cols].reset_index(drop=True), context=ctx,
-                       rings=v3.Rings.from_xy(xy), train=idx, y=pool.lst_c.to_numpy()[idx])
+                       rings=v3.Rings.from_xy(xy), train=idx, y=pool.lst_c.to_numpy()[idx],
+                       moves=moves)
     return design, pool
 
 
-def fit_v3(cfg: Config, design, pool: pd.DataFrame, endmembers: pd.DataFrame) -> dict:
+def fit_v3(cfg: Config, design, pool: pd.DataFrame) -> dict:
     """Heat model v3: held-out scores, street-tree and pocket-park effects (weak / central /
     strong, heat_model_v3 docstring)."""
     from coolcairo import heat_model_v3 as v3
@@ -285,13 +309,12 @@ def fit_v3(cfg: Config, design, pool: pd.DataFrame, endmembers: pd.DataFrame) ->
     lst_all = pool.lst_c.to_numpy()
     conversions = {
         "trees": (f"enmap: {lib.ASPHALT}", pool[f"enmap: {lib.ASPHALT}"].to_numpy(),
-                  depth_contrast(endmembers, lib.VEGETATION, lib.ASPHALT)),
-        "parks": (None, pool[f"enmap: {lib.SAND}"].to_numpy(),
-                  depth_contrast(endmembers, lib.VEGETATION, lib.SAND)),
+                  design.moves["trees"]),
+        "parks": (None, pool[f"enmap: {lib.SAND}"].to_numpy(), design.moves["parks"]),
     }
 
     def effects(model) -> dict:
-        return {k: v3.conversion_effects(model, design, frm, lvl, veg, DEPTHS, dd, lst_all)
+        return {k: v3.conversion_effects(model, design, frm, lvl, veg, list(dd), dd, lst_all)
                 for k, (frm, lvl, dd) in conversions.items()}
 
     central = effects(v3.make_model(design.cols, V3_DECREASING).fit(X, design.y))
@@ -367,8 +390,18 @@ def fit_heat_model(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     pct = lambda v: [float(np.percentile(v, 5)), float(np.percentile(v, 95))]  # noqa: E731
     v3_record, v3_parts = None, None
     if all_blocks is not None:
-        v3_parts = v3_design(cfg, refl, endmembers, train, all_blocks)
-        v3_record = fit_v3(cfg, *v3_parts, endmembers)
+        # The app's model: v4 (with the spectrum) where the config asks for it, else v3. The record
+        # keeps the key "v3"; "version" says which, "v3_scores" keeps v3's score beside v4's.
+        spectrum = int(cfg.raw.get("enmap_spectrum", 0))
+        v3_parts = v3_design(cfg, refl, endmembers, train, all_blocks, spectrum)
+        v3_record = {"version": 4 if spectrum else 3, **fit_v3(cfg, *v3_parts)}
+        if spectrum:
+            from coolcairo import heat_model_v3
+
+            plain, pool = v3_design(cfg, refl, endmembers, train, all_blocks)
+            v3_record["v3_scores"], _ = heat_model_v3.cv_scores(
+                plain, V3_DECREASING, cfg["cv_folds"], TILES_M,
+                pool[["x", "y"]].to_numpy()[plain.train])
     return {"coefficients": coef, "effects": surface_effects(coef, endmembers),
             "intercept": float(model.intercept_), "blocks": int(len(feats)),
             "footprint_fwhm_m": FOOTPRINT_FWHM_M,
@@ -416,7 +449,8 @@ def heat_model_cv(cfg: Config, refl: xr.DataArray, endmembers: pd.DataFrame,
     if all_blocks is not None:
         from coolcairo import heat_model_v3 as v3
 
-        design, pool = v3_design(cfg, refl, endmembers, train, all_blocks)
+        design, pool = v3_design(cfg, refl, endmembers, train, all_blocks,
+                                 int(cfg.raw.get("enmap_spectrum", 0)))
         xy = pool[["x", "y"]].to_numpy()[design.train]
         _, pred = v3.cv_scores(design, V3_DECREASING, cfg["cv_folds"], (tile_m,), xy)
         return design.y, pred
@@ -528,14 +562,16 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
                     else f"Cairo's library ({n_pixels} pixels checked by eye in Cairo), "
                          "not yet checked in this city"),
         # Held-out 1 km tiles, same blocks for all three models (fit_heat_model).
-        "modelVersion": 3 if v3 else 2,
+        "modelVersion": v3["version"] if v3 else 2,
+        "spectrumComponents": int(cfg.raw.get("enmap_spectrum", 0)) if v3 else 0,
         "footprintFwhmM": FOOTPRINT_FWHM_M,
         "modelBlocks": v3["blocks"] if v3 else model["blocks"],
         "r2Sentinel2": sc["sentinel2"]["1000"]["r2"],
         "maeSentinel2": sc["sentinel2"]["1000"]["mae_c"],
         "r2EnmapV1": sc["v1"]["1000"]["r2"], "maeEnmapV1": sc["v1"]["1000"]["mae_c"],
         "r2EnmapV2": sc["v2"]["1000"]["r2"], "maeEnmapV2": sc["v2"]["1000"]["mae_c"],
-        **({"r2Enmap": v3["scores"]["1000"]["r2"], "maeEnmap": v3["scores"]["1000"]["mae_c"],
+        **({"r2EnmapV3": v3.get("v3_scores", v3["scores"])["1000"]["r2"],
+            "r2Enmap": v3["scores"]["1000"]["r2"], "maeEnmap": v3["scores"]["1000"]["mae_c"],
             "r2Enmap2km": v3["scores"]["2000"]["r2"], "r2Enmap3km": v3["scores"]["3000"]["r2"],
             "treesDeltaCDirect": v3["effects"]["trees"]["direct"],
             "treesDeltaCFullSpread": v3["effects"]["trees"]["full"],
@@ -591,7 +627,8 @@ def app_materials(cfg: Config, refl: xr.DataArray, display: pd.DataFrame, train:
         "coefDepth2340": coef["depth_2340"],
         "attribution": enmap.attribution(scene),
     }
-    model["_tree_depth_delta"] = depth_contrast(endmembers, lib.VEGETATION, lib.ASPHALT)
+    parts = model["_v3_design"]
+    model["_tree_depth_delta"] = parts[0].moves["trees"] if parts else {}
     return fractions, info, model
 
 

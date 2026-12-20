@@ -1,0 +1,664 @@
+{
+ "blocks": 14986,
+ "repeats": 4,
+ "v3_effect_span_c": {
+  "trees": [
+   -7.182873094337393,
+   -3.375508702263567
+  ],
+  "parks": [
+   -9.088672247192944,
+   -3.8765214954653238
+  ]
+ },
+ "versions": {
+  "v3": {
+   "scores": {
+    "1000": {
+     "r2": 0.7447,
+     "gain": 0.0,
+     "range95": [
+      0.0,
+      0.0
+     ],
+     "mae_c": 0.679
+    },
+    "2000": {
+     "r2": 0.7148,
+     "gain": 0.0,
+     "range95": [
+      0.0,
+      0.0
+     ],
+     "mae_c": 0.7231
+    },
+    "3000": {
+     "r2": 0.706,
+     "gain": 0.0,
+     "range95": [
+      0.0,
+      0.0
+     ],
+     "mae_c": 0.7304
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -4.204,
+     "adjacent": -6.814,
+     "full": -8.28
+    },
+    "parks": {
+     "direct": -4.172,
+     "adjacent": -7.17,
+     "full": -8.383
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.502,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.304,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.494,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.39,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.193,
+    "built_gap_c": 0.561
+   },
+   "passes": {
+    "score": false,
+    "plans": true,
+    "past": true
+   }
+  },
+  "leftover 5": {
+   "scores": {
+    "1000": {
+     "r2": 0.7448,
+     "gain": 0.0002,
+     "range95": [
+      -0.0039,
+      0.0037
+     ],
+     "mae_c": 0.6767
+    },
+    "2000": {
+     "r2": 0.7161,
+     "gain": 0.0013,
+     "range95": [
+      -0.003,
+      0.0051
+     ],
+     "mae_c": 0.7196
+    },
+    "3000": {
+     "r2": 0.7074,
+     "gain": 0.0014,
+     "range95": [
+      -0.0027,
+      0.005
+     ],
+     "mae_c": 0.7262
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.78,
+     "adjacent": -6.448,
+     "full": -7.81
+    },
+    "parks": {
+     "direct": -3.892,
+     "adjacent": -6.887,
+     "full": -7.988
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.49,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.28,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.46,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.365,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.217,
+    "built_gap_c": 0.586
+   },
+   "passes": {
+    "score": false,
+    "plans": true,
+    "past": true
+   }
+  },
+  "leftover 10": {
+   "scores": {
+    "1000": {
+     "r2": 0.7615,
+     "gain": 0.0168,
+     "range95": [
+      0.0096,
+      0.0248
+     ],
+     "mae_c": 0.6523
+    },
+    "2000": {
+     "r2": 0.7327,
+     "gain": 0.0179,
+     "range95": [
+      0.0088,
+      0.028
+     ],
+     "mae_c": 0.6981
+    },
+    "3000": {
+     "r2": 0.7262,
+     "gain": 0.0201,
+     "range95": [
+      0.0126,
+      0.0287
+     ],
+     "mae_c": 0.7011
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.519,
+     "adjacent": -6.616,
+     "full": -7.58
+    },
+    "parks": {
+     "direct": -3.771,
+     "adjacent": -7.016,
+     "full": -7.882
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.501,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.309,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.465,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.368,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.202,
+    "built_gap_c": 0.583
+   },
+   "passes": {
+    "score": false,
+    "plans": true,
+    "past": true
+   }
+  },
+  "leftover 20": {
+   "scores": {
+    "1000": {
+     "r2": 0.7754,
+     "gain": 0.0307,
+     "range95": [
+      0.0231,
+      0.0392
+     ],
+     "mae_c": 0.6362
+    },
+    "2000": {
+     "r2": 0.7467,
+     "gain": 0.0319,
+     "range95": [
+      0.0223,
+      0.0422
+     ],
+     "mae_c": 0.6826
+    },
+    "3000": {
+     "r2": 0.7412,
+     "gain": 0.0352,
+     "range95": [
+      0.0251,
+      0.0466
+     ],
+     "mae_c": 0.6852
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.709,
+     "adjacent": -6.682,
+     "full": -7.42
+    },
+    "parks": {
+     "direct": -3.807,
+     "adjacent": -6.915,
+     "full": -7.558
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.515,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.332,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.48,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.424,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.184,
+    "built_gap_c": 0.527
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  },
+  "leftover 10 + rings": {
+   "scores": {
+    "1000": {
+     "r2": 0.7762,
+     "gain": 0.0315,
+     "range95": [
+      0.0208,
+      0.0436
+     ],
+     "mae_c": 0.6341
+    },
+    "2000": {
+     "r2": 0.7493,
+     "gain": 0.0345,
+     "range95": [
+      0.0205,
+      0.0497
+     ],
+     "mae_c": 0.6811
+    },
+    "3000": {
+     "r2": 0.7436,
+     "gain": 0.0375,
+     "range95": [
+      0.0243,
+      0.0523
+     ],
+     "mae_c": 0.6828
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.984,
+     "adjacent": -6.508,
+     "full": -7.25
+    },
+    "parks": {
+     "direct": -3.999,
+     "adjacent": -7.102,
+     "full": -7.798
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.491,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.227,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.499,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.435,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.221,
+    "built_gap_c": 0.516
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  },
+  "leftover 20 + rings": {
+   "scores": {
+    "1000": {
+     "r2": 0.7909,
+     "gain": 0.0462,
+     "range95": [
+      0.0347,
+      0.0587
+     ],
+     "mae_c": 0.6163
+    },
+    "2000": {
+     "r2": 0.7602,
+     "gain": 0.0454,
+     "range95": [
+      0.0318,
+      0.0602
+     ],
+     "mae_c": 0.6681
+    },
+    "3000": {
+     "r2": 0.7546,
+     "gain": 0.0486,
+     "range95": [
+      0.0324,
+      0.0663
+     ],
+     "mae_c": 0.6706
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.935,
+     "adjacent": -6.574,
+     "full": -6.944
+    },
+    "parks": {
+     "direct": -3.943,
+     "adjacent": -6.89,
+     "full": -7.215
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.5,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.247,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.495,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.508,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.213,
+    "built_gap_c": 0.443
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  },
+  "mixture 10": {
+   "scores": {
+    "1000": {
+     "r2": 0.7677,
+     "gain": 0.023,
+     "range95": [
+      0.0165,
+      0.0302
+     ],
+     "mae_c": 0.6454
+    },
+    "2000": {
+     "r2": 0.7395,
+     "gain": 0.0247,
+     "range95": [
+      0.0155,
+      0.035
+     ],
+     "mae_c": 0.6908
+    },
+    "3000": {
+     "r2": 0.7331,
+     "gain": 0.027,
+     "range95": [
+      0.0188,
+      0.0361
+     ],
+     "mae_c": 0.6945
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.701,
+     "adjacent": -6.911,
+     "full": -7.649
+    },
+    "parks": {
+     "direct": -5.418,
+     "adjacent": -8.362,
+     "full": -8.984
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.579,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.474,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.51,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.49,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.122,
+    "built_gap_c": 0.461
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  },
+  "mixture 20": {
+   "scores": {
+    "1000": {
+     "r2": 0.7845,
+     "gain": 0.0398,
+     "range95": [
+      0.0313,
+      0.05
+     ],
+     "mae_c": 0.6257
+    },
+    "2000": {
+     "r2": 0.7538,
+     "gain": 0.039,
+     "range95": [
+      0.0278,
+      0.0517
+     ],
+     "mae_c": 0.6754
+    },
+    "3000": {
+     "r2": 0.7506,
+     "gain": 0.0446,
+     "range95": [
+      0.033,
+      0.0587
+     ],
+     "mae_c": 0.6752
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.418,
+     "adjacent": -6.633,
+     "full": -7.23
+    },
+    "parks": {
+     "direct": -5.101,
+     "adjacent": -8.184,
+     "full": -8.644
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.598,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.555,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.518,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.563,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.14,
+    "built_gap_c": 0.388
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  },
+  "mixture 20 + rings": {
+   "scores": {
+    "1000": {
+     "r2": 0.803,
+     "gain": 0.0583,
+     "range95": [
+      0.047,
+      0.0719
+     ],
+     "mae_c": 0.5934
+    },
+    "2000": {
+     "r2": 0.7803,
+     "gain": 0.0655,
+     "range95": [
+      0.0509,
+      0.0818
+     ],
+     "mae_c": 0.6333
+    },
+    "3000": {
+     "r2": 0.7721,
+     "gain": 0.066,
+     "range95": [
+      0.049,
+      0.0848
+     ],
+     "mae_c": 0.6392
+    }
+   },
+   "effects": {
+    "trees": {
+     "direct": -3.512,
+     "adjacent": -6.655,
+     "full": -6.582
+    },
+    "parks": {
+     "direct": -4.169,
+     "adjacent": -7.711,
+     "full": -8.343
+    }
+   },
+   "past_change": {
+    "greener +0.05": {
+     "blocks": 182,
+     "predicted_c": -0.579,
+     "measured_c": -0.752
+    },
+    "greener +0.10": {
+     "blocks": 34,
+     "predicted_c": -1.421,
+     "measured_c": -1.45
+    },
+    "less green -0.05": {
+     "blocks": 196,
+     "predicted_c": 0.499,
+     "measured_c": 0.678
+    },
+    "new built": {
+     "blocks": 251,
+     "predicted_c": -0.607,
+     "measured_c": -0.951
+    },
+    "green_gap_c": 0.127,
+    "built_gap_c": 0.344
+   },
+   "passes": {
+    "score": true,
+    "plans": true,
+    "past": true
+   }
+  }
+ }
+}

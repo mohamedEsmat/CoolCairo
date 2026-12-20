@@ -141,6 +141,8 @@ open_buildings: false
 
 # EnMAP material fractions (enmap_materials.py) with Cairo's confirmed library: not checked by eye here.
 enmap_library: cairo
+# Heat model v4: the whole EnMAP spectrum as 20 components (20 Dec 2026; see aoi.yaml).
+enmap_spectrum: 20
 # The one-click targeted plan adds pocket parks (enmap_materials.plan_figures): Riyadh's hot blocks
 # are open sand the street measures do not reach (parks everywhere -47 % vs trees -14 %).
 targeted_plan_parks: true

@@ -165,6 +165,9 @@ growth:
 # by a person in docs/spectral_library/candidates.xlsx and make_unmixing.py's heat model. The
 # library is Cairo's, so other cities leave this out.
 enmap_library: true
+# Heat model v4 (20 Dec 2026): the whole EnMAP spectrum, as this many principal components per
+# block and neighbour ring, next to the materials (check_spectral_model.py). 0 = heat model v3.
+enmap_spectrum: 20
 # Sentinel-2 heat model: v3 (heat_model_s2.py, app v1.11): rings, terrain, additive boosted
 # model on Sentinel-2 + GHSL built share, all built-up blocks. Straight-line scores kept as linear*.
 heat_model_s2: v3
