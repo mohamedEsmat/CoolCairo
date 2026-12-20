@@ -278,6 +278,10 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     hv = r.heights
     evs_all = json.loads((REPO_ROOT / "results" / "enmap_vs_s2.json").read_text(encoding="utf-8"))
     evs = evs_all["results"]["main 1000 m"]["scores"]
+    # Heat model v4 (20 Dec 2026): v3's scores on the same split, and the test that chose v4.
+    v3_scores = json.loads((EXPORT_DIR / "heat_model.json").read_text(encoding="utf-8"))["v3"]["v3_scores"]
+    smj = json.loads((REPO_ROOT / "results" / "spectral_model.json").read_text(encoding="utf-8"))
+    sm3, sm4 = smj["versions"]["v3"], smj["versions"]["mixture 20 + rings"]
     evs_app = evs_all["results"]["main 1000 m"]["enmap_app_minus"]["s2 unmixed"]
     evs_full = evs_all["results"]["main 1000 m"]["enmap_spectrum_minus"]["s2 everything"]
     air = json.loads((REPO_ROOT / "results" / "air_temperature_check.json").read_text(encoding="utf-8"))
@@ -391,16 +395,16 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "After the NSA Space Academy hyperspectral course (November 2026) the app's model runs "
             "on EnMAP material fractions instead of Sentinel-2 classes (Section 5.7); since app v1.4 "
             "(December 2026) its heat model v2 sees those fractions at Landsat's 100 m thermal "
-            "footprint and adds three short-wave-infrared absorption depths, and since app v1.9 heat model v3 (app v1.9) adds the neighbouring blocks' surfaces in three rings (0–150, 150–300, 300–500 m), terrain height, height relative to the surroundings and distance to open desert, with one smooth curve per input. The course's refinement "
+            "footprint and adds three short-wave-infrared absorption depths, and since app v1.9 heat model v3 (app v1.9) adds the neighbouring blocks' surfaces in three rings (0–150, 150–300, 300–500 m), terrain height, height relative to the surroundings and distance to open desert, with one smooth curve per input. Heat model v4 (20 December 2026, for app v1.13, in testing) also takes the full EnMAP spectrum. The course's refinement "
             "checks are in Section 6.4."),
           p("<b>Key results</b>"),
           bullets([
-              f"<b>App's heat model (EnMAP materials, heat model v3 since app v1.9, Section 5.7):</b> "
-              f"spatial R² <b>{en['r2Enmap']:.2f}</b> against {en['r2EnmapV2']:.2f} for heat model v2, "
+              f"<b>App's heat model (EnMAP materials, heat model v4, Section 5.7):</b> "
+              f"spatial R² <b>{en['r2Enmap']:.2f}</b> against {en['r2EnmapV3']:.2f} for heat model v3 (the released app v1.12), {en['r2EnmapV2']:.2f} for v2, "
               f"{en['r2EnmapV1']:.2f} for the first EnMAP "
               f"model (November 2026) and {en['r2Sentinel2']:.2f} for the first Sentinel-2 model, on the same blocks "
-              f"and tiles. Most of that rise is the better model: with heat model v3 on both, "
-              f"Sentinel-2 reaches {evs['s2 unmixed']['r2']:.2f} (Section 5.4). EnMAP measured the roofs as already fairly bright (albedo "
+              f"and tiles. Up to v3 most of that rise is the better model: with v3 on both, "
+              f"Sentinel-2 reaches {evs['s2 unmixed']['r2']:.2f} (Section 5.4). The step to v4 is the full hyperspectral spectrum. EnMAP measured the roofs as already fairly bright (albedo "
               f"{en['albedoDustyRoof']:.2f}–{en['albedoPaleRoof']:.2f}) and a third of the district as "
               f"asphalt, so the targeted plan became cool roofs + street trees + cool pavements: "
               f"<b>−{-en['targetedPct']:.0f}%</b> heat exposure (−{-en['targetedPctWeak']:.0f} to "
@@ -607,12 +611,15 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               ["4 · Heat model v2 (app v1.4–v1.8)",
                "Fractions seen at Landsat's 100 m thermal footprint, plus three short-wave-infrared "
                "absorption depths (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2EnmapV2", float("nan")))],
-              ["5 · Heat model v3 (the app today, v1.9; shadow v1.10)",
+              ["5 · Heat model v3 (app v1.9; shadow v1.10)",
                "Step 4 plus the neighbours' surfaces in three rings, terrain, distance to desert and "
-               "building shadow at the overpass; one smooth curve per input (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2Enmap", float("nan")))],
+               "building shadow at the overpass; one smooth curve per input (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2EnmapV3", float("nan")))],
+              ["6 · Heat model v4 (app v1.13, in testing)",
+               "Step 5 plus the full EnMAP spectrum as 20 principal components, with the same "
+               "footprint and rings (Section 5.7)", f"{f.n_blocks:,}", m(en["r2Enmap"])],
               ["Reference · full EnMAP spectrum",
-               "203 EnMAP bands + our features, ridge regression (Section 4.8); explains more but "
-               "cannot take a plan as input", f"{f.n_blocks:,}", m(h.loc["Our features + EnMAP", 1000])],
+               "203 EnMAP bands + our features, ridge regression (Section 4.8); no "
+               "neighbours, terrain or shadow", f"{f.n_blocks:,}", m(h.loc["Our features + EnMAP", 1000])],
           ], [0.24, 0.5, 0.12, 0.14]),
           p("<b>Heat model, step by step.</b> Spatial R² with 1 km tiles held out.", CAPTION),
           bullets([
@@ -645,9 +652,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "(Copernicus DEM GLO-30), height relative to the blocks within 2 km and distance to the "
               "nearest open-desert block, and replaces the straight lines by one smooth curve per "
               "input (boosted trees without interactions, like a GAM; more vegetation or shade can "
-              f"only cool): R² {m(en.get('r2Enmap', float('nan')))} (MAE "
-              f"{m(en.get('maeEnmap', float('nan')))} °C), {m(en.get('r2Enmap2km', float('nan')))} and "
-              f"{m(en.get('r2Enmap3km', float('nan')))} with 2 and 3 km tiles. The rings alone give "
+              f"only cool): R² {m(v3_scores['1000']['r2'])} (MAE "
+              f"{m(v3_scores['1000']['mae_c'])} °C), {m(v3_scores['2000']['r2'])} and "
+              f"{m(v3_scores['3000']['r2'])} with 2 and 3 km tiles. The rings alone give "
               "0.63 with straight lines and 0.68 with curves. The app uses it since v1.9 (R² 0.70). "
               "App v1.10 adds the share of each block in cast shadow at the ~10:30 overpass, from "
               "Open Buildings 2.5D heights at the Landsat scenes' median sun (66.6° elevation, "
@@ -656,9 +663,21 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "training blocks lowers v1.9's 0.70 only to 0.68 (course check row 75j). App v1.11 "
               "runs the same machinery on the Sentinel-2 shares plus GHSL's built-up share, for "
               f"every city without EnMAP materials: R² {m(s2v3['r2SpatialCv'])} in Cairo (Section 5.3).",
-              f"<b>Reference.</b> Using the full EnMAP spectrum directly reaches "
-              f"{m(h.loc['Our features + EnMAP', 1000])}, but a planner cannot change band values, "
-              "only what a block is made of, so the app uses the step-5 model.",
+              "<b>Step 6.</b> Six fractions and three depths leave out most of what ~200 bands "
+              "measure. Heat model v4 keeps all of step 5 and adds the block's whole spectrum, "
+              "compressed to 20 principal components, seen through the same thermal footprint and "
+              f"averaged over the same rings: R² {m(en['r2Enmap'])} (MAE {m(en['maeEnmap'])} °C), "
+              f"{m(en['r2Enmap2km'])} and {m(en['r2Enmap3km'])} with 2 and 3 km tiles. Earlier "
+              "editions said the full spectrum cannot take a plan as input, because a planner "
+              "cannot choose band values. The plan now does it for them: a pixel's spectrum is close "
+              "to the area-weighted mix of its surfaces (the assumption already behind the "
+              "unmixing), so turning a share of a block from asphalt or sand into plants moves the "
+              "spectrum by that share times the difference between the two library spectra. Cool "
+              "roofs and pavements do not go through the spectrum: a 0.70 coating is brighter than "
+              "any Cairo pixel, so they keep published physics (Section 4.7). The version was "
+              "chosen by a rule fixed before the test (Section 6.4).",
+              f"<b>Reference.</b> The full EnMAP spectrum in a plain ridge regression, without "
+              f"neighbours, terrain or shadow, reaches {m(h.loc['Our features + EnMAP', 1000])}.",
           ]),
           p("4.7  Cooling measures", H2),
           p("Landsat LST of a block is close to the area-weighted mean of its surfaces, so each "
@@ -851,7 +870,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"{evs_full['r2_gain']:+.3f} ({evs_full['range95'][0]:+.3f} to "
             f"{evs_full['range95'][1]:+.3f}) over everything Sentinel-2 offers together, and the "
             "gain holds with 2 and 3 km tiles. The spectrum carries extra heat information that "
-            "the six materials do not yet pass on to the app. This second comparison was added "
+            "the six materials miss; heat model v4 was built to use it (Section 4.6, step 6). This second comparison was added "
             "after a one-split trial run. One April EnMAP scene is compared with a three-summer "
             "Sentinel-2 median."),
           KeepTogether([table([["Surface inputs of heat model v3", "R², 1 km tiles", "2 km",
@@ -933,11 +952,12 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "and every city. EnMAP's value is in explaining heat, and the same block-heat test in "
             "three more cities gives the same answer (Section 5.6). Since November 2026 the app "
             "runs Cairo on EnMAP material fractions unmixed with a spectral library checked by eye "
-            f"(heat model v3 since app v1.9: spatial R² {en.get('r2Enmap', float('nan')):.2f} against "
+            f"(heat model v4: spatial R² {en['r2Enmap']:.2f} against "
             f"{en.get('r2Sentinel2', float('nan')):.2f} for the Sentinel-2 shares on the same "
             "blocks and folds; <i>docs/spectral_library/README.md</i>), with this report's "
-            "Sentinel-2 model one click away (heat model v3 on Sentinel-2 since app v1.11); the "
-            "test cities stay on Sentinel-2.")]
+            "Sentinel-2 model one click away (heat model v3 on Sentinel-2 since app v1.11). Algiers, "
+            "Dubai and Riyadh have the same choice; Casablanca has no usable EnMAP scene and stays "
+            "on Sentinel-2.")]
 
     s += [p("5.5  Urban growth and heat", H2),
           p(f"Across the model area, building footprint area grew from {gam[g0]:.1f} km² in {g0} "
@@ -1074,35 +1094,36 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "footprint (Gaussian, FWHM 100 m), and adds the three absorption depths above as "
               "predictors; the first EnMAP model (v1, app v1.3) used the 90 m block means. Heat "
               "model v3 (app v1.9) adds the neighbours' surfaces in three rings, terrain and distance "
-              "to open desert, with one smooth curve per input (Section 4.6, step 5).",
+              "to open desert, with one smooth curve per input (Section 4.6, step 5). Heat model v4 "
+              "adds the full spectrum as 20 principal components (step 6).",
           ]),
           table([
               [f"Same {en['modelBlocks']:,} blocks", "Sentinel-2 classes", "EnMAP fractions v1 (app v1.3)",
-               "EnMAP heat model v2 (app v1.4)", "EnMAP heat model v3 (app v1.9)",
-               "EnMAP spectra + our features"],
+               "Heat model v2 (app v1.4)", "Heat model v3 (app v1.10)", "Heat model v4 (app v1.13, testing)",
+               "EnMAP spectra + our features, ridge"],
               ["Spatial R², 1 km tiles", m(en["r2Sentinel2"]), m(en["r2EnmapV1"]), m(en["r2EnmapV2"]),
-               m(en["r2Enmap"]), m(val["split_r2"]["Our features + EnMAP spectra"]["1 km tiles"])],
+               m(v3_scores["1000"]["r2"]), m(en["r2Enmap"]), m(val["split_r2"]["Our features + EnMAP spectra"]["1 km tiles"])],
               ["Spatial R², 2 / 3 km tiles",
                f"{m(hmj['sentinel2']['2000']['r2'])} / {m(hmj['sentinel2']['3000']['r2'])}",
                f"{m(hmj['v1']['2000']['r2'])} / {m(hmj['v1']['3000']['r2'])}",
                f"{m(hmj['v2']['2000']['r2'])} / {m(hmj['v2']['3000']['r2'])}",
+               f"{m(v3_scores['2000']['r2'])} / {m(v3_scores['3000']['r2'])}",
                f"{m(en['r2Enmap2km'])} / {m(en['r2Enmap3km'])}", "–"],
               ["Mean absolute error, °C", m(en["maeSentinel2"]), m(en["maeEnmapV1"]), m(en["maeEnmapV2"]),
-               m(en["maeEnmap"]), m(vcont["Heat model: Our features + EnMAP spectra"]["mae"])],
+               m(v3_scores["1000"]["mae_c"]), m(en["maeEnmap"]), m(vcont["Heat model: Our features + EnMAP spectra"]["mae"])],
               ["95% limits of agreement, ± °C",
                m(loa["Heat model: Sentinel-2 materials + buildings"], 1),
-               m(loa["Heat model: EnMAP materials + buildings"], 1), "–", "–",
+               m(loa["Heat model: EnMAP materials + buildings"], 1), "–", "–", "–",
                m(loa["Heat model: Our features + EnMAP spectra"], 1)],
               ["Random 5-fold R² (optimism)",
                m(val["split_r2"]["Sentinel-2 materials + buildings"]["random 5-fold"]),
-               m(val["split_r2"]["EnMAP materials + buildings"]["random 5-fold"]), "–", "–",
+               m(val["split_r2"]["EnMAP materials + buildings"]["random 5-fold"]), "–", "–", "–",
                m(val["split_r2"]["Our features + EnMAP spectra"]["random 5-fold"])],
-          ], [0.2, 0.14, 0.16, 0.16, 0.16, 0.18]),
-          p("<b>Table 10.</b> Heat model with each material source. The app uses the EnMAP "
-            "fractions model (heat model v3 since app v1.9): a plan changes what a block is made of, "
-            "and only a fractions model can take that as input; the spectra model shows how much "
-            "more the full spectrum explains (Section 5.4). The agreement checks of Section 6.3 "
-            "(last two rows) were run before heat models v2 and v3.", CAPTION),
+          ], [0.19, 0.13, 0.14, 0.13, 0.13, 0.14, 0.14]),
+          p("<b>Table 10.</b> Heat model with each material source. Released app v1.12 "
+            "uses heat model v3, the test build v4: the fractions and the full spectrum together, "
+            "with a plan moving both (Section 4.6, step 6). The agreement checks of Section 6.3 "
+            "(last two rows) were run before heat models v2 to v4.", CAPTION),
           table([["EnMAP fraction", "°C if the whole block were this material, vs sand"]]
                 + [[k, m(v)] for k, v in enc.items()
                    if k not in ("roof_frac", "mean_height_m") and not k.startswith("depth_")],
@@ -1122,9 +1143,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"{m(en['coolRoofPaleDeltaC'])} °C (pale) and {m(en['coolRoofDustyDeltaC'])} °C (dusty) per "
             f"unit roof area; cool pavement on asphalt {m(en['coolPavementDeltaC'])} °C; a street tree "
             f"on asphalt {m(en['treesDeltaC'])} °C and a pocket park on sand "
-            f"{m(en['pocketParkDeltaC'])} °C, both measured on heat model v3: 10% of every eligible "
-            "block is greened in the model (the absorption depths moving from that surface's library "
-            "spectrum to vegetation's) and the change in predicted temperature is read per unit of "
+            f"{m(en['pocketParkDeltaC'])} °C, both measured on heat model v4: 10% of every eligible "
+            "block is greened in the model (the absorption depths and the full spectrum moving from "
+            "that surface's library spectrum to vegetation's) and the change in predicted temperature is read per unit of "
             "area. The central value greens the hottest third of eligible blocks and counts the "
             "treated blocks plus the adjacent ring (0–150 m), the part the past-change test supports "
             "(Section 6.4). Every "
@@ -1483,7 +1504,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     sh = co["heat_model_shift_test"]
     s += [CondPageBreak(80 * mm), p("6.4  Refinement checks (course week 4)", H2),
           p("Checks from the course's advanced-analytics session, first run on 25 November 2026 with "
-            "the app v1.3 model and rerun on 16 December 2026 with heat model v3, street trees drawn "
+            "the app v1.3 model and rerun on 20 December 2026 with heat model v4, street trees drawn "
             "from its bootstrap (<i>analysis/make_refinement.py</i>, <i>docs/refinement/</i>, "
             "notebook 07 §6). The app also shows the plan's "
             f"uncertainty as a range: −{-en['targetedPctWeak']:.0f} to "
@@ -1509,7 +1530,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"{-refi['cool_roof_literature_span']['-19 K per unit albedo']['targeted']:.1f}% "
               "(shown, not used).",
               f"<b>Area of applicability (app v1.10).</b> A plan can push a block's inputs where the "
-              "model has no data. A dissimilarity index on heat model v3's own inputs (Meyer and "
+              "model has no data. A dissimilarity index on the heat model's own inputs (Meyer and "
               "Pebesma 2021; standardised, distance to the nearest training block over the mean "
               "distance between training blocks; threshold the largest cross-validated value that is "
               f"not an outlier, {en.get('aoaThreshold', float('nan')):.2f}) flags "
@@ -1546,8 +1567,20 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "−0.95, v3 −0.50 (v2 −2.22); per unit of vegetation −1.99 vs −2.29 (v2 −3.23). Because "
               "the area-wide change is removed, the test supports the treated blocks and their near "
               "neighbours, not the wider spread; so the app's central tree and park effects count the "
-              f"adjacent ring (trees {m(en['treesDeltaC'])} °C, range {m(en['treesDeltaCWeak'])} to "
-              f"{m(en['treesDeltaCStrong'])}), and the full spread is the strong end.",
+              f"adjacent ring (with v4, trees {m(en['treesDeltaC'])} °C, range {m(en['treesDeltaCWeak'])} to "
+              f"{m(en['treesDeltaCStrong'])}); the weak and strong ends come from the treated block "
+              "alone and the full spread.",
+              "<b>Choosing heat model v4 (20 December 2026).</b> Eight ways of adding the spectrum "
+              "were compared with v3 by a rule fixed before the run: R² at least 0.02 higher on "
+              "hidden 1 km tiles with the 95% range above zero, and higher with 2 and 3 km tiles; "
+              "past-change gaps no more than 0.05 °C worse; and tree and park effects inside v3's "
+              "range. Twenty components with rings passed all three with the best score: "
+              f"{sm4['scores']['1000']['gain']:+.3f} R² ({sm4['scores']['1000']['range95'][0]:+.3f} to "
+              f"{sm4['scores']['1000']['range95'][1]:+.3f}, {smj['repeats']} random splits). Its average gap to "
+              f"the measured change fell from {sm3['past_change']['green_gap_c']:.2f} to "
+              f"{sm4['past_change']['green_gap_c']:.2f} °C on blocks whose greenery changed and from "
+              f"{sm3['past_change']['built_gap_c']:.2f} to {sm4['past_change']['built_gap_c']:.2f} °C on newly "
+              "built ones (<i>analysis/check_spectral_model.py</i>, <i>results/spectral_model.json</i>).",
               "<b>Pale vs dusty roofs on heat model v3 (16 December 2026).</b> Heat model v2's slopes "
               "made pale roofs 2.4 °C per unit area warmer than dusty ones, against physics (about "
               "0.6 °C cooler from albedo 0.35 vs 0.27; matched real block pairs +0.16 °C, −0.08 to "
@@ -1584,7 +1617,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "tried on a real developer's masterplan (Section 8.2).",
               f"<b>Model fit</b> (spatial R² {f.r2_spatial_cv:.2f} for this report's "
               f"Sentinel-2 model, {s2v3['r2SpatialCv']:.2f} for heat model v3 on Sentinel-2, "
-              f"{en['r2Enmap']:.2f} for the app's EnMAP heat model v3). Effects are averages "
+              f"{en['r2EnmapV3']:.2f} for EnMAP heat model v3 and {en['r2Enmap']:.2f} for v4). Effects are averages "
               "for blocks like the treated one, not guarantees for a single block.",
               "<b>Interim material classes.</b> Rules on Sentinel-2 confuse dark roofs with "
               f"shadow and dusty surfaces with sand; the spot check found {m2_short}, from "
