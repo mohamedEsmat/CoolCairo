@@ -533,7 +533,7 @@ namespace CoolCairo
 
         // Many changes as one: listeners hear about them once, at the end.
         int _batch;
-        void Batch(Action changes)
+        public void Batch(Action changes)
         {
             int before = Version;
             _batch++;

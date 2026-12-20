@@ -199,6 +199,27 @@ namespace CoolCairo
             {
                 FindFirstObjectByType<GameDock>()?.Show(GameDock.Panel.Paint);
             }
+            // `brushspeed`: times the largest brush with every measure, old way and new; results in the log.
+            else if (view == "brushspeed")
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                FindFirstObjectByType<GameDock>()?.Show(GameDock.Panel.Paint);
+                foreach (var mode in new[] { ViewMode.Heat, ViewMode.Risk, ViewMode.Materials })
+                {
+                    district.SetMode(mode);
+                    for (int i = 0; i < 40; i++) yield return null;
+                    foreach (bool perBlock in mode == ViewMode.Heat ? new[] { true, false } : new[] { false })
+                    {
+                        var results = new System.Collections.Generic.List<BrushSpeed.Result>();
+                        yield return BrushSpeed.Run(district, results, perBlock, perBlock ? 12 : 45);
+                        BrushSpeed.Log($"{mode}, {(perBlock ? "update per block (old)" : "update per frame")}", results);
+                    }
+                    district.Model.ApplyTargetedPlan();
+                    Debug.Log($"[BrushSpeed] {mode} listeners: " + BrushSpeed.Listeners(district.Model));
+                    district.Model.ResetAll();
+                }
+            }
             // `lean`: the lean targeted plan, PLAN RESULTS open (v1.10).
             else if (view == "lean")
             {

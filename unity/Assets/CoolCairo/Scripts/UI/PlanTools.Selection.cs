@@ -154,7 +154,7 @@ namespace CoolCairo
             if (_selection.Count == 0) return;
             var model = _district.Model;
             model.SaveUndo();
-            foreach (int b in _selection) model.Apply(_brush.Tool, b, 1f);
+            model.Batch(() => { foreach (int b in _selection) model.Apply(_brush.Tool, b, 1f); });
         }
 
         partial void ModelChangedSelection() => ShowSelection();

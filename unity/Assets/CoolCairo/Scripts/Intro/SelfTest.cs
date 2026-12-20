@@ -1156,8 +1156,34 @@ namespace CoolCairo
             Check("performance: district with a plan and the panel open: median frame under 50 ms",
                   median < 50f, $"median {median:0.0} ms, p95 {p95:0.0} ms");
             panel.SetOpen(false);
+            yield return LargestBrush(d);
             while (model.Undo()) { }
             yield return null;
+        }
+
+        // Painting with the largest brush: one update per dab, and smooth with every measure.
+        IEnumerator LargestBrush(DistrictView d)
+        {
+            var model = d.Model;
+            var brush = FindFirstObjectByType<InterventionBrush>();
+            int updates = 0, radius = brush.Radius;
+            void Count() => updates++;
+            model.ResetAll();
+            brush.Radius = 5;
+            int centre = d.Data.rows / 2 * d.Data.cols + d.Data.cols / 2;
+            model.Changed += Count;
+            brush.PaintAround(centre, 0.5f);
+            model.Changed -= Count;
+            int covered = brush.Footprint(centre).Count(b => model.Share(brush.Tool, b) > 0f);
+            brush.Radius = radius;
+            Check("brush: the largest dab updates the app once, not once per block", updates == 1 && covered > 50,
+                  $"{updates} update(s) for {covered} blocks");
+            var results = new List<BrushSpeed.Result>();
+            yield return BrushSpeed.Run(d, results, frames: 30);
+            BrushSpeed.Log(d.Mode.ToString(), results);
+            var worst = results.OrderByDescending(r => r.Median).First();
+            Check("brush: painting with the largest brush stays under 50 ms a frame, every measure and the eraser",
+                  results.Count == 6 && worst.Median < 50f, $"slowest: {worst.Name}, median {worst.Median:0.0} ms, p95 {worst.P95:0.0} ms");
         }
 
         // Back to the globe, choose Casablanca: its own district, title and data, no Cairo maps.

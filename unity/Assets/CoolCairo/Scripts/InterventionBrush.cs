@@ -58,7 +58,9 @@ namespace CoolCairo
         internal void PaintAround(int centre, float amount)
         {
             var blocks = Footprint(centre);
-            foreach (int block in blocks) district.Model.Apply(Tool, block, amount);
+            // One update for the whole footprint: at the largest size it covers 81 blocks, and every
+            // update recolours the map and recounts the results.
+            district.Model.Batch(() => { foreach (int block in blocks) district.Model.Apply(Tool, block, amount); });
             Painted?.Invoke(centre, blocks);
         }
 
