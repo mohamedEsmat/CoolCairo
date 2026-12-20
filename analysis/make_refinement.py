@@ -335,7 +335,7 @@ def main() -> None:
         tree_draws = np.array(heat["v3"]["bootstrap"]["trees_adjacent_draws"])
         assert abs(heat["v3"]["effects"]["trees"]["adjacent"] - info0["treesDeltaC"]) < 0.002
         coefs = pd.DataFrame({"trees": rng.choice(tree_draws, DRAWS)})
-        heat_source = (f"heat model v3: the street-tree effect's {len(tree_draws)} spatial "
+        heat_source = (f"heat model v{info0['modelVersion']}: the street-tree effect's {len(tree_draws)} spatial "
                        "bootstrap draws (1 km tiles resampled with replacement), resampled")
     else:
         assert abs(surface_effects(refit.to_dict(), endmembers)["trees"] - info0["treesDeltaC"]) < 0.002

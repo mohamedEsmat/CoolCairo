@@ -1,15 +1,15 @@
 {
  "cool_roof_literature_span": {
   "-3 K per unit albedo": {
-   "targeted": -85.16,
+   "targeted": -84.79,
    "no_water": -57.84
   },
   "-19 K per unit albedo": {
-   "targeted": -99.89,
+   "targeted": -99.88,
    "no_water": -99.7
   },
   "-8 K per unit albedo": {
-   "targeted": -94.83,
+   "targeted": -94.7,
    "no_water": -88.37
   }
  },
@@ -18,7 +18,7 @@
   "plan_share": 0.3333,
   "plan_blocks": 192,
   "plan_hectares": 107.6,
-  "plan_targeted_pct": -94.83,
+  "plan_targeted_pct": -94.7,
   "blocks_hotter_than_reference": 82,
   "reference_c": 45.84,
   "note": "heat exposure counts only degrees above the reference, so it all sits in the blocks hotter than it; treating more blocks cools them but removes no more exposure as defined",
@@ -28,16 +28,16 @@
     "blocks": 29,
     "hectares": 14.56,
     "residents": 3191.68,
-    "targeted_pct": -66.41,
+    "targeted_pct": -66.29,
     "no_water_pct": -60.34,
-    "pct_per_extra_ha": -4.56
+    "pct_per_extra_ha": -4.55
    },
    {
     "share": 0.1,
     "blocks": 58,
     "hectares": 29.67,
     "residents": 5459.92,
-    "targeted_pct": -89.8,
+    "targeted_pct": -89.68,
     "no_water_pct": -83.45,
     "pct_per_extra_ha": 1.55
    },
@@ -46,7 +46,7 @@
     "blocks": 86,
     "hectares": 44.0,
     "residents": 8211.02,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": 0.35
    },
@@ -55,7 +55,7 @@
     "blocks": 115,
     "hectares": 59.78,
     "residents": 11760.96,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -64,7 +64,7 @@
     "blocks": 144,
     "hectares": 77.32,
     "residents": 15817.52,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -73,7 +73,7 @@
     "blocks": 173,
     "hectares": 95.52,
     "residents": 20009.37,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -82,7 +82,7 @@
     "blocks": 202,
     "hectares": 113.93,
     "residents": 23991.65,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -91,7 +91,7 @@
     "blocks": 230,
     "hectares": 129.87,
     "residents": 28232.42,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -100,7 +100,7 @@
     "blocks": 259,
     "hectares": 148.42,
     "residents": 32974.41,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -109,7 +109,7 @@
     "blocks": 288,
     "hectares": 165.52,
     "residents": 37679.45,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -118,7 +118,7 @@
     "blocks": 317,
     "hectares": 183.32,
     "residents": 42476.47,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -127,7 +127,7 @@
     "blocks": 346,
     "hectares": 199.53,
     "residents": 47811.54,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -136,7 +136,7 @@
     "blocks": 374,
     "hectares": 216.8,
     "residents": 52661.51,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -145,7 +145,7 @@
     "blocks": 403,
     "hectares": 234.96,
     "residents": 58217.03,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -154,7 +154,7 @@
     "blocks": 432,
     "hectares": 254.09,
     "residents": 64573.41,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -163,7 +163,7 @@
     "blocks": 461,
     "hectares": 271.18,
     "residents": 70870.83,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -172,7 +172,7 @@
     "blocks": 490,
     "hectares": 289.06,
     "residents": 77178.63,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -181,7 +181,7 @@
     "blocks": 518,
     "hectares": 305.53,
     "residents": 83249.81,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -190,7 +190,7 @@
     "blocks": 547,
     "hectares": 322.7,
     "residents": 90378.0,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    },
@@ -199,7 +199,7 @@
     "blocks": 576,
     "hectares": 334.78,
     "residents": 95140.61,
-    "targeted_pct": -94.83,
+    "targeted_pct": -94.7,
     "no_water_pct": -88.37,
     "pct_per_extra_ha": -0.0
    }
@@ -207,17 +207,17 @@
  },
  "monte_carlo": {
   "draws": 2000,
-  "published_targeted_pct": -94.82996438804093,
+  "published_targeted_pct": -94.70388176752549,
   "sources": {
-   "heat model": "heat model v3: the street-tree effect's 30 spatial bootstrap draws (1 km tiles resampled with replacement), resampled",
+   "heat model": "heat model v4: the street-tree effect's 30 spatial bootstrap draws (1 km tiles resampled with replacement), resampled",
    "albedo": "library pixels resampled with replacement (pale roof 10, dusty roof 6, asphalt 9)",
    "temperature": "block noise SD 0.25 °C (3-summer composite)",
    "cool-roof range": "dTs per unit albedo uniform -4.0 to -8.0 K (published range; the app uses -8)"
   },
   "coefficient_sd": null,
   "trees_delta_p5_p95": [
-   -7.97,
-   -6.11
+   -7.01,
+   -5.83
   ],
   "albedo_p5_p95": {
    "Pale roof": [
@@ -236,9 +236,9 @@
   "pct_removed": {
    "all data sources": {
     "targeted": {
-     "median": 95.1,
-     "p5": 93.2,
-     "p95": 96.8
+     "median": 94.7,
+     "p5": 92.8,
+     "p95": 96.4
     },
     "no_water": {
      "median": 88.4,
@@ -248,9 +248,9 @@
    },
    "heat model only": {
     "targeted": {
-     "median": 95.1,
-     "p5": 94.2,
-     "p95": 96.0
+     "median": 94.6,
+     "p5": 93.9,
+     "p95": 95.1
     },
     "no_water": {
      "median": 88.4,
@@ -260,9 +260,9 @@
    },
    "albedo only": {
     "targeted": {
-     "median": 94.8,
-     "p5": 94.6,
-     "p95": 95.1
+     "median": 94.7,
+     "p5": 94.5,
+     "p95": 94.9
     },
     "no_water": {
      "median": 88.4,
@@ -272,9 +272,9 @@
    },
    "temperature only": {
     "targeted": {
-     "median": 94.9,
-     "p5": 93.1,
-     "p95": 96.5
+     "median": 94.8,
+     "p5": 93.0,
+     "p95": 96.4
     },
     "no_water": {
      "median": 88.4,
@@ -284,9 +284,9 @@
    },
    "all + cool-roof range": {
     "targeted": {
-     "median": 92.5,
-     "p5": 88.2,
-     "p95": 95.6
+     "median": 92.0,
+     "p5": 87.5,
+     "p95": 95.2
     },
     "no_water": {
      "median": 80.9,
