@@ -48,6 +48,10 @@ from coolcairo.model import FEATURES, training_rows
 from coolcairo.pipeline import build_blocks, load_enmap
 
 OUT = REPO_ROOT / "results" / "spectral_model.json"
+# 90 % range of v3's tree and park effects over every evidence choice. Copied from
+# export/heat_model.json at commit 45534da, because later exports hold v4's range instead.
+V3_EFFECT_SPAN_C = {"trees": (-9.277852049522155, -3.821802741000713),
+                    "parks": (-9.339214028022601, -3.8547020120469515)}
 REPEATS, DRAWS, SEED = 4, 2000, 20261220
 VEG, ASPHALT = f"enmap: {lib.VEGETATION}", f"enmap: {lib.ASPHALT}"
 VERSIONS = {"v3": (None, 0, False), "leftover 5": ("left", 5, False),
@@ -232,11 +236,7 @@ def main() -> int:
                                for a, z in e.items()}, flush=True)
 
     # Verdict.
-    boot = json.loads((REPO_ROOT / "export" / "heat_model.json").read_text(encoding="utf-8")
-                      )["v3"]["bootstrap"]
-    span = {k: (min(boot[f"{k}_{p}_p5_p95"][0] for p in ("direct", "adjacent", "full")),
-                max(boot[f"{k}_{p}_p5_p95"][1] for p in ("direct", "adjacent", "full")))
-            for k in ("trees", "parks")}
+    span = V3_EFFECT_SPAN_C
     for v, z in out.items():
         s = z["scores"]
         z["passes"] = {"score": s["1000"]["gain"] >= 0.02 and s["1000"]["range95"][0] > 0
