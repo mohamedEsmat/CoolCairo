@@ -720,6 +720,36 @@ def test_cooling_paint_matches_app_and_sources():
     assert power["poorRoofFactor"] == pytest.approx(160.7 / 47.2, abs=0.01)
 
 
+def test_shade_and_watering_match_app_and_sources():
+    """Shade canopies and street watering: the app's constants, prices and water use."""
+    import json
+    import re
+    from pathlib import Path
+
+    from coolcairo import interventions as iv
+
+    unity = Path(__file__).resolve().parents[2] / "unity/Assets/CoolCairo"
+    cs = (unity / "Scripts/InterventionModel.cs").read_text(encoding="utf-8")
+
+    def const(name: str) -> float:
+        return float(re.search(rf"\b{name} = (-?[0-9.]+)f[;,]", cs).group(1))
+
+    assert const("ShadeMaxShare") == iv.SHADE_MAX_SHARE
+    assert const("CanopyAlbedo") == iv.CANOPY_ALBEDO
+    assert (const("ShadedGroundLow"), const("ShadedGroundHigh")) == iv.SHADED_GROUND_C
+    assert iv.SHADED_GROUND_C[0] == pytest.approx(57.4 - 41.3, abs=0.2)   # Phoenix bus stops, concrete
+    assert iv.SHADED_GROUND_C[1] == pytest.approx(63.5 - 37.7, abs=0.3)   # Phoenix car park, asphalt
+    assert tuple(const("WateringDelta" + k) for k in ("Weak", "", "Strong")) == iv.WATERING_DELTA_C
+    assert iv.shade_canopy_delta(0.12) == pytest.approx(-3.84)
+    costs = json.loads((unity / "Resources/unit_costs.json").read_text(encoding="utf-8"))
+    shade = next(i for i in next(v for v in costs.values() if isinstance(v, list)) if i["measure"] == "ShadeCanopy")
+    for key, per_foot in {"low": 18, "central": 30, "high": 50}.items():
+        assert shade[key] == pytest.approx(per_foot * 10.7639, abs=0.6)
+    water = json.loads((unity / "Resources/water_use.json").read_text(encoding="utf-8"))
+    wet = next(i for i in next(v for v in water.values() if isinstance(v, list) and "measure" in v[0]) if i["measure"] == "StreetWatering")
+    assert wet["mmDay"] == 3.2
+
+
 def test_enmap_noise_report_recovers_known_noise_and_flags_noisy_band():
     from coolcairo.enmap import noise_report
     rng = np.random.default_rng(0)

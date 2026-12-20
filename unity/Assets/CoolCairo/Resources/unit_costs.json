@@ -43,6 +43,14 @@
       "source": "World Bank, Catalogue of Nature-based Solutions for Urban Resilience (2021), p. 106 (Holden 2007); central: Al-Azhar Park, Cairo (AKDN 2005)",
       "url": "https://openknowledge.worldbank.org/bitstreams/9cd30338-59f8-5681-991a-c71163b3b003/download",
       "note": "Vacant land to green space, land not included. Central = Al-Azhar Park, Cairo: US$30M for 30 ha (included rubble removal, so atypical). Maintenance US$0.4-2/m2/yr not included."
+    },
+    {
+      "measure": "ShadeCanopy",
+      "unit": "m2",
+      "low": 194, "central": 323, "high": 538, "year": 2015,
+      "source": "ArchiFab USA (a shade-sail installer), What do shade sails cost, 2015: US$18-50 per square foot, about US$30 average",
+      "url": "https://www.archifabusa.com/what-do-shade-sails-cost/",
+      "note": "Custom shade sails (scenario). One US vendor's own price guide, not a study; no Egyptian price found. Likely high for Cairo."
     }
   ]
 }

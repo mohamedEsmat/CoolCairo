@@ -20,6 +20,8 @@ namespace CoolCairo
             (Intervention.CoolPavement, new Color(0.25f, 0.62f, 0.85f), "Cool pavements"), // #409ED9
             (Intervention.Trees, new Color(0.30f, 0.82f, 0.54f), "Street trees"),          // #4CD08A
             (Intervention.PocketPark, new Color(0.75f, 0.90f, 0.35f), "Pocket parks"),     // #BFE659
+            (Intervention.ShadeCanopy, new Color(0.78f, 0.62f, 0.98f), "Shade canopies"),  // #C79EFA
+            (Intervention.StreetWatering, new Color(0.20f, 0.42f, 1.00f), "Street watering"), // #336BFF
         };
 
         const float MinWidth = 2.5f, MaxWidth = 7f, Gap = 1.5f;   // metres
@@ -105,7 +107,8 @@ namespace CoolCairo
                 {
                     float s = share(kind, b);
                     if (s < 0.01f) continue;
-                    float w = Mathf.Lerp(MinWidth, MaxWidth, s);
+                    float w = Mathf.Min(Mathf.Lerp(MinWidth, MaxWidth, s), d.blockSize / 2f - inset);
+                    if (w < 0.5f) continue;   // six full rings do not fit a block
                     Ring(d, b, inset, w, color, verts, colors, tris);
                     inset += w + Gap;
                     rings++;

@@ -70,6 +70,8 @@ namespace CoolCairo
             ("measure_roof", new[] { "cool roof", "cool roofs", "roof coating", "white roof", "roof paint", "roofs", "roof" }),
             ("measure_trees", new[] { "tree", "trees", "street trees", "shade trees", "planting" }),
             ("measure_pavement", new[] { "cool pavement", "cool pavements", "pavement", "pavements", "asphalt", "road", "roads", "street coating" }),
+            ("measure_shade", new[] { "shade canopy", "shade canopies", "canopies", "shade sail", "shade sails", "parking shade" }),
+            ("measure_watering", new[] { "street watering", "watering", "sprinkling", "wet streets", "water the streets" }),
             ("measure_park", new[] { "park", "parks", "pocket park", "pocket parks", "green space", "greening" }),
             ("plan", new[] { "my plan", "current plan", "the plan", "plan", "result", "results", "what did", "how much cooler", "effect", "impact", "did it work" }),
             ("riskiest", new[] { "riskiest", "risk", "priority", "act first", "where should", "most exposed", "worst", "vulnerable", "focus", "target" }),
@@ -152,6 +154,8 @@ namespace CoolCairo
                 "measure_trees" => Measure(Intervention.Trees),
                 "measure_pavement" => Measure(Intervention.CoolPavement),
                 "measure_park" => Measure(Intervention.PocketPark),
+                "measure_shade" => Measure(Intervention.ShadeCanopy),
+                "measure_watering" => Measure(Intervention.StreetWatering),
                 "plan" => Plan(),
                 "riskiest" => Riskiest(),
                 "hottest" => Extreme(hottest: true),
@@ -190,7 +194,7 @@ namespace CoolCairo
 
         bool[] TargetedMask()
         {
-            var m = new bool[4];
+            var m = new bool[PlanSummary.Count];
             foreach (var k in M.TargetedMeasures) m[(int)k] = true;
             return m;
         }
@@ -444,7 +448,7 @@ namespace CoolCairo
             var removed = M.ExposureRemovedByMeasure();
             float total = removed.Sum();
             string split = total > 0f
-                ? "\nShare of the removal: " + string.Join(", ", Enumerable.Range(0, 4).Where(k => removed[k] > 0.005f * total)
+                ? "\nShare of the removal: " + string.Join(", ", Enumerable.Range(0, removed.Length).Where(k => removed[k] > 0.005f * total)
                       .OrderByDescending(k => removed[k]).Select(k => $"{MeasureNames[k].ToLowerInvariant()} {removed[k] / total:P0}"))
                 : "";
             string cost = s.HasCosts && s.TotalCentral > 0f
@@ -473,7 +477,7 @@ namespace CoolCairo
                            "What does the targeted plan do?", "How do I paint measures?");
             var s = PlanSummary.Of(M, "Your plan");
             if (!s.HasCosts) return Say("cost", "Unit costs aren't complete in this build, so the plan can't be priced.", "What does my plan do?");
-            string parts = string.Join("\n", Enumerable.Range(0, 4).Where(k => s.CostCentral[k] > 0.5f)
+            string parts = string.Join("\n", Enumerable.Range(0, PlanSummary.Count).Where(k => s.CostCentral[k] > 0.5f)
                 .Select(k => $"• {MeasureNames[k]}: {PlanSummary.Money(s.CostCentral[k])}" +
                              (k == (int)Intervention.Trees && s.Trees >= 1f ? $" (~{s.Trees:N0} trees)" : $" ({s.AreaM2[k]:N0} m²)")));
             string per = s.CostPerResident > 0f ? $"\nAbout {PlanSummary.Money(s.CostPerResident)} per resident taken out of above-typical heat." : "";
@@ -517,10 +521,15 @@ namespace CoolCairo
                     $"Per unit of block area planted: {M.TreesDelta:0.0} °C.",
                 Intervention.CoolPavement =>
                     $"<b>Cool pavements</b>: reflective coating on asphalt and dark ground. Per unit of block area coated: {M.CoolPavementDelta:0.0} °C.",
+                Intervention.ShadeCanopy =>
+                    $"<b>Shade canopies</b> (scenario): light canopies over up to {InterventionModel.ShadeMaxShare:P0} of a block's dark ground. The ground below is about " +
+                    $"{InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler at the hottest hours (tests in Phoenix), but a satellite sees only the canopy tops: {M.ShadeDelta:0.0} °C per unit of block area.",
+                Intervention.StreetWatering =>
+                    $"<b>Street watering</b> (scenario): wetting bare asphalt on heatwave days. While wet it is {-M.StreetWateringDelta:0} °C cooler (range 4 to 13, tests in Paris), and needs at least 3.2 litres per m² a day.",
                 _ =>
                     $"<b>Pocket parks</b>: greening bare sand, up to {M.ParkMaxShare:P0} of it per block. Per unit of block area greened: {M.PocketParkDelta:0.0} °C.",
             };
-            int tool = Array.IndexOf(Kinds, k);
+            int tool = (int)k;
             return Say("measure_" + k,
                 what + cost + $"\nIn every block, on its own, it would remove {Good($"−{pct:0}%")} of today's heat exposure. " +
                 $"To use it: choose {MeasureNames[tool].ToUpperInvariant()} at the bottom and left-drag over blocks.",

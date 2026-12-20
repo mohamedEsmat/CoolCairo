@@ -480,7 +480,7 @@ namespace CoolCairo
             var measures = Find(PlanDashboard.CompareRowPrefix + 0).GetComponentsInChildren<TextMeshProUGUI>();
             var cell = typeof(PlanDashboard).GetMethod("MeasuresCell",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            string all = (string)cell?.Invoke(null, new object[] { new PlanSummary { HasPlan = true, AreaM2 = new[] { 1f, 1f, 1f, 1f } } });
+            string all = (string)cell?.Invoke(null, new object[] { new PlanSummary { HasPlan = true, AreaM2 = new[] { 1f, 1f, 1f, 1f, 0f, 0f } } });
             Check("compare: the measures cell names them, \"all four\" when every measure is used (fits the cell)",
                   measures.First(t => t.name == "A").text == "roofs·parks" && measures.First(t => t.name == "B").text == "trees" &&
                   all == "all four" && measures.All(t => !t.isTextOverflowing),
@@ -1183,7 +1183,7 @@ namespace CoolCairo
             BrushSpeed.Log(d.Mode.ToString(), results);
             var worst = results.OrderByDescending(r => r.Median).First();
             Check("brush: painting with the largest brush stays under 50 ms a frame, every measure and the eraser",
-                  results.Count == 6 && worst.Median < 50f, $"slowest: {worst.Name}, median {worst.Median:0.0} ms, p95 {worst.P95:0.0} ms");
+                  results.Count == 8 && worst.Median < 50f, $"slowest: {worst.Name}, median {worst.Median:0.0} ms, p95 {worst.P95:0.0} ms");
         }
 
         // Back to the globe, choose Casablanca: its own district, title and data, no Cairo maps.
@@ -1287,7 +1287,7 @@ namespace CoolCairo
             Check("enmap: the one-click plan is cool roofs + street trees + cool pavements, and the builder defaults to it",
                   model.TargetedMeasures.SequenceEqual(new[] { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement }) &&
                   Button(PlanDashboard.TargetedName).GetComponentInChildren<TextMeshProUGUI>(true).text.Contains("roofs + trees + pavements") &&
-                  FindFirstObjectByType<PlanDashboard>().BuildMeasures.SequenceEqual(new[] { true, true, true, false }),
+                  FindFirstObjectByType<PlanDashboard>().BuildMeasures.SequenceEqual(new[] { true, true, true, false, false, false }),
                   Button(PlanDashboard.TargetedName).GetComponentInChildren<TextMeshProUGUI>(true).text);
             model.ApplyTargetedPlan();
             Check($"enmap: the targeted plan matches the analysis ({e.targetedPct:0}%, {e.targetedExposureAfter:N0} person·°C)",
@@ -1345,6 +1345,7 @@ namespace CoolCairo
                   $"{model.TotalExposure():N1} vs {standardExposure:N1}");
 
             yield return CoolingPaintChecks(model, d.Data.BlockCount, standardExposure, standardDusty);
+            yield return ShadeAndWateringChecks(d, model, standardExposure);
 
             // The switch: same plan, other materials and effects; and back.
             float withEnmap = model.TotalExposure();

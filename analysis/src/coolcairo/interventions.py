@@ -80,6 +80,18 @@ def cooling_paint_delta(roof_albedo: float) -> float:
     return COOLING_PAINT_DTS_PER_ALBEDO * (COOLING_PAINT_ALBEDO - roof_albedo)
 
 
+# Shade canopies and street watering, app scenarios. Sources: docs/shade_and_watering_sources.md.
+SHADE_MAX_SHARE = 0.30      # of a block's dark ground (assumption)
+CANOPY_ALBEDO = 0.60        # light fabric with some dust (assumption)
+SHADED_GROUND_C = (16.0, 26.0)          # ground below, hottest hours: Dzyuban et al. 2021, Golden et al. 2007
+WATERING_DELTA_C = (-4.0, -7.0, -13.0)  # weak, central, strong, while wet: Paris field tests
+
+
+def shade_canopy_delta(asphalt_albedo: float, dts_per_albedo: float = -8.0) -> float:
+    """Block surface temperature change (deg C) per unit of area shaded: only the canopy top counts."""
+    return min(0.0, dts_per_albedo * (CANOPY_ALBEDO - asphalt_albedo))
+
+
 def cool_roof_delta(
     deltas: CoolRoofDeltas,
     dark_roof_coated: pd.Series | float,

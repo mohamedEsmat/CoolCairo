@@ -4,7 +4,9 @@ using System.Linq;
 
 namespace CoolCairo
 {
-    public enum Intervention { CoolRoof, Trees, CoolPavement, PocketPark }
+    // ShadeCanopy and StreetWatering are scenarios from published field tests elsewhere
+    // (docs/shade_and_watering_sources.md); no published figure or standard plan uses them.
+    public enum Intervention { CoolRoof, Trees, CoolPavement, PocketPark, ShadeCanopy, StreetWatering }
 
     // How the plan builder chooses blocks: most heat exposure, hottest surface or most residents
     // today (ties broken by surface temperature, as the report's targeted plan).
@@ -57,7 +59,7 @@ namespace CoolCairo
 
         // Undo: a copy of every share taken before each brush stroke and before Reset all.
         const int MaxUndo = 50;
-        readonly List<float[][]> _undo = new List<float[][]>();
+        readonly List<(float[][] shares, RoofCoating? coating)> _undo = new List<(float[][], RoofCoating?)>();
 
         // Counts changes, so a stroke that changed nothing can drop its undo step.
         public int Version { get; private set; }
@@ -103,6 +105,44 @@ namespace CoolCairo
         public const float CoolingPaintAlbedo = 0.80f;           // 0.95 new - up to 0.15 for dust and ageing
         public const float CoolingPaintDtsPerAlbedo = -18.7f;    // block average, Landsat, seven US cities
         public const float RoofTrialDtsPerAlbedo = -34.3f;       // the roof itself: 24 deg C / (0.95 - 0.25) in full sun
+
+        // ---------- scenarios: shade canopies and street watering ----------
+
+        // Canopies over streets, parking and squares, at most this share of a block's dark ground
+        // (an assumption, as the tree cap). The satellite sees the canopy's top, so the block
+        // average changes by the top's lighter colour only; the shaded ground below is far cooler
+        // (ShadedGround*), which the block average does not show.
+        public const float ShadeMaxShare = 0.30f;
+        public const float CanopyAlbedo = 0.60f;                // light fabric, some dust (assumption)
+        public const float ShadedGroundLow = 16f, ShadedGroundHigh = 26f;   // deg C cooler, hottest hours, Phoenix
+        // Watered asphalt while it stays wet: Paris field tests, up to 4 (shade), 7 and 13 deg C (sun).
+        public const float WateringDelta = -7f, WateringDeltaWeak = -4f, WateringDeltaStrong = -13f;
+
+        public float AsphaltAlbedo => UsesEnmap ? _d.enmap.albedoAsphalt : 0.12f;   // aoi.yaml cool_pavement.albedo_before
+        public float ShadeDelta => Math.Min(0f, DtsPerAlbedo * DtsScale * (CanopyAlbedo - AsphaltAlbedo));
+        public float StreetWateringDelta => PickS2(WateringDelta, WateringDeltaWeak, WateringDeltaStrong);
+
+        public bool Uses(Intervention kind)
+        {
+            foreach (float v in _share[(int)kind]) if (v >= 0.01f) return true;
+            return false;
+        }
+
+        // "paint + shade": the parts of the plan that are scenarios; empty for a standard plan.
+        public string ScenarioName
+        {
+            get
+            {
+                bool shade = Uses(Intervention.ShadeCanopy), water = Uses(Intervention.StreetWatering);
+                var parts = new List<string>();
+                if (UsesCoolingPaint) parts.Add(shade || water ? "paint" : "cooling paint");
+                if (shade) parts.Add("shade");
+                if (water) parts.Add("watering");
+                return string.Join(" + ", parts);
+            }
+        }
+
+        public bool IsScenario => UsesCoolingPaint || Uses(Intervention.ShadeCanopy) || Uses(Intervention.StreetWatering);
 
         RoofCoating _coating = RoofCoating.Standard;
 
@@ -333,9 +373,17 @@ namespace CoolCairo
         public float TreePlantedFrac(int block) =>
             Share(Intervention.Trees, block) * TreeCanopyShare * DarkGroundArea(block);
 
-        // Pavements coat the dark ground that trees have not taken.
+        public float ShadedFrac(int block) =>
+            Share(Intervention.ShadeCanopy, block) * ShadeMaxShare * DarkGroundArea(block);
+
+        // Pavements coat the dark ground that trees and canopies have not taken.
         public float PavementCoatedFrac(int block) =>
-            Share(Intervention.CoolPavement, block) * (DarkGroundArea(block) - TreePlantedFrac(block));
+            Share(Intervention.CoolPavement, block) * (DarkGroundArea(block) - TreePlantedFrac(block) - ShadedFrac(block));
+
+        // Watering wets the dark ground that nothing else has taken.
+        public float WateredFrac(int block) =>
+            Share(Intervention.StreetWatering, block) *
+            (DarkGroundArea(block) - TreePlantedFrac(block) - ShadedFrac(block) - PavementCoatedFrac(block));
 
         public float ParkGreenedFrac(int block) =>
             Share(Intervention.PocketPark, block) * ParkMaxShare * SandArea(block);
@@ -345,34 +393,39 @@ namespace CoolCairo
         {
             if (!IsValid(block)) return 0f;
             return MeasureDelta(Intervention.CoolRoof, block) + MeasureDelta(Intervention.Trees, block)
-                 + MeasureDelta(Intervention.CoolPavement, block) + MeasureDelta(Intervention.PocketPark, block);
+                 + MeasureDelta(Intervention.CoolPavement, block) + MeasureDelta(Intervention.PocketPark, block)
+                 + MeasureDelta(Intervention.ShadeCanopy, block) + MeasureDelta(Intervention.StreetWatering, block);
         }
 
         // One measure's part of a block's Delta LST in the current plan (the parts add up).
         public float MeasureDelta(Intervention kind, int block) =>
             MeasureDeltaWith(kind, block, Share(Intervention.CoolRoof, block), Share(Intervention.Trees, block),
-                             Share(Intervention.CoolPavement, block), Share(Intervention.PocketPark, block));
+                             Share(Intervention.CoolPavement, block), Share(Intervention.PocketPark, block),
+                             Share(Intervention.ShadeCanopy, block), Share(Intervention.StreetWatering, block));
 
         // The same arithmetic for any shares (0..1 of each measure's full adoption in the block),
         // so the plan builder can preview a plan without applying it.
-        float MeasureDeltaWith(Intervention kind, int block, float roof, float trees, float pavement, float park)
+        float MeasureDeltaWith(Intervention kind, int block, float roof, float trees, float pavement, float park, float shade, float water)
         {
             if (!IsValid(block)) return 0f;
             float planted = trees * TreeCanopyShare * DarkGroundArea(block);
+            float shaded = shade * ShadeMaxShare * DarkGroundArea(block);
             return kind switch
             {
                 Intervention.CoolRoof => roof * (CoolRoofDarkDelta * DarkRoofArea(block) + CoolRoofPaleDelta * PaleRoofArea(block)),
                 Intervention.Trees => TreesDelta * planted,
-                Intervention.CoolPavement => CoolPavementDelta * pavement * (DarkGroundArea(block) - planted),
+                Intervention.CoolPavement => CoolPavementDelta * pavement * (DarkGroundArea(block) - planted - shaded),
+                Intervention.ShadeCanopy => ShadeDelta * shaded,
+                Intervention.StreetWatering => StreetWateringDelta * water * (1f - pavement) * (DarkGroundArea(block) - planted - shaded),
                 _ => PocketParkDelta * park * ParkMaxShare * SandArea(block),
             };
         }
 
-        float DeltaWith(int block, float roof, float trees, float pavement, float park)
+        float DeltaWith(int block, float roof, float trees, float pavement, float park, float shade, float water)
         {
             float sum = 0f;
             foreach (Intervention k in Enum.GetValues(typeof(Intervention)))
-                sum += MeasureDeltaWith(k, block, roof, trees, pavement, park);
+                sum += MeasureDeltaWith(k, block, roof, trees, pavement, park, shade, water);
             return sum;
         }
 
@@ -390,8 +443,9 @@ namespace CoolCairo
         public float RemovableExposure(int block, bool[] measures, float adoption)
         {
             if (!IsValid(block)) return 0f;
-            float S(Intervention k) => measures != null && measures[(int)k] ? adoption : 0f;
-            float delta = DeltaWith(block, S(Intervention.CoolRoof), S(Intervention.Trees), S(Intervention.CoolPavement), S(Intervention.PocketPark));
+            float S(Intervention k) => measures != null && On(measures, (int)k) ? adoption : 0f;
+            float delta = DeltaWith(block, S(Intervention.CoolRoof), S(Intervention.Trees), S(Intervention.CoolPavement), S(Intervention.PocketPark),
+                                    S(Intervention.ShadeCanopy), S(Intervention.StreetWatering));
             float after = Residents(block) * Math.Max(0f, BaselineLst(block) + delta - _d.model.heatReferenceC);
             return Exposure(block, false) - after;
         }
@@ -458,10 +512,13 @@ namespace CoolCairo
         public struct PlanPreview { public float exposure, residentsCooled, residentsAboveTypical, meanLst; public int blocks; }
 
         // What a plan would do from today's district (nothing applied): the builder's preview.
+        // A short list leaves the later measures (the scenarios) off.
+        static bool On(bool[] measures, int kind) => kind < measures.Length && measures[kind];
+
         public PlanPreview Preview(bool[] measures, RankBy by, float share, float adoption)
         {
             var chosen = new HashSet<int>(PlanBlocks(by, share, measures, adoption));
-            float S(Intervention k) => measures[(int)k] ? adoption : 0f;
+            float S(Intervention k) => On(measures, (int)k) ? adoption : 0f;
             var p = new PlanPreview { blocks = chosen.Count };
             float lstSum = 0f;
             int n = 0;
@@ -469,7 +526,8 @@ namespace CoolCairo
             {
                 if (!IsValid(i)) continue;
                 float delta = chosen.Contains(i)
-                    ? DeltaWith(i, S(Intervention.CoolRoof), S(Intervention.Trees), S(Intervention.CoolPavement), S(Intervention.PocketPark))
+                    ? DeltaWith(i, S(Intervention.CoolRoof), S(Intervention.Trees), S(Intervention.CoolPavement), S(Intervention.PocketPark),
+                                    S(Intervention.ShadeCanopy), S(Intervention.StreetWatering))
                     : 0f;
                 float lst = BaselineLst(i) + delta;
                 p.exposure += Residents(i) * Math.Max(0f, lst - _d.model.heatReferenceC);
@@ -493,7 +551,7 @@ namespace CoolCairo
                 Version++;
                 foreach (int b in chosen)
                     for (int k = 0; k < _share.Length; k++)
-                        if (measures[k]) Apply((Intervention)k, b, Math.Clamp(adoption, 0f, 1f));
+                        if (On(measures, k)) Apply((Intervention)k, b, Math.Clamp(adoption, 0f, 1f));
             });
         }
 
@@ -507,6 +565,8 @@ namespace CoolCairo
                 Intervention.CoolRoof => CoolRoofDarkDelta * DarkRoofArea(block) + CoolRoofPaleDelta * PaleRoofArea(block),
                 Intervention.Trees => TreesDelta * TreeCanopyShare * DarkGroundArea(block),
                 Intervention.CoolPavement => CoolPavementDelta * DarkGroundArea(block),
+                Intervention.ShadeCanopy => ShadeDelta * ShadeMaxShare * DarkGroundArea(block),
+                Intervention.StreetWatering => StreetWateringDelta * DarkGroundArea(block),
                 _ => PocketParkDelta * ParkMaxShare * SandArea(block),
             };
         }
@@ -580,13 +640,22 @@ namespace CoolCairo
 
         public void ApplyLeanPlan() => ApplyOn(LeanPlanBlocks());
 
-        void ApplyOn(List<int> blocks)
+        // Maximum cooling (scenario): every lasting measure on the targeted plan's blocks, with
+        // cooling paint. Street watering is left out: it works only while the street is wet.
+        public static readonly Intervention[] MaximumMeasures =
+            { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement, Intervention.PocketPark, Intervention.ShadeCanopy };
+
+        public void ApplyMaximumPlan() => ApplyOn(TargetedPlanBlocks(), MaximumMeasures, RoofCoating.CoolingPaint);
+
+        void ApplyOn(List<int> blocks, Intervention[] kinds = null, RoofCoating? paint = null)
         {
             SaveUndo();
+            if (paint.HasValue) _undo[_undo.Count - 1] = (_undo[_undo.Count - 1].shares, _coating);   // undo brings the paint back too
             int before = Version;
-            var kinds = TargetedMeasures;
+            kinds ??= TargetedMeasures;
             Batch(() =>
             {
+                if (paint.HasValue && paint.Value != _coating) { _coating = paint.Value; Version++; }
                 foreach (int b in blocks)
                     foreach (var kind in kinds) Apply(kind, b, 1f);
             });
@@ -663,7 +732,7 @@ namespace CoolCairo
         {
             var copy = new float[_share.Length][];
             for (int k = 0; k < _share.Length; k++) copy[k] = (float[])_share[k].Clone();
-            _undo.Add(copy);
+            _undo.Add((copy, null));
             if (_undo.Count > MaxUndo) _undo.RemoveAt(0);
         }
 
@@ -679,7 +748,8 @@ namespace CoolCairo
             if (_undo.Count == 0) return false;
             var last = _undo[_undo.Count - 1];
             _undo.RemoveAt(_undo.Count - 1);
-            for (int k = 0; k < _share.Length; k++) Array.Copy(last[k], _share[k], _share[k].Length);
+            for (int k = 0; k < _share.Length; k++) Array.Copy(last.shares[k], _share[k], _share[k].Length);
+            if (last.coating.HasValue) _coating = last.coating.Value;
             Version++;
             Changed?.Invoke();
             return true;
@@ -696,7 +766,7 @@ namespace CoolCairo
             IsValid(block) ? Share(Intervention.CoolRoof, block) * _d.blocks.roofFrac[block] : 0f;
 
         // Square metres each measure changes in one block: roofs coated, tree canopy planted,
-        // pavement coated, park greened.
+        // pavement coated, park greened, ground shaded, street watered.
         public float TreatedAreaM2(Intervention kind, int block)
         {
             if (!IsValid(block)) return 0f;
@@ -705,6 +775,8 @@ namespace CoolCairo
                 Intervention.CoolRoof => RoofCoatedFrac(block),
                 Intervention.Trees => TreePlantedFrac(block),
                 Intervention.CoolPavement => PavementCoatedFrac(block),
+                Intervention.ShadeCanopy => ShadedFrac(block),
+                Intervention.StreetWatering => WateredFrac(block),
                 _ => ParkGreenedFrac(block),
             };
             return frac * BlockAreaM2;

@@ -27,7 +27,7 @@ namespace CoolCairo
         public static string ExportDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CoolCairo", "exports");
 
-        static readonly string[] ShortMeasures = { "roofs", "trees", "roads", "parks" };
+        static readonly string[] ShortMeasures = { "roofs", "trees", "roads", "parks", "shade", "water" };
 
         RectTransform _comparePage;
         readonly InterventionModel.Snapshot[] _saved = new InterventionModel.Snapshot[2];
@@ -62,6 +62,8 @@ namespace CoolCairo
             ("Street trees", p => p.Trees >= 0.5f ? $"{p.Trees:N0}" : "–"),
             ("Pavement coated", p => Area(p.AreaM2[2])),
             ("Parks greened", p => Area(p.AreaM2[3])),
+            ("Shade canopies", p => Area(p.AreaM2[4])),
+            ("Streets watered", p => Area(p.AreaM2[5])),
             ("Capital cost", p => p.CostText),
             ("  per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–"),
             ("Summer water", p => p.WaterCell),
@@ -72,7 +74,8 @@ namespace CoolCairo
         static string MeasuresCell(PlanSummary p)
         {
             if (!p.HasPlan) return "none";
-            var used = Enumerable.Range(0, 4).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k]).ToList();
+            var used = Enumerable.Range(0, p.AreaM2.Length).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k]).ToList();
+            if (used.Count > 2 && (p.Shades || p.Waters)) return $"{used.Count} measures";
             return used.Count == 4 ? "all four" : used.Count == 3 ? "3 of 4" : string.Join("·", used);
         }
 

@@ -22,6 +22,10 @@ namespace CoolCairo
         // trees (a saved plan; today has none) left of it.
         readonly List<Matrix4x4> _left = new List<Matrix4x4>();
         InterventionModel.Snapshot _leftPlan;
+        // Shade canopies (scenario) stand on every fourth spot, in place of a tree.
+        const int CanopyEvery = 4;
+        readonly List<Matrix4x4> _canopies = new List<Matrix4x4>(), _leftCanopies = new List<Matrix4x4>();
+        Mesh _canopyMesh;
         readonly Matrix4x4[] _batch = new Matrix4x4[BatchSize];
 
         public void Init(DistrictView district, Material material)
@@ -35,6 +39,7 @@ namespace CoolCairo
             _params = new RenderParams(right);
             _leftParams = new RenderParams(left);
             _mesh = BuildTreeMesh();
+            _canopyMesh = BuildCanopyMesh();
             _spots = ComputeSpots(district.Data);
             district.Model.Changed += Rebuild;
             Rebuild();
@@ -44,11 +49,12 @@ namespace CoolCairo
         public void SetLeft(InterventionModel.Snapshot plan)
         {
             _leftPlan = plan;
-            Fill(_left, plan == null ? null : (System.Func<Intervention, int, float>)((k, b) => InterventionModel.Share(plan, k, b)));
+            Fill(_left, _leftCanopies, plan == null ? null : (System.Func<Intervention, int, float>)((k, b) => InterventionModel.Share(plan, k, b)));
         }
 
         public int TreeCount => _visible.Count;
         public int LeftTreeCount => _left.Count;
+        public int CanopyCount => _canopies.Count;
 
         float _crown = 1f;
 
@@ -56,20 +62,25 @@ namespace CoolCairo
         {
             var model = _district.Model;
             _crown = Mathf.Sqrt(model.TreeGrowth);
-            Fill(_visible, model.Share);
+            Fill(_visible, _canopies, model.Share);
         }
 
-        void Fill(List<Matrix4x4> list, System.Func<Intervention, int, float> share)
+        void Fill(List<Matrix4x4> list, List<Matrix4x4> canopies, System.Func<Intervention, int, float> share)
         {
             list.Clear();
+            canopies.Clear();
             if (share == null) return;
             for (int block = 0; block < _spots.Length; block++)
             {
                 // Street trees and pocket parks both show as trees in the block.
                 float s = Mathf.Clamp01(share(Intervention.Trees, block) + share(Intervention.PocketPark, block));
                 int n = Mathf.RoundToInt(s * _spots[block].Count);
+                int shades = Mathf.RoundToInt(share(Intervention.ShadeCanopy, block) * (_spots[block].Count / CanopyEvery));
+                for (int i = 0; i < shades; i++)
+                    canopies.Add(Matrix4x4.Translate(_spots[block][i * CanopyEvery + CanopyEvery - 1]));
                 for (int i = 0; i < n; i++)
                 {
+                    if (i % CanopyEvery == CanopyEvery - 1 && i / CanopyEvery < shades) continue;
                     var p = _spots[block][i];
                     float scale = (0.8f + 0.4f * Hash(block * 31 + i)) * _crown; // Stable size variation; young trees are smaller.
                     list.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, 360f * Hash(block + i * 7), 0f),
@@ -80,17 +91,20 @@ namespace CoolCairo
 
         void Update()
         {
-            Draw(_visible, _params);
-            if (_district.SwipeOn) Draw(_left, _leftParams);
+            Draw(_visible, _params, _mesh);
+            Draw(_canopies, _params, _canopyMesh);
+            if (!_district.SwipeOn) return;
+            Draw(_left, _leftParams, _mesh);
+            Draw(_leftCanopies, _leftParams, _canopyMesh);
         }
 
-        void Draw(List<Matrix4x4> list, RenderParams rp)
+        void Draw(List<Matrix4x4> list, RenderParams rp, Mesh mesh)
         {
             for (int start = 0; start < list.Count; start += BatchSize)
             {
                 int count = Mathf.Min(BatchSize, list.Count - start);
                 list.CopyTo(start, _batch, 0, count);
-                Graphics.RenderMeshInstanced(rp, _mesh, 0, _batch, count);
+                Graphics.RenderMeshInstanced(rp, mesh, 0, _batch, count);
             }
         }
 
@@ -181,6 +195,26 @@ namespace CoolCairo
                 h = ((h >> (int)((h >> 28) + 4u)) ^ h) * 277803737u;
                 return ((h >> 22) ^ h) / (float)uint.MaxValue;
             }
+        }
+
+        // A light roof on four posts, 8 x 8 m.
+        static Mesh BuildCanopyMesh()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var cube = go.GetComponent<MeshFilter>().sharedMesh;
+            Destroy(go);
+            CombineInstance Box(Vector3 at, Vector3 size) => new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(at, Quaternion.identity, size) };
+            var parts = new List<CombineInstance> { Box(new Vector3(0f, 4.2f, 0f), new Vector3(8f, 0.3f, 8f)) };
+            foreach (float x in new[] { -3.6f, 3.6f })
+                foreach (float z in new[] { -3.6f, 3.6f })
+                    parts.Add(Box(new Vector3(x, 2f, z), new Vector3(0.25f, 4f, 0.25f)));
+            var mesh = new Mesh { name = "ShadeCanopy" };
+            mesh.CombineMeshes(parts.ToArray(), true, true);
+            var colors = new Color32[mesh.vertexCount];
+            Color32 fabric = new Color(0.90f, 0.84f, 0.98f), posts = new Color(0.35f, 0.35f, 0.40f);
+            for (int i = 0; i < colors.Length; i++) colors[i] = i < cube.vertexCount ? fabric : posts;
+            mesh.colors32 = colors;
+            return mesh;
         }
 
         static Mesh BuildTreeMesh()

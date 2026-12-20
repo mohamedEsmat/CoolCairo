@@ -296,9 +296,18 @@ namespace CoolCairo
                     if (brush != null) brush.Tool = Intervention.CoolRoof;
                 }
                 district.SetMode(ViewMode.Risk);
-                district.Model.ApplyTargetedPlan();
+                // `maximum`: the Maximum cooling plan; `shadetool`: the same with the PAINT panel on SHADE.
+                if (view == "maximum" || view == "shadetool") district.Model.ApplyMaximumPlan();
+                else district.Model.ApplyTargetedPlan();
+                if (view == "shadetool")
+                {
+                    FindFirstObjectByType<InterventionBrush>().Tool = Intervention.ShadeCanopy;
+                    FindFirstObjectByType<GameDock>()?.Show(GameDock.Panel.Paint);
+                    var target = district.Model.TargetedPlanBlocks()[0];
+                    FindFirstObjectByType<PlanDashboard>().FlyTo(target);
+                }
                 // `folded`: the same plan with every panel folded to its title (panel closed).
-                if (view == "folded")
+                else if (view == "folded")
                 {
                     var folds = FindFirstObjectByType<PanelFolds>();
                     foreach (var id in folds.Folds.ToList()) folds.Set(id, true, save: false);

@@ -136,6 +136,7 @@ namespace CoolCairo
             _viewButtons[ViewMode.Growth].gameObject.SetActive(district.Data.HasGrowth);
             // An export without data-confidence labels has no Data confidence view (its row goes too).
             _viewButtons[ViewMode.Confidence].transform.parent.gameObject.SetActive(district.Data.HasQuality);
+            AddScenarioTools();
             foreach (Intervention tool in System.Enum.GetValues(typeof(Intervention)))
             {
                 var b = Find<Button>(HudStyle.ToolButtonPrefix + tool);
@@ -892,6 +893,31 @@ namespace CoolCairo
                    $"{g.builtFirstKm2:0.00} → {g.builtLastKm2:0.00} km²; {g.newBlocks} new, {g.denserBlocks} denser blocks.";
         }
 
+        // SHADE and WATER, beside the four tools of the scene and in their style.
+        void AddScenarioTools()
+        {
+            var park = Find<Button>(HudStyle.ToolButtonPrefix + Intervention.PocketPark);
+            foreach (var (kind, key, name) in new[] { (Intervention.ShadeCanopy, "SHADE", "canopies"), (Intervention.StreetWatering, "WATER", "wet streets") })
+            {
+                var b = Instantiate(park, park.transform.parent);
+                b.name = HudStyle.ToolButtonPrefix + kind;
+                b.GetComponentInChildren<TextMeshProUGUI>().text = $"[{key}]\n<size=70%><alpha=#B0>{name}</size>";
+            }
+            var column = park.transform.parent.parent.GetComponent<LayoutElement>();
+            if (column != null)
+            {
+                if (column.minWidth > 0f) column.minWidth += 2 * (112 + 8);
+                column.preferredWidth += 2 * (112 + 8);
+            }
+        }
+
+        static string ScenarioHint(Intervention tool, InterventionModel model) => tool == Intervention.ShadeCanopy
+            ? $"Light canopies over up to {InterventionModel.ShadeMaxShare:P0} of a block's asphalt: the ground below is about {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler " +
+              $"at the hottest hours. The satellite sees only their tops, so the block average falls by {-model.ShadeDelta:0.0} °C per unit of area. " +
+              "<color=#FF8A3D>Scenario</color> from tests in Phoenix; not tested in Cairo."
+            : $"Wet the asphalt nothing else covers on heatwave days: {Minus(model.StreetWateringDelta)} °C while it is wet (range {Minus(InterventionModel.WateringDeltaWeak)} to {Minus(InterventionModel.WateringDeltaStrong)} °C), " +
+              "and at least 3.2 litres per m² a day. <color=#FF8A3D>Scenario</color> from tests in Paris; not tested in Cairo.";
+
         void ShowTool(Intervention tool)
         {
             _shownTool = tool;
@@ -901,6 +927,7 @@ namespace CoolCairo
             var e = district.Data.enmap;
             // How to use it first, then what it does.
             _toolHint.text = "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color> " + (tool == Intervention.CoolRoof && model.UsesCoolingPaint ? CoolingPaintHint(model)
+                : tool >= Intervention.ShadeCanopy ? ScenarioHint(tool, model)
                 : model.UsesEnmap ? tool switch
             {
                 Intervention.CoolRoof when model.Coating == RoofCoating.HighPerformance =>
@@ -913,7 +940,8 @@ namespace CoolCairo
                     $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model; range {Minus(e.treesDeltaCWeak)} to {Minus(e.treesDeltaCStrong)} °C)." +
                     TreeAgeNote(model),
                 Intervention.CoolPavement =>
-                    $"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40).",
+                    $"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40). " +
+                    GlareNote,
                 _ =>
                     $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(e.pocketParkDeltaC)} °C per unit of area greened (our EnMAP heat model; range {Minus(e.pocketParkDeltaCWeak)} to {Minus(e.pocketParkDeltaCStrong)} °C).",
             } : tool switch
@@ -925,11 +953,15 @@ namespace CoolCairo
                     $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data." +
                     TreeAgeNote(model),
                 Intervention.CoolPavement =>
-                    $"Coat asphalt and dark paving with reflective paint: {Minus(m.coolPavementDeltaC)} °C per unit of area coated (published values, conservative).",
+                    $"Coat asphalt and dark paving with reflective paint: {Minus(m.coolPavementDeltaC)} °C per unit of area coated (published values, conservative). " +
+                    GlareNote,
                 _ =>
                     $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(m.pocketParkDeltaC)} °C per unit of area greened (our own data).",
             });
         }
+
+        // City of Phoenix and ASU, Cool Pavement Phase 2 (October 2024): 5.5 °F more heat felt at noon and in the afternoon.
+        const string GlareNote = "It reflects sun onto people: in Phoenix, walkers felt about 3 °C more heat by day.";
 
         static string CoolingPaintHint(InterventionModel model)
         {
@@ -1039,7 +1071,7 @@ namespace CoolCairo
                 if (r.Contains(" to ")) range = $" ({r.Replace("%", "")})";   // no range: just the figure
             }
             // With a range the card is full: "person·°C · −94% (−80 to −95)"; else "… vs today".
-            _exposure.sub.text = plan ? $"{(model.UsesCoolingPaint ? "<color=#FF8A3D>scenario</color>" : "person·°C")} · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
+            _exposure.sub.text = plan ? $"{(model.IsScenario ? "<color=#FF8A3D>scenario</color>" : "person·°C")} · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
             Retarget(_exposure, nowRisk, lowerIsBetter: true);
 
             _residents.sub.text = $"of {model.TotalResidents():N0} residents";

@@ -85,18 +85,21 @@ namespace CoolCairo
             Section(root, mono, rx, y, rw, $"AREAS AND CAPITAL COST · {costs.PriceLabel}"); y += 26;
             var sb = new StringBuilder();
             sb.AppendLine($"<color=#8FA3BF>{"measure",-15}{"quantity",12}{"unit cost",17}{"cost low – high",22}</color>");
-            for (int k = 0; k < 4; k++)
+            int extra = 0;
+            for (int k = 0; k < PlanSummary.Count; k++)
             {
                 var item = costs.For((Intervention)k, cur.Coating);
                 float qty = k == (int)Intervention.Trees ? cur.Trees : cur.AreaM2[k];
+                if (k >= 4 && qty < 0.5f) continue;   // the scenario measures only when used
+                if (k >= 4) extra++;
                 string q = qty < 0.5f ? "–" : k == (int)Intervention.Trees ? $"{qty:N0} trees" : $"{qty:N0} m²";
                 string unit = item == null ? "–" : $"{item.low:0.#}–{item.high:0.#}/{(item.unit == "tree" ? "tree" : "m²")}";
-                string cost = qty < 0.5f ? "–" : $"{PlanSummary.Money(cur.CostLow[k])} – {PlanSummary.Money(cur.CostHigh[k])}";
+                string cost = qty < 0.5f ? "–" : item == null ? "not priced" : $"{PlanSummary.Money(cur.CostLow[k])} – {PlanSummary.Money(cur.CostHigh[k])}";
                 sb.AppendLine($"{PlanSummary.MeasureNames[k],-15}{q,12}{unit,17}{cost,22}");
             }
             sb.Append($"<color=#4CD08A><b>{"total",-15}{"",12}{"",17}{cur.CostText,22}</b></color>");
-            Text(root, mono, rx, y, rw, 130, sb.ToString(), 15, HudStyle.Text, wrap: false);
-            y += 132;
+            Text(root, mono, rx, y, rw, 130 + 20 * extra, sb.ToString(), 15, HudStyle.Text, wrap: false);
+            y += 132 + 20 * extra;
             if (cur.CostPerResident > 0f)
             {
                 Text(root, sans, rx, y, rw, 24,

@@ -28,9 +28,13 @@ namespace CoolCairo
         TextMeshProUGUI _weightsNote;
         public const string HeadlineName = "PlanHeadline", RiskRowPrefix = "PlanRisk_";
 
-        static readonly string[] MeasureNames = { "Cool roofs", "Street trees", "Cool pavements", "Pocket parks" };
+        static readonly string[] MeasureNames = PlanSummary.MeasureNames;
+        public const string MaximumName = "PlanMaximum";
         static readonly Intervention[] Kinds =
             { Intervention.CoolRoof, Intervention.Trees, Intervention.CoolPavement, Intervention.PocketPark };
+        // The scenario measures: their rows show only while a plan uses them.
+        static readonly Intervention[] AllKinds = (Intervention[])System.Enum.GetValues(typeof(Intervention));
+        readonly List<GameObject> _everywhereRows = new List<GameObject>();   // ONE MEASURE EVERYWHERE, hidden meanwhile
         const int RiskRows = 10;
         const float PanelWidth = 360f;
 
@@ -48,7 +52,7 @@ namespace CoolCairo
         // Plan builder: which measures, how many of the ranked blocks, ranked by what, how far.
         // Defaults are the targeted plan for the current source (riskiest third, full adoption); they
         // follow a switch of the material source.
-        public readonly bool[] BuildMeasures = new bool[4];
+        public readonly bool[] BuildMeasures = new bool[PlanSummary.Count];
         public RankBy BuildRank { get; private set; }
         public float BuildShareValue { get; private set; }     // 0..1 of valid blocks
         public float BuildAdoptionValue { get; private set; }  // 0..1 of each measure's potential
@@ -63,7 +67,7 @@ namespace CoolCairo
         TextMeshProUGUI _openSpace;
         public const string OpenSpaceName = "PlanOpenSpace";
         MaterialSource _builderSource;
-        readonly (RectTransform fill, TextMeshProUGUI value)[] _measureBars = new (RectTransform, TextMeshProUGUI)[4];
+        readonly (RectTransform fill, TextMeshProUGUI value)[] _measureBars = new (RectTransform, TextMeshProUGUI)[PlanSummary.Count];
         readonly (RectTransform fill, TextMeshProUGUI value)[] _compareBars = new (RectTransform, TextMeshProUGUI)[5];
         readonly List<(Button button, TextMeshProUGUI text)> _riskRows = new List<(Button, TextMeshProUGUI)>();
         readonly List<int> _riskBlocks = new List<int>();
@@ -162,7 +166,7 @@ namespace CoolCairo
         public void BuilderDefaults()
         {
             var targeted = _district.Model.TargetedMeasures;
-            for (int k = 0; k < 4; k++) BuildMeasures[k] = targeted.Contains((Intervention)k);
+            for (int k = 0; k < BuildMeasures.Length; k++) BuildMeasures[k] = targeted.Contains((Intervention)k);
             _builderSource = _district.Model.Source;
             BuildRank = RankBy.HeatRisk;
             _shareSlider?.SetValueWithoutNotify(33);
@@ -239,7 +243,7 @@ namespace CoolCairo
             bool plan = model.HasPlan;
             _headline.text = plan ? $"−{RemovedPct:0}%" : "0%";
             _headline.color = RemovedPct > 0.5f ? HudStyle.Good : HudStyle.Text;
-            _headlineSub.text = (model.UsesCoolingPaint ? "<color=#FF8A3D>SCENARIO: cooling paint</color>\n" : "of today's heat exposure\n") + $"{before:N0} → {now:N0} person·°C";
+            _headlineSub.text = (model.IsScenario ? $"<color=#FF8A3D>SCENARIO: {model.ScenarioName}</color>\n" : "of today's heat exposure\n") + $"{before:N0} → {now:N0} person·°C";
             if (plan && model.HasRanges && RemovedPct > 0.5f)
             {
                 var (weak, strong) = model.ExposureRange();
@@ -269,8 +273,11 @@ namespace CoolCairo
             }
 
             var removed = model.ExposureRemovedByMeasure();
-            for (int k = 0; k < Kinds.Length; k++)
+            bool extra = model.Uses(Intervention.ShadeCanopy) || model.Uses(Intervention.StreetWatering);
+            foreach (var go in _everywhereRows) go.SetActive(!extra);
+            for (int k = 0; k < AllKinds.Length; k++)
             {
+                if (k >= Kinds.Length) _measureBars[k].value.transform.parent.gameObject.SetActive(model.Uses(AllKinds[k]));
                 float pct = before > 0f ? 100f * removed[k] / before : 0f;
                 Bar(_measureBars[k], pct / 100f, removed[k] > 0.5f ? $"−{removed[k]:N0}" : "–");
             }
@@ -291,15 +298,18 @@ namespace CoolCairo
         string CostLine()
         {
             var s = PlanSummary.Of(_district.Model, "Current plan");
-            var cost = s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> (published unit costs, see Compare)" : "";
+            var cost = s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> ({(s.Waters ? "street watering not priced" : "published unit costs, see Compare")})" : "";
             // Summer irrigation for the trees and parks; roofs and pavements need none.
             var water = s.HasWater && s.HasPlan
-                ? $"\n<color=#E6F1FF>Summer water {s.WaterText}</color> (trees and parks; roofs and pavements need none)" : "";
+                ? $"\n<color=#E6F1FF>Summer water {s.WaterText}</color> ({(s.Waters ? "planting and watered streets" : "trees and parks; roofs and pavements need none")})" : "";
             string roof = s.RoofDelta < 0f
                 ? $"\n<color=#4CD08A>Painted roofs themselves: about {-s.RoofDelta:0} °C cooler in full sun</color> (field trials; the figures above are block averages)" : "";
             string power = s.HasPower && s.HasPlan && s.PowerHigh >= 1f
                 ? $"\n<color=#E6F1FF>Air-conditioning power saved {s.PowerText}</color> (if every top floor is cooled)" : "";
-            return roof + power + cost + water;
+            string shade = s.Shades
+                ? $"\n<color=#4CD08A>Ground under the canopies: {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler at the hottest hours</color> (Phoenix; not in the figures above)" : "";
+            string wet = s.Waters ? "\n<color=#FF8A3D>Street watering cools only while the street is wet:</color> for heatwave days" : "";
+            return roof + shade + wet + power + cost + water;
         }
 
         // Heat exposure removed with every effect weak / strong (the self-test reads them).
@@ -418,19 +428,27 @@ namespace CoolCairo
             Fixed(lean.gameObject, -1, 28);
             lean.onClick.AddListener(() => _district.Model.ApplyLeanPlan());
 
+            var maximum = MakeButton(_resultsPage, MaximumName, "▶  Maximum cooling: cooling paint, shade and every lasting measure", 10, out var ml);
+            ml.fontStyle = FontStyles.Normal;
+            FitLine(ml);
+            Fixed(maximum.gameObject, -1, 28);
+            maximum.onClick.AddListener(() => _district.Model.ApplyMaximumPlan());
+
             AddRoofPaint(_resultsPage);
 
             Divider(_resultsPage);
             Section(_resultsPage, "YOUR PLAN · EXPOSURE REMOVED BY MEASURE");
-            for (int k = 0; k < Kinds.Length; k++)
-                _measureBars[k] = BarRow(_resultsPage, "PlanMeasure_" + Kinds[k], MeasureNames[k],
-                                         TreatmentOverlay.Measures.First(m => m.kind == Kinds[k]).color);   // the ring colours
+            for (int k = 0; k < AllKinds.Length; k++)
+                _measureBars[k] = BarRow(_resultsPage, "PlanMeasure_" + AllKinds[k], MeasureNames[k],
+                                         TreatmentOverlay.Measures.First(m => m.kind == AllKinds[k]).color);   // the ring colours
 
+            int everywhere = _resultsPage.childCount;
             Divider(_resultsPage);
             Section(_resultsPage, "ONE MEASURE EVERYWHERE vs YOUR PLAN");
             for (int k = 0; k < Kinds.Length; k++)
                 _compareBars[k] = BarRow(_resultsPage, "PlanCompare_" + Kinds[k], MeasureNames[k], HudStyle.Chrome);
             _compareBars[4] = BarRow(_resultsPage, "PlanCompare_Plan", "Your plan", HudStyle.Good, bold: true);
+            for (int i = everywhere; i < _resultsPage.childCount; i++) _everywhereRows.Add(_resultsPage.GetChild(i).gameObject);
         }
 
         // A one-line button label that shrinks (down to 7 pt) instead of being cut off.
@@ -455,6 +473,14 @@ namespace CoolCairo
             {
                 var kind = Kinds[k];
                 var b = MakeButton(row, BuildMeasurePrefix + kind, keys[k], 10, out _);
+                Flex(b.gameObject);
+                b.onClick.AddListener(() => SetBuildMeasure(kind, !BuildMeasures[(int)kind]));
+                _measureToggles[kind] = b;
+            }
+            row = Row(_buildPage, "PlanBuildScenarios", 26, 6);
+            foreach (var kind in AllKinds.Skip(Kinds.Length))
+            {
+                var b = MakeButton(row, BuildMeasurePrefix + kind, kind == Intervention.ShadeCanopy ? "Shade (scenario)" : "Watering (scenario)", 10, out _);
                 Flex(b.gameObject);
                 b.onClick.AddListener(() => SetBuildMeasure(kind, !BuildMeasures[(int)kind]));
                 _measureToggles[kind] = b;

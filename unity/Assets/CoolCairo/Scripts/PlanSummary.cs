@@ -47,7 +47,8 @@ namespace CoolCairo
         public string PriceLabel => items == null || items.Length == 0 ? currency
             : $"{currency}, {items.Min(i => i.year)}–{items.Max(i => i.year)} prices";
 
-        public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>().All(k => For(k) != null);
+        public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>()
+            .All(k => k == Intervention.StreetWatering || For(k) != null);   // watering: a running cost, not priced
     }
 
     // Air-conditioning electricity saved by lighter roofs (Resources/power_use.json, with sources).
@@ -84,7 +85,7 @@ namespace CoolCairo
         public class City { public string city; public float et0MmDay, monthlyMin, monthlyMax; }
 
         [Serializable]
-        public class Item { public string measure; public float low, high; public string source, note; }
+        public class Item { public string measure; public float low, high, mmDay; public string source, note; }   // mmDay: a floor, litres per m² per day
 
         public string note, et0Source;
         public City[] cities;
@@ -107,7 +108,8 @@ namespace CoolCairo
     // Everything one plan does, in numbers: the plan panel's compare page and the exports read it.
     public class PlanSummary
     {
-        public static readonly string[] MeasureNames = { "Cool roofs", "Street trees", "Cool pavements", "Pocket parks" };
+        public static readonly string[] MeasureNames = { "Cool roofs", "Street trees", "Cool pavements", "Pocket parks", "Shade canopies", "Street watering" };
+        public static readonly int Count = MeasureNames.Length;
 
         public string Name;
         public MaterialSource Source;
@@ -118,11 +120,11 @@ namespace CoolCairo
         public float MeanBefore, MeanAfter;        // district mean surface temperature
         public int TreatedBlocks;
         public float ResidentsInCooled;
-        public float[] AreaM2 = new float[4];      // roofs coated, tree canopy, pavement coated, park greened
+        public float[] AreaM2 = new float[Count];      // roofs coated, tree canopy, pavement coated, park greened, ground shaded, street watered
         public float Trees;                        // tree canopy / canopy per tree
-        public float[] CostLow = new float[4], CostCentral = new float[4], CostHigh = new float[4];
+        public float[] CostLow = new float[Count], CostCentral = new float[Count], CostHigh = new float[Count];
         public bool HasCosts;
-        public float[] WaterLow = new float[4], WaterHigh = new float[4];   // m³ per summer day; roofs and pavements 0
+        public float[] WaterLow = new float[Count], WaterHigh = new float[Count];   // m³ per summer day; roofs and pavements 0
         public bool HasWater;                                               // the city's summer ET0 is known
         public float Et0;                                                   // mm/day, June–August 2023–25
         public bool HasPower;                                               // the energy study covers the city
@@ -142,7 +144,7 @@ namespace CoolCairo
         public float CostPerResident => AboveRemoved >= 1f ? TotalCentral / AboveRemoved : 0f;
 
         public string Measures => HasPlan
-            ? string.Join(" + ", Enumerable.Range(0, 4).Where(k => AreaM2[k] > 0.5f).Select(k => MeasureNames[k].ToLowerInvariant()))
+            ? string.Join(" + ", Enumerable.Range(0, AreaM2.Length).Where(k => AreaM2[k] > 0.5f).Select(k => MeasureNames[k].ToLowerInvariant()))
             : "no plan";
 
         public static PlanSummary Of(InterventionModel m, string name)
@@ -176,7 +178,7 @@ namespace CoolCairo
             var costs = UnitCosts.Load();
             s.HasCosts = costs.Complete;
             s.Trees = costs.treeCanopyM2 > 0f ? s.AreaM2[(int)Intervention.Trees] / costs.treeCanopyM2 : 0f;
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < Count; k++)
             {
                 var item = costs.For((Intervention)k, s.Coating);
                 if (item == null) continue;
@@ -191,13 +193,13 @@ namespace CoolCairo
             if (s.HasWater)
             {
                 s.Et0 = city.et0MmDay;
-                for (int k = 0; k < 4; k++)
+                for (int k = 0; k < Count; k++)
                 {
                     var item = water.For((Intervention)k);
                     if (item == null) continue;   // cool roofs and pavements: no water
                     // mm/day over m² = litres/day; /1000 = m³/day.
-                    s.WaterLow[k] = s.AreaM2[k] * city.et0MmDay * item.low / 1000f;
-                    s.WaterHigh[k] = s.AreaM2[k] * city.et0MmDay * item.high / 1000f;
+                    s.WaterLow[k] = s.AreaM2[k] * Mathf.Max(item.mmDay, city.et0MmDay * item.low) / 1000f;
+                    s.WaterHigh[k] = s.AreaM2[k] * Mathf.Max(item.mmDay, city.et0MmDay * item.high) / 1000f;
                 }
             }
             return s;
@@ -219,7 +221,11 @@ namespace CoolCairo
 
         public string SourceLabel => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
                                      (Coating == RoofCoating.CoolingPaint ? " · cooling paint (scenario)"
-                                      : Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70");
+                                      : Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70") +
+                                     (Shades || Waters ? $" · {(Shades ? "shade" : "")}{(Shades && Waters ? " and " : "")}{(Waters ? "watering" : "")} (scenario)" : "");
+
+        public bool Shades => AreaM2[(int)Intervention.ShadeCanopy] > 0.5f;
+        public bool Waters => AreaM2[(int)Intervention.StreetWatering] > 0.5f;
 
         // "5.1–17 GWh/yr", "none" without coated roofs, "–" without a plan or where the study has no city.
         public string PowerText => !HasPlan || !HasPower ? "–" : PowerHigh < 1f ? "none"
@@ -301,6 +307,8 @@ namespace CoolCairo
             Row("street trees", "trees", p => F(p.Trees, "0"));
             Row("pavement coated", "m²", p => F(p.AreaM2[2], "0"));
             Row("pocket parks greened", "m²", p => F(p.AreaM2[3], "0"));
+            Row("ground shaded by canopies (scenario)", "m²", p => F(p.AreaM2[4], "0"));
+            Row("street watered, not priced (scenario)", "m²", p => F(p.AreaM2[5], "0"));
             var c = UnitCosts.Load();
             Row($"capital cost, low ({c.PriceLabel})", c.currency, p => F(p.TotalLow, "0"));
             Row($"capital cost, central ({c.PriceLabel})", c.currency, p => F(p.TotalCentral, "0"));
@@ -336,8 +344,8 @@ namespace CoolCairo
         {
             var sb = new StringBuilder();
             sb.AppendLine("block,row,col,valid,residents,lst_today_c,lst_plan_c,lst_plan_weak_c,lst_plan_strong_c," +
-                          "exposure_today,exposure_plan,share_cool_roof,share_trees,share_cool_pavement,share_pocket_park," +
-                          "roof_coated_m2,tree_canopy_m2,pavement_coated_m2,park_greened_m2");
+                          "exposure_today,exposure_plan,share_cool_roof,share_trees,share_cool_pavement,share_pocket_park,share_shade_canopy,share_street_watering," +
+                          "roof_coated_m2,tree_canopy_m2,pavement_coated_m2,park_greened_m2,shade_canopy_m2,street_watered_m2");
             for (int b = 0; b < d.BlockCount; b++)
             {
                 bool valid = m.IsValid(b);

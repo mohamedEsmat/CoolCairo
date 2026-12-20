@@ -20,6 +20,12 @@
       "low": 0.55, "high": 0.7,
       "source": "California Model Water Efficient Landscape Ordinance, ET adjustment factors 0.55 (non-residential) and 0.7 (residential) per square metre of landscape; UC Davis CCUH ETAF project: lawn-only landscapes use more than 0.7",
       "note": "Per square metre of greened park. A park that is all lawn needs more than the high end; trees, shrubs and mulch less."
+    },
+    {
+      "measure": "StreetWatering",
+      "low": 0, "high": 1, "mmDay": 3.2,
+      "source": "Low: Hendel et al. (2014), arXiv:1412.2165, Paris: under 3.2 mm a day, 06:30 to 18:30. High: the city's ET0 (our assumption: Cairo's air dries a wet street faster than Paris's)",
+      "note": "Scenario, per square metre of watered street, only on the days it is watered."
     }
   ]
 }

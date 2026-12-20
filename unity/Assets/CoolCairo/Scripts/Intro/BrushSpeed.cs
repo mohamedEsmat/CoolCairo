@@ -32,6 +32,8 @@ namespace CoolCairo
                 ("street trees", Intervention.Trees, RoofCoating.Standard, 0.03f),
                 ("cool pavement", Intervention.CoolPavement, RoofCoating.Standard, 0.03f),
                 ("pocket parks", Intervention.PocketPark, RoofCoating.Standard, 0.03f),
+                ("shade canopies", Intervention.ShadeCanopy, RoofCoating.Standard, 0.03f),
+                ("street watering", Intervention.StreetWatering, RoofCoating.Standard, 0.03f),
                 ("erase trees", Intervention.Trees, RoofCoating.Standard, -0.03f),
             };
             foreach (var (name, tool, coating, amount) in cases)

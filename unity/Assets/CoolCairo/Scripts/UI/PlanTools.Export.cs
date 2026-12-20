@@ -203,6 +203,8 @@ namespace CoolCairo
                 sb.Append(",\"trees\":").Append(model.Share(Intervention.Trees, b).ToString("0.###", inv));
                 sb.Append(",\"cool_pavement\":").Append(model.Share(Intervention.CoolPavement, b).ToString("0.###", inv));
                 sb.Append(",\"pocket_park\":").Append(model.Share(Intervention.PocketPark, b).ToString("0.###", inv));
+                sb.Append(",\"shade_canopy\":").Append(model.Share(Intervention.ShadeCanopy, b).ToString("0.###", inv));
+                sb.Append(",\"street_watering\":").Append(model.Share(Intervention.StreetWatering, b).ToString("0.###", inv));
                 if (d.HasTreeSpots) sb.Append(",\"street_tree_spots\":").Append(d.TreeSpots(b));
                 if (d.HasHelpPlaces)
                     sb.Append(",\"clinic_walk_m\":").Append(d.blocks.clinicWalkM[b].ToString("0", inv))

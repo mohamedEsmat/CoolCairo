@@ -174,6 +174,8 @@ namespace CoolCairo
             float roof = model.PaintedRoofDelta(h);
             if (roof < 0f)
                 heat.Add($"The painted roofs themselves: about <color=#4CD08A><b>{-roof:0} °C cooler</b></color> in full sun <color=#8FA3BF>(field trials)</color>");
+            if (model.Share(Intervention.ShadeCanopy, h) >= 0.01f && model.ShadedFrac(h) > 0f)
+                heat.Add($"Ground under the canopies: <color=#4CD08A><b>{InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler</b></color> at the hottest hours <color=#8FA3BF>(tests in Phoenix)</color>");
             heat.Add("<size=90%><color=#8FA3BF>Surface, not air, temperature: the summer median of clear Landsat scenes. " +
                      "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>");
             _heat.text = string.Join("\n", heat);
