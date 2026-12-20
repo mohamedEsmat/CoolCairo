@@ -61,6 +61,7 @@ namespace CoolCairo
             var paint = _paint.GetComponent<RectTransform>();
             paint.anchorMin = paint.anchorMax = paint.pivot = new Vector2(0, 0);
             paint.anchoredPosition = new Vector2(PanelX, 16 + 30 + 12);
+            _dash.AddRoofPaint(_paint.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == HudStyle.ToolHint).transform.parent);
             FoldLegendOptions();
             // The old toggles and the two folds the dock replaces.
             folds.ClearMovers();

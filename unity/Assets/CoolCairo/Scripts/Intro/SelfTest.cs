@@ -1318,6 +1318,8 @@ namespace CoolCairo
                   model.Coating == RoofCoating.Standard && Mathf.Abs(model.TotalExposure() - standardExposure) < 1e-3f,
                   $"{model.TotalExposure():N1} vs {standardExposure:N1}");
 
+            yield return CoolingPaintChecks(model, d.Data.BlockCount, standardExposure, standardDusty);
+
             // The switch: same plan, other materials and effects; and back.
             float withEnmap = model.TotalExposure();
             int probe = valid.OrderByDescending(i => b.enmapShade[i]).First();

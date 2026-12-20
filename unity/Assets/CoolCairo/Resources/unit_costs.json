@@ -13,6 +13,14 @@
       "note": "Field-applied reflective coating on an existing roof. Central = midpoint of the range. Local lime wash: US$0.75/m2 (Ahmedabad 2018, ESMAP p. 29), reapplied more often."
     },
     {
+      "measure": "CoolingPaint",
+      "unit": "m2",
+      "low": 24, "central": 36, "high": 40, "year": 2023,
+      "source": "Techno-economic analysis of radiative cooling, Energy for Sustainable Development 76 (2023): about US$24/m2 extra",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S097308262300159X",
+      "note": "Radiative-cooling roof paint (scenario). Central and high: the cool-roof coating above plus US$24/m2; low: the extra alone. From the abstract, not the full paper; no Egyptian price found."
+    },
+    {
       "measure": "Trees",
       "unit": "tree",
       "low": 130, "central": 190, "high": 950, "year": 2004,

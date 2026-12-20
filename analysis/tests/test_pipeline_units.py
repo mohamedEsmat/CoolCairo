@@ -694,6 +694,32 @@ def test_high_performance_coating_matches_app():
     assert const("HighPerformanceCoatingAlbedo") == cr["albedo_high_performance"]
 
 
+def test_cooling_paint_matches_app_and_sources():
+    """Cooling paint: the app's constants, the field trial and the electricity study's cities."""
+    import json
+    import re
+    from pathlib import Path
+
+    from coolcairo import interventions as iv
+
+    unity = Path(__file__).resolve().parents[2] / "unity/Assets/CoolCairo"
+    cs = (unity / "Scripts/InterventionModel.cs").read_text(encoding="utf-8")
+
+    def const(name: str) -> float:
+        return float(re.search(rf"{name} = (-?[0-9.]+)f;", cs).group(1))
+
+    assert const("CoolingPaintAlbedo") == iv.COOLING_PAINT_ALBEDO == pytest.approx(0.95 - 0.15)
+    assert const("CoolingPaintDtsPerAlbedo") == iv.COOLING_PAINT_DTS_PER_ALBEDO
+    assert const("RoofTrialDtsPerAlbedo") == iv.ROOF_TRIAL_DTS_PER_ALBEDO == pytest.approx(-24 / 0.70, abs=0.05)
+    assert iv.cooling_paint_delta(0.25) == pytest.approx(-10.285)
+    power = json.loads((unity / "Resources/power_use.json").read_text(encoding="utf-8"))
+    per_albedo = {c["city"]: c["kwhPerAlbedo"] for c in power["cities"]}
+    for city, (dark, light) in {"Cairo": (104.5, 72.4), "Riyadh": (179.1, 139.5),
+                                "Casablanca": (43.9, 20.2), "Dubai": (265.4, 217.0)}.items():
+        assert per_albedo[city] == pytest.approx((dark - light) / 0.65, abs=0.06)
+    assert power["poorRoofFactor"] == pytest.approx(160.7 / 47.2, abs=0.01)
+
+
 def test_enmap_noise_report_recovers_known_noise_and_flags_noisy_band():
     from coolcairo.enmap import noise_report
     rng = np.random.default_rng(0)

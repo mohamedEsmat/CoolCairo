@@ -38,11 +38,40 @@ namespace CoolCairo
         }
 
         public Item For(Intervention kind) => items?.FirstOrDefault(i => i.measure == kind.ToString());
+        // Cooling paint has its own price.
+        public const string CoolingPaintItem = "CoolingPaint";
+        public Item For(Intervention kind, RoofCoating coating) =>
+            (kind == Intervention.CoolRoof && coating == RoofCoating.CoolingPaint
+                ? items?.FirstOrDefault(i => i.measure == CoolingPaintItem) : null) ?? For(kind);
         // "USD, 2004–2019 prices": each measure keeps its source's price year.
         public string PriceLabel => items == null || items.Length == 0 ? currency
             : $"{currency}, {items.Min(i => i.year)}–{items.Max(i => i.year)} prices";
 
         public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>().All(k => For(k) != null);
+    }
+
+    // Air-conditioning electricity saved by lighter roofs (Resources/power_use.json, with sources).
+    [Serializable]
+    public class PowerUse
+    {
+        [Serializable]
+        public class City { public string city; public float kwhPerAlbedo; public string from; }
+
+        public string note, source;
+        public float cop, poorRoofFactor;
+        public City[] cities;
+
+        static PowerUse s_loaded;
+
+        public static PowerUse Load()
+        {
+            if (s_loaded != null) return s_loaded;
+            var text = Resources.Load<TextAsset>("power_use");
+            s_loaded = text != null ? JsonUtility.FromJson<PowerUse>(text.text) : new PowerUse { cities = new City[0] };
+            return s_loaded;
+        }
+
+        public City For(string city) => cities?.FirstOrDefault(c => c.city == city);
     }
 
     // Summer irrigation water for the planted measures (Resources/water_use.json, with sources):
@@ -96,6 +125,9 @@ namespace CoolCairo
         public float[] WaterLow = new float[4], WaterHigh = new float[4];   // m³ per summer day; roofs and pavements 0
         public bool HasWater;                                               // the city's summer ET0 is known
         public float Et0;                                                   // mm/day, June–August 2023–25
+        public bool HasPower;                                               // the energy study covers the city
+        public float PowerLow, PowerHigh;                                   // kWh/year saved if every top floor is cooled
+        public float RoofDelta;                                             // painted roofs themselves, full sun (cooling paint)
 
         public float TotalWaterLow => WaterLow.Sum();
         public float TotalWaterHigh => WaterHigh.Sum();
@@ -122,8 +154,16 @@ namespace CoolCairo
                 AboveBefore = m.ResidentsAboveTypical(false), AboveAfter = m.ResidentsAboveTypical(),
                 MeanBefore = m.MeanLst(false), MeanAfter = m.MeanLst(),
                 TreatedBlocks = m.TreatedBlocks(), ResidentsInCooled = m.ResidentsInCooledBlocks(),
-                AreaM2 = m.TreatedAreaM2(),
+                AreaM2 = m.TreatedAreaM2(), RoofDelta = m.PaintedRoofDelta(),
             };
+            var power = PowerUse.Load();
+            var powerCity = power.For(m.CityName);
+            s.HasPower = powerCity != null && power.cop > 0f;
+            if (s.HasPower)
+            {
+                s.PowerLow = m.CoatedRoofs().gain * powerCity.kwhPerAlbedo / power.cop;
+                s.PowerHigh = s.PowerLow * power.poorRoofFactor;
+            }
             s.Pct = Percent(s.ExposureBefore, s.ExposureAfter);
             s.WeakPct = s.StrongPct = s.Pct;
             if (s.HasPlan && m.HasRanges)
@@ -138,7 +178,7 @@ namespace CoolCairo
             s.Trees = costs.treeCanopyM2 > 0f ? s.AreaM2[(int)Intervention.Trees] / costs.treeCanopyM2 : 0f;
             for (int k = 0; k < 4; k++)
             {
-                var item = costs.For((Intervention)k);
+                var item = costs.For((Intervention)k, s.Coating);
                 if (item == null) continue;
                 float qty = item.unit == "tree" ? s.Trees : s.AreaM2[k];
                 s.CostLow[k] = qty * item.low;
@@ -178,7 +218,16 @@ namespace CoolCairo
         static float Percent(float before, float after) => before > 0f ? 100f * (before - after) / before : 0f;
 
         public string SourceLabel => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
-                                     (Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70");
+                                     (Coating == RoofCoating.CoolingPaint ? " · cooling paint (scenario)"
+                                      : Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70");
+
+        // "5.1–17 GWh/yr", "none" without coated roofs, "–" without a plan or where the study has no city.
+        public string PowerText => !HasPlan || !HasPower ? "–" : PowerHigh < 1f ? "none"
+            : PowerHigh >= 1e6f ? $"{Sig2(PowerLow) / 1e6f:0.#}–{Sig2(PowerHigh) / 1e6f:0.#} GWh/yr"
+            : $"{Sig2(PowerLow) / 1e3f:0.#}–{Sig2(PowerHigh) / 1e3f:0.#} MWh/yr";
+
+        public string PaintText => !HasPlan || AreaM2[0] < 0.5f ? "–"
+            : Coating == RoofCoating.CoolingPaint ? "cooling" : Coating == RoofCoating.HighPerformance ? "white 0.90" : "white";
 
         public string PctText => !HasPlan ? "0%"
             : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%"
@@ -258,6 +307,10 @@ namespace CoolCairo
             Row($"capital cost, high ({c.PriceLabel})", c.currency, p => F(p.TotalHigh, "0"));
             Row("central cost per person·°C removed", c.currency, p => F(p.CostPerExposure, "0"));
             Row("central cost per resident out of above-typical heat", c.currency, p => F(p.CostPerResident, "0"));
+            Row("roof paint", "", p => p.PaintText);
+            Row("painted roofs themselves, full sun", "°C", p => p.RoofDelta < 0f ? F(p.RoofDelta, "0.0") : "");
+            Row("air-conditioning electricity saved, low", "kWh/yr", p => p.HasPower ? F(p.PowerLow, "0") : "");
+            Row("air-conditioning electricity saved, high", "kWh/yr", p => p.HasPower ? F(p.PowerHigh, "0") : "");
             var w = WaterUse.Load();
             Row("summer irrigation water, low", "m³/day", p => p.HasWater ? F(p.TotalWaterLow, "0.0") : "");
             Row("summer irrigation water, high", "m³/day", p => p.HasWater ? F(p.TotalWaterHigh, "0.0") : "");
@@ -268,6 +321,8 @@ namespace CoolCairo
             foreach (var i in c.items ?? new UnitCosts.Item[0])
                 sb.AppendLine($"{Q(i.measure)},{Q(i.unit)},{F(i.low)},{F(i.central)},{F(i.high)},{i.year},{Q(i.source)},{Q(i.url)},{Q(i.note)}");
             if (c.treeCanopyM2 > 0f) sb.AppendLine($"\"tree canopy per tree\",\"m²\",,{F(c.treeCanopyM2)},,,{Q(c.treeCanopySource)},,");
+            var pw = PowerUse.Load();
+            sb.AppendLine($"# electricity: {pw.note} Source: {pw.source}. COP {F(pw.cop)}.");
             sb.AppendLine($"# water: {w.note} ET0: {w.et0Source}.");
             sb.AppendLine("measure,plant_factor_low,plant_factor_high,source,note");
             foreach (var i in w.items ?? new WaterUse.Item[0])

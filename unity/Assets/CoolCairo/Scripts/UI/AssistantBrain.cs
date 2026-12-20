@@ -503,13 +503,14 @@ namespace CoolCairo
         {
             float before = M.TotalExposure(false);
             float pct = before > 0f ? 100f * (before - M.ExposureIfEverywhere(k)) / before : 0f;
-            var it = UnitCosts.Load().For(k);
+            var it = UnitCosts.Load().For(k, M.Coating);
             string cost = it == null ? "" : $" Cost about {it.central:0.##} {UnitCosts.Load().currency} per {(it.unit == "tree" ? "tree" : "m²")}.";
             string what = k switch
             {
                 Intervention.CoolRoof =>
                     $"<b>Cool roofs</b>: reflective white coating on roofs (albedo {M.CoatingAlbedo:0.00}" +
-                    (M.Coating == RoofCoating.HighPerformance ? ", high-performance paint" : ", standard white; press C for high-performance 0.90") +
+                    (M.UsesCoolingPaint ? ", cooling paint: a scenario from field trials"
+                     : M.Coating == RoofCoating.HighPerformance ? ", high-performance paint" : ", standard white; press C for cooling paint") +
                     $"). A block whose whole area were dark roof would cool by {-M.CoolRoofDarkDelta:0.0} °C; pale roofs gain less ({-M.CoolRoofPaleDelta:0.0} °C).",
                 Intervention.Trees =>
                     $"<b>Street trees</b>: shade trees over asphalt, up to {M.TreeMaxShare:P0} of a block's dark ground. " +

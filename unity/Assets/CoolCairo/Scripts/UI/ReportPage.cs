@@ -87,7 +87,7 @@ namespace CoolCairo
             sb.AppendLine($"<color=#8FA3BF>{"measure",-15}{"quantity",12}{"unit cost",17}{"cost low – high",22}</color>");
             for (int k = 0; k < 4; k++)
             {
-                var item = costs.For((Intervention)k);
+                var item = costs.For((Intervention)k, cur.Coating);
                 float qty = k == (int)Intervention.Trees ? cur.Trees : cur.AreaM2[k];
                 string q = qty < 0.5f ? "–" : k == (int)Intervention.Trees ? $"{qty:N0} trees" : $"{qty:N0} m²";
                 string unit = item == null ? "–" : $"{item.low:0.#}–{item.high:0.#}/{(item.unit == "tree" ? "tree" : "m²")}";
@@ -123,6 +123,7 @@ namespace CoolCairo
                 Row("weak – strong", p => p.RangeText);
                 Row("residents in heat", p => $"{p.AboveAfter:N0}");
                 Row("blocks treated", p => $"{p.TreatedBlocks}");
+                Row("roof paint", p => p.PaintText);
                 Row("capital cost", p => p.CostText);
                 Row("per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–");
                 Text(root, mono, rx, y, rw, 170, sb.ToString().TrimEnd(), 14, HudStyle.Text, wrap: false);

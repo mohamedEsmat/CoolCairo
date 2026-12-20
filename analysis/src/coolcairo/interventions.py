@@ -66,6 +66,20 @@ def high_performance_extra_delta(cfg: Config) -> float:
     return cr["dts_per_albedo"] * (cr["albedo_high_performance"] - cr["albedo_after"])
 
 
+# Cooling (radiative-cooling) paint, the app's ROOF PAINT scenario. Sources: docs/cooling_paint_sources.md.
+# Reflectance 0.95 new (PolyU 2024) minus up to 0.15 for ageing (LBNL, in Synnefa et al. 2007).
+COOLING_PAINT_ALBEDO = 0.80
+# Block average per unit albedo in Landsat, seven US cities (Smith, Fabian & Hutyra 2023).
+COOLING_PAINT_DTS_PER_ALBEDO = -18.7
+# The painted roof itself in full sun: 24 C cooler than concrete (PolyU) / (0.95 - 0.25).
+ROOF_TRIAL_DTS_PER_ALBEDO = -34.3
+
+
+def cooling_paint_delta(roof_albedo: float) -> float:
+    """Block surface temperature change (deg C) per unit of roof area coated with cooling paint."""
+    return COOLING_PAINT_DTS_PER_ALBEDO * (COOLING_PAINT_ALBEDO - roof_albedo)
+
+
 def cool_roof_delta(
     deltas: CoolRoofDeltas,
     dark_roof_coated: pd.Series | float,

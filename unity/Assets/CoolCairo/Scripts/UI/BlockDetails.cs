@@ -171,6 +171,9 @@ namespace CoolCairo
             };
             string spread = _ui.SpreadText(h);
             if (spread.Length > 0) heat.Add(spread);
+            float roof = model.PaintedRoofDelta(h);
+            if (roof < 0f)
+                heat.Add($"The painted roofs themselves: about <color=#4CD08A><b>{-roof:0} °C cooler</b></color> in full sun <color=#8FA3BF>(field trials)</color>");
             heat.Add("<size=90%><color=#8FA3BF>Surface, not air, temperature: the summer median of clear Landsat scenes. " +
                      "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>");
             _heat.text = string.Join("\n", heat);

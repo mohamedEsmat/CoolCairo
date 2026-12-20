@@ -29,7 +29,10 @@ namespace CoolCairo
     //                    extra sunlight reflected is modelled (same dTs per unit albedo), not their
     //                    extra infrared emission; dust lowers any coating's albedo in Cairo, so it
     //                    is an "if it keeps 0.90" scenario, not a measured result.
-    public enum RoofCoating { Standard, HighPerformance }
+    //   CoolingPaint     radiative-cooling paint as tested in the field (docs/cooling_paint_sources.md):
+    //                    0.95 new, 0.80 once dusty, with the block cooling that satellites have
+    //                    measured. A scenario; the published figures use Standard.
+    public enum RoofCoating { Standard, HighPerformance, CoolingPaint }
 
     // Which end of each cooling effect's evidence to use (app v1.4 ranges):
     //   Central  the values every published figure uses
@@ -96,6 +99,11 @@ namespace CoolCairo
         public const float StandardCoatingAlbedo = 0.70f;
         public const float HighPerformanceCoatingAlbedo = 0.90f;
 
+        // Cooling paint. Keep in sync with analysis interventions.py (COOLING_PAINT_*).
+        public const float CoolingPaintAlbedo = 0.80f;           // 0.95 new - up to 0.15 for dust and ageing
+        public const float CoolingPaintDtsPerAlbedo = -18.7f;    // block average, Landsat, seven US cities
+        public const float RoofTrialDtsPerAlbedo = -34.3f;       // the roof itself: 24 deg C / (0.95 - 0.25) in full sun
+
         RoofCoating _coating = RoofCoating.Standard;
 
         // Switching keeps the plan and re-evaluates the cool roofs with the other coating.
@@ -144,8 +152,57 @@ namespace CoolCairo
         // The share of dark ground under canopy at full adoption, at the chosen tree age.
         float TreeCanopyShare => _treeYears >= MatureTreeYears ? TreeMaxShare : TreeMaxShare * TreeGrowth;
 
-        public float CoatingAlbedo =>
-            _coating == RoofCoating.HighPerformance ? HighPerformanceCoatingAlbedo : StandardCoatingAlbedo;
+        public float CoatingAlbedo => _coating switch
+        {
+            RoofCoating.HighPerformance => HighPerformanceCoatingAlbedo,
+            RoofCoating.CoolingPaint => CoolingPaintAlbedo,
+            _ => StandardCoatingAlbedo,
+        };
+
+        public bool UsesCoolingPaint => _coating == RoofCoating.CoolingPaint;
+
+        // Today's roof albedos, read back from the standard coating's central effects.
+        static float AlbedoFrom(float standardDelta) => StandardCoatingAlbedo - standardDelta / DtsPerAlbedo;
+        public float DarkRoofAlbedo => AlbedoFrom(UsesEnmap ? _d.enmap.coolRoofDustyDeltaC : _d.model.coolRoofDarkDeltaC);
+        public float PaleRoofAlbedo => AlbedoFrom(UsesEnmap ? _d.enmap.coolRoofPaleDeltaC : _d.model.coolRoofPaleDeltaC);
+
+        // Weak end: the white paint's sensitivity.
+        float CoolingPaintDelta(float roofAlbedo) =>
+            (_end == EffectEnd.Weak ? DtsPerAlbedo : CoolingPaintDtsPerAlbedo) * (CoolingPaintAlbedo - roofAlbedo);
+
+        // Albedo gained x block-area share, if all the block's roofs are coated.
+        float RoofAlbedoGain(int block) => DarkRoofArea(block) * (CoatingAlbedo - DarkRoofAlbedo)
+                                         + PaleRoofArea(block) * (CoatingAlbedo - PaleRoofAlbedo);
+
+        // Coated roof area (m2), and m2 x albedo gained: what the electricity estimate needs.
+        public (float area, float gain) CoatedRoofs()
+        {
+            float area = 0f, gain = 0f;
+            for (int b = 0; b < _d.BlockCount; b++)
+            {
+                if (!IsValid(b)) continue;
+                float m2 = Share(Intervention.CoolRoof, b) * BlockAreaM2;
+                area += m2 * (DarkRoofArea(b) + PaleRoofArea(b));
+                gain += m2 * RoofAlbedoGain(b);
+            }
+            return (area, gain);
+        }
+
+        // The painted roofs' own surface in full sun (not the block average): the plan's mean, negative deg C.
+        // From the field trial, so for cooling paint only; 0 otherwise and without coated roofs.
+        public float PaintedRoofDelta()
+        {
+            if (!UsesCoolingPaint) return 0f;
+            var (area, gain) = CoatedRoofs();
+            return area > 0f ? RoofTrialDtsPerAlbedo * gain / area : 0f;
+        }
+
+        public float PaintedRoofDelta(int block)
+        {
+            if (!UsesCoolingPaint || !IsValid(block) || Share(Intervention.CoolRoof, block) <= 0f) return 0f;
+            float area = DarkRoofArea(block) + PaleRoofArea(block);
+            return area > 0f ? RoofTrialDtsPerAlbedo * RoofAlbedoGain(block) / area : 0f;
+        }
 
         // Extra surface cooling per unit roof area coated, on top of the standard 0.70 coating:
         // -8 K per unit albedo x (0.90 - 0.70) = -1.6 deg C. Zero for the standard coating.
@@ -228,10 +285,10 @@ namespace CoolCairo
         // Effects per unit block area treated, for the current source.
         // At the Weak / Strong end (ranges) they move within their evidence; Sentinel-2 trees and
         // parks have no range (the proof-of-concept model).
-        public float CoolRoofDarkDelta => (UsesEnmap
+        public float CoolRoofDarkDelta => UsesCoolingPaint ? CoolingPaintDelta(DarkRoofAlbedo) : (UsesEnmap
             ? Pick(_d.enmap.coolRoofDustyDeltaC, _d.enmap.coolRoofDustyDeltaCWeak, _d.enmap.coolRoofDustyDeltaCStrong)
             : _d.model.coolRoofDarkDeltaC * DtsScale) + CoatingExtraDelta;
-        public float CoolRoofPaleDelta => (UsesEnmap
+        public float CoolRoofPaleDelta => UsesCoolingPaint ? CoolingPaintDelta(PaleRoofAlbedo) : (UsesEnmap
             ? Pick(_d.enmap.coolRoofPaleDeltaC, _d.enmap.coolRoofPaleDeltaCWeak, _d.enmap.coolRoofPaleDeltaCStrong)
             : _d.model.coolRoofPaleDeltaC * DtsScale) + CoatingExtraDelta;
         public float TreesDelta => UsesEnmap

@@ -58,12 +58,14 @@ namespace CoolCairo
             ("Above-typical heat", p => $"{p.AboveAfter:N0} res."),
             ("Blocks treated", p => $"{p.TreatedBlocks}"),
             ("Roofs coated", p => Area(p.AreaM2[0])),
+            ("  paint", p => p.PaintText),
             ("Street trees", p => p.Trees >= 0.5f ? $"{p.Trees:N0}" : "–"),
             ("Pavement coated", p => Area(p.AreaM2[2])),
             ("Parks greened", p => Area(p.AreaM2[3])),
             ("Capital cost", p => p.CostText),
             ("  per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–"),
             ("Summer water", p => p.WaterCell),
+            ("AC power saved", p => p.PowerText),
         };
 
         // "roofs·parks"; three or four do not fit the cell ("3 of 4", "all four"): the rows below list them.
@@ -148,7 +150,7 @@ namespace CoolCairo
                 Fixed(ct.gameObject, 66, 15);
                 var ca = Label(line, "A", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
                 var cb = Label(line, "B", "–", 10, key ? HudStyle.Good : HudStyle.Text, mono: true, bold: key, align: TextAlignmentOptions.MidlineRight);
-                if (r == 0 || label == "Capital cost" || label == "Summer water") ca.fontSize = cb.fontSize = 9;   // "roofs·trees", "$13.5–46.6 M"
+                if (r == 0 || label == "Capital cost" || label == "Summer water" || label == "AC power saved") ca.fontSize = cb.fontSize = 9;   // "roofs·trees", "$13.5–46.6 M"
                 Flex(ca.gameObject); Flex(cb.gameObject);
                 _compareCells.Add((ct, ca, cb));
             }
@@ -175,6 +177,7 @@ namespace CoolCairo
                   "TODAY is the district as measured, with no measures; it stays fixed. " +
                   $"Capital cost from published unit costs ({c.PriceLabel}), low to high; no maintenance. " +
                   "Summer water: irrigation for trees and parks (evaporation × plant factor × area), low to high; roofs and pavements need none. " +
+                  "AC power saved by lighter roofs, if every top floor is cooled: insulated to poorly insulated roofs. " +
                   "Sources are listed in the CSV and the report. Loading a plan replaces the current one; Undo takes it back.",
                   10, HudStyle.Muted, wrap: true);
             RefreshCompare();

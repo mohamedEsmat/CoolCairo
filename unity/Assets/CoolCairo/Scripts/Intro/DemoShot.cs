@@ -270,7 +270,7 @@ namespace CoolCairo
                 // `coatingrow`: the same, with the panel closed so the ROOF COAT row shows.
                 if (view.StartsWith("coating"))
                 {
-                    district.Model.Coating = RoofCoating.HighPerformance;
+                    district.Model.Coating = view == "coatingpaint" ? RoofCoating.CoolingPaint : RoofCoating.HighPerformance;
                     var brush = FindFirstObjectByType<InterventionBrush>();
                     if (brush != null) brush.Tool = Intervention.CoolRoof;
                 }

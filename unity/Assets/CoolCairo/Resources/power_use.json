@@ -1,0 +1,12 @@
+{
+  "note": "Air-conditioning electricity saved by lighter roofs, if every top floor under a coated roof is air-conditioned to 26 C: roof area x reflectance gained x the study's cooling-load cut per unit of reflectance / COP. Low end: a roof insulated to 0.84 W/m2K (the study's house). High end: a poorly insulated roof (2.7 W/m2K). Homes without air conditioning save no electricity, they get cooler rooms. Winter heating is not subtracted. Full notes: docs/cooling_paint_sources.md.",
+  "source": "Synnefa, Santamouris & Akbari (2007), Energy and Buildings 39: 1167-1174, Tables 2 and 5",
+  "cop": 3.0,
+  "poorRoofFactor": 3.4,
+  "cities": [
+    { "city": "Cairo",      "kwhPerAlbedo": 49.4, "from": "Cairo" },
+    { "city": "Casablanca", "kwhPerAlbedo": 36.5, "from": "Casablanca" },
+    { "city": "Riyadh",     "kwhPerAlbedo": 60.9, "from": "Riyadh" },
+    { "city": "Dubai",      "kwhPerAlbedo": 74.5, "from": "Abu Dhabi" }
+  ]
+}

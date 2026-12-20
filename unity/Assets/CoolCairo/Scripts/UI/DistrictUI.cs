@@ -246,7 +246,7 @@ namespace CoolCairo
             // Plan results panel (built at runtime in the same style); P opens it too.
             var controls = Find<TextMeshProUGUI>(HudStyle.Controls);
             controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
-            controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / high-perf.";
+            controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / cooling paint";
             controls.text += "\n<color=#E6F1FF>H          </color>hide / show all panels";
             controls.text += "\n<color=#E6F1FF>B          </color>before / after view";
             controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
@@ -340,7 +340,7 @@ namespace CoolCairo
             else if (Typing) { }
             else if (Input.GetKeyDown(KeyCode.C))
                 district.Model.Coating = district.Model.Coating == RoofCoating.Standard
-                    ? RoofCoating.HighPerformance : RoofCoating.Standard;
+                    ? RoofCoating.CoolingPaint : RoofCoating.Standard;
             else if (Input.GetKeyDown(KeyCode.Z) &&
                      (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) ||
                       Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand)))
@@ -523,7 +523,8 @@ namespace CoolCairo
             var coatings = new[]
             {
                 (RoofCoating.Standard, $"White {InterventionModel.StandardCoatingAlbedo:0.00}"),
-                (RoofCoating.HighPerformance, $"High-perf. {InterventionModel.HighPerformanceCoatingAlbedo:0.00}"),
+                (RoofCoating.HighPerformance, $"White {InterventionModel.HighPerformanceCoatingAlbedo:0.00}"),
+                (RoofCoating.CoolingPaint, "Cooling"),
             };
             for (int k = 0; k < buttons.Length; k++)
             {
@@ -899,7 +900,8 @@ namespace CoolCairo
             var model = district.Model;
             var e = district.Data.enmap;
             // How to use it first, then what it does.
-            _toolHint.text = "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color> " + (model.UsesEnmap ? tool switch
+            _toolHint.text = "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color> " + (tool == Intervention.CoolRoof && model.UsesCoolingPaint ? CoolingPaintHint(model)
+                : model.UsesEnmap ? tool switch
             {
                 Intervention.CoolRoof when model.Coating == RoofCoating.HighPerformance =>
                     $"Coat every roof with high-performance paint (albedo {model.CoatingAlbedo:0.00}): {Minus(model.CoolRoofDarkDelta)} °C per unit of area on dusty roofs, " +
@@ -927,6 +929,15 @@ namespace CoolCairo
                 _ =>
                     $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(m.pocketParkDeltaC)} °C per unit of area greened (our own data).",
             });
+        }
+
+        static string CoolingPaintHint(InterventionModel model)
+        {
+            float pale = model.CoatingAlbedo - model.PaleRoofAlbedo, dark = model.CoatingAlbedo - model.DarkRoofAlbedo;
+            float trial = -InterventionModel.RoofTrialDtsPerAlbedo;
+            return $"Cooling paint on every roof: about {trial * pale:0}–{trial * dark:0} °C cooler on the roof itself in full sun; the block average " +
+                   $"falls by its roof share × {-model.CoolRoofPaleDelta:0}–{-model.CoolRoofDarkDelta:0} °C. " +
+                   "<color=#FF8A3D>Scenario</color> from field trials, dust counted; not tested in Cairo.";
         }
 
         // Shown only with the high-performance coating: what the scenario assumes.
@@ -1028,7 +1039,7 @@ namespace CoolCairo
                 if (r.Contains(" to ")) range = $" ({r.Replace("%", "")})";   // no range: just the figure
             }
             // With a range the card is full: "person·°C · −94% (−80 to −95)"; else "… vs today".
-            _exposure.sub.text = plan ? $"person·°C · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
+            _exposure.sub.text = plan ? $"{(model.UsesCoolingPaint ? "<color=#FF8A3D>scenario</color>" : "person·°C")} · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
             Retarget(_exposure, nowRisk, lowerIsBetter: true);
 
             _residents.sub.text = $"of {model.TotalResidents():N0} residents";

@@ -239,13 +239,13 @@ namespace CoolCairo
             bool plan = model.HasPlan;
             _headline.text = plan ? $"−{RemovedPct:0}%" : "0%";
             _headline.color = RemovedPct > 0.5f ? HudStyle.Good : HudStyle.Text;
-            _headlineSub.text = $"of today's heat exposure\n{before:N0} → {now:N0} person·°C";
+            _headlineSub.text = (model.UsesCoolingPaint ? "<color=#FF8A3D>SCENARIO: cooling paint</color>\n" : "of today's heat exposure\n") + $"{before:N0} → {now:N0} person·°C";
             if (plan && model.HasRanges && RemovedPct > 0.5f)
             {
                 var (weak, strong) = model.ExposureRange();
                 RangeWeakPct = before > 0f ? 100f * (before - weak) / before : 0f;
                 RangeStrongPct = before > 0f ? 100f * (before - strong) / before : 0f;
-                _headlineSub.text += $"\nrange {RangeText(before, weak, strong)}, weak to strong evidence";
+                _headlineSub.text += $"\nrange {RangeText(before, weak, strong)}";
             }
             else RangeWeakPct = RangeStrongPct = RemovedPct;
             int treated = model.TreatedBlocks();
@@ -295,7 +295,11 @@ namespace CoolCairo
             // Summer irrigation for the trees and parks; roofs and pavements need none.
             var water = s.HasWater && s.HasPlan
                 ? $"\n<color=#E6F1FF>Summer water {s.WaterText}</color> (trees and parks; roofs and pavements need none)" : "";
-            return cost + water;
+            string roof = s.RoofDelta < 0f
+                ? $"\n<color=#4CD08A>Painted roofs themselves: about {-s.RoofDelta:0} °C cooler in full sun</color> (field trials; the figures above are block averages)" : "";
+            string power = s.HasPower && s.HasPlan && s.PowerHigh >= 1f
+                ? $"\n<color=#E6F1FF>Air-conditioning power saved {s.PowerText}</color> (if every top floor is cooled)" : "";
+            return roof + power + cost + water;
         }
 
         // Heat exposure removed with every effect weak / strong (the self-test reads them).
@@ -413,6 +417,8 @@ namespace CoolCairo
             _leanLabel = ll;
             Fixed(lean.gameObject, -1, 28);
             lean.onClick.AddListener(() => _district.Model.ApplyLeanPlan());
+
+            AddRoofPaint(_resultsPage);
 
             Divider(_resultsPage);
             Section(_resultsPage, "YOUR PLAN · EXPOSURE REMOVED BY MEASURE");
