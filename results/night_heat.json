@@ -1,0 +1,229 @@
+{
+  "what": "Summer night surface temperature, ECOSTRESS L2T LSTE v002 (70 m), 2023-2025",
+  "nights_used": 8,
+  "passes_listed": 22,
+  "typical_night_c": 28.3,
+  "anchor_shift_m": [
+    120,
+    0
+  ],
+  "anchor_r2": 0.201,
+  "anchor_r2_unshifted": 0.124,
+  "split_half_r": 0.91,
+  "reliability": 0.95,
+  "nasr_city_split_half_r": 0.79,
+  "nasr_city_reliability": 0.88,
+  "east_cairo_built": {
+    "blocks": 20113,
+    "r": -0.39,
+    "rank_r": -0.38,
+    "hottest_third_shared": 0.16,
+    "night_spread_p5_p95_c": 1.9,
+    "day_spread_p5_p95_c": 6.8
+  },
+  "nasr_city": {
+    "blocks": 576,
+    "r": 0.58,
+    "rank_r": 0.6,
+    "hottest_third_shared": 0.61,
+    "night_spread_p5_p95_c": 0.8,
+    "day_spread_p5_p95_c": 3.3
+  },
+  "what_goes_with_warm_nights_rank_r": {
+    "greenness": {
+      "night": 0.15,
+      "day": -0.43
+    },
+    "brightness": {
+      "night": -0.45,
+      "day": 0.46
+    },
+    "building_cover": {
+      "night": 0.39,
+      "day": -0.5
+    },
+    "height": {
+      "night": 0.39,
+      "day": -0.63
+    }
+  },
+  "app_lst_check_max_diff_c": 0.0,
+  "passes": [
+    {
+      "local_time": "2023-07-06 23:24",
+      "granule": "ECOv002_L2T_LSTE_28349_004_36RUU_20230706T202415_0712_02",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2023-07-11 21:01",
+      "granule": "ECOv002_L2T_LSTE_28425_006_36RUU_20230711T180123_0712_02",
+      "cover": 0.04,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2023-08-03 20:21",
+      "granule": "ECOv002_L2T_LSTE_28781_012_36RUU_20230803T172117_0712_02",
+      "cover": 1.0,
+      "shift_south_m": 1200,
+      "shift_east_m": -1260,
+      "match": 0.04,
+      "rival_match": 0.04,
+      "used": "no: cannot be lined up"
+    },
+    {
+      "local_time": "2023-08-23 04:13",
+      "granule": "ECOv002_L2T_LSTE_29081_009_36RUU_20230823T011337_0712_02",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-06-22 04:00",
+      "granule": "ECOv002_L2T_LSTE_33795_008_36RUU_20240622T010055_0712_01",
+      "cover": 1.0,
+      "shift_south_m": 60,
+      "shift_east_m": -30,
+      "match": 0.69,
+      "rival_match": 0.26,
+      "used": "yes",
+      "median_c": 27.9
+    },
+    {
+      "local_time": "2024-07-03 00:02",
+      "granule": "ECOv002_L2T_LSTE_33963_008_36RUU_20240702T210255_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-07-03 23:15",
+      "granule": "ECOv002_L2T_LSTE_33978_010_36RUU_20240703T201513_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-07-06 22:27",
+      "granule": "ECOv002_L2T_LSTE_34024_006_36RUU_20240706T192705_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-07-10 20:52",
+      "granule": "ECOv002_L2T_LSTE_34085_007_36RUU_20240710T175212_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-07-29 21:44",
+      "granule": "ECOv002_L2T_LSTE_34380_013_36RUU_20240729T184451_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2024-08-02 20:08",
+      "granule": "ECOv002_L2T_LSTE_34441_011_36RUU_20240802T170824_0712_01",
+      "cover": 0.95,
+      "used": "no: faulty values (32 to 57 C)"
+    },
+    {
+      "local_time": "2024-08-26 02:17",
+      "granule": "ECOv002_L2T_LSTE_34802_008_36RUU_20240825T231744_0712_01",
+      "cover": 1.0,
+      "shift_south_m": -30,
+      "shift_east_m": -60,
+      "match": 0.68,
+      "rival_match": 0.25,
+      "used": "yes",
+      "median_c": 28.7
+    },
+    {
+      "local_time": "2024-08-30 00:41",
+      "granule": "ECOv002_L2T_LSTE_34863_007_36RUU_20240829T214147_0712_01",
+      "cover": 1.0,
+      "shift_south_m": 0,
+      "shift_east_m": 0,
+      "match": 0.68,
+      "rival_match": 0.25,
+      "used": "yes",
+      "median_c": 27.8
+    },
+    {
+      "local_time": "2024-08-30 00:42",
+      "granule": "ECOv002_L2T_LSTE_34863_008_36RUU_20240829T214239_0712_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2025-06-23 03:10",
+      "granule": "ECOv002_L2T_LSTE_39477_009_36RUU_20250623T001023_0713_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2025-06-30 23:55",
+      "granule": "ECOv002_L2T_LSTE_39600_008_36RUU_20250630T205517_0713_01",
+      "cover": 1.0,
+      "shift_south_m": 120,
+      "shift_east_m": 30,
+      "match": 0.47,
+      "rival_match": 0.19,
+      "used": "yes",
+      "median_c": 28.8
+    },
+    {
+      "local_time": "2025-07-04 22:16",
+      "granule": "ECOv002_L2T_LSTE_39662_005_36RUU_20250704T191656_0713_01",
+      "cover": 0.77,
+      "shift_south_m": 300,
+      "shift_east_m": -150,
+      "match": 0.62,
+      "rival_match": 0.26,
+      "used": "yes",
+      "median_c": 30.7
+    },
+    {
+      "local_time": "2025-07-04 22:17",
+      "granule": "ECOv002_L2T_LSTE_39662_006_36RUU_20250704T191748_0713_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2025-07-23 23:06",
+      "granule": "ECOv002_L2T_LSTE_39957_012_36RUU_20250723T200641_0713_01",
+      "cover": 0.0,
+      "used": "no: does not cover the area"
+    },
+    {
+      "local_time": "2025-07-30 20:40",
+      "granule": "ECOv002_L2T_LSTE_40064_012_36RUU_20250730T174029_0713_01",
+      "cover": 1.0,
+      "shift_south_m": -30,
+      "shift_east_m": 120,
+      "match": 0.67,
+      "rival_match": 0.29,
+      "used": "yes",
+      "median_c": 32.2
+    },
+    {
+      "local_time": "2025-08-26 01:55",
+      "granule": "ECOv002_L2T_LSTE_40472_009_36RUU_20250825T225527_0713_01",
+      "cover": 1.0,
+      "shift_south_m": -60,
+      "shift_east_m": 60,
+      "match": 0.77,
+      "rival_match": 0.26,
+      "used": "yes",
+      "median_c": 26.0
+    },
+    {
+      "local_time": "2025-08-30 00:17",
+      "granule": "ECOv002_L2T_LSTE_40534_009_36RUU_20250829T211732_0713_01",
+      "cover": 0.87,
+      "shift_south_m": -240,
+      "shift_east_m": -750,
+      "match": 0.7,
+      "rival_match": 0.27,
+      "used": "yes",
+      "median_c": 27.1
+    }
+  ]
+}

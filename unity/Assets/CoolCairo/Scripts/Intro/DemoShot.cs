@@ -262,6 +262,12 @@ namespace CoolCairo
                 int block = district.Model.RiskiestBlocks(1)[0];
                 FindFirstObjectByType<OrbitCamera>()?.SetView(district.Data.BlockCentre(block), 20f, 48f, 700f);
             }
+            else if (view == "night" || view == "nightday")
+            {
+                district.SetMode(ViewMode.Heat);
+                district.SetNight(view == "night");
+                FindFirstObjectByType<DistrictUI>()?.PinBlock(district.Model.RiskiestBlocks(1)[0]);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);

@@ -143,7 +143,7 @@ namespace CoolCairo
         }
 
         // The colour key's option rows (data, roof coat, tree age, colours, days, compare) fold
-        // under MORE OPTIONS, so the key itself is small.
+        // under MORE OPTIONS, so the key itself is small. TIME (morning / night) stays in sight.
         public const string OptionsToggle = "LegendOptionsToggle", OptionsBox = "LegendOptions";
         GameObject _options;
         TextMeshProUGUI _optionsLabel;
@@ -156,12 +156,15 @@ namespace CoolCairo
             if (_legend == null) return;
             var rows = _legend.GetComponentsInChildren<TextMeshProUGUI>(true).Where(t => t.name == "PaletteLabel")
                               .Select(t => t.transform.parent).Distinct().ToList();
+            var time = rows.FirstOrDefault(r => r.name == DistrictUI.TimeRow);
+            rows.Remove(time);
             if (rows.Count == 0) return;
             var parent = rows[0].parent;
             int at = rows.Min(r => r.GetSiblingIndex());
             var toggle = _dash.MakeButton(parent, OptionsToggle, "", 10, out _optionsLabel);
             PlanDashboard.Fixed(toggle.gameObject, -1, 24);
             toggle.transform.SetSiblingIndex(at);
+            if (time != null) { time.SetSiblingIndex(at); at = toggle.transform.GetSiblingIndex(); }
             var box = new GameObject(OptionsBox, typeof(RectTransform));
             box.transform.SetParent(parent, false);
             box.transform.SetSiblingIndex(at + 1);

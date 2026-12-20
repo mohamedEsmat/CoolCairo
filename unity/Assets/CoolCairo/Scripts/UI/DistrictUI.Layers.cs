@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace CoolCairo
 {
     // App v1.12: option rows on the colour key for the new layers, built like the DAYS row.
-    //   Surface heat: SCENE (step or play the clear summer scenes) and SUMMERS (today / ~2045).
+    //   Surface heat: TIME (morning / night), SCENE (step or play the clear summer scenes) and SUMMERS (today / ~2045).
     //   Heat risk:    SUMMERS.
     //   Materials:    LAYER (materials / land cover / tree canopy / shade) and HOUR (shade).
     //   Data confidence: CHECK (inputs / do the three satellites agree).
@@ -20,6 +20,7 @@ namespace CoolCairo
                             LayerKeys = "LayerKeys", ScenePrev = "Scene_Prev", ScenePlay = "Scene_Play",
                             SceneNext = "Scene_Next", HourPrev = "Hour_Prev", HourPlay = "Hour_Play", HourNext = "Hour_Next",
                             ClimateTodayButton = "Climate_Today", ClimateFutureButton = "Climate_2045",
+                            TimeRow = "LegendTime", TimeDayButton = "Time_Day", TimeNightButton = "Time_Night",
                             LayerButtonPrefix = "Layer_", CheckButtonPrefix = "Check_";
         public const float SceneSeconds = 0.8f, HourSeconds = 1.0f;
 
@@ -31,7 +32,9 @@ namespace CoolCairo
         int _shownScene = -2, _shownHour = -2;
         MaterialLayer _shownLayer = (MaterialLayer)(-1);
         ConfidenceLayer _shownCheck = (ConfidenceLayer)(-1);
-        bool _shownFuture;
+        bool _shownFuture, _shownNight;
+        GameObject _timeRow;
+        Button _timeDay, _timeNight;
         public bool PlayingScenes { get; private set; }
         public bool PlayingHours { get; private set; }
         float _playClock;
@@ -70,6 +73,15 @@ namespace CoolCairo
         {
             var d = district.Data;
             int after = _daysRow != null ? _daysRow.transform.GetSiblingIndex() + 1 : _legendPalettes.transform.GetSiblingIndex() + 1;
+            if (d.HasNight)
+            {
+                _timeRow = OptionRow(TimeRow, "TIME", _legendPalettes.transform.GetSiblingIndex() + 1,
+                    (TimeDayButton, "Morning 10:30", () => district.SetNight(false)),
+                    (TimeNightButton, "Night", () => district.SetNight(true)));
+                _timeDay = ButtonIn(_timeRow, TimeDayButton);
+                _timeNight = ButtonIn(_timeRow, TimeNightButton);
+                after++;
+            }
             if (d.HasScenes)
             {
                 _sceneRow = OptionRow(SceneRow, "SCENE", after,
@@ -146,7 +158,8 @@ namespace CoolCairo
             if (_scenePlayLabel != null) _scenePlayLabel.text = PlayingScenes ? "❚❚ Pause" : "▶ Play";
             if (_hourPlayLabel != null) _hourPlayLabel.text = PlayingHours ? "❚❚ Pause" : "▶ Play";
             if (district.Scene != _shownScene || district.MaterialLayer != _shownLayer || district.ShadeHourIndex != _shownHour ||
-                district.ConfidenceLayer != _shownCheck || district.Model.Future != _shownFuture)
+                district.ConfidenceLayer != _shownCheck || district.Model.Future != _shownFuture ||
+                district.Night != _shownNight)
             {
                 if (district.Scene != _shownScene) ShowDays();
                 ShowLegend(district.Mode);
@@ -162,10 +175,17 @@ namespace CoolCairo
             _shownHour = district.ShadeHourIndex;
             _shownCheck = district.ConfidenceLayer;
             _shownFuture = district.Model.Future;
+            _shownNight = district.Night;
+            if (_timeRow != null)
+            {
+                _timeRow.SetActive(mode == ViewMode.Heat);
+                Highlight(_timeDay, !district.Night);
+                Highlight(_timeNight, district.Night);
+            }
             if (_sceneRow != null) _sceneRow.SetActive(mode == ViewMode.Heat && district.Scene >= 0);
             if (_climateRow != null)
             {
-                _climateRow.SetActive(mode == ViewMode.Heat || mode == ViewMode.Risk);
+                _climateRow.SetActive(mode == ViewMode.Heat && !district.Night || mode == ViewMode.Risk);
                 Highlight(_climateToday, !district.Model.Future);
                 Highlight(_climateFuture, district.Model.Future);
             }
@@ -188,6 +208,15 @@ namespace CoolCairo
         public string LayerNoteText(ViewMode mode)
         {
             var d = district.Data;
+            if (mode == ViewMode.Heat && district.Night)
+            {
+                var n = d.nightHeat;
+                return $"<color=#E6F1FF>NASA ECOSTRESS, {n.nights} clear summer nights</color> ({n.dates[0].Substring(0, 4)}–{n.dates[n.nights - 1].Substring(0, 4)}, " +
+                       $"70 m). {d.name}'s middle block is {n.typicalC:0.0} °C at night and {n.typicalDayC:0.0} °C at 10:30. {n.sharedHottest:P0} of the warmest " +
+                       $"third at night is also the hottest third by day; {n.nightOnlyBlocks} blocks ({n.nightOnlyResidents:N0} residents) stand out only at night.\n" +
+                       $"<color=#FFB547>Blocks differ by only about {n.spreadC:0.0} °C: read areas, not single blocks.</color> Surface, not air. " +
+                       "Plans and summers ~2045 are not shown here: their numbers are for the morning.";
+            }
             if ((mode == ViewMode.Heat || mode == ViewMode.Risk) && district.Model.Future)
             {
                 var c = d.climate2050;
@@ -297,6 +326,13 @@ namespace CoolCairo
         {
             var d = district.Data;
             var b = d.blocks;
+            if (district.Mode == ViewMode.Heat && district.Night)
+            {
+                float v = district.ShownLst(h), diff = v - d.nightHeat.typicalC;
+                return float.IsNaN(v) ? "Night: <color=#8FA3BF>not measured here</color>"
+                     : $"Night surface <color=#E8EEF6>{v:0.0} °C</color>, " +
+                       (Mathf.Abs(diff) < 0.05f ? "like the middle block" : $"{Mathf.Abs(diff):0.0} °C {(diff > 0 ? "warmer" : "cooler")} than the middle block");
+            }
             if (district.Mode == ViewMode.Heat && district.Scene >= 0)
             {
                 float v = d.SceneLst(district.Scene, h);

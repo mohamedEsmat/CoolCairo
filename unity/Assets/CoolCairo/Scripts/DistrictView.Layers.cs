@@ -14,6 +14,36 @@ namespace CoolCairo
     // land cover, tree canopy and shade by hour (Materials), sensor agreement (Data confidence).
     public partial class DistrictView
     {
+        // ---------- night (Surface heat) ----------
+        // Measured summer nights (ECOSTRESS). The plan's cooling and the 2045 shift are for the day, so
+        // neither is added; heat exposure and every plan number stay on the day map.
+        public bool Night { get; private set; }
+        float _nightMin, _nightMax;
+
+        float NightLst(int block) => Data.blocks.nightC[block] > -100f ? Data.blocks.nightC[block] : float.NaN;
+
+        public void SetNight(bool on)
+        {
+            on &= Data.HasNight;
+            if (on == Night) return;
+            SetHotDays(false);   // back to the typical day, and starts the fade when leaving the night
+            if (!on) return;
+            StartFade();
+            Night = true;
+            if (_nightMax <= _nightMin)
+            {
+                var v = new List<float>();
+                for (int i = 0; i < Data.BlockCount; i++)
+                    if (Model.IsValid(i) && !float.IsNaN(NightLst(i))) v.Add(NightLst(i));
+                v.Sort();
+                _nightMin = v[(int)(0.02f * (v.Count - 1))];
+                _nightMax = v[(int)(0.98f * (v.Count - 1))];
+            }
+            HeatMin = _nightMin;
+            HeatMax = _nightMax;
+            Refresh();
+        }
+
         // ---------- scene playback (Surface heat) ----------
         // -1: the median (or hottest days). Otherwise one clear summer scene, as the satellite saw it.
         public int Scene { get; private set; } = -1;
@@ -25,7 +55,8 @@ namespace CoolCairo
             int n = Data.HasScenes ? Data.scenePlayback.dates.Length : 0;
             if (scene >= 0) scene = ((scene % n) + n) % n;
             bool modeChange = (scene >= 0) != (Scene >= 0);
-            if (modeChange) StartFade();
+            if (modeChange || Night) StartFade();
+            Night = false;
             Scene = scene;
             if (scene >= 0)
             {

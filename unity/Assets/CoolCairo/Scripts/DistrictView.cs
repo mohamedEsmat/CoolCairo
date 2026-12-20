@@ -72,13 +72,15 @@ namespace CoolCairo
         // clear summer scenes instead of the median. Heat exposure and every plan number stay on
         // the median; painted measures still cool the shown value by the same amount.
         public bool HotDays { get; private set; }
-        public float HeatReference => (Scene >= 0 ? _sceneReference : HotDays ? _hotReference : Data.model.heatReferenceC) + Model.ClimateShiftC;
+        public float HeatReference => Night ? Data.nightHeat.typicalC : DayReference;
+        public float DayReference => (Scene >= 0 ? _sceneReference : HotDays ? _hotReference : Data.model.heatReferenceC) + Model.ClimateShiftC;
         float _hotReference, _medMin, _medMax, _hotMin, _hotMax;
 
         public void SetHotDays(bool on)
         {
             on &= Data.HasHotDays;
-            if (on != HotDays || Scene >= 0) StartFade();
+            if (on != HotDays || Scene >= 0 || Night) StartFade();
+            Night = false;
             Scene = -1;   // the median or hottest days replace a single scene (v1.12)
             HotDays = on;
             HeatMin = on ? _hotMin : _medMin;
@@ -101,7 +103,9 @@ namespace CoolCairo
 
         // The temperature the Surface heat view shows for a block, plan included.
         // A single scene (v1.12) is NaN where that scene was cloudy. The 2045 shift applies to all three.
-        public float ShownLst(int block) =>
+        public float ShownLst(int block) => Night ? NightLst(block) : DayLst(block);
+
+        public float DayLst(int block) =>
             Scene >= 0 ? Data.SceneLst(Scene, block) + Model.ClimateShiftC + Model.DeltaLst(block)
             : HotDays ? Data.blocks.lstP95C[block] + Model.ClimateShiftC + Model.DeltaLst(block) : Model.Lst(block);
         public float RiskMax { get; private set; }  // Person-degrees at the top of the risk scale.

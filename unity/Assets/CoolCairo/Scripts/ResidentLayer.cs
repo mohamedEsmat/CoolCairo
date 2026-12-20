@@ -105,12 +105,12 @@ namespace CoolCairo
             _version = _district.Model.Version;
             _hotDays = _district.HotDays;
             foreach (var bin in _byBin) bin.Clear();
-            float reference = _district.HeatReference;
+            float reference = _district.DayReference;
             var scale = Vector3.one * DotSize;
             for (int block = 0; block < _dots.Length; block++)
             {
                 if (_dots[block].Count == 0) continue;
-                int bin = Bin(_district.ShownLst(block) - reference);
+                int bin = Bin(_district.DayLst(block) - reference);
                 foreach (var p in _dots[block]) _byBin[bin].Add(Matrix4x4.TRS(p, Quaternion.identity, scale));
             }
         }
@@ -119,12 +119,12 @@ namespace CoolCairo
         public int[] ResidentsByBin()
         {
             var sums = new int[BinColors.Length];
-            float reference = _district.HeatReference;
+            float reference = _district.DayReference;
             var d = _district.Data;
             for (int block = 0; block < d.BlockCount; block++)
             {
                 if (!_district.Model.IsValid(block)) continue;
-                sums[Bin(_district.ShownLst(block) - reference)] += Mathf.RoundToInt(Mathf.Max(0f, d.blocks.population[block]));
+                sums[Bin(_district.DayLst(block) - reference)] += Mathf.RoundToInt(Mathf.Max(0f, d.blocks.population[block]));
             }
             return sums;
         }

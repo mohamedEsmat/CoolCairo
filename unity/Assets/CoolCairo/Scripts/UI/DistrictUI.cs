@@ -1152,7 +1152,7 @@ namespace CoolCairo
             _confidenceKeys.SetActive(mode == ViewMode.Confidence && district.ConfidenceLayer == ConfidenceLayer.Inputs);
             ShowLayerRows(mode);
             _legendPalettes.SetActive(mode == ViewMode.Heat);
-            if (_daysRow != null) _daysRow.SetActive(mode == ViewMode.Heat && district.Data.HasHotDays);
+            if (_daysRow != null) _daysRow.SetActive(mode == ViewMode.Heat && district.Data.HasHotDays && !district.Night);
             if (mode == ViewMode.Materials)
             {
                 _legendTitle.text = LayerTitle(mode) ?? "Surface materials (share per block)";
@@ -1183,12 +1183,14 @@ namespace CoolCairo
             {
                 string days = district.Scene >= 0 ? $", scene {district.SceneDate}"
                             : district.HotDays ? $", hottest days ({district.Data.hotDays.percentile}th pct.)" : "";
-                if (district.Model.Future) days += ", summers ~2045";
+                if (district.Model.Future && !district.Night) days += ", summers ~2045";
+                string what = district.Night ? "Night surface temperature, summer" : "Land surface temperature";
                 _legendTitle.text = district.Palette == HeatPalette.Report
-                    ? $"Land surface temperature{days} (grey = typical block, {district.HeatReference:0.0} °C)"
-                    : $"Land surface temperature{days}";
-                _legendMin.text = $"{district.HeatMin:0} °C";
-                _legendMax.text = $"{district.HeatMax:0} °C";
+                    ? $"{what}{days} (grey = {(district.Night ? "middle" : "typical")} block, {district.HeatReference:0.0} °C)"
+                    : $"{what}{days}";
+                string f = district.Night ? "0.0" : "0";   // the whole night scale is about 1 °C wide
+                _legendMin.text = $"{district.HeatMin.ToString(f)} °C";
+                _legendMax.text = $"{district.HeatMax.ToString(f)} °C";
             }
             else
             {
@@ -1328,7 +1330,7 @@ namespace CoolCairo
             // Short card (v1.6): five or six lines; I opens everything else in a big window.
             var lines = new List<string>
             {
-                $"Surface temperature  <color=#E8EEF6>{temp}</color>",
+                $"{(district.Mode == ViewMode.Heat && district.Night ? "Morning surface (10:30)" : "Surface temperature")}  <color=#E8EEF6>{temp}</color>",
                 CompareText(h).Replace("vs typical block", "vs typical"),
                 $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color>",
                 "Mostly " + string.Join(", ", Materials(district.Data, model, h).Take(2)

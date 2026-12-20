@@ -253,7 +253,8 @@ namespace CoolCairo
             yield return null;
             var dockUi = FindFirstObjectByType<GameDock>();
             dockUi.SetOptions(false);
-            bool foldedOpts = !Find(DistrictUI.DaysRow).activeInHierarchy && Find(GameDock.OptionsToggle).activeInHierarchy;
+            bool foldedOpts = !Find(DistrictUI.DaysRow).activeInHierarchy && Find(GameDock.OptionsToggle).activeInHierarchy &&
+                              Find(DistrictUI.TimeRow).activeInHierarchy;   // morning / night stays in sight
             dockUi.SetOptions(true);
             Check("v1.6 dock: the colour key's option rows fold under MORE OPTIONS", foldedOpts);
             Check("v1.6 dock: the map starts clean; VIEW, PAINT and PLAN open one panel at a time on the left, the same button closes it",

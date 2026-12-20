@@ -18,6 +18,7 @@ namespace CoolCairo
                   data.HasLandCover && data.HasCanopy && data.HasAgreement && data.HasClimate && data.climate2050.deltaC > 0.5f,
                   $"scenes {data.HasScenes} shade {data.HasShade} wc {data.HasLandCover} canopy {data.HasCanopy} agree {data.HasAgreement} climate {data.HasClimate}");
             yield return ScenePlayback(d, ui);
+            yield return NightView(d);
             yield return Climate2045(d);
             yield return MaterialLayers(d);
             yield return SensorAgreement(d);

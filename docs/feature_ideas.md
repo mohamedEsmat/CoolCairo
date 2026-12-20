@@ -53,7 +53,7 @@ guess: **S** about a day, **M** a few days, **L** a week or more.
 
 ## Data (all free)
 
-- [ ] **ECOSTRESS** night surface temperature (70 m) and water-stress maps (where trees would need the most water).
+- [ ] **ECOSTRESS** night surface temperature (70 m; *done for Nasr City, TIME → Night*) and water-stress maps (where trees would need the most water).
 - [ ] **ERA5-Land** hourly air temperature (~9 km), for an honest "surface vs air" side panel.
 - [x] **WorldPop age/sex** (100 m), for the vulnerability score (#3).
 - [x] **Meta/WRI tree canopy height** (1 m) and **ESA WorldCover** (10 m), to separate street trees from parks. *(Done in v1.12: Materials → LAYER → Land cover / Tree canopy.)*

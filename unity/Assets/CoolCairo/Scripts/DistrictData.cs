@@ -31,6 +31,7 @@ namespace CoolCairo
         public HeightSources heightSources;   // where the buildings' heights come from
         public string populationSource;  // "worldpop", or "ghs_pop" where WorldPop has no file
         public DataQualityInfo dataQuality;  // confidence label shares and thresholds (quality.py)
+        public NightHeatInfo nightHeat;      // summer night surface heat, ECOSTRESS (v1.13)
         public HotDaysInfo hotDays;          // per-scene spread and the hottest-days percentile (v1.5)
         public VulnerabilityInfo vulnerability;  // under-5s and 65+ per block (v1.5)
         public OpenSpaceInfo openSpace;          // OSM public open space per block (v1.5)
@@ -81,6 +82,9 @@ namespace CoolCairo
 
         public bool HasHotDays => hotDays != null && hotDays.available == 1 && blocks.lstP95C != null &&
                                   blocks.lstP95C.Length == BlockCount && blocks.lstP25C != null && blocks.lstMaxC != null;
+
+        public bool HasNight => nightHeat != null && nightHeat.available == 1 && blocks.nightC != null &&
+                                blocks.nightC.Length == BlockCount;
 
         public string CityName => string.IsNullOrEmpty(city) ? "Cairo" : city;
         public bool HasHeightSources => heightSources != null &&
@@ -180,6 +184,7 @@ namespace CoolCairo
         public float[] footprintFilledShare;  // footprint area from Google / Microsoft outlines (Overture)
         // Per block across the clear summer scenes (make_hot_days.py, app v1.5): the 95th percentile
         // ("hottest days"), quartiles, min / max (°C, -999 invalid) and how many scenes saw it.
+        public float[] nightC;           // summer night surface temperature, -999 where not seen (make_night_heat.py)
         public float[] lstP95C;
         public float[] lstP75C;
         public float[] lstP25C;
@@ -347,6 +352,22 @@ namespace CoolCairo
         public int polygons;
         public float minAreaM2;
         public string osmTimestamp;
+        public string source;
+    }
+
+    // Summer night surface heat (make_night_heat.py): what the nights are and how far to trust them.
+    [Serializable]
+    public class NightHeatInfo
+    {
+        public int available;
+        public int nights;
+        public string[] dates;
+        public float typicalC, typicalDayC;   // the district's typical block, at night and at ~10:30
+        public float spreadC;                 // 5th to 95th percentile of the blocks at night
+        public float reliability;
+        public float sharedHottest;           // share of the warmest third at night also hottest by day
+        public int nightOnlyBlocks;
+        public float nightOnlyResidents;
         public string source;
     }
 
