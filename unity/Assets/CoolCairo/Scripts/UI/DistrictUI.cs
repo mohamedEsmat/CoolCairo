@@ -280,6 +280,7 @@ namespace CoolCairo
             controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
             controls.text += "\n<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low";
             controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
+            controls.text += "\n<color=#E6F1FF>M          </color>mouse drag: move the map / paint";
             // Spot check (v1.12): before the menu, which offers it and reads its tally.
             _spotCheck = gameObject.AddComponent<SpotCheck>();
             _spotCheck.Init(district, dash);

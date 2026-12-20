@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace CoolCairo
 {
-    // Orbit / pan / zoom around the district. Middle mouse or Alt+left drags orbit, Q / E rotate,
+    // Orbit / pan / zoom around the district. While DragMoves is on, left-drag moves the map and
+    // right-drag turns it; otherwise those buttons paint. Always: middle mouse or Alt+left drags orbit, Q / E rotate,
     // Shift+middle pans, WASD pans, scroll zooms. Left alone for a few seconds, the camera
     // drifts slowly around the district, like a satellite pass; any input stops it.
     public class OrbitCamera : MonoBehaviour
@@ -14,6 +15,14 @@ namespace CoolCairo
         [SerializeField] float orbitSpeed = 4f, panSpeed = 1.2f, zoomSpeed = 0.12f;
         [SerializeField] float idleSeconds = 6f, driftDegreesPerSecond = 2.5f;
         [SerializeField] float keyTurnDegreesPerSecond = 60f;
+
+        // True: the left mouse drags the map. False: it paints (or draws, in Plan Review). Set by the
+        // dock's MOUSE DRAG button, by opening PAINT and by Plan Review.
+        public static bool DragMoves { get; set; } = true;
+        // Another tool is using the mouse (lasso, present mode, spot check).
+        public System.Func<bool> DragBlocked { get; set; }
+        bool _turning;
+        Vector3? _grab;   // the ground point under the mouse when the drag began
 
         Vector3 _target;
         float _lastInput, _drift;
@@ -103,6 +112,8 @@ namespace CoolCairo
             _drift = 0f;
         }
 
+        void Awake() => DragMoves = true;
+
         void Start()
         {
             var d = district.Data;
@@ -123,8 +134,10 @@ namespace CoolCairo
                 Apply();
                 return;
             }
+            UpdateDrag();
             bool orbit = Input.GetMouseButton(2) && !Input.GetKey(KeyCode.LeftShift)
-                         || Input.GetMouseButton(0) && Input.GetKey(KeyCode.LeftAlt);
+                         || Input.GetMouseButton(0) && Input.GetKey(KeyCode.LeftAlt)
+                         || _turning;
             if (orbit)
             {
                 Current = null;
@@ -173,6 +186,44 @@ namespace CoolCairo
             _drift = idle ? Mathf.MoveTowards(_drift, 1f, Time.deltaTime * 0.4f) : 0f;
             yaw += _drift * driftDegreesPerSecond * Time.deltaTime;
 
+            Apply();
+        }
+
+        // A drag counts only if it began on the map, not on a panel. The ground point that was
+        // grabbed stays under the mouse.
+        void UpdateDrag()
+        {
+            bool can = DragMoves && !Input.GetKey(KeyCode.LeftAlt) && !(DragBlocked?.Invoke() ?? false);
+            bool onMap = can && !DistrictUI.PointerOverUI;
+            if (onMap && Input.GetMouseButtonDown(0)) _grab = GroundAt(Input.mousePosition);
+            if (onMap && Input.GetMouseButtonDown(1)) _turning = true;
+            if (!can || !Input.GetMouseButton(0)) _grab = null;
+            if (!can || !Input.GetMouseButton(1)) _turning = false;
+            if (_grab.HasValue) DragTo(_grab.Value, Input.mousePosition);
+        }
+
+        // The ground under a screen point; null towards the horizon, where a pixel is kilometres.
+        public Vector3? GroundAt(Vector3 screen)
+        {
+            var ray = GetComponent<Camera>().ScreenPointToRay(screen);
+            return new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float dist) && dist < distance * 4f
+                ? ray.GetPoint(dist) : (Vector3?)null;
+        }
+
+        public void DragTo(Vector3 grabbed, Vector3 screen)
+        {
+            var now = GroundAt(screen);
+            if (!now.HasValue) return;
+            var move = grabbed - now.Value;
+            move.y = 0f;
+            if (move.sqrMagnitude < 0.0001f) return;
+            _flyT = 1f;
+            Current = null;
+            // The map cannot be dragged out of sight.
+            var d = district.Data;
+            _target += move;
+            _target.x = Mathf.Clamp(_target.x, 0f, d.cols * d.blockSize);
+            _target.z = Mathf.Clamp(_target.z, 0f, d.rows * d.blockSize);
             Apply();
         }
 

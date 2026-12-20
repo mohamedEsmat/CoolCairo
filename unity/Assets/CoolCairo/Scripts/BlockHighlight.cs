@@ -18,6 +18,7 @@ namespace CoolCairo
 
         MeshFilter _hover, _area, _focus, _mark;
         int _shownBlock = -2, _shownRadius = -1;
+        bool _shownMoves;
         float _focusUntil;
 
         const float FocusWidth = 9f, FocusLift = 1.0f, FocusSeconds = 4f;
@@ -68,10 +69,11 @@ namespace CoolCairo
                 Fill(_focus.sharedMesh, new List<int>(), FocusWidth, FocusLift);
             }
             int block = DistrictUI.PointerOverUI ? -1 : brush.HoverBlock;
-            if (block == _shownBlock && brush.Radius == _shownRadius) return;
+            if (block == _shownBlock && brush.Radius == _shownRadius && OrbitCamera.DragMoves == _shownMoves) return;
             _shownBlock = block;
             _shownRadius = brush.Radius;
-            Fill(_area.sharedMesh, block >= 0 ? brush.Footprint(block) : new List<int>(), AreaWidth, AreaLift);
+            _shownMoves = OrbitCamera.DragMoves;   // nothing would be painted then: no brush outline
+            Fill(_area.sharedMesh, block >= 0 && !_shownMoves ? brush.Footprint(block) : new List<int>(), AreaWidth, AreaLift);
             Fill(_hover.sharedMesh, block >= 0 ? new List<int> { block } : new List<int>(), HoverWidth, HoverLift);
         }
 

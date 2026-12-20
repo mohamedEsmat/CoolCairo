@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace CoolCairo
 {
-    // Paint interventions onto blocks: left mouse applies, right mouse (held) erases.
+    // Paint interventions onto blocks: left mouse applies, right mouse (held) erases, unless the
+    // mouse is set to move the map (OrbitCamera.DragMoves).
     // Works per block, never per building, matching the 100 m thermal resolution.
     // Each stroke (button down to button up) is one undo step.
     public class InterventionBrush : MonoBehaviour
@@ -40,7 +41,7 @@ namespace CoolCairo
             var ray = cam.ScreenPointToRay(Input.mousePosition);
             if (!_ground.Raycast(ray, out float dist)) return;
             HoverBlock = district.Data.BlockAt(ray.GetPoint(dist));
-            if (HoverBlock < 0 || DistrictUI.PointerOverUI || Input.GetKey(KeyCode.LeftAlt) || Suspended) return;
+            if (HoverBlock < 0 || DistrictUI.PointerOverUI || Input.GetKey(KeyCode.LeftAlt) || Suspended || OrbitCamera.DragMoves) return;
 
             float sign = Input.GetMouseButton(0) ? 1f : Input.GetMouseButton(1) ? -1f : 0f;
             if (sign == 0f) return;

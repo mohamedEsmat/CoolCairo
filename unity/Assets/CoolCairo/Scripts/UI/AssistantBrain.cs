@@ -585,7 +585,7 @@ namespace CoolCairo
 
         AssistantAnswer HowToPaint() => Say("howto_paint",
             "1. Pick a measure in the bottom dock: COOL ROOF, TREES, COOL PAVEMENT or POCKET PARK.\n" +
-            "2. Left-drag over blocks to paint it; right-drag erases. The slider sets the brush size.\n" +
+            "2. Left-drag over blocks to paint it; right-drag erases. (With PAINT closed, dragging moves the map.) The slider sets the brush size.\n" +
             "3. Rings show what's painted; the cards at the top update live.\n" +
             "Shortcut: PLAN RESULTS → Targeted plan, or Build to choose measures, share of blocks and adoption.",
             "What does my plan do?", "How do I undo?");
@@ -615,7 +615,7 @@ namespace CoolCairo
             "What is heat exposure?", "How accurate is this?");
 
         AssistantAnswer HowToKeys() => Say("howto_keys",
-            "Mouse: left-drag paint · right-drag erase · ALT+drag or Q/E rotate · scroll zoom · W A S D move.\n" +
+            "Mouse: left-drag moves the map · right-drag turns it · with PAINT open they paint and erase (M switches) · ALT+drag or Q/E rotate · scroll zoom · W A S D move.\n" +
             "Keys: 1 / 2 / 3 camera 3D / top / low · CTRL+Z undo · P plan results · C roof coating · B before/after · T flip · H hide panels · F11 fullscreen · ESC unpin.",
             "How do I paint measures?", "What can I ask?");
 

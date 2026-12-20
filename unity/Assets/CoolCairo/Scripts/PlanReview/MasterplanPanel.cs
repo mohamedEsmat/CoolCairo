@@ -135,6 +135,7 @@ namespace CoolCairo
                 _import.Place(_model.CanBuild, example[example.Count / 2]);
             }
             _page = 0;
+            OrbitCamera.DragMoves = true;   // nothing to draw by hand now
             Relay();
             return true;
         }
@@ -142,6 +143,7 @@ namespace CoolCairo
         public void CloseDrawing()
         {
             _import = null;
+            OrbitCamera.DragMoves = false;
             _model.Clear();
             Refresh();
         }

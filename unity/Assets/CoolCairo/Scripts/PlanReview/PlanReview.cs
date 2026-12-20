@@ -120,7 +120,7 @@ namespace CoolCairo
             _drawRows = draw.gameObject;
             var keys = _dash.Label(draw, "PlanReviewKeys", "", 11, HudStyle.Muted, wrap: true, align: TextAlignmentOptions.TopLeft);
             keys.overflowMode = TextOverflowModes.Overflow;
-            keys.text = "Pick a block type, then left-drag on the map. Right-drag erases. One block is 90 m.";
+            keys.text = "Pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.";
             for (int k = 0; k < _model.Data.types.Length; k += 2)
             {
                 var row = PlanDashboard.Row(draw, "PlanReviewTypes", 28, 6);
@@ -197,6 +197,7 @@ namespace CoolCairo
         void Pick(int type)
         {
             _type = type;
+            if (Running) OrbitCamera.DragMoves = false;   // a block type was picked: draw with it
             for (int i = 0; i < _types.Count; i++) _dash.Tab(_types[i], i == type);
         }
 
@@ -224,6 +225,7 @@ namespace CoolCairo
             // The dock keeps its camera buttons; its panels belong to the built district.
             foreach (var b in DockButtons()) b.gameObject.SetActive(false);
             InterventionBrush.Suspended = true;
+            OrbitCamera.DragMoves = _import != null;
             _photo = _district.PhotoGround;
             _district.SetPhotoGround(true);
             _drawing.SetActive(true);
@@ -237,6 +239,7 @@ namespace CoolCairo
             if (!Running) return;
             Running = false;
             _stroke = false;
+            OrbitCamera.DragMoves = true;
             foreach (var kv in _hidden) if (kv.Key != null) kv.Key.localScale = kv.Value;
             _hidden.Clear();
             foreach (var b in DockButtons()) b.gameObject.SetActive(true);
@@ -254,7 +257,7 @@ namespace CoolCairo
             if (!Running) return;
             if (Input.GetKeyDown(KeyCode.Escape) && !DistrictUI.Typing) { Stop(); return; }
             InterventionBrush.Suspended = true;   // the lasso and present mode also set this
-            if (_import != null) return;          // a drawing is open: the mouse only turns the camera
+            if (_import != null || (OrbitCamera.DragMoves && !_stroke)) return;   // the mouse only moves the map
             bool left = Input.GetMouseButton(0), right = Input.GetMouseButton(1);
             if (!left && !right)
             {

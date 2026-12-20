@@ -29,6 +29,13 @@ namespace CoolCairo
 
         public Panel? Shown { get; private set; }
 
+        // What dragging with the left mouse does; M switches it, opening PAINT chooses painting.
+        public const string DragName = "DragMode";
+        Button _drag;
+        TextMeshProUGUI _dragLabel;
+        string _dragShown;
+        PlanReview _review;
+
         // Camera presets under the panel buttons; keys 1 / 2 / 3.
         public const string CameraPrefix = "Cam_";
         static readonly string[] CamLabels = { "3D", "TOP", "LOW" };
@@ -105,6 +112,21 @@ namespace CoolCairo
 
             _orbit = FindAnyObjectByType<OrbitCamera>();
             if (_orbit == null) return;
+            var present = GetComponent<PresentMode>();
+            var spot = GetComponent<SpotCheck>();
+            _review = GetComponent<PlanReview>();
+            _orbit.DragBlocked = () => (_tools != null && _tools.LassoArmed) || (present != null && present.Active) ||
+                                       (spot != null && spot.Running);
+            var dragHead = _dash.Label(dock, "DragHead", "MOUSE DRAG", 9, HudStyle.Muted);
+            dragHead.alignment = TextAlignmentOptions.Center;
+            PlanDashboard.Fixed(dragHead.gameObject, -1, 14);
+            _drag = _dash.MakeButton(dock, DragName, "", 11, out _dragLabel);
+            _dragLabel.textWrappingMode = TextWrappingModes.Normal;
+            _dragLabel.characterSpacing = 0;
+            _dragLabel.rectTransform.offsetMin = new Vector2(2, 0);
+            _dragLabel.rectTransform.offsetMax = new Vector2(-2, 0);
+            PlanDashboard.Fixed(_drag.gameObject, -1, 38);
+            _drag.onClick.AddListener(() => OrbitCamera.DragMoves = !OrbitCamera.DragMoves);
             var head = _dash.Label(dock, "CameraHead", "VIEW FROM", 9, HudStyle.Muted);
             head.alignment = TextAlignmentOptions.Center;
             PlanDashboard.Fixed(head.gameObject, -1, 14);
@@ -195,8 +217,16 @@ namespace CoolCairo
         {
             Sync();
             if (_orbit == null) return;
+            string does = OrbitCamera.DragMoves ? "MOVE MAP" : _review != null && _review.Running ? "DRAW" : "PAINT";
+            if (_dragShown != does)
+            {
+                _dragShown = does;
+                _dragLabel.text = does + "\n<size=80%><alpha=#B8>M: switch</size>";
+                _dash.Tab(_drag, !OrbitCamera.DragMoves);
+            }
             if (!DistrictUI.Typing)
             {
+                if (Input.GetKeyDown(KeyCode.M)) OrbitCamera.DragMoves = !OrbitCamera.DragMoves;
                 if (Input.GetKeyDown(KeyCode.Alpha1)) _orbit.GoTo(OrbitCamera.Preset.Overview);
                 if (Input.GetKeyDown(KeyCode.Alpha2)) _orbit.GoTo(OrbitCamera.Preset.Top);
                 if (Input.GetKeyDown(KeyCode.Alpha3)) _orbit.GoTo(OrbitCamera.Preset.Low);
@@ -220,7 +250,14 @@ namespace CoolCairo
                     if (q != opened.Value && IsOpen(q)) { SetPanel(q, false); _was[q] = false; }
             var open = System.Enum.GetValues(typeof(Panel)).Cast<Panel>().Where(IsOpen).ToList();
             Panel? shown = open.Count > 0 ? open[0] : (Panel?)null;
-            if (shown != Shown) { Shown = shown; Highlight(); }
+            if (shown != Shown)
+            {
+                // PAINT open: the mouse paints. Closed again: it moves the map.
+                if (shown == Panel.Paint) OrbitCamera.DragMoves = false;
+                else if (Shown == Panel.Paint) OrbitCamera.DragMoves = true;
+                Shown = shown;
+                Highlight();
+            }
             bool drill = _drill != null && _drill.Shown != KpiDrill.Card.None;
             if (_legend != null && !drill && !_legend.activeSelf) _legend.SetActive(true);
         }
