@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace CoolCairo
@@ -16,7 +17,7 @@ namespace CoolCairo
         public const string ButtonName = "MenuButton", PanelName = "GameMenu", CloseName = "GameMenuClose",
                             TabPrefix = "MenuTab_", PagePrefix = "MenuPage_", ShowConfidenceName = "MenuShowConfidence",
                             SettingPrefix = "MenuSetting_";
-        static readonly string[] TabNames = { "DATA CONFIDENCE", "MODEL NOTES", "CONTROLS", "SETTINGS" };
+        static readonly string[] TabNames = { L.T("DATA CONFIDENCE"), L.T("MODEL NOTES"), L.T("CONTROLS"), L.T("SETTINGS") };
 
         DistrictView _district;
         DistrictUI _ui;
@@ -33,13 +34,12 @@ namespace CoolCairo
         public string SpotText()
         {
             var spot = _ui.GetComponent<SpotCheck>();
-            string s = "The app shows random blocks from straight above on the satellite photo, buildings hidden, and you pick what " +
-                       "covers most of each. It compares your answer with the materials map's largest share and keeps the tally.";
+            string s = L.T("The app shows random blocks from straight above on the satellite photo, buildings hidden, and you pick what covers most of each.") + " " +
+                       L.T("It compares your answer with the materials map's largest share and keeps the tally.");
             if (_district.Data.Tested)
-                s += "\n<color=#E6F1FF>Cairo blind check:</color> 150 points rated from high-resolution photos without seeing the map: " +
-                     "macro-F1 0.47 (sand 0.71, green 0.72, roofs and asphalt 0.30–0.33); strict agreement 31%, 40% without the 68 borderline points.";
+                s += "\n" + L.T("<color=#E6F1FF>Cairo blind check:</color> 150 points rated from high-resolution photos without seeing the map: macro-F1 0.47 (sand 0.71, green 0.72, roofs and asphalt 0.30–0.33); strict agreement 31%, 40% without the 68 borderline points.");
             string mine = spot != null ? spot.Summary() : "";
-            s += mine.Length > 0 ? $"\n<color=#4CD08A>So far, {mine}.</color>" : "\nNo spot check yet in this city.";
+            s += mine.Length > 0 ? "\n" + L.F($"<color=#4CD08A>So far, {mine}.</color>") : "\n" + L.T("No spot check yet in this city.");
             return s;
         }
 
@@ -69,7 +69,7 @@ namespace CoolCairo
             b.onClick = new Button.ButtonClickedEvent();
             b.onClick.AddListener(() => SetOpen(!Open));
             var label = b.GetComponentInChildren<TextMeshProUGUI>();
-            label.text = "MENU";
+            label.text = L.T("MENU");
             label.margin = new Vector4(18, 0, 0, 0);
             var le = b.GetComponent<LayoutElement>();
             if (le != null) { le.preferredWidth = le.minWidth = 104; }
@@ -93,10 +93,10 @@ namespace CoolCairo
             panel.sizeDelta = new Vector2(940, 600);
 
             var head = Strip(panel, "GameMenuHead", new Vector2(24, -16), new Vector2(-24, -16), 28);
-            var title = _dash.Label(head, "GameMenuTitle", "MENU", 15, HudStyle.ChromeBright, mono: true, bold: true);
+            var title = _dash.Label(head, "GameMenuTitle", L.T("MENU"), 15, HudStyle.ChromeBright, mono: true, bold: true);
             title.characterSpacing = 3;
             PlanDashboard.Flex(title.gameObject);
-            var keys = _dash.Label(head, "GameMenuKeys", "ESC TO CLOSE", 10, HudStyle.Muted, mono: true,
+            var keys = _dash.Label(head, "GameMenuKeys", L.T("ESC TO CLOSE"), 10, HudStyle.Muted, mono: true,
                                    align: TextAlignmentOptions.MidlineRight);
             PlanDashboard.Fixed(keys.gameObject, 120, 28);
             var close = _dash.MakeButton(head, CloseName, "×", 14, out _);
@@ -137,9 +137,9 @@ namespace CoolCairo
 
             // DATA CONFIDENCE: what the labels mean for this district, and a button to see them on the map.
             var conf = Page(pages, Tab.Confidence);
-            _dash.Section(conf, "HOW MUCH TO TRUST EACH BLOCK");
+            _dash.Section(conf, L.T("HOW MUCH TO TRUST EACH BLOCK"));
             _confidenceText = Body(conf, "MenuConfidenceText");
-            var show = _dash.MakeButton(conf, ShowConfidenceName, "SHOW CONFIDENCE ON THE MAP", 12, out _);
+            var show = _dash.MakeButton(conf, ShowConfidenceName, L.T("SHOW CONFIDENCE ON THE MAP"), 12, out _);
             PlanDashboard.Fixed(show.gameObject, -1, 38);
             show.onClick.AddListener(() =>
             {
@@ -149,14 +149,14 @@ namespace CoolCairo
 
             // MODEL NOTES: the sidebar's notes text, larger.
             var notes = Page(pages, Tab.Notes);
-            _dash.Section(notes, "HOW THE MODEL WORKS AND HOW WELL IT FITS");
+            _dash.Section(notes, L.T("HOW THE MODEL WORKS AND HOW WELL IT FITS"));
             Adopt(modelText, notes);
 
             // Spot check (v1.12): on the confidence page, or under the notes where a city has none.
             var spotPage = _district.Data.HasQuality ? conf : notes;
-            _dash.Section(spotPage, "CHECK THE MATERIALS MAP YOURSELF");
+            _dash.Section(spotPage, L.T("CHECK THE MATERIALS MAP YOURSELF"));
             _spotText = Body(spotPage, "MenuSpotCheckText");
-            var spotButton = _dash.MakeButton(spotPage, SpotCheck.StartName, $"SPOT-CHECK {SpotCheck.Blocks} RANDOM BLOCKS", 12, out _);
+            var spotButton = _dash.MakeButton(spotPage, SpotCheck.StartName, L.F($"SPOT-CHECK {SpotCheck.Blocks} RANDOM BLOCKS"), 12, out _);
             PlanDashboard.Fixed(spotButton.gameObject, -1, 38);
             spotButton.onClick.AddListener(() =>
             {
@@ -166,30 +166,40 @@ namespace CoolCairo
 
             // CONTROLS: the sidebar's key list, larger.
             var keysPage = Page(pages, Tab.Controls);
-            _dash.Section(keysPage, "MOUSE AND KEYS");
+            _dash.Section(keysPage, L.T("MOUSE AND KEYS"));
             Adopt(controls, keysPage);
             controls.lineSpacing = 14;
-            controls.text += "\n<color=#E6F1FF>I          </color>all about the block under the mouse" +
-                             "\n<color=#E6F1FF>ESC        </color>close a window · open this menu";
+            controls.text += "\n" + L.T("<color=#E6F1FF>I          </color>all about the block under the mouse") +
+                             "\n" + L.T("<color=#E6F1FF>ESC        </color>close a window · open this menu");
 
             // SETTINGS: display and layout switches.
             var settings = Page(pages, Tab.Settings);
-            _dash.Section(settings, "DISPLAY");
+            _dash.Section(settings, L.T("DISPLAY"));
             // Screen.fullScreen changes a frame later, so the label follows the wish.
             bool full = Screen.fullScreen;
-            Setting(settings, "Fullscreen", "Window or full screen (F11)", () => full ? "FULL SCREEN" : "WINDOW",
+            Setting(settings, "Fullscreen", L.T("Window or full screen (F11)"), () => full ? L.T("FULL SCREEN") : L.T("WINDOW"),
                     () => { full = !Screen.fullScreen; Screen.fullScreen = full; });
-            Setting(settings, "Ticker", "Scrolling satellite-data ticker at the bottom",
-                    () => _folds.IsFolded(PanelFolds.TickerFold) ? "HIDDEN" : "SHOWN",
+            Setting(settings, "Ticker", L.T("Scrolling satellite-data ticker at the bottom"),
+                    () => _folds.IsFolded(PanelFolds.TickerFold) ? L.T("HIDDEN") : L.T("SHOWN"),
                     () => _folds.Toggle(PanelFolds.TickerFold));
-            Setting(settings, "HidePanels", "Hide every panel, map only (H)", () => "HIDE",
+            Setting(settings, "HidePanels", L.T("Hide every panel, map only (H)"), () => L.T("HIDE"),
                     () => { SetOpen(false); _folds.SetHudHidden(true); });
-            Setting(settings, "OpenPanels", "Unfold every panel that was folded", () => "UNFOLD",
+            Setting(settings, "OpenPanels", L.T("Unfold every panel that was folded"), () => L.T("UNFOLD"),
                     () => { foreach (var f in _folds.Folds.ToList()) _folds.Set(f, false); });
-            _dash.Section(settings, "SESSION");
-            Setting(settings, "Globe", "Back to the globe to pick another city", () => "‹ GLOBE",
+            _dash.Section(settings, L.T("SESSION"));
+            Setting(settings, "Globe", L.T("Back to the globe to pick another city"), () => L.T("‹ GLOBE"),
                     () => _ui.transform.GetComponentsInChildren<Button>(true).First(b => b.name == HudStyle.GlobeButton).onClick.Invoke());
-            Setting(settings, "Exit", "Close CoolCairo", () => "EXIT", _ui.AskExit);
+            Setting(settings, "Exit", L.T("Close CoolCairo"), () => L.T("EXIT"), _ui.AskExit);
+            // Language (v1.13): the button names the other language in that language's own
+            // letters, so it is not translated. In English the menu font has no Arabic letters
+            // and nothing joins them, so the label gets the Arabic font and pre-joined letters.
+            string other = L.Arabic ? "English" : ArabicText.ForLines("العربية", 100000f, w => 0f);
+            Setting(settings, LanguageKey, L.T("Language of the app (CoolCairo starts again)"), () => other, _ui.AskLanguage);
+            if (!L.Arabic)
+            {
+                var font = ArabicFontForEnglish();
+                if (font != null) _settingLabels[LanguageKey].font = font;
+            }
 
             Show(_district.Data.HasQuality ? Tab.Confidence : Tab.Notes);
         }
@@ -281,6 +291,22 @@ namespace CoolCairo
             _settingStates[key] = state;
         }
 
+        public const string LanguageKey = "Language";   // SettingPrefix + this names the row
+        static TMP_FontAsset s_arabicFont;
+
+        // Noto Sans Arabic for the one Arabic word shown in English mode (in Arabic mode
+        // ArabicTmp adds it as a fallback for every text).
+        static TMP_FontAsset ArabicFontForEnglish()
+        {
+            if (s_arabicFont != null) return s_arabicFont;
+            var font = Resources.Load<Font>("Lang/NotoSansArabic-Regular");
+            if (font == null) { Debug.LogWarning("Arabic font missing"); return null; }
+            s_arabicFont = TMP_FontAsset.CreateFontAsset(font, 72, 8, GlyphRenderMode.SDFAA, 1024, 1024,
+                                                         AtlasPopulationMode.Dynamic, true);
+            s_arabicFont.name = "NotoSansArabic SDF (menu)";
+            return s_arabicFont;
+        }
+
         readonly Dictionary<string, System.Func<string>> _settingStates = new Dictionary<string, System.Func<string>>();
 
         void RefreshSettings()
@@ -294,10 +320,8 @@ namespace CoolCairo
             foreach (var kv in _pages) kv.Value.SetActive(kv.Key == tab);
             foreach (var kv in _tabs) _dash.Tab(kv.Value, kv.Key == tab);
             if (tab == Tab.Confidence)
-                _confidenceText.text = DistrictUI.ConfidenceHint(_district.Data) +
-                    "\n\n<color=#8FA3BF>Each block is labelled HIGH, MEDIUM or LOW from three inputs: how much of its built-up " +
-                    "area has mapped building outlines, how many building heights are measured rather than estimated, " +
-                    "and where the resident counts come from. Hover a block to see its label; press I for the details.</color>";
+                _confidenceText.text = DistrictUI.ConfidenceHint(_district.Data) + "\n\n" +
+                    L.T("<color=#8FA3BF>Each block is labelled HIGH, MEDIUM or LOW from three inputs: how much of its built-up area has mapped building outlines, how many building heights are measured rather than estimated, and where the resident counts come from. Hover a block to see its label; press I for the details.</color>");
             if (tab == Tab.Settings) RefreshSettings();
             if (_spotText != null) _spotText.text = SpotText();
         }

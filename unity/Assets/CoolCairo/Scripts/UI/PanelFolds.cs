@@ -272,7 +272,7 @@ namespace CoolCairo
             t.fontSize = 13;
             t.characterSpacing = 2;
             t.color = HudStyle.ChromeBright;
-            t.text = "H · SHOW PANELS";
+            t.text = L.T("H · SHOW PANELS");
             t.alignment = TextAlignmentOptions.Bottom;
             t.raycastTarget = false;
             var rt = t.rectTransform;

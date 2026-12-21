@@ -87,9 +87,9 @@ namespace CoolCairo
             _root.gameObject.SetActive(kind != Kind.None);
             switch (kind)
             {
-                case Kind.Fit: DrawDensity(data.fit, "Sentinel-2 straight-line model (proof of concept)"); break;
-                case Kind.FitEnmap: DrawDensity(data.fitEnmap, "EnMAP model v2"); break;
-                case Kind.Interventions: DrawMeasures(data.interventions.measures, data.interventions.targeted, null, d.name, "Sentinel-2 model"); break;
+                case Kind.Fit: DrawDensity(data.fit, L.T("Sentinel-2 straight-line model (proof of concept)")); break;
+                case Kind.FitEnmap: DrawDensity(data.fitEnmap, L.T("EnMAP model v2")); break;
+                case Kind.Interventions: DrawMeasures(data.interventions.measures, data.interventions.targeted, null, d.name, L.T("Sentinel-2 model")); break;
                 case Kind.InterventionsEnmap: DrawEnmapMeasures(d); break;
                 case Kind.Hyperspectral: DrawHyperspectral(data.hyperspectral); break;
                 case Kind.Growth: DrawGrowth(data.growth, picture); break;
@@ -173,7 +173,7 @@ namespace CoolCairo
         void DrawDensity(ChartData.Density f, string model)
         {
             const float x0 = 0.11f, x1 = 0.80f, y0 = 0.14f, y1 = 0.88f;
-            Title($"{model}: spatial CV R² {f.r2:0.00} · MAE {f.mae:0.0} °C · {f.n:N0} blocks");
+            Title(L.F($"{model}: spatial CV R² {f.r2:0.00} · MAE {f.mae:0.0} °C · {f.n:N0} blocks"));
             Box(x0, y0, x1, y1, new Color(1, 1, 1, 0.03f));
             float span = f.hi - f.lo, step = span > 20 ? 4 : 2;
             for (float v = Mathf.Ceil(f.lo / step) * step; v <= f.hi + 0.01f; v += step)
@@ -208,8 +208,8 @@ namespace CoolCairo
                 Dot(Mathf.Lerp(x0, x1, t), Mathf.Lerp(y0, y1, t), 3, new Color(1, 1, 1, i % 2 == 0 ? 0.75f : 0f));
             }
             Label("1:1", x1 - 0.01f, y1 - 0.03f, 12, HudStyle.Text, TextAlignmentOptions.Right, new Vector2(1, 1));
-            Label("Measured block surface temperature (°C)", (x0 + x1) / 2, 0.035f, 13, HudStyle.Text, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
-            var yl = Label("Predicted on hidden 1 km areas (°C)", 0.015f, (y0 + y1) / 2, 13, HudStyle.Text, TextAlignmentOptions.Center, new Vector2(0.5f, 1));
+            Label(L.T("Measured block surface temperature (°C)"), (x0 + x1) / 2, 0.035f, 13, HudStyle.Text, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
+            var yl = Label(L.T("Predicted on hidden 1 km areas (°C)"), 0.015f, (y0 + y1) / 2, 13, HudStyle.Text, TextAlignmentOptions.Center, new Vector2(0.5f, 1));
             yl.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
 
             // Colour key.
@@ -222,7 +222,7 @@ namespace CoolCairo
             Raw("Ramp", _ramp, 0.85f, y0, 0.875f, y1);
             Label("1", 0.885f, y0, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
             Label($"{max:N0}", 0.885f, y1, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
-            Label("blocks per cell", 0.885f, (y0 + y1) / 2, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
+            Label(L.T("blocks per cell"), 0.885f, (y0 + y1) / 2, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
         }
 
         static Color Ramp(float t) =>
@@ -244,7 +244,7 @@ namespace CoolCairo
             var t = new ChartData.Measure { name = "Targeted plan", detail = $"{e.targetedMeasures} on the riskiest third", pct = e.targetedPct };
             (float, float)? range = Mathf.Abs(e.targetedPctWeak - e.targetedPctStrong) >= 0.5f
                 ? (-e.targetedPctWeak, -e.targetedPctStrong) : ((float, float)?)null;
-            DrawMeasures(m, t, range, d.name, "EnMAP model");
+            DrawMeasures(m, t, range, d.name, L.T("EnMAP model"));
         }
 
         void DrawMeasures(ChartData.Measure[] measures, ChartData.Measure targeted, (float weak, float strong)? range,
@@ -255,8 +255,9 @@ namespace CoolCairo
             float top = rows.Max(r => -r.Item1.pct);
             if (range.HasValue) top = Mathf.Max(top, range.Value.strong);
             float scale = Mathf.Clamp(Mathf.Ceil((top + 8f) / 10f) * 10f, 50f, 100f);
-            Title($"Heat exposure cut in {district}, full adoption ({model})");
-            HBars(rows.Select(r => (r.Item1.name, r.Item1.detail)).ToArray(), scale, "%", "Reduction in heat exposure (%)",
+            Title(L.F($"Heat exposure cut in {district}, full adoption ({model})"));
+            // Names and details come from charts.json or DrawEnmapMeasures, in English: a fixed list.
+            HBars(rows.Select(r => (L.T(r.Item1.name), L.T(r.Item1.detail))).ToArray(), scale, "%", L.T("Reduction in heat exposure (%)"),
                   (i, draw) =>
                   {
                       var (m, plan) = rows[i];
@@ -266,7 +267,7 @@ namespace CoolCairo
                       if (plan && range.HasValue)
                       {
                           var (w, s) = range.Value;
-                          label += $"  (−{w:0} to −{s:0})";
+                          label = L.F($"−{v:0}%  (−{w:0} to −{s:0})");
                           return (label, Mathf.Max(v, s), (w, s));
                       }
                       return (label, v, ((float, float)?)null);
@@ -322,15 +323,15 @@ namespace CoolCairo
         {
             float top = h.rows.SelectMany(r => r.r2).DefaultIfEmpty(0.6f).Max();
             float scale = Mathf.Max(0.7f, Mathf.Ceil((top + 0.06f) * 10f) / 10f);
-            Title("How well each set of satellite data explains block surface temperature");
+            Title(L.T("How well each set of satellite data explains block surface temperature"));
             int k = h.tilesM.Length;
             for (int s = 0; s < k; s++)
             {
                 float lx = 0.30f + s * 0.17f;
                 Box(lx, 0.905f, lx + 0.018f, 0.935f, Series[s % Series.Length]);
-                Label($"{h.tilesM[s] / 1000} km hidden areas", lx + 0.024f, 0.92f, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
+                Label(L.F($"{h.tilesM[s] / 1000} km hidden areas"), lx + 0.024f, 0.92f, 12, HudStyle.Muted, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
             }
-            HBars(h.rows.Select(r => (r.name, "")).ToArray(), scale, "", "Spatial cross-validated R² of block surface temperature",
+            HBars(h.rows.Select(r => (L.T(r.name), "")).ToArray(), scale, "", L.T("Spatial cross-validated R² of block surface temperature"),
                   (i, draw) =>
                   {
                       var r = h.rows[i];
@@ -352,7 +353,7 @@ namespace CoolCairo
             }
             // (b) building footprint area per year, as columns.
             float bx0 = 0.56f, bx1 = 0.98f, by0 = 0.60f, by1 = 0.90f;
-            Label("Building footprint area, model area (km²)", bx0, 0.965f, 14, HudStyle.Text, TextAlignmentOptions.TopLeft, new Vector2(0, 1));
+            Label(L.T("Building footprint area, model area (km²)"), bx0, 0.965f, 14, HudStyle.Text, TextAlignmentOptions.TopLeft, new Vector2(0, 1));
             float lo = g.areaKm2.Min(), hi = g.areaKm2.Max(), pad = Mathf.Max(0.01f, (hi - lo) * 0.35f);
             float floor = Mathf.Max(0, lo - pad), top = hi + pad * 0.3f;
             int n = g.years.Length;
@@ -367,12 +368,12 @@ namespace CoolCairo
                 if (i == 0 || i == n - 1)
                     Label($"{g.areaKm2[i]:0.0}", x + colW / 2, Mathf.Lerp(by0, by1, t) + 0.01f, 12, HudStyle.Text, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0));
             }
-            Label($"axis starts at {floor:0.0} km²", bx1, by1 + 0.03f, 11, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
+            Label(L.F($"axis starts at {floor:0.0} km²"), bx1, by1 + 0.03f, 11, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
 
             // (c) mean summer surface temperature by class, with the urban median dashed.
             if (g.classes == null || g.classes.Length == 0) return;
             float cx0 = 0.56f, cx1 = 0.86f, cy0 = 0.12f, cy1 = 0.42f;
-            Label("Mean summer surface temperature by class", bx0, 0.50f, 14, HudStyle.Text, TextAlignmentOptions.TopLeft, new Vector2(0, 1));
+            Label(L.T("Mean summer surface temperature by class"), bx0, 0.50f, 14, HudStyle.Text, TextAlignmentOptions.TopLeft, new Vector2(0, 1));
             float tlo = Mathf.Min(40f, Mathf.Floor(g.classes.Min(c => c.meanC) - 2f));
             float thi = Mathf.Max(52f, Mathf.Ceil(g.classes.Max(c => c.meanC) + 3f));
             var colours = new Dictionary<string, Color>
@@ -387,8 +388,9 @@ namespace CoolCairo
                 float yc = cy1 - rowH * (i + 0.5f), w = Mathf.Lerp(cx0, cx1, (c.meanC - tlo) / (thi - tlo));
                 Box(cx0, yc - rowH * 0.32f, w, yc + rowH * 0.32f, colours.TryGetValue(c.key ?? "", out var col) ? col : Bar);
                 Bars++;
-                Label(c.name.Replace("-20", "–"), cx0 + 0.008f, yc, 12, Color.white, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
-                Label($"{c.meanC:0.0} °C  <color=#A9B8CC>({c.blocks:N0})</color>", w + 0.008f, yc, 12, HudStyle.Text,
+                string className = c.name.Replace("-20", "–");
+                Label(L.T(className), cx0 + 0.008f, yc, 12, Color.white, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+                Label(L.F($"{c.meanC:0.0} °C  <color=#A9B8CC>({c.blocks:N0})</color>"), w + 0.008f, yc, 12, HudStyle.Text,
                       TextAlignmentOptions.Left, new Vector2(0, 0.5f));
             }
             for (float v = tlo; v <= thi + 0.01f; v += 4)
@@ -396,7 +398,7 @@ namespace CoolCairo
             float rx = Mathf.Lerp(cx0, cx1, (g.referenceC - tlo) / (thi - tlo));
             for (int i = 0; i <= 24; i++)
                 Dot(rx, Mathf.Lerp(cy0, cy1, i / 24f), 2, new Color(1, 1, 1, i % 2 == 0 ? 0.8f : 0f));
-            Label($"°C   (dots: urban median {g.referenceC:0.0} °C; number of blocks in brackets)", cx0, 0.03f, 11, HudStyle.Muted,
+            Label(L.F($"°C   (dots: urban median {g.referenceC:0.0} °C; number of blocks in brackets)"), cx0, 0.03f, 11, HudStyle.Muted,
                   TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
         }
 
@@ -414,7 +416,7 @@ namespace CoolCairo
             float X(float hour) => Mathf.Lerp(x0, x1, hour / 23f);
             float Y(float c) => Mathf.Lerp(y0, y1, (c - lo) / (hi - lo));
 
-            Title("A summer day: surface vs air temperature");
+            Title(L.T("A summer day: surface vs air temperature"));
             for (float v = lo; v <= hi + 0.01f; v += 5)
             {
                 Box(x0, Y(v), x1, Y(v), Grid, 0, 1);
@@ -423,7 +425,7 @@ namespace CoolCairo
             Box(x0, y0, x1, y0, Axis, 0, 1);
             for (int hr = 0; hr <= 21; hr += 3)
                 Label($"{hr:00}:00", X(hr), y0 - 0.015f, 12, HudStyle.Muted, TextAlignmentOptions.Top, new Vector2(0.5f, 1));
-            Label("°C", x0 - 0.008f, y1 + 0.05f, 12, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
+            Label(L.T("°C"), x0 - 0.008f, y1 + 0.05f, 12, HudStyle.Muted, TextAlignmentOptions.Right, new Vector2(1, 0.5f));
 
             void Curve(float[] v, Color colour)
             {
@@ -451,22 +453,23 @@ namespace CoolCairo
             Bars++;
             for (int i = 0; i <= 16; i++)
                 Dot(xo + 0.012f, Mathf.Lerp(Y(s.airAtOverpassC), Y(s.surfaceMeanC), i / 16f), 2, new Color(1, 1, 1, i % 2 == 0 ? 0.7f : 0f));
-            Label($"<b>+{s.surfaceMeanC - s.airAtOverpassC:0} °C</b> surface above air at the satellite pass",
+            Label(L.F($"<b>+{s.surfaceMeanC - s.airAtOverpassC:0} °C</b> surface above air at the satellite pass"),
                   xo + 0.022f, (Y(s.airAtOverpassC) + Y(s.surfaceMeanC)) / 2, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f));
-            Label($"air peaks {s.airPeakC:0.0} °C at {s.airPeakHour}:00", X(s.airPeakHour), Y(s.airPeakC) - 0.035f, 12, Series[0],
+            Label(L.F($"air peaks {s.airPeakC:0.0} °C at {s.airPeakHour}:00"), X(s.airPeakHour), Y(s.airPeakC) - 0.035f, 12, Series[0],
                   TextAlignmentOptions.Top, new Vector2(0.5f, 1));
 
             // Legend along the top.
             float ly = 0.90f;
             Dot(0.08f, ly, 10, Color.white);
-            Label($"Surface, Landsat {Mathf.FloorToInt(s.overpassHour)}:{Mathf.RoundToInt(s.overpassHour % 1 * 60):00} (Nasr City, {s.nScenes} mornings)",
+            int passH = Mathf.FloorToInt(s.overpassHour), passM = Mathf.RoundToInt(s.overpassHour % 1 * 60);
+            Label(L.F($"Surface, Landsat {passH}:{passM:00} (Nasr City, {s.nScenes} mornings)"),
                   0.095f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
             Box(0.47f, ly, 0.50f, ly, Series[0], 0, 4);
-            Label($"Air 2 m, {s.station}", 0.51f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+            Label(L.F($"Air 2 m, {L.T(s.station)}"), 0.51f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
             Box(0.78f, ly, 0.81f, ly, Ground, 0, 4);
-            Label("Ground, ERA5-Land", 0.82f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
+            Label(L.T("Ground, ERA5-Land"), 0.82f, ly, 12, HudStyle.Text, TextAlignmentOptions.Left, new Vector2(0, 0.5f), sans: true);
             string yrs = s.years != null && s.years.Length > 0 ? $"{s.years[0]}–{s.years[s.years.Length - 1]}" : "";
-            Label($"Mean June–August hour {yrs}, Egypt standard time (UTC+{s.utcOffsetH}). Satellites see surfaces; people feel the air.",
+            Label(L.F($"Mean June–August hour {yrs}, Egypt standard time (UTC+{s.utcOffsetH}).") + " " + L.T("Satellites see surfaces; people feel the air."),
                   x0, 0.03f, 11, HudStyle.Muted, TextAlignmentOptions.BottomLeft, new Vector2(0, 0));
         }
 

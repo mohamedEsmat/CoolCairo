@@ -68,12 +68,12 @@ namespace CoolCairo
         partial void BuildFiles(RectTransform panel)
         {
             _dash.Divider(panel);
-            _dash.Section(panel, "PLAN FILE");
+            _dash.Section(panel, L.T("PLAN FILE"));
             var row = PlanDashboard.Row(panel, "ToolsPlanRow", 26, 6);
-            var save = _dash.MakeButton(row, SavePlanButton, "Save plan", 10, out _);
+            var save = _dash.MakeButton(row, SavePlanButton, L.T("Save plan"), 10, out _);
             PlanDashboard.Flex(save.gameObject);
             save.onClick.AddListener(() => SavePlan());
-            var folder = _dash.MakeButton(row, PlansFolderButton, "Folder", 10, out _);
+            var folder = _dash.MakeButton(row, PlansFolderButton, L.T("Folder"), 10, out _);
             PlanDashboard.Fixed(folder.gameObject, 80, 26);
             folder.onClick.AddListener(() =>
             {
@@ -108,12 +108,12 @@ namespace CoolCairo
             {
                 bool has = i < _recent.Count;
                 _openButtons[i].button.gameObject.SetActive(has);
-                if (has) _openButtons[i].label.text = "Open  " + Path.GetFileName(_recent[i]).Replace(PlanExtension, "");
+                if (has) _openButtons[i].label.text = L.F($"Open  {Path.GetFileName(_recent[i]).Replace(PlanExtension, "")}");
             }
             if (_planText != null && string.IsNullOrEmpty(_planText.text))
                 _planText.text = _recent.Count == 0
-                    ? "Save painted blocks, view and camera; open here or on another PC."
-                    : "Newest plans first; Folder for all.";
+                    ? L.T("Save painted blocks, view and camera; open here or on another PC.")
+                    : L.T("Newest plans first; Folder for all.");
         }
 
         string FilePrefix => "CoolCairo_" + Safe(_district.Data.name) + "_";
@@ -175,13 +175,13 @@ namespace CoolCairo
                 File.WriteAllText(path, JsonUtility.ToJson(plan, true));
                 LastPlanFile = path;
                 int blocks = plan.measures.SelectMany(m => m.blocks).Distinct().Count();
-                _planText.text = $"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {blocks} painted blocks, view and camera.\nin {PlansDir}";
+                _planText.text = L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {blocks} painted blocks, view and camera.\nin {PlansDir}");
                 RefreshRecent();
                 return path;
             }
             catch (Exception e)
             {
-                _planText.text = $"<color=#FF6B5B>Could not save:</color> {e.Message}";
+                _planText.text = L.F($"<color=#FF6B5B>Could not save:</color> {e.Message}");
                 return null;
             }
         }
@@ -193,35 +193,35 @@ namespace CoolCairo
             try { plan = JsonUtility.FromJson<PlanFile>(File.ReadAllText(path)); }
             catch (Exception e)
             {
-                _planText.text = $"<color=#FF6B5B>Could not read</color> {Path.GetFileName(path)}: {e.Message}";
+                _planText.text = L.F($"<color=#FF6B5B>Could not read</color> {Path.GetFileName(path)}: {e.Message}");
                 return false;
             }
             string why = CheckPlan(plan);
             if (why != null)
             {
-                _planText.text = $"<color=#FF6B5B>Not opened:</color> {why}";
+                _planText.text = L.F($"<color=#FF6B5B>Not opened:</color> {why}");
                 return false;
             }
             ApplyPlan(plan);
             LastPlanFile = path;
             int blocks = plan.measures.SelectMany(m => m.blocks).Distinct().Count();
-            _planText.text = $"<color=#4CD08A>Opened</color> {Path.GetFileName(path)}: {blocks} painted blocks. Undo takes it back.";
+            _planText.text = L.F($"<color=#4CD08A>Opened</color> {Path.GetFileName(path)}: {blocks} painted blocks. Undo takes it back.");
             return true;
         }
 
         string CheckPlan(PlanFile plan)
         {
             var d = _district.Data;
-            if (plan == null || plan.format != PlanFile.Format) return "this is not a CoolCairo plan file.";
-            if (plan.version > PlanFile.CurrentVersion) return $"made by a newer app (plan version {plan.version}).";
+            if (plan == null || plan.format != PlanFile.Format) return L.T("this is not a CoolCairo plan file.");
+            if (plan.version > PlanFile.CurrentVersion) return L.F($"made by a newer app (plan version {plan.version}).");
             if (plan.rows != d.rows || plan.cols != d.cols || Mathf.Abs(plan.blockSize - d.blockSize) > 0.01f ||
                 plan.district != d.name)
-                return $"made for {plan.district} ({plan.city}, {plan.cols}×{plan.rows} blocks); this is {d.name}.";
+                return L.F($"made for {L.Place(plan.district)} ({L.Place(plan.city)}, {plan.cols}×{plan.rows} blocks); this is {L.Place(d.name)}.");
             foreach (var m in plan.measures ?? new PlanMeasure[0])
             {
-                if (!Enum.TryParse(m.measure, out Intervention _)) return $"unknown measure \"{m.measure}\".";
-                if (m.blocks == null || m.shares == null || m.blocks.Length != m.shares.Length) return "a measure's blocks and shares do not match.";
-                if (m.blocks.Any(b => b < 0 || b >= d.BlockCount)) return "a block number is outside the district.";
+                if (!Enum.TryParse(m.measure, out Intervention _)) return L.F($"unknown measure \"{m.measure}\".");
+                if (m.blocks == null || m.shares == null || m.blocks.Length != m.shares.Length) return L.T("a measure's blocks and shares do not match.");
+                if (m.blocks.Any(b => b < 0 || b >= d.BlockCount)) return L.T("a block number is outside the district.");
             }
             return null;
         }

@@ -82,7 +82,7 @@ namespace CoolCairo
                 if (now.Second != _clockSecond)
                 {
                     _clockSecond = now.Second;
-                    _clock.text = $"UTC {now:HH:mm:ss}";
+                    _clock.text = L.F($"UTC {now:HH:mm:ss}");
                 }
             }
 

@@ -106,7 +106,7 @@ namespace CoolCairo
         void OnModelChanged()
         {
             var model = _district.Model;
-            if (_targetedLabel != null) _targetedLabel.text = $"▶  Targeted plan: {model.TargetedPlanName} on the riskiest third";
+            if (_targetedLabel != null) _targetedLabel.text = L.F($"▶  Targeted plan: {model.TargetedPlanName} on the riskiest third");
             if (_leanLabel != null) _leanLabel.text = LeanText(model);
             if (model.Source != _builderSource) BuilderDefaults();
             Refresh();
@@ -126,7 +126,7 @@ namespace CoolCairo
         {
             _panel.gameObject.SetActive(open);
             if (_legend != null) _legend.SetActive(!open);
-            _toggleLabel.text = open ? "▾  PLAN RESULTS" : "▸  PLAN RESULTS";
+            _toggleLabel.text = open ? L.T("▾  PLAN RESULTS") : L.T("▸  PLAN RESULTS");
             _toggle.targetGraphic.color = open ? HudStyle.Accent : HudStyle.Button;
             _toggleLabel.color = open ? HudStyle.AccentText : HudStyle.Text;
             if (open)
@@ -194,14 +194,21 @@ namespace CoolCairo
             var model = _district.Model;
             int valid = Enumerable.Range(0, _district.Data.BlockCount).Count(model.IsValid);
             int blocks = model.PlanBlocks(BuildRank, BuildShareValue).Count;
-            string rank = BuildRank switch { RankBy.Temperature => "hottest", RankBy.Residents => "most populated", RankBy.CoolingPotential => "most coolable", RankBy.Weighted => "first by weights", _ => "riskiest" };
+            int share = Mathf.RoundToInt(BuildShareValue * 100);
             RefreshWeights();
-            _shareLabel.text = $"{rank} {Mathf.RoundToInt(BuildShareValue * 100)}% · {blocks} of {valid} blocks";
-            _adoptionLabel.text = $"{BuildAdoptionValue:P0} of each measure's potential";
+            _shareLabel.text = BuildRank switch
+            {
+                RankBy.Temperature => L.F($"hottest {share}% · {blocks} of {valid} blocks"),
+                RankBy.Residents => L.F($"most populated {share}% · {blocks} of {valid} blocks"),
+                RankBy.CoolingPotential => L.F($"most coolable {share}% · {blocks} of {valid} blocks"),
+                RankBy.Weighted => L.F($"first by weights {share}% · {blocks} of {valid} blocks"),
+                _ => L.F($"riskiest {share}% · {blocks} of {valid} blocks"),
+            };
+            _adoptionLabel.text = L.F($"{BuildAdoptionValue:P0} of each measure's potential");
             if (!BuildMeasures.Any(x => x))
             {
                 _previewPct.text = "–";
-                _previewText.text = "Choose at least one measure.";
+                _previewText.text = L.T("Choose at least one measure.");
                 return;
             }
             float before = model.TotalExposure(false);
@@ -214,11 +221,11 @@ namespace CoolCairo
             {
                 float weak = model.AtEnd(EffectEnd.Weak, () => model.Preview(BuildMeasures, BuildRank, BuildShareValue, BuildAdoptionValue).exposure);
                 float strong = model.AtEnd(EffectEnd.Strong, () => model.Preview(BuildMeasures, BuildRank, BuildShareValue, BuildAdoptionValue).exposure);
-                range = $" · range {RangeText(before, weak, strong)}";
+                range = L.F($" · range {RangeText(before, weak, strong)}");
             }
-            _previewText.text = $"heat exposure {before:N0} → {LastPreview.exposure:N0} person·°C{range}\n" +
-                                $"residents in above-typical heat {model.ResidentsAboveTypical(false):N0} → {LastPreview.residentsAboveTypical:N0}\n" +
-                                $"{LastPreview.blocks} blocks · district mean {model.MeanLst(false):0.0} → {LastPreview.meanLst:0.0} °C";
+            _previewText.text = L.F($"heat exposure {before:N0} → {LastPreview.exposure:N0} person·°C") + range + "\n" +
+                                L.F($"residents in above-typical heat {model.ResidentsAboveTypical(false):N0} → {LastPreview.residentsAboveTypical:N0}") + "\n" +
+                                L.F($"{LastPreview.blocks} blocks · district mean {model.MeanLst(false):0.0} → {LastPreview.meanLst:0.0} °C");
         }
 
         // Camera to a block and a short outline on it.
@@ -243,13 +250,14 @@ namespace CoolCairo
             bool plan = model.HasPlan;
             _headline.text = plan ? $"−{RemovedPct:0}%" : "0%";
             _headline.color = RemovedPct > 0.5f ? HudStyle.Good : HudStyle.Text;
-            _headlineSub.text = (model.IsScenario ? $"<color=#FF8A3D>SCENARIO: {model.ScenarioName}</color>\n" : "of today's heat exposure\n") + $"{before:N0} → {now:N0} person·°C";
+            _headlineSub.text = (model.IsScenario ? L.F($"<color=#FF8A3D>SCENARIO: {model.ScenarioName}</color>") : L.T("of today's heat exposure")) + "\n" +
+                                L.F($"{before:N0} → {now:N0} person·°C");
             if (plan && model.HasRanges && RemovedPct > 0.5f)
             {
                 var (weak, strong) = model.ExposureRange();
                 RangeWeakPct = before > 0f ? 100f * (before - weak) / before : 0f;
                 RangeStrongPct = before > 0f ? 100f * (before - strong) / before : 0f;
-                _headlineSub.text += $"\nrange {RangeText(before, weak, strong)}";
+                _headlineSub.text += "\n" + L.F($"range {RangeText(before, weak, strong)}");
             }
             else RangeWeakPct = RangeStrongPct = RemovedPct;
             int treated = model.TreatedBlocks();
@@ -257,12 +265,13 @@ namespace CoolCairo
             float aboveBefore = model.ResidentsAboveTypical(false), aboveNow = model.ResidentsAboveTypical();
             float abovePct = aboveBefore > 0f ? 100f * (aboveBefore - aboveNow) / aboveBefore : 0f;
             _treated.text = plan
-                ? $"<color=#E6F1FF>Residents in above-typical heat: {aboveBefore:N0} → {aboveNow:N0} (−{abovePct:0}%)</color>\n" +
-                  $"Treated blocks {cooled.before:0.0} → {cooled.after:0.0} °C (up to {cooled.maxCooling:0.0}) · " +
-                  $"district average {model.MeanLst(false):0.00} → {model.MeanLst():0.00} °C\n" +
-                  $"{treated} {(treated == 1 ? "block" : "blocks")} treated · {model.ResidentsInCooledBlocks():N0} residents in cooled blocks" +
+                ? L.F($"<color=#E6F1FF>Residents in above-typical heat: {aboveBefore:N0} → {aboveNow:N0} (−{abovePct:0}%)</color>") + "\n" +
+                  L.F($"Treated blocks {cooled.before:0.0} → {cooled.after:0.0} °C (up to {cooled.maxCooling:0.0}) · district average {model.MeanLst(false):0.00} → {model.MeanLst():0.00} °C") + "\n" +
+                  (treated == 1
+                      ? L.F($"{treated} block treated · {model.ResidentsInCooledBlocks():N0} residents in cooled blocks")
+                      : L.F($"{treated} blocks treated · {model.ResidentsInCooledBlocks():N0} residents in cooled blocks")) +
                   CostLine()
-                : $"No plan yet: paint measures, or use the targeted plan above. {aboveBefore:N0} residents live in above-typical heat today.";
+                : L.F($"No plan yet: paint measures, or use the targeted plan above. {aboveBefore:N0} residents live in above-typical heat today.");
 
             if (_openSpace != null)
             {
@@ -298,17 +307,20 @@ namespace CoolCairo
         string CostLine()
         {
             var s = PlanSummary.Of(_district.Model, "Current plan");
-            var cost = s.HasCosts && s.HasPlan ? $"\n<color=#E6F1FF>Capital cost {s.CostText}</color> ({(s.Waters ? "street watering not priced" : "published unit costs, see Compare")})" : "";
+            var cost = s.HasCosts && s.HasPlan
+                ? "\n" + (s.Waters ? L.F($"<color=#E6F1FF>Capital cost {s.CostText}</color> (street watering not priced)")
+                                   : L.F($"<color=#E6F1FF>Capital cost {s.CostText}</color> (published unit costs, see Compare)")) : "";
             // Summer irrigation for the trees and parks; roofs and pavements need none.
             var water = s.HasWater && s.HasPlan
-                ? $"\n<color=#E6F1FF>Summer water {s.WaterText}</color> ({(s.Waters ? "planting and watered streets" : "trees and parks; roofs and pavements need none")})" : "";
+                ? "\n" + (s.Waters ? L.F($"<color=#E6F1FF>Summer water {s.WaterText}</color> (planting and watered streets)")
+                                   : L.F($"<color=#E6F1FF>Summer water {s.WaterText}</color> (trees and parks; roofs and pavements need none)")) : "";
             string roof = s.RoofDelta < 0f
-                ? $"\n<color=#4CD08A>Painted roofs themselves: about {-s.RoofDelta:0} °C cooler in full sun</color> (field trials; the figures above are block averages)" : "";
+                ? "\n" + L.F($"<color=#4CD08A>Painted roofs themselves: about {-s.RoofDelta:0} °C cooler in full sun</color> (field trials; the figures above are block averages)") : "";
             string power = s.HasPower && s.HasPlan && s.PowerHigh >= 1f
-                ? $"\n<color=#E6F1FF>Air-conditioning power saved {s.PowerText}</color> (if every top floor is cooled)" : "";
+                ? "\n" + L.F($"<color=#E6F1FF>Air-conditioning power saved {s.PowerText}</color> (if every top floor is cooled)") : "";
             string shade = s.Shades
-                ? $"\n<color=#4CD08A>Ground under the canopies: {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler at the hottest hours</color> (Phoenix; not in the figures above)" : "";
-            string wet = s.Waters ? "\n<color=#FF8A3D>Street watering cools only while the street is wet:</color> for heatwave days" : "";
+                ? "\n" + L.F($"<color=#4CD08A>Ground under the canopies: {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler at the hottest hours</color> (Phoenix; not in the figures above)") : "";
+            string wet = s.Waters ? "\n" + L.T("<color=#FF8A3D>Street watering cools only while the street is wet:</color> for heatwave days") : "";
             return roof + shade + wet + power + cost + water;
         }
 
@@ -321,7 +333,7 @@ namespace CoolCairo
         {
             float w = before > 0f ? 100f * (before - weakExposure) / before : 0f;
             float s = before > 0f ? 100f * (before - strongExposure) / before : 0f;
-            return Mathf.RoundToInt(w) == Mathf.RoundToInt(s) ? $"−{w:0}%" : $"−{w:0} to −{s:0}%";
+            return Mathf.RoundToInt(w) == Mathf.RoundToInt(s) ? $"−{w:0}%" : L.F($"−{w:0} to −{s:0}%");
         }
 
         void RefreshRiskiest()
@@ -337,9 +349,7 @@ namespace CoolCairo
                 if (!has) continue;
                 int b = _riskBlocks[i];
                 _riskRows[i].text.text =
-                    $"<color=#4FD6FF>{i + 1:00}</color>  R{b / d.cols:00}·C{b % d.cols:00}" +
-                    $"   <color=#E6F1FF>{model.Exposure(b):N0}</color> person·°C" +
-                    $"   {model.Lst(b):0.0} °C   {model.Residents(b):N0} res.";
+                    L.F($"<color=#4FD6FF>{i + 1:00}</color>  R{b / d.cols:00}·C{b % d.cols:00}   <color=#E6F1FF>{model.Exposure(b):N0}</color> person·°C   {model.Lst(b):0.0} °C   {model.Residents(b):N0} res.");
             }
         }
 
@@ -356,7 +366,7 @@ namespace CoolCairo
             var root = (RectTransform)transform;
 
             // Toggle under the result cards, right-aligned with them.
-            _toggle = MakeButton(root, ToggleName, "▸  PLAN RESULTS", 12, out _toggleLabel);
+            _toggle = MakeButton(root, ToggleName, L.T("▸  PLAN RESULTS"), 12, out _toggleLabel);
             var trt = (RectTransform)_toggle.transform;
             trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(1, 1);
             trt.anchoredPosition = new Vector2(-16, -16 - 56 - 14 - 112 - 10);
@@ -371,10 +381,10 @@ namespace CoolCairo
             Column(_panel.gameObject, new RectOffset(16, 16, 12, 14), 8, fit: true);
 
             var tabs = Row(_panel, "PlanTabs", 26, 6);
-            _tabResults = MakeButton(tabs, TabResults, "Results", 11, out _);
-            _tabBuild = MakeButton(tabs, TabBuild, "Build", 11, out _);
-            _tabCompare = MakeButton(tabs, TabCompare, "Compare", 11, out _);
-            _tabRiskiest = MakeButton(tabs, TabRiskiest, "Riskiest", 11, out _);
+            _tabResults = MakeButton(tabs, TabResults, L.T("Results"), 11, out _);
+            _tabBuild = MakeButton(tabs, TabBuild, L.T("Build"), 11, out _);
+            _tabCompare = MakeButton(tabs, TabCompare, L.T("Compare"), 11, out _);
+            _tabRiskiest = MakeButton(tabs, TabRiskiest, L.T("Riskiest"), 11, out _);
             Flex(_tabResults.gameObject);
             Flex(_tabBuild.gameObject);
             Flex(_tabCompare.gameObject);
@@ -402,7 +412,7 @@ namespace CoolCairo
         void BuildResults()
         {
             _resultsPage = MakePage("PlanResults");
-            Section(_resultsPage, "⌜ HEAT EXPOSURE REMOVED ⌝");
+            Section(_resultsPage, L.T("⌜ HEAT EXPOSURE REMOVED ⌝"));
             var head = Row(_resultsPage, "PlanHead", 44, 12);
             _headline = Label(head, HeadlineName, "0%", 34, HudStyle.Text, mono: true, bold: true);
             Fixed(_headline.gameObject, 112, 44);
@@ -414,7 +424,7 @@ namespace CoolCairo
             _openSpace.richText = true;
 
             var targeted = MakeButton(_resultsPage, TargetedName,
-                $"▶  Targeted plan: {_district.Model.TargetedPlanName} on the riskiest third", 10, out var tl);
+                L.F($"▶  Targeted plan: {_district.Model.TargetedPlanName} on the riskiest third"), 10, out var tl);
             tl.fontStyle = FontStyles.Normal;
             FitLine(tl);
             _targetedLabel = tl;
@@ -428,7 +438,7 @@ namespace CoolCairo
             Fixed(lean.gameObject, -1, 28);
             lean.onClick.AddListener(() => _district.Model.ApplyLeanPlan());
 
-            var maximum = MakeButton(_resultsPage, MaximumName, "▶  Maximum cooling: cooling paint, shade and every lasting measure", 10, out var ml);
+            var maximum = MakeButton(_resultsPage, MaximumName, L.T("▶  Maximum cooling: cooling paint, shade and every lasting measure"), 10, out var ml);
             ml.fontStyle = FontStyles.Normal;
             FitLine(ml);
             Fixed(maximum.gameObject, -1, 28);
@@ -437,17 +447,17 @@ namespace CoolCairo
             AddRoofPaint(_resultsPage);
 
             Divider(_resultsPage);
-            Section(_resultsPage, "YOUR PLAN · EXPOSURE REMOVED BY MEASURE");
+            Section(_resultsPage, L.T("YOUR PLAN · EXPOSURE REMOVED BY MEASURE"));
             for (int k = 0; k < AllKinds.Length; k++)
-                _measureBars[k] = BarRow(_resultsPage, "PlanMeasure_" + AllKinds[k], MeasureNames[k],
+                _measureBars[k] = BarRow(_resultsPage, "PlanMeasure_" + AllKinds[k], L.T(MeasureNames[k]),
                                          TreatmentOverlay.Measures.First(m => m.kind == AllKinds[k]).color);   // the ring colours
 
             int everywhere = _resultsPage.childCount;
             Divider(_resultsPage);
-            Section(_resultsPage, "ONE MEASURE EVERYWHERE vs YOUR PLAN");
+            Section(_resultsPage, L.T("ONE MEASURE EVERYWHERE vs YOUR PLAN"));
             for (int k = 0; k < Kinds.Length; k++)
-                _compareBars[k] = BarRow(_resultsPage, "PlanCompare_" + Kinds[k], MeasureNames[k], HudStyle.Chrome);
-            _compareBars[4] = BarRow(_resultsPage, "PlanCompare_Plan", "Your plan", HudStyle.Good, bold: true);
+                _compareBars[k] = BarRow(_resultsPage, "PlanCompare_" + Kinds[k], L.T(MeasureNames[k]), HudStyle.Chrome);
+            _compareBars[4] = BarRow(_resultsPage, "PlanCompare_Plan", L.T("Your plan"), HudStyle.Good, bold: true);
             for (int i = everywhere; i < _resultsPage.childCount; i++) _everywhereRows.Add(_resultsPage.GetChild(i).gameObject);
         }
 
@@ -461,14 +471,14 @@ namespace CoolCairo
 
         // The lean plan's button: the targeted plan on only the blocks with heat exposure today.
         static string LeanText(InterventionModel m) =>
-            $"▶  Lean plan: the same on the {m.LeanPlanBlocks().Count} of {m.TargetedPlanBlocks().Count} hot blocks";
+            L.F($"▶  Lean plan: the same on the {m.LeanPlanBlocks().Count} of {m.TargetedPlanBlocks().Count} hot blocks");
 
         void BuildBuilder()
         {
             _buildPage = MakePage("PlanBuilder");
-            Section(_buildPage, "MEASURES");
+            Section(_buildPage, L.T("MEASURES"));
             var row = Row(_buildPage, "PlanBuildMeasures", 26, 6);
-            var keys = new[] { "Roofs", "Trees", "Roads", "Parks" };
+            var keys = new[] { L.T("Roofs"), L.T("Trees"), L.T("Roads"), L.T("Parks") };
             for (int k = 0; k < Kinds.Length; k++)
             {
                 var kind = Kinds[k];
@@ -480,16 +490,16 @@ namespace CoolCairo
             row = Row(_buildPage, "PlanBuildScenarios", 26, 6);
             foreach (var kind in AllKinds.Skip(Kinds.Length))
             {
-                var b = MakeButton(row, BuildMeasurePrefix + kind, kind == Intervention.ShadeCanopy ? "Shade (scenario)" : "Watering (scenario)", 10, out _);
+                var b = MakeButton(row, BuildMeasurePrefix + kind, kind == Intervention.ShadeCanopy ? L.T("Shade (scenario)") : L.T("Watering (scenario)"), 10, out _);
                 Flex(b.gameObject);
                 b.onClick.AddListener(() => SetBuildMeasure(kind, !BuildMeasures[(int)kind]));
                 _measureToggles[kind] = b;
             }
 
-            Section(_buildPage, "RANK BLOCKS BY");
+            Section(_buildPage, L.T("RANK BLOCKS BY"));
             row = Row(_buildPage, "PlanBuildRank", 26, 6);
             var row2 = Row(_buildPage, "PlanBuildRank2", 26, 6);
-            foreach (var (by, label) in new[] { (RankBy.HeatRisk, "Heat risk"), (RankBy.Temperature, "Hottest"), (RankBy.Residents, "Residents"), (RankBy.CoolingPotential, "Potential"), (RankBy.Weighted, "Where first: weights") })
+            foreach (var (by, label) in new[] { (RankBy.HeatRisk, L.T("Heat risk")), (RankBy.Temperature, L.T("Hottest")), (RankBy.Residents, L.T("Residents")), (RankBy.CoolingPotential, L.T("Potential")), (RankBy.Weighted, L.T("Where first: weights")) })
             {
                 var b = MakeButton(by >= RankBy.CoolingPotential ? row2 : row, BuildRankPrefix + by, label, 10, out _);
                 Flex(b.gameObject);
@@ -499,19 +509,19 @@ namespace CoolCairo
             BuildWeights();
 
             var head = Row(_buildPage, "PlanBuildShareHead", 16, 6);
-            Section(head, "TARGET");
+            Section(head, L.T("TARGET"));
             _shareLabel = Label(head, "PlanBuildShareLabel", "", 10, HudStyle.Text, mono: true, align: TextAlignmentOptions.MidlineRight);
             Flex(_shareLabel.gameObject);
             _shareSlider = CloneSlider(_buildPage, BuildShare, 5, 100, OnShareSlider);
 
             head = Row(_buildPage, "PlanBuildAdoptionHead", 16, 6);
-            Section(head, "ADOPTION");
+            Section(head, L.T("ADOPTION"));
             _adoptionLabel = Label(head, "PlanBuildAdoptionLabel", "", 10, HudStyle.Text, mono: true, align: TextAlignmentOptions.MidlineRight);
             Flex(_adoptionLabel.gameObject);
             _adoptionSlider = CloneSlider(_buildPage, BuildAdoption, 5, 20, OnAdoptionSlider);   // 25..100% in 5% steps
 
             Divider(_buildPage);
-            Section(_buildPage, "THIS PLAN WOULD REMOVE");
+            Section(_buildPage, L.T("THIS PLAN WOULD REMOVE"));
             var preview = Row(_buildPage, "PlanBuildPreviewRow", 44, 12);
             _previewPct = Label(preview, BuildPreview, "", 30, HudStyle.Good, mono: true, bold: true);
             Fixed(_previewPct.gameObject, 104, 44);
@@ -519,14 +529,13 @@ namespace CoolCairo
             Flex(_previewText.gameObject);
 
             row = Row(_buildPage, "PlanBuildActions", 28, 6);
-            var apply = MakeButton(row, BuildApply, "▶  Apply this plan", 11, out _);
+            var apply = MakeButton(row, BuildApply, L.T("▶  Apply this plan"), 11, out _);
             Flex(apply.gameObject);
             apply.onClick.AddListener(ApplyBuilderPlan);
-            var defaults = MakeButton(row, BuildDefaults, "Report plan", 10, out _);
+            var defaults = MakeButton(row, BuildDefaults, L.T("Report plan"), 10, out _);
             Fixed(defaults.gameObject, 110, 28);
             defaults.onClick.AddListener(BuilderDefaults);
-            Label(_buildPage, "PlanBuildNote", "Potential: blocks where these measures remove the most heat exposure (skips hot blocks with nothing to treat). " +
-                  "Applying replaces the current plan; Undo takes it back.",
+            Label(_buildPage, "PlanBuildNote", L.T("Potential: blocks where these measures remove the most heat exposure (skips hot blocks with nothing to treat). Applying replaces the current plan; Undo takes it back."),
                   10, HudStyle.Muted, wrap: true);
         }
 
@@ -542,7 +551,7 @@ namespace CoolCairo
             {
                 int w = k;
                 var r = Row(_weightsBox, "PlanWeightRow_" + k, 20, 8);
-                var l = Label(r, "Name", InterventionModel.WeightNames[k], 10, HudStyle.Muted, mono: true);
+                var l = Label(r, "Name", L.T(InterventionModel.WeightNames[k]), 10, HudStyle.Muted, mono: true);
                 Fixed(l.gameObject, 92, 20);
                 var s = CloneSlider(r, WeightSliderPrefix + k, 0, 8, v => SetWeight(w, v / 4f));
                 Flex(s.gameObject);
@@ -554,7 +563,7 @@ namespace CoolCairo
             var foot = Row(_weightsBox, "PlanWeightsFoot", 30, 6);
             _weightsNote = Label(foot, "PlanWeightsNote", "", 10, HudStyle.Muted, wrap: true);
             Flex(_weightsNote.gameObject);
-            var reset = MakeButton(foot, WeightsReset, "Reset", 10, out _);
+            var reset = MakeButton(foot, WeightsReset, L.T("Reset"), 10, out _);
             Fixed(reset.gameObject, 64, 22);
             reset.onClick.AddListener(() => { model.ResetWeights(); RefreshBuilder(); });
         }
@@ -573,7 +582,7 @@ namespace CoolCairo
             for (int k = 0; k < 4; k++)
             {
                 _weightSliders[k].SetValueWithoutNotify(Mathf.Round(model.Weights[k] * 4f));
-                _weightLabels[k].text = model.Weights[k] == 0f ? "off" : $"{model.Weights[k]:0.##}×";
+                _weightLabels[k].text = model.Weights[k] == 0f ? L.T("off") : $"{model.Weights[k]:0.##}×";
             }
             if (BuildRank != RankBy.Weighted) return;
             var weighted = new HashSet<int>(model.PlanBlocks(RankBy.Weighted, BuildShareValue));
@@ -581,9 +590,9 @@ namespace CoolCairo
             int differ = risk.Count(b => !weighted.Contains(b));
             WeightsDifferFromRisk = differ;
             _weightsNote.text = (differ == 0
-                ? "Same blocks as Heat risk (heat × residents)."
-                : $"{differ} of {risk.Count} blocks differ from Heat risk.") +
-                (model.HasVulnerability ? "" : " Vulnerable: off, the age data hardly varies between blocks here.");
+                ? L.T("Same blocks as Heat risk (heat × residents).")
+                : L.F($"{differ} of {risk.Count} blocks differ from Heat risk.")) +
+                (model.HasVulnerability ? "" : L.T(" Vulnerable: off, the age data hardly varies between blocks here."));
         }
 
         // Blocks of the Heat-risk selection that the weighted ranking leaves out (self-test).
@@ -606,7 +615,7 @@ namespace CoolCairo
         void BuildRiskiest()
         {
             _riskPage = MakePage("PlanRiskiest");
-            Section(_riskPage, "RISKIEST BLOCKS NOW · CLICK TO FLY THERE");
+            Section(_riskPage, L.T("RISKIEST BLOCKS NOW · CLICK TO FLY THERE"));
             for (int i = 0; i < RiskRows; i++)
             {
                 int row = i;
@@ -619,8 +628,8 @@ namespace CoolCairo
                 b.onClick.AddListener(() => { if (row < _riskBlocks.Count) FlyTo(_riskBlocks[row]); });
                 _riskRows.Add((b, text));
             }
-            Label(_riskPage, "PlanRiskNote", "Ranked by heat exposure (residents × °C above the typical block). " +
-                                             "The list updates as you paint.", 10, HudStyle.Muted, wrap: true);
+            Label(_riskPage, "PlanRiskNote", L.T("Ranked by heat exposure (residents × °C above the typical block). The list updates as you paint."),
+                  10, HudStyle.Muted, wrap: true);
         }
 
         (RectTransform, TextMeshProUGUI) BarRow(Transform parent, string name, string label, Color color, bool bold = false)

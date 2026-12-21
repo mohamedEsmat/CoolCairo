@@ -233,28 +233,28 @@ namespace CoolCairo
             if (Mode == ViewMode.Confidence && ConfidenceLayer == ConfidenceLayer.Sensors)
             {
                 var a = Data.sensorAgreement;
-                yield return ($"Agree: shares within {a.agreeMax:P0} of each other", AgreeColor);
-                yield return ($"Partly: within {a.partlyMax:P0}", PartlyColor);
-                yield return ("Disagree: further apart", DisagreeColor);
+                yield return (L.F($"Agree: shares within {a.agreeMax:P0} of each other"), AgreeColor);
+                yield return (L.F($"Partly: within {a.partlyMax:P0}"), PartlyColor);
+                yield return (L.T("Disagree: further apart"), DisagreeColor);
                 yield break;
             }
             if (Mode != ViewMode.Materials) yield break;
             switch (MaterialLayer)
             {
                 case MaterialLayer.LandCover:
-                    yield return ("Trees", WcTree);
-                    yield return ("Grass, shrubs, crops", WcGreen);
-                    yield return ("Built-up", WcBuilt);
-                    yield return ("Bare / sand", WcBare);
-                    yield return ("Water", WcWater);
+                    yield return (L.T("Trees"), WcTree);
+                    yield return (L.T("Grass, shrubs, crops"), WcGreen);
+                    yield return (L.T("Built-up"), WcBuilt);
+                    yield return (L.T("Bare / sand"), WcBare);
+                    yield return (L.T("Water"), WcWater);
                     break;
                 case MaterialLayer.Canopy:
                     foreach (float f in new[] { 0f, 0.1f, 0.2f, 0.3f, CanopyScaleMax })
-                        yield return (f >= CanopyScaleMax ? $"{f:P0}+ of the block under tree canopy" : $"{f:P0}", CanopyColor(f));
+                        yield return (f >= CanopyScaleMax ? L.F($"{f:P0}+ of the block under tree canopy") : $"{f:P0}", CanopyColor(f));
                     break;
                 case MaterialLayer.Shade:
                     foreach (float f in new[] { 0f, 0.25f, 0.5f, 0.75f, 1f })
-                        yield return (f >= 1f ? "100% of the block in building shade" : $"{f:P0}", ShadeColor(f));
+                        yield return (f >= 1f ? L.T("100% of the block in building shade") : $"{f:P0}", ShadeColor(f));
                     break;
             }
         }

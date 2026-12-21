@@ -73,10 +73,10 @@ namespace CoolCairo
             _mainRect = _main != null ? _main.rect : new Rect(0, 0, 1, 1);
 
             var template = legend.Find(HudStyle.LegendPalettes).gameObject;
-            var modeRow = Row(template, legend, ModeRow, "COMPARE", ModeNames, ModeButtonPrefix, _modeButtons);
+            var modeRow = Row(template, legend, ModeRow, L.T("COMPARE"), ModeNames, ModeButtonPrefix, _modeButtons);
             for (int k = 0; k < 4; k++) { var m = (SwipeMode)k; _modeButtons[k].onClick.AddListener(() => PressMode(m)); }
             modeRow.SetActive(true);
-            _leftRow = Row(template, legend, LeftRow, "LEFT SIDE", LeftNames, LeftButtonPrefix, _leftButtons);
+            _leftRow = Row(template, legend, LeftRow, L.T("LEFT SIDE"), LeftNames, LeftButtonPrefix, _leftButtons);
             for (int k = 0; k < 3; k++) { int s = k; _leftButtons[k].onClick.AddListener(() => SetLeft(s)); }
 
             BuildOverlay(font, hudScaler);
@@ -116,7 +116,7 @@ namespace CoolCairo
                 var b = buttons[k];
                 b.name = prefix + names[k].Replace(" ", "").Replace("-", "");
                 b.onClick.RemoveAllListeners();
-                b.GetComponentInChildren<TextMeshProUGUI>().text = names[k];
+                b.GetComponentInChildren<TextMeshProUGUI>().text = L.T(names[k]);   // ModeNames / LeftNames
                 into[k] = b;
             }
             return row;
@@ -388,12 +388,12 @@ namespace CoolCairo
             var m = _district.Model;
             float today = m.TotalExposure(false);
             string Sub(float after) => today > 0f && today - after > 0.005f * today
-                ? $"heat exposure −{100f * (today - after) / today:0}%"
-                : "heat exposure as measured";
-            string flipHint = Mode == SwipeMode.Flip ? "  ·  T flips" : "";
+                ? L.F($"heat exposure −{100f * (today - after) / today:0}%")
+                : L.T("heat exposure as measured");
+            string flipHint = Mode == SwipeMode.Flip ? L.T("  ·  T flips") : "";
             float leftAfter = LeftSlot == 0 ? today : LeftSlot == 1 ? _plans.SavedA.ExposureAfter : _plans.SavedB.ExposureAfter;
-            _leftText.text = $"<b>{LeftNames[LeftSlot].ToUpperInvariant()}</b>{flipHint}\n<size=80%><color=#A9B8CC>{Sub(leftAfter)}</color></size>";
-            _rightText.text = $"<b>YOUR PLAN</b>{flipHint}\n<size=80%><color=#A9B8CC>{Sub(m.TotalExposure())}</color></size>";
+            _leftText.text = $"<b>{L.T(LeftNames[LeftSlot]).ToUpperInvariant()}</b>{flipHint}\n<size=80%><color=#A9B8CC>{Sub(leftAfter)}</color></size>";
+            _rightText.text = L.F($"<b>YOUR PLAN</b>{flipHint}\n<size=80%><color=#A9B8CC>{Sub(m.TotalExposure())}</color></size>");
             Place();
         }
     }

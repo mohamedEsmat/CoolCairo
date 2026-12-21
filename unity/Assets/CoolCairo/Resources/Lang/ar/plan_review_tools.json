@@ -1,0 +1,884 @@
+{
+ "items": [
+  {
+   "en": "This is a binary DXF. Save it again as an ASCII (text) DXF.",
+   "ar": "هذا ملف DXF ثنائي. احفظه مرة أخرى بصيغة DXF نصية (ASCII).",
+   "at": "PlanReview/MasterplanDxf.cs:59"
+  },
+  {
+   "en": "This file is not a readable DXF drawing.",
+   "ar": "هذا الملف ليس رسم DXF قابلا للقراءة.",
+   "at": "PlanReview/MasterplanDxf.cs:65"
+  },
+  {
+   "en": "The drawing has over 200,000 shapes. Save only the site plan's layers to a new file.",
+   "ar": "يحتوي الرسم على أكثر من 200,000 شكل. احفظ طبقات مخطط الموقع فقط في ملف جديد.",
+   "at": "PlanReview/MasterplanDxf.cs:165"
+  },
+  {
+   "en": "This file is not readable GeoJSON.",
+   "ar": "هذا الملف ليس GeoJSON قابلا للقراءة.",
+   "at": "PlanReview/MasterplanGeoJson.cs:12"
+  },
+  {
+   "en": "A ranking, not a temperature forecast.",
+   "ar": "هذا ترتيب، وليس توقعا لدرجة الحرارة.",
+   "at": "PlanReview/MasterplanPanel.cs:24"
+  },
+  {
+   "en": "Tested with maps of 31 real New Cairo developments hidden from the model: it picked the hotter of two 87% of the time when the greenery was known, 74% when it was not.",
+   "ar": "اختبر على خرائط 31 مشروعا حقيقيا في القاهرة الجديدة لم يطلع عليها النموذج: اختار الأشد حرارة من بين اثنين في 87% من الحالات عندما كانت الخضرة معروفة، وفي 74% عندما لم تكن معروفة.",
+   "at": "PlanReview/MasterplanPanel.cs:25"
+  },
+  {
+   "en": "What each layer is (click to change):",
+   "ar": "ما تمثله كل طبقة (انقر للتغيير):",
+   "at": "PlanReview/MasterplanPanel.cs:53"
+  },
+  {
+   "en": "Close the drawing",
+   "ar": "إغلاق الرسم",
+   "at": "PlanReview/MasterplanPanel.cs:77"
+  },
+  {
+   "en": "Move west",
+   "ar": "تحريك غربا",
+   "at": "PlanReview/MasterplanPanel.cs:98"
+  },
+  {
+   "en": "east",
+   "ar": "شرقا",
+   "at": "PlanReview/MasterplanPanel.cs:98"
+  },
+  {
+   "en": "south",
+   "ar": "جنوبا",
+   "at": "PlanReview/MasterplanPanel.cs:98"
+  },
+  {
+   "en": "north",
+   "ar": "شمالا",
+   "at": "PlanReview/MasterplanPanel.cs:98"
+  },
+  {
+   "en": "Open a masterplan",
+   "ar": "فتح مخطط عام",
+   "at": "PlanReview/MasterplanPanel.cs:110"
+  },
+  {
+   "en": "Masterplan drawings (*.dxf, *.geojson)",
+   "ar": "رسومات المخطط العام (*.dxf, *.geojson)",
+   "at": "PlanReview/MasterplanPanel.cs:110"
+  },
+  {
+   "en": "the drawing could not be read.",
+   "ar": "تعذرت قراءة الرسم.",
+   "at": "PlanReview/MasterplanPanel.cs:127"
+  },
+  {
+   "en": "<color=#FFB547>Not opened: {0}</color>",
+   "ar": "<color=#FFB547>لم يفتح: {0}</color>",
+   "at": "PlanReview/MasterplanPanel.cs:128"
+  },
+  {
+   "en": "buildings",
+   "ar": "المباني",
+   "at": "PlanReview/MasterplanPanel.cs:173"
+  },
+  {
+   "en": "roads, paving",
+   "ar": "الطرق والرصف",
+   "at": "PlanReview/MasterplanPanel.cs:173"
+  },
+  {
+   "en": "greenery",
+   "ar": "الخضرة",
+   "at": "PlanReview/MasterplanPanel.cs:173"
+  },
+  {
+   "en": "bare sand",
+   "ar": "الرمال المكشوفة",
+   "at": "PlanReview/MasterplanPanel.cs:174"
+  },
+  {
+   "en": "site boundary",
+   "ar": "حدود الموقع",
+   "at": "PlanReview/MasterplanPanel.cs:174"
+  },
+  {
+   "en": "not used",
+   "ar": "غير مستخدمة",
+   "at": "PlanReview/MasterplanPanel.cs:174"
+  },
+  {
+   "en": "<b><noparse>{0}</noparse></b>   {1:N0} × {2:N0} m, {3} blocks",
+   "ar": "<b><noparse>{0}</noparse></b>   {1:N0} × {2:N0} م، {3} مربع",
+   "at": "PlanReview/MasterplanPanel.cs:193"
+  },
+  {
+   "en": "<color=#A9B8CC>Drawn: buildings {0:0}%, paving {1:0}%, greenery {2:0}%</color>",
+   "ar": "<color=#A9B8CC>المرسوم: المباني {0:0}%، الرصف {1:0}%، الخضرة {2:0}%</color>",
+   "at": "PlanReview/MasterplanPanel.cs:194"
+  },
+  {
+   "en": "(no layer)",
+   "ar": "(بلا طبقة)",
+   "at": "PlanReview/MasterplanPanel.cs:203"
+  },
+  {
+   "en": "More layers ({0} of {1})",
+   "ar": "طبقات أخرى ({0} من {1})",
+   "at": "PlanReview/MasterplanPanel.cs:212"
+  },
+  {
+   "en": "ordinary finished yards",
+   "ar": "أفنية عادية مكتملة",
+   "at": "PlanReview/MasterplanPanel.cs:213"
+  },
+  {
+   "en": "pale paving",
+   "ar": "رصف فاتح",
+   "at": "PlanReview/MasterplanPanel.cs:214"
+  },
+  {
+   "en": "Ground not drawn:  <b>{0}</b>",
+   "ar": "الأرض غير المرسومة:  <b>{0}</b>",
+   "at": "PlanReview/MasterplanPanel.cs:215"
+  },
+  {
+   "en": "{0} of {1} buildings have no height:  <b>{2} floors</b>",
+   "ar": "{0} من {1} مبنى بلا ارتفاع:  <b>{2} طوابق</b>",
+   "at": "PlanReview/MasterplanPanel.cs:217"
+  },
+  {
+   "en": "No greenery drawn, so the score is rough. Add the landscape layers.",
+   "ar": "لم ترسم خضرة، لذا فالتقييم تقريبي. أضف طبقات تنسيق الموقع.",
+   "at": "PlanReview/MasterplanPanel.cs:221"
+  },
+  {
+   "en": "No buildings found. Click the layer that holds them.",
+   "ar": "لم يعثر على مبان. انقر الطبقة التي تحتويها.",
+   "at": "PlanReview/MasterplanPanel.cs:222"
+  },
+  {
+   "en": "Not closed, so left out: 1 building line.",
+   "ar": "استبعد لأنه غير مغلق: خط مبنى واحد.",
+   "at": "PlanReview/MasterplanPanel.cs:224"
+  },
+  {
+   "en": "Not closed, so left out: {0} building lines.",
+   "ar": "استبعدت لأنها غير مغلقة: {0} من خطوط المباني.",
+   "at": "PlanReview/MasterplanPanel.cs:225"
+  },
+  {
+   "en": "No unit in the file; its size suggests {0}.",
+   "ar": "لا وحدة قياس في الملف؛ حجمه يشير إلى {0}.",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "Left out: 1 block already built on.",
+   "ar": "مستبعد: مربع واحد مبني بالفعل.",
+   "at": "PlanReview/MasterplanPanel.cs:228"
+  },
+  {
+   "en": "Left out: {0} blocks already built on.",
+   "ar": "مستبعد: {0} من المربعات المبنية بالفعل.",
+   "at": "PlanReview/MasterplanPanel.cs:229"
+  },
+  {
+   "en": "Outside this map: about 1 block.",
+   "ar": "خارج هذه الخريطة: نحو مربع واحد.",
+   "at": "PlanReview/MasterplanPanel.cs:231"
+  },
+  {
+   "en": "Outside this map: about {0} blocks.",
+   "ar": "خارج هذه الخريطة: نحو {0} مربع.",
+   "at": "PlanReview/MasterplanPanel.cs:232"
+  },
+  {
+   "en": "DWG is a closed format. In your CAD program choose Save As, DXF, and open that file.",
+   "ar": "صيغة DWG مغلقة. في برنامج الرسم الهندسي اختر حفظ باسم، ثم DXF، وافتح ذلك الملف.",
+   "at": "PlanReview/MasterplanReader.cs:62"
+  },
+  {
+   "en": "Only DXF and GeoJSON drawings can be opened.",
+   "ar": "يمكن فتح رسومات DXF و GeoJSON فقط.",
+   "at": "PlanReview/MasterplanReader.cs:63"
+  },
+  {
+   "en": "The file is over 200 MB. Save only the site plan's layers to a new file.",
+   "ar": "حجم الملف أكبر من 200 ميغابايت. احفظ طبقات مخطط الموقع فقط في ملف جديد.",
+   "at": "PlanReview/MasterplanReader.cs:64"
+  },
+  {
+   "en": "No shapes were found in this drawing.",
+   "ar": "لم يعثر على أشكال في هذا الرسم.",
+   "at": "PlanReview/MasterplanReader.cs:67"
+  },
+  {
+   "en": "dark paving",
+   "ar": "الرصف الداكن",
+   "at": "PlanReview/PlanReview.cs:29"
+  },
+  {
+   "en": "PLAN REVIEW  <size=74%><alpha=#B8>in development</size>",
+   "ar": "مراجعة المخططات  <size=74%><alpha=#B8>قيد التطوير</size>",
+   "at": "PlanReview/PlanReview.cs:98"
+  },
+  {
+   "en": "Draw a future compound on empty land and score it.",
+   "ar": "ارسم مجمعا سكنيا مستقبليا على أرض فضاء واحصل على تقييمه.",
+   "at": "PlanReview/PlanReview.cs:101"
+  },
+  {
+   "en": "PLAN REVIEW  <size=72%><color=#FFB547>IN DEVELOPMENT</color></size>",
+   "ar": "مراجعة المخططات  <size=72%><color=#FFB547>قيد التطوير</color></size>",
+   "at": "PlanReview/PlanReview.cs:120"
+  },
+  {
+   "en": "1 · OPEN A MASTERPLAN, OR DRAW ONE",
+   "ar": "1 · افتح مخططا عاما أو ارسم واحدا",
+   "at": "PlanReview/PlanReview.cs:126"
+  },
+  {
+   "en": "Open a masterplan (DXF, GeoJSON)",
+   "ar": "فتح مخطط عام (DXF، GeoJSON)",
+   "at": "PlanReview/PlanReview.cs:129"
+  },
+  {
+   "en": "Or pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.",
+   "ar": "أو اختر نوع مربع واسحب بالزر الأيسر على أرض فضاء؛ السحب بالزر الأيمن يمسح. المربع الواحد 90 م. M للتبديل إلى تحريك الخريطة.",
+   "at": "PlanReview/PlanReview.cs:135"
+  },
+  {
+   "en": "Example plan",
+   "ar": "مخطط نموذجي",
+   "at": "PlanReview/PlanReview.cs:156"
+  },
+  {
+   "en": "Clear",
+   "ar": "مسح",
+   "at": "PlanReview/PlanReview.cs:159"
+  },
+  {
+   "en": "2 · SCORE",
+   "ar": "2 · التقييم",
+   "at": "PlanReview/PlanReview.cs:167"
+  },
+  {
+   "en": "Show plan",
+   "ar": "عرض المخطط",
+   "at": "PlanReview/PlanReview.cs:171"
+  },
+  {
+   "en": "Show hot spots",
+   "ar": "عرض النقاط الساخنة",
+   "at": "PlanReview/PlanReview.cs:174"
+  },
+  {
+   "en": "3 · TRY A CHANGE, SEE THE NEW SCORE",
+   "ar": "3 · جرب تغييرا وشاهد التقييم الجديد",
+   "at": "PlanReview/PlanReview.cs:179"
+  },
+  {
+   "en": "A ranking, not a temperature forecast: summer mornings, surface heat, 90 m blocks.",
+   "ar": "هذا ترتيب، وليس توقعا لدرجة الحرارة: صباحات الصيف، حرارة السطح، مربعات 90 م.",
+   "at": "PlanReview/PlanReview.cs:197"
+  },
+  {
+   "en": "On {0} real New Cairo developments hidden from the model, it picked the hotter of two {1:0}% of the time when they differed by 1 °C or more.",
+   "ar": "في {0} مشروعا حقيقيا في القاهرة الجديدة لم يطلع عليها النموذج، اختار الأشد حرارة من بين اثنين في {1:0}% من الحالات حين كان الفرق بينهما 1 °م أو أكثر.",
+   "at": "PlanReview/PlanReview.cs:198"
+  },
+  {
+   "en": "Layouts close in score are not really different.",
+   "ar": "التصاميم المتقاربة في التقييم ليست مختلفة فعلا.",
+   "at": "PlanReview/PlanReview.cs:199"
+  },
+  {
+   "en": "Whether following the suggestions cools a finished compound is not tested yet.",
+   "ar": "لم يختبر بعد ما إذا كان اتباع الاقتراحات يبرد مجمعا سكنيا مكتملا.",
+   "at": "PlanReview/PlanReview.cs:200"
+  },
+  {
+   "en": "<color=#FFB547>That block is already built. Draw on empty land.</color>",
+   "ar": "<color=#FFB547>هذا المربع مبني بالفعل. ارسم على أرض فضاء.</color>",
+   "at": "PlanReview/PlanReview.cs:281"
+  },
+  {
+   "en": "among the coolest",
+   "ar": "من بين الأبرد",
+   "at": "PlanReview/PlanReview.cs:321"
+  },
+  {
+   "en": "cooler than most",
+   "ar": "أبرد من معظمها",
+   "at": "PlanReview/PlanReview.cs:321"
+  },
+  {
+   "en": "hotter than most",
+   "ar": "أشد حرارة من معظمها",
+   "at": "PlanReview/PlanReview.cs:321"
+  },
+  {
+   "en": "among the hottest",
+   "ar": "من بين الأشد حرارة",
+   "at": "PlanReview/PlanReview.cs:321"
+  },
+  {
+   "en": "Only {0} blocks of this drawing can be scored; it takes {1} (about 6 hectares).",
+   "ar": "يمكن تقييم {0} مربع فقط من هذا الرسم؛ والمطلوب {1} (نحو 6 هكتارات).",
+   "at": "PlanReview/PlanReview.cs:331"
+  },
+  {
+   "en": "Draw 1 more block to get a score.",
+   "ar": "ارسم مربعا واحدا آخر للحصول على تقييم.",
+   "at": "PlanReview/PlanReview.cs:332"
+  },
+  {
+   "en": "Draw {0} more blocks to get a score.",
+   "ar": "ارسم {0} من المربعات الإضافية للحصول على تقييم.",
+   "at": "PlanReview/PlanReview.cs:332"
+  },
+  {
+   "en": "   <color=#A9B8CC>as drawn: {0}</color>",
+   "ar": "   <color=#A9B8CC>كما رسم: {0}</color>",
+   "at": "PlanReview/PlanReview.cs:339"
+  },
+  {
+   "en": "Cooler than {0} of every 100 finished New Cairo neighbourhoods, if each stood on this same site.",
+   "ar": "أبرد من {0} من كل 100 حي مكتمل في القاهرة الجديدة، لو أقيم كل منها على هذا الموقع نفسه.",
+   "at": "PlanReview/PlanReview.cs:341"
+  },
+  {
+   "en": "<b>All changes:</b> score {0} → <color={1}><b>{2}</b></color>",
+   "ar": "<b>كل التغييرات:</b> التقييم {0} → <color={1}><b>{2}</b></color>",
+   "at": "PlanReview/PlanReview.cs:345"
+  },
+  {
+   "en": "   {0:N0}–{1:N0} m³ water a day",
+   "ar": "   {0:N0}–{1:N0} م³ مياه يوميا",
+   "at": "PlanReview/PlanReview.cs:347"
+  },
+  {
+   "en": " · {0:N0}–{1:N0} m³ water a day",
+   "ar": " · {0:N0}–{1:N0} م³ مياه يوميا",
+   "at": "PlanReview/PlanReview.cs:355"
+  },
+  {
+   "en": "<color=#4CD08A><b>ON</b></color> · ",
+   "ar": "<color=#4CD08A><b>مفعل</b></color> · ",
+   "at": "PlanReview/PlanReview.cs:358"
+  },
+  {
+   "en": " · low estimate of the effect",
+   "ar": " · تقدير منخفض للأثر",
+   "at": "PlanReview/PlanReview.cs:358"
+  },
+  {
+   "en": "1 block",
+   "ar": "مربع واحد",
+   "at": "PlanReview/PlanReview.cs:366"
+  },
+  {
+   "en": "{0} blocks",
+   "ar": "{0} مربع",
+   "at": "PlanReview/PlanReview.cs:366"
+  },
+  {
+   "en": "Plant half the bare sand, {0}",
+   "ar": "زراعة نصف الرمال المكشوفة، {0}",
+   "at": "PlanReview/PlanReview.cs:369"
+  },
+  {
+   "en": "Trees over paving, {0}",
+   "ar": "أشجار فوق الرصف، {0}",
+   "at": "PlanReview/PlanReview.cs:370"
+  },
+  {
+   "en": "Cool white roofs, {0}",
+   "ar": "أسطح بيضاء باردة، {0}",
+   "at": "PlanReview/PlanReview.cs:371"
+  },
+  {
+   "en": "Turn the hottest block into a park",
+   "ar": "تحويل أشد المربعات حرارة إلى حديقة",
+   "at": "PlanReview/PlanReview.cs:372"
+  },
+  {
+   "en": ", ",
+   "ar": "، ",
+   "at": "PlanReview/PlanReview.cs:380"
+  },
+  {
+   "en": "<color=#4CD08A>Helps:</color> {0}",
+   "ar": "<color=#4CD08A>يساعد:</color> {0}",
+   "at": "PlanReview/PlanReview.cs:384"
+  },
+  {
+   "en": "<color=#FF8A3D>Hurts:</color> {0}",
+   "ar": "<color=#FF8A3D>يضر:</color> {0}",
+   "at": "PlanReview/PlanReview.cs:385"
+  },
+  {
+   "en": "  <color=#A9B8CC>(against the average)</color>",
+   "ar": "  <color=#A9B8CC>(مقارنة بالمتوسط)</color>",
+   "at": "PlanReview/PlanReview.cs:386"
+  },
+  {
+   "en": "Much like the average finished neighbourhood.",
+   "ar": "مماثل تقريبا للحي المكتمل المتوسط.",
+   "at": "PlanReview/PlanReview.cs:387"
+  },
+  {
+   "en": "▸  TOOLS",
+   "ar": "▸  الأدوات",
+   "at": "UI/PlanTools.cs:57"
+  },
+  {
+   "en": "⌜ PLANNING TOOLS ⌝",
+   "ar": "⌜ أدوات التخطيط ⌝",
+   "at": "UI/PlanTools.cs:69"
+  },
+  {
+   "en": "▾  TOOLS",
+   "ar": "▾  الأدوات",
+   "at": "UI/PlanTools.cs:121"
+  },
+  {
+   "en": "1 dot = {0} residents, on their block's roofs (WorldPop per block; spots symbolic)",
+   "ar": "النقطة الواحدة = {0} من السكان، على أسطح مربعهم (WorldPop لكل مربع؛ المواقع رمزية)",
+   "at": "UI/PlanTools.Export.cs:46"
+  },
+  {
+   "en": "<color=#{0}>◆</color> clinics  <color=#{1}>◆</color> cool public places (OSM): {2:P0} and {3:P0} of residents within a {4:0} m walk",
+   "ar": "<color=#{0}>◆</color> عيادات  <color=#{1}>◆</color> أماكن عامة باردة (OSM): {2:P0} و{3:P0} من السكان على مسافة سير {4:0} م",
+   "at": "UI/PlanTools.Export.cs:50"
+  },
+  {
+   "en": "EXPORT · SHOW",
+   "ar": "تصدير · عرض",
+   "at": "UI/PlanTools.Export.cs:68"
+  },
+  {
+   "en": "Map PNG",
+   "ar": "صورة الخريطة PNG",
+   "at": "UI/PlanTools.Export.cs:70"
+  },
+  {
+   "en": "Blocks GeoJSON",
+   "ar": "المربعات GeoJSON",
+   "at": "UI/PlanTools.Export.cs:73"
+  },
+  {
+   "en": "Residents (R)",
+   "ar": "السكان (R)",
+   "at": "UI/PlanTools.Export.cs:84"
+  },
+  {
+   "en": "Present (F5)",
+   "ar": "عرض تقديمي (F5)",
+   "at": "UI/PlanTools.Export.cs:88"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0} ({1}×{2})\nin {3}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0} ({1}×{2})\nفي {3}",
+   "at": "UI/PlanTools.Export.cs:123"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not save the PNG:</color> {0}",
+   "ar": "<color=#FF6B5B>تعذر حفظ صورة PNG:</color> {0}",
+   "at": "UI/PlanTools.Export.cs:127"
+  },
+  {
+   "en": "<color=#FF6B5B>No GeoJSON:</color> the grid is in {0}, not a UTM zone.",
+   "ar": "<color=#FF6B5B>لا يمكن إنشاء GeoJSON:</color> الشبكة بنظام {0}، وليست منطقة UTM.",
+   "at": "UI/PlanTools.Export.cs:142"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0}: {1} blocks, WGS 84\nin {2}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0}: {1} مربع، WGS 84\nفي {2}",
+   "at": "UI/PlanTools.Export.cs:151"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not save the GeoJSON:</color> {0}",
+   "ar": "<color=#FF6B5B>تعذر حفظ GeoJSON:</color> {0}",
+   "at": "UI/PlanTools.Export.cs:156"
+  },
+  {
+   "en": "PLAN FILE",
+   "ar": "ملف الخطة",
+   "at": "UI/PlanTools.Files.cs:71"
+  },
+  {
+   "en": "Save plan",
+   "ar": "حفظ الخطة",
+   "at": "UI/PlanTools.Files.cs:73"
+  },
+  {
+   "en": "Folder",
+   "ar": "المجلد",
+   "at": "UI/PlanTools.Files.cs:76"
+  },
+  {
+   "en": "Open  {0}",
+   "ar": "فتح  {0}",
+   "at": "UI/PlanTools.Files.cs:111"
+  },
+  {
+   "en": "Save painted blocks, view and camera; open here or on another PC.",
+   "ar": "احفظ المربعات المرسومة والعرض والكاميرا؛ وافتحها هنا أو على حاسوب آخر.",
+   "at": "UI/PlanTools.Files.cs:115"
+  },
+  {
+   "en": "Newest plans first; Folder for all.",
+   "ar": "أحدث الخطط أولا؛ زر المجلد لعرضها كلها.",
+   "at": "UI/PlanTools.Files.cs:116"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0}: {1} painted blocks, view and camera.\nin {2}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0}: {1} مربع مرسوم، والعرض والكاميرا.\nفي {2}",
+   "at": "UI/PlanTools.Files.cs:178"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not save:</color> {0}",
+   "ar": "<color=#FF6B5B>تعذر الحفظ:</color> {0}",
+   "at": "UI/PlanTools.Files.cs:184"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not read</color> {0}: {1}",
+   "ar": "<color=#FF6B5B>تعذرت قراءة</color> {0}: {1}",
+   "at": "UI/PlanTools.Files.cs:196"
+  },
+  {
+   "en": "<color=#FF6B5B>Not opened:</color> {0}",
+   "ar": "<color=#FF6B5B>لم يفتح:</color> {0}",
+   "at": "UI/PlanTools.Files.cs:202"
+  },
+  {
+   "en": "<color=#4CD08A>Opened</color> {0}: {1} painted blocks. Undo takes it back.",
+   "ar": "<color=#4CD08A>تم الفتح</color> {0}: {1} مربع مرسوم. التراجع يلغي ذلك.",
+   "at": "UI/PlanTools.Files.cs:208"
+  },
+  {
+   "en": "this is not a CoolCairo plan file.",
+   "ar": "هذا ليس ملف خطة من CoolCairo.",
+   "at": "UI/PlanTools.Files.cs:215"
+  },
+  {
+   "en": "made by a newer app (plan version {0}).",
+   "ar": "أنشأه إصدار أحدث من التطبيق (إصدار الخطة {0}).",
+   "at": "UI/PlanTools.Files.cs:216"
+  },
+  {
+   "en": "made for {0} ({1}, {2}×{3} blocks); this is {4}.",
+   "ar": "أنشئ لـ {0} ({1}، {2}×{3} مربع)؛ وهذا الحي {4}.",
+   "at": "UI/PlanTools.Files.cs:219"
+  },
+  {
+   "en": "unknown measure \"{0}\".",
+   "ar": "إجراء غير معروف \"{0}\".",
+   "at": "UI/PlanTools.Files.cs:222"
+  },
+  {
+   "en": "a measure's blocks and shares do not match.",
+   "ar": "مربعات أحد الإجراءات لا تطابق نسبه.",
+   "at": "UI/PlanTools.Files.cs:223"
+  },
+  {
+   "en": "a block number is outside the district.",
+   "ar": "رقم أحد المربعات خارج الحي.",
+   "at": "UI/PlanTools.Files.cs:224"
+  },
+  {
+   "en": "FILTER BLOCKS",
+   "ar": "تصفية المربعات",
+   "at": "UI/PlanTools.Filter.cs:36"
+  },
+  {
+   "en": "°C",
+   "ar": "°م",
+   "at": "UI/PlanTools.Filter.cs:38"
+  },
+  {
+   "en": "Exposure",
+   "ar": "التعرض",
+   "at": "UI/PlanTools.Filter.cs:38"
+  },
+  {
+   "en": "Residents",
+   "ar": "السكان",
+   "at": "UI/PlanTools.Filter.cs:38"
+  },
+  {
+   "en": "Hot days",
+   "ar": "الأيام الحارة",
+   "at": "UI/PlanTools.Filter.cs:39"
+  },
+  {
+   "en": "From",
+   "ar": "من",
+   "at": "UI/PlanTools.Filter.cs:48"
+  },
+  {
+   "en": "To",
+   "ar": "إلى",
+   "at": "UI/PlanTools.Filter.cs:49"
+  },
+  {
+   "en": "Select these",
+   "ar": "تحديد هذه",
+   "at": "UI/PlanTools.Filter.cs:52"
+  },
+  {
+   "en": "Remove filter",
+   "ar": "إزالة التصفية",
+   "at": "UI/PlanTools.Filter.cs:55"
+  },
+  {
+   "en": "FILTER ON  ·  ✕",
+   "ar": "التصفية مفعلة  ·  ✕",
+   "at": "UI/PlanTools.Filter.cs:61"
+  },
+  {
+   "en": "{0:N0} person·°C",
+   "ar": "{0:N0} شخص·°م",
+   "at": "UI/PlanTools.Filter.cs:104"
+  },
+  {
+   "en": "{0:N0} residents",
+   "ar": "{0:N0} من السكان",
+   "at": "UI/PlanTools.Filter.cs:105"
+  },
+  {
+   "en": "{0:0.0} °C",
+   "ar": "{0:0.0} °م",
+   "at": "UI/PlanTools.Filter.cs:106"
+  },
+  {
+   "en": "FILTER ON · {0} BLOCKS  ✕",
+   "ar": "التصفية مفعلة · {0} مربع  ✕",
+   "at": "UI/PlanTools.Filter.cs:159"
+  },
+  {
+   "en": "<color=#E6F1FF>Keeping {0} of {1} blocks</color>, {2} to {3}; the rest are dimmed.",
+   "ar": "<color=#E6F1FF>يبقى {0} من {1} مربع</color>، من {2} إلى {3}؛ والباقي معتم.",
+   "at": "UI/PlanTools.Filter.cs:163"
+  },
+  {
+   "en": "{0:N0} residents.",
+   "ar": "{0:N0} من السكان.",
+   "at": "UI/PlanTools.Filter.cs:164"
+  },
+  {
+   "en": "All {0} blocks, {1} to {2}.",
+   "ar": "كل المربعات ({0})، من {1} إلى {2}.",
+   "at": "UI/PlanTools.Filter.cs:165"
+  },
+  {
+   "en": "Move the sliders to keep a range.",
+   "ar": "حرك المنزلقين لإبقاء نطاق محدد.",
+   "at": "UI/PlanTools.Filter.cs:165"
+  },
+  {
+   "en": "<color=#7F8FA6>Bar heights: square root, so the few high blocks show.</color>",
+   "ar": "<color=#7F8FA6>ارتفاع الأعمدة بالجذر التربيعي، لتظهر المربعات القليلة المرتفعة.</color>",
+   "at": "UI/PlanTools.Filter.cs:166"
+  },
+  {
+   "en": "Grid GeoTIFF",
+   "ar": "الشبكة GeoTIFF",
+   "at": "UI/PlanTools.Media.cs:36"
+  },
+  {
+   "en": "Flythrough video",
+   "ar": "فيديو جولة جوية",
+   "at": "UI/PlanTools.Media.cs:39"
+  },
+  {
+   "en": "<color=#FF6B5B>No GeoTIFF:</color> the grid's coordinate system {0} has no EPSG code.",
+   "ar": "<color=#FF6B5B>لا يمكن إنشاء GeoTIFF:</color> نظام إحداثيات الشبكة {0} ليس له رمز EPSG.",
+   "at": "UI/PlanTools.Media.cs:50"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0}: {1}×{2} blocks of {3:0} m, {4} bands, {5}\nin {6}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0}: {1}×{2} مربع بضلع {3:0} م، {4} نطاقات، {5}\nفي {6}",
+   "at": "UI/PlanTools.Media.cs:59"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not save the GeoTIFF:</color> {0}",
+   "ar": "<color=#FF6B5B>تعذر حفظ GeoTIFF:</color> {0}",
+   "at": "UI/PlanTools.Media.cs:64"
+  },
+  {
+   "en": "<color=#FF6B5B>Could not save the video:</color> {0}",
+   "ar": "<color=#FF6B5B>تعذر حفظ الفيديو:</color> {0}",
+   "at": "UI/PlanTools.Media.cs:240"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0}: {1:0.#} s, {2}×{3}, {4} fps (Motion JPEG)\nin {5}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0}: {1:0.#} ث، {2}×{3}، {4} إطار/ث (Motion JPEG)\nفي {5}",
+   "at": "UI/PlanTools.Media.cs:245"
+  },
+  {
+   "en": "SELECT BLOCKS",
+   "ar": "تحديد المربعات",
+   "at": "UI/PlanTools.Selection.cs:31"
+  },
+  {
+   "en": "Lasso (L)",
+   "ar": "تحديد حر (L)",
+   "at": "UI/PlanTools.Selection.cs:33"
+  },
+  {
+   "en": "<color=#E6F1FF>Draw round blocks with the left mouse.</color> Esc cancels; painting is off meanwhile.",
+   "ar": "<color=#E6F1FF>ارسم حول المربعات بالزر الأيسر للفأرة.</color> Esc للإلغاء؛ والرسم متوقف في أثناء ذلك.",
+   "at": "UI/PlanTools.Selection.cs:169"
+  },
+  {
+   "en": "Lasso blocks on the map: the result cards then count only them.",
+   "ar": "حدد مربعات على الخريطة بالتحديد الحر: عندها تحسب بطاقات النتائج هذه المربعات فقط.",
+   "at": "UI/PlanTools.Selection.cs:174"
+  },
+  {
+   "en": "<color=#E6F1FF>{0} blocks selected</color> · {1:N0} residents",
+   "ar": "<color=#E6F1FF>{0} مربع محدد</color> · {1:N0} من السكان",
+   "at": "UI/PlanTools.Selection.cs:182"
+  },
+  {
+   "en": "heat exposure {0:N0} → {1:N0} person·°C{2}",
+   "ar": "التعرض للحرارة {0:N0} → {1:N0} شخص·°م{2}",
+   "at": "UI/PlanTools.Selection.cs:183"
+  },
+  {
+   "en": "mean surface {0:0.0} → {1:0.0} °C · the result cards count only these (Esc clears)",
+   "ar": "متوسط حرارة السطح {0:0.0} → {1:0.0} °م · بطاقات النتائج تحسب هذه فقط (Esc للمسح)",
+   "at": "UI/PlanTools.Selection.cs:184"
+  },
+  {
+   "en": "▶  Paint all {0}: {1}",
+   "ar": "▶  رسم على جميع المربعات ({0}): {1}",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Villas",
+   "ar": "فلل",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "Apartments",
+   "ar": "شقق",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "Dense apartments",
+   "ar": "شقق كثيفة",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "Tall buildings",
+   "ar": "مبان عالية",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "Park",
+   "ar": "حديقة",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "Asphalt, parking",
+   "ar": "أسفلت، مواقف سيارات",
+   "at": "PlanReview/PlanReview.cs:141"
+  },
+  {
+   "en": "inches",
+   "ar": "البوصات",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "feet",
+   "ar": "الأقدام",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "millimetres",
+   "ar": "المليمترات",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "centimetres",
+   "ar": "السنتيمترات",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "metres",
+   "ar": "الأمتار",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "kilometres",
+   "ar": "الكيلومترات",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "decimetres",
+   "ar": "الديسيمترات",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "longitude and latitude",
+   "ar": "خطوط الطول والعرض",
+   "at": "PlanReview/MasterplanPanel.cs:226"
+  },
+  {
+   "en": "typical or cooler",
+   "ar": "المعتاد أو أبرد",
+   "at": "UI/PlanTools.Export.cs:45"
+  },
+  {
+   "en": "≤1 °C hotter",
+   "ar": "أشد حرارة بـ ≤1 °م",
+   "at": "UI/PlanTools.Export.cs:45"
+  },
+  {
+   "en": "1–2 °C hotter",
+   "ar": "أشد حرارة بـ 1–2 °م",
+   "at": "UI/PlanTools.Export.cs:45"
+  },
+  {
+   "en": "2 °C+ hotter",
+   "ar": "أشد حرارة بـ 2 °م فأكثر",
+   "at": "UI/PlanTools.Export.cs:45"
+  },
+  {
+   "en": "Cool roofs",
+   "ar": "أسطح باردة",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Street trees",
+   "ar": "أشجار الشوارع",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Cool pavements",
+   "ar": "رصف بارد",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Pocket parks",
+   "ar": "حدائق صغيرة",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Shade canopies",
+   "ar": "مظلات",
+   "at": "UI/PlanTools.Selection.cs:185"
+  },
+  {
+   "en": "Street watering",
+   "ar": "رش الشوارع",
+   "at": "UI/PlanTools.Selection.cs:185"
+  }
+ ]
+}

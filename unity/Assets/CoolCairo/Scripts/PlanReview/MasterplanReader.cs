@@ -59,12 +59,12 @@ namespace CoolCairo
         public static Masterplan Read(string path, string crs, double[] area)
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
-            if (ext == ".dwg") throw new FormatException("DWG is a closed format. In your CAD program choose Save As, DXF, and open that file.");
-            if (ext != ".dxf" && ext != ".geojson" && ext != ".json") throw new FormatException("Only DXF and GeoJSON drawings can be opened.");
-            if (new FileInfo(path).Length > 200_000_000) throw new FormatException("The file is over 200 MB. Save only the site plan's layers to a new file.");
+            if (ext == ".dwg") throw new FormatException(L.T("DWG is a closed format. In your CAD program choose Save As, DXF, and open that file."));
+            if (ext != ".dxf" && ext != ".geojson" && ext != ".json") throw new FormatException(L.T("Only DXF and GeoJSON drawings can be opened."));
+            if (new FileInfo(path).Length > 200_000_000) throw new FormatException(L.T("The file is over 200 MB. Save only the site plan's layers to a new file."));
             var plan = ext == ".dxf" ? new Dxf(File.ReadAllBytes(path)).Plan : GeoJson(File.ReadAllText(path), crs);
             plan.File = Path.GetFileName(path);
-            if (plan.Shapes.Count == 0) throw new FormatException("No shapes were found in this drawing.");
+            if (plan.Shapes.Count == 0) throw new FormatException(L.T("No shapes were found in this drawing."));
             Join(plan);
             Measure(plan);
             double cx = (plan.MinX + plan.MaxX) / 2, cy = (plan.MinY + plan.MaxY) / 2;

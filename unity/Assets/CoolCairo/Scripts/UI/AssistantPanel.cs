@@ -16,6 +16,8 @@ namespace CoolCairo
         public const string ToggleName = "AskToggle", PanelName = "AskPanel", InputName = "AskInput",
                             SendName = "AskSend", ChipPrefix = "AskChip_", MessagesName = "AskMessages";
         public const string ShowBlockChip = "Show me that block";
+        // The chip as shown (the brain offers it translated); ShowBlockChip stays English for tests.
+        static string ShowBlockText => L.T("Show me that block");
         const float PanelWidth = 360f, PanelHeight = 540f;
         const int Chips = 4;
 
@@ -60,7 +62,7 @@ namespace CoolCairo
             const float top = -16 - 56 - 14 - 112 - 10;   // the PLAN RESULTS button's row
 
             // Left of PLAN RESULTS, same row and style.
-            _toggle = _dash.MakeButton(root, ToggleName, "▸  ASK", 12, out _toggleLabel);
+            _toggle = _dash.MakeButton(root, ToggleName, L.T("▸  ASK"), 12, out _toggleLabel);
             var trt = (RectTransform)_toggle.transform;
             trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(1, 1);
             trt.anchoredPosition = new Vector2(-16 - 190 - 8, top);
@@ -73,9 +75,9 @@ namespace CoolCairo
             _panel.sizeDelta = new Vector2(PanelWidth, PanelHeight);
             PlanDashboard.Column(_panel.gameObject, new RectOffset(16, 16, 12, 14), 8, fit: false);
 
-            _dash.Section(_panel, "⌜ ASK ABOUT THIS DISTRICT ⌝");
+            _dash.Section(_panel, L.T("⌜ ASK ABOUT THIS DISTRICT ⌝"));
             var note = _dash.Label(_panel, "AskNote",
-                "Offline · answers from this district's data and your plan · no AI model yet", 10, HudStyle.Muted, wrap: true);
+                L.T("Offline · answers from this district's data and your plan · no AI model yet"), 10, HudStyle.Muted, wrap: true);
             PlanDashboard.Fixed(note.gameObject, -1, 14);
 
             BuildMessages();
@@ -99,7 +101,7 @@ namespace CoolCairo
             var inputRow = PlanDashboard.Row(_panel, "AskInputRow", 30, 6);
             _input = MakeInput(inputRow);
             PlanDashboard.Flex(_input.gameObject);
-            var send = _dash.MakeButton(inputRow, SendName, "SEND", 11, out _);
+            var send = _dash.MakeButton(inputRow, SendName, L.T("SEND"), 11, out _);
             PlanDashboard.Fixed(send.gameObject, 64, 30);
             send.onClick.AddListener(() => Ask(_input.text));
             _input.onSubmit.AddListener(q => { Ask(q); _input.ActivateInputField(); });
@@ -171,7 +173,7 @@ namespace CoolCairo
                 t.overflowMode = TextOverflowModes.Overflow;
                 return t;
             }
-            var placeholder = Text("Placeholder", "Ask about this district…", HudStyle.Muted);
+            var placeholder = Text("Placeholder", L.T("Ask about this district…"), HudStyle.Muted);
             placeholder.fontStyle = FontStyles.Italic;
             var text = Text("Text", "", HudStyle.Text);
             text.richText = false;
@@ -207,7 +209,7 @@ namespace CoolCairo
             if (open && _dash.Open) _dash.SetOpen(false);
             _panel.gameObject.SetActive(open);
             if (_legend != null) _legend.SetActive(!open && !_dash.Open);
-            _toggleLabel.text = open ? "▾  ASK" : "▸  ASK";
+            _toggleLabel.text = open ? L.T("▾  ASK") : L.T("▸  ASK");
             _toggle.targetGraphic.color = open ? HudStyle.Accent : HudStyle.Button;
             _toggleLabel.color = open ? HudStyle.AccentText : HudStyle.Text;
             if (!open) return;
@@ -224,7 +226,7 @@ namespace CoolCairo
         // A suggestion: a question to ask, or the map action of the last answer.
         void Chip(string text)
         {
-            if (text == ShowBlockChip) ShowBlock(LastAnswer?.Block ?? -1);
+            if (text == ShowBlockText) ShowBlock(LastAnswer?.Block ?? -1);
             else Ask(text);
         }
 
@@ -278,7 +280,7 @@ namespace CoolCairo
             LastAnswer = answer;
             label.text = answer.Text;
             label.maxVisibleCharacters = instant ? 99999 : 0;
-            var next = answer.FollowUps.Where(f => f != ShowBlockChip || answer.Block >= 0).ToList();
+            var next = answer.FollowUps.Where(f => f != ShowBlockText || answer.Block >= 0).ToList();
             SetChips(next.Count > 0 ? next : AssistantBrain.Starters.ToList());
             ScrollToEnd();
         }
@@ -307,7 +309,7 @@ namespace CoolCairo
             v.childControlWidth = v.childControlHeight = true;
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
-            var who = _dash.Label(bubble.transform, "Who", user ? "YOU" : "COOLCAIRO · OFFLINE", 9,
+            var who = _dash.Label(bubble.transform, "Who", user ? L.T("YOU") : L.T("COOLCAIRO · OFFLINE"), 9,
                                   user ? HudStyle.Accent : HudStyle.ChromeBright, mono: true, bold: true,
                                   align: user ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
             who.characterSpacing = 2;

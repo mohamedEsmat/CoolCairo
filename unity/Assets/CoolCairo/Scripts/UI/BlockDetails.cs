@@ -86,22 +86,22 @@ namespace CoolCairo
             h.childForceExpandHeight = false;
 
             _heatColumn = ColumnIn(cols, "BlockDetailsLeft");
-            _dash.Section(_heatColumn, "HEAT");
+            _dash.Section(_heatColumn, L.T("HEAT"));
             _heat = Body(_heatColumn, HeatText);
-            _dash.Section(_heatColumn, "PEOPLE");
+            _dash.Section(_heatColumn, L.T("PEOPLE"));
             _people = Body(_heatColumn, PeopleText);
 
             var right = ColumnIn(cols, "BlockDetailsRight");
-            _dash.Section(right, "WHAT THE BLOCK IS MADE OF");
+            _dash.Section(right, L.T("WHAT THE BLOCK IS MADE OF"));
             _bars = new GameObject("BlockDetailsBars", typeof(RectTransform)).GetComponent<RectTransform>();
             _bars.SetParent(right, false);
             PlanDashboard.Column(_bars.gameObject, new RectOffset(0, 0, 0, 0), 4, fit: false);
-            _dash.Section(right, "STREETS AND HELP NEARBY");
+            _dash.Section(right, L.T("STREETS AND HELP NEARBY"));
             _streets = Body(right, StreetsText);
-            _dash.Section(right, "DATA");
+            _dash.Section(right, L.T("DATA"));
             _data = Body(right, DataText);
 
-            var keys = _dash.Label(_panel, "BlockDetailsKeys", "ESC OR × TO CLOSE", 10, HudStyle.Muted, mono: true,
+            var keys = _dash.Label(_panel, "BlockDetailsKeys", L.T("ESC OR × TO CLOSE"), 10, HudStyle.Muted, mono: true,
                                    align: TextAlignmentOptions.MidlineRight);
             PlanDashboard.Fixed(keys.gameObject, -1, 14);
         }
@@ -150,22 +150,22 @@ namespace CoolCairo
             var d = _district.Data;
             var model = _district.Model;
             var b = d.blocks;
-            _title.text = $"⌜ BLOCK {h:0000} ⌝   ROW {h / d.cols:00} · COLUMN {h % d.cols:00}";
+            _title.text = L.F($"⌜ BLOCK {h:0000} ⌝   ROW {h / d.cols:00} · COLUMN {h % d.cols:00}");
 
             float t0 = model.BaselineLst(h), t1 = model.Lst(h);
-            string temp = $"<b>{t0:0.0} °C</b>";
+            string temp = L.F($"<b>{t0:0.0} °C</b>");
             if (t1 < t0 - 0.01f)
             {
-                temp += $" → <color=#4CD08A><b>{t1:0.0} °C</b></color> with the plan";
+                temp += L.F($" → <color=#4CD08A><b>{t1:0.0} °C</b></color> with the plan");
                 if (model.HasRanges)
                 {
                     var (dw, ds) = model.DeltaRange(h);
-                    if (Mathf.Abs(dw - ds) >= 0.05f) temp += $" <color=#8FA3BF>(range {t0 + dw:0.0}–{t0 + ds:0.0})</color>";
+                    if (Mathf.Abs(dw - ds) >= 0.05f) temp += L.F($" <color=#8FA3BF>(range {t0 + dw:0.0}–{t0 + ds:0.0})</color>");
                 }
             }
             var heat = new List<string>
             {
-                $"Surface temperature {temp}",
+                L.F($"Surface temperature {temp}"),
                 _ui.CompareText(h),
                 _ui.HeatIslandText(h),
             };
@@ -173,11 +173,10 @@ namespace CoolCairo
             if (spread.Length > 0) heat.Add(spread);
             float roof = model.PaintedRoofDelta(h);
             if (roof < 0f)
-                heat.Add($"The painted roofs themselves: about <color=#4CD08A><b>{-roof:0} °C cooler</b></color> in full sun <color=#8FA3BF>(field trials)</color>");
+                heat.Add(L.F($"The painted roofs themselves: about <color=#4CD08A><b>{-roof:0} °C cooler</b></color> in full sun <color=#8FA3BF>(field trials)</color>"));
             if (model.Share(Intervention.ShadeCanopy, h) >= 0.01f && model.ShadedFrac(h) > 0f)
-                heat.Add($"Ground under the canopies: <color=#4CD08A><b>{InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler</b></color> at the hottest hours <color=#8FA3BF>(tests in Phoenix)</color>");
-            heat.Add("<size=90%><color=#8FA3BF>Surface, not air, temperature: the summer median of clear Landsat scenes. " +
-                     "Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>");
+                heat.Add(L.F($"Ground under the canopies: <color=#4CD08A><b>{InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler</b></color> at the hottest hours <color=#8FA3BF>(tests in Phoenix)</color>"));
+            heat.Add(L.T("<size=90%><color=#8FA3BF>Surface, not air, temperature: the summer median of clear Landsat scenes. Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>"));
             _heat.text = string.Join("\n", heat);
             _ui.PlaceSpreadIn(_heatColumn, _heat.transform.GetSiblingIndex() + 1);
 
@@ -185,8 +184,8 @@ namespace CoolCairo
             string expo = e1 < e0 - 0.5f ? $"{e0:N0} → <color=#4CD08A>{e1:N0}</color>" : $"{e0:N0}";
             var people = new List<string>
             {
-                $"Residents <b>{model.Residents(h):N0}</b>",
-                $"Heat exposure <b>{expo}</b> person·°C <color=#8FA3BF>(residents × °C above the typical block)</color>",
+                L.F($"Residents <b>{model.Residents(h):N0}</b>"),
+                L.F($"Heat exposure <b>{expo}</b> person·°C <color=#8FA3BF>(residents × °C above the typical block)</color>"),
             };
             string vul = DistrictUI.VulnerabilityText(d, h);
             if (vul.Length > 0) people.Add(vul);
@@ -198,8 +197,8 @@ namespace CoolCairo
             string room = DistrictUI.RoomText(d, h);
             if (room.Length > 0) streets.Add(room);
             if (d.HasGrowth && b.builtFirst[h] >= 0f && b.builtLast[h] >= 0f)
-                streets.Add($"Building cover {d.growth.firstYear} → {d.growth.lastYear}: {b.builtFirst[h]:P0} → {b.builtLast[h]:P0}");
-            if (streets.Count == 0) streets.Add("<color=#8FA3BF>No street or growth data for this city.</color>");
+                streets.Add(L.F($"Building cover {d.growth.firstYear} → {d.growth.lastYear}: {b.builtFirst[h]:P0} → {b.builtLast[h]:P0}"));
+            if (streets.Count == 0) streets.Add(L.T("<color=#8FA3BF>No street or growth data for this city.</color>"));
             _streets.text = string.Join("\n", streets);
 
             var data = new List<string>();
@@ -207,7 +206,7 @@ namespace CoolCairo
             if (trust.Length > 0) data.Add(trust);
             string note = DistrictUI.TreatNote(model, d, h);
             if (note.Length > 0) data.Add(note);
-            data.Add($"<color=#8FA3BF>Materials from {(model.UsesEnmap ? "EnMAP hyperspectral (30 m), averaged over the 90 m block" : "Sentinel-2 (10 m)")}.</color>");
+            data.Add(L.F($"<color=#8FA3BF>Materials from {(model.UsesEnmap ? L.T("EnMAP hyperspectral (30 m), averaged over the 90 m block") : L.T("Sentinel-2 (10 m)"))}.</color>"));
             _data.text = string.Join("\n", data);
         }
 
@@ -220,7 +219,7 @@ namespace CoolCairo
                 bool on = i < parts.Count;
                 fill.parent.parent.gameObject.SetActive(on);
                 if (!on) continue;
-                label.text = parts[i].name;
+                label.text = L.T(parts[i].name);   // a material class name (DistrictUI.Materials)
                 value.text = $"{parts[i].share:P0}";
                 fill.anchorMax = new Vector2(Mathf.Clamp01(parts[i].share), 1);
             }

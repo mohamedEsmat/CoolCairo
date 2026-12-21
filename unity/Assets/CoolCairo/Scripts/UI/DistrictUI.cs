@@ -99,9 +99,7 @@ namespace CoolCairo
             var s2 = h.rows.FirstOrDefault(r => r.name == "EnMAP reduced to Sentinel-2 bands");
             var hs = district.Data.hyperspectral;
             if (full == null || s2 == null || full.r2.Length == 0 || s2.r2.Length == 0 || hs == null) return null;
-            return "How well each set of satellite data explains block surface temperature, tested on hidden 1, 2 and 3 km areas. " +
-                   $"On 1 km areas EnMAP's full spectrum reaches R² {full.r2[0]:0.00} vs {s2.r2[0]:0.00} for the same scene reduced to " +
-                   $"Sentinel-2's bands. One EnMAP scene, {hs.acquired}. {hs.attribution}.";
+            return L.F($"How well each set of satellite data explains block surface temperature, tested on hidden 1, 2 and 3 km areas. On 1 km areas EnMAP's full spectrum reaches R² {full.r2[0]:0.00} vs {s2.r2[0]:0.00} for the same scene reduced to Sentinel-2's bands. One EnMAP scene, {hs.acquired}. {hs.attribution}.");
         }
         ChartData _charts;
         string _chartsFor;
@@ -171,7 +169,7 @@ namespace CoolCairo
             // Exit sits right of GLOBE, styled like it; both ask first (ConfirmPopup).
             var exitButton = Instantiate(globeButton, globeButton.transform.parent);
             exitButton.name = HudStyle.ExitButton;
-            exitButton.GetComponentInChildren<TextMeshProUGUI>().text = "EXIT";
+            exitButton.GetComponentInChildren<TextMeshProUGUI>().text = L.T("EXIT");
             exitButton.onClick.AddListener(AskExit);
             globeButton.onClick.AddListener(AskGlobe);
             Find<Button>(HudStyle.ResetButton).onClick.AddListener(() => district.Model.ResetAll());
@@ -218,25 +216,25 @@ namespace CoolCairo
             _legendRamp.texture = _rampTex;
             BuildSwatches();
             _riskKeys = BuildKeys("RiskKeys", _legendScale.transform.GetSiblingIndex() + 1,
-                                  ("No excess heat (at or below typical)", DistrictView.NoExcessHeat),
-                                  ("No residents", DistrictView.NoResidents));
+                                  (L.T("No excess heat (at or below typical)"), DistrictView.NoExcessHeat),
+                                  (L.T("No residents"), DistrictView.NoResidents));
             _growthKeys = BuildKeys("GrowthKeys", _legendScale.transform.GetSiblingIndex() + 1,
                                     district.GrowthLegend().ToArray());
             _confidenceKeys = BuildKeys("ConfidenceKeys", _legendScale.transform.GetSiblingIndex() + 1,
                                         district.ConfidenceLegend().ToArray());
             // Key to the rings around painted blocks, in every view once something is painted.
             _treatmentKeys = BuildKeys(HudStyle.TreatmentKeys, _legendPalettes.transform.GetSiblingIndex(),
-                TreatmentOverlay.Measures.Select(m => ("Ring: " + m.label.ToLowerInvariant(), m.color)).ToArray());
+                TreatmentOverlay.Measures.Select(m => (L.F($"Ring: {L.T(m.label).ToLowerInvariant()}"), m.color)).ToArray());
             _treatmentKeys.SetActive(false);
             Find<TextMeshProUGUI>(HudStyle.ModelText).text = ModelSummary();
             var d = district.Data;
             bool cairo = CityCatalog.CairoSelected;
+            string place = cairo ? L.T("EAST CAIRO") : d.CityName.ToUpperInvariant();
             Find<TextMeshProUGUI>(HudStyle.Subtitle).text =
-                $"{(cairo ? "EAST CAIRO" : d.CityName.ToUpperInvariant())} · {d.rows}×{d.cols} BLOCKS @ {d.blockSize:0} M · SUMMER 2023–25" +
-                $" · <color={d.TrustColor}>{d.TrustLabel}</color>";
+                L.F($"{place} · {d.rows}×{d.cols} BLOCKS @ {d.blockSize:0} M · SUMMER 2023–25 · <color={d.TrustColor}>{d.TrustLabel}</color>");
             // Top bar title names the district shown (built as "[ COOLCAIRO // NASR CITY ]").
             var title = FindIn<TextMeshProUGUI>(Find<RectTransform>(HudStyle.TopBar), "Title");
-            if (title != null) title.text = $"[ COOLCAIRO <color=#4FD6FF>//</color> {d.name.ToUpperInvariant()} ]";
+            if (title != null) title.text = $"[ COOLCAIRO <color=#4FD6FF>//</color> {L.Place(d.name).ToUpperInvariant()} ]";
             _motion = GetComponent<HudMotion>();
             _motion.SetTicker(Ticker());
 
@@ -246,11 +244,13 @@ namespace CoolCairo
 
             // Plan results panel (built at runtime in the same style); P opens it too.
             var controls = Find<TextMeshProUGUI>(HudStyle.Controls);
-            controls.text += "\n<color=#E6F1FF>P          </color>plan results panel";
-            controls.text += "\n<color=#E6F1FF>C          </color>roof coating: white / cooling paint";
-            controls.text += "\n<color=#E6F1FF>H          </color>hide / show all panels";
-            controls.text += "\n<color=#E6F1FF>B          </color>before / after view";
-            controls.text += "\n<color=#E6F1FF>T          </color>flip sides (flip view)";
+            // The key list placed in the scene, translated before more lines are added to it.
+            if (L.TryExact(controls.text, out var keysAr)) controls.text = keysAr;
+            controls.text += "\n" + L.T("<color=#E6F1FF>P          </color>plan results panel");
+            controls.text += "\n" + L.T("<color=#E6F1FF>C          </color>roof coating: white / cooling paint");
+            controls.text += "\n" + L.T("<color=#E6F1FF>H          </color>hide / show all panels");
+            controls.text += "\n" + L.T("<color=#E6F1FF>B          </color>before / after view");
+            controls.text += "\n" + L.T("<color=#E6F1FF>T          </color>flip sides (flip view)");
             var dash = gameObject.AddComponent<PlanDashboard>();
             dash.Init(district, _legendTitle.font, _tooltipBody.font, Find<RectTransform>(HudStyle.KpiDelta));
             _confirm = gameObject.AddComponent<ConfirmPopup>();
@@ -264,7 +264,7 @@ namespace CoolCairo
             _details = gameObject.AddComponent<BlockDetails>();
             _details.Init(district, this, dash);
             if (_spread != null) _spread.gameObject.SetActive(false);
-            _detailsButton = dash.MakeButton(_tooltip, "BlockCardDetails", "DETAILS  ▸", 10, out _);
+            _detailsButton = dash.MakeButton(_tooltip, "BlockCardDetails", L.T("DETAILS  ▸"), 10, out _);
             PlanDashboard.Fixed(_detailsButton.gameObject, -1, 24);
             _detailsButton.onClick.AddListener(() => { if (_pinned >= 0) _details.Show(_pinned); });
             _detailsButton.gameObject.SetActive(false);
@@ -276,13 +276,13 @@ namespace CoolCairo
             gameObject.AddComponent<PanelFolds>().Init(modelButton, modelPanel, _tooltipBody.font);
             // (i) on the colour key: the shown layer's source, dates, resolution and known error.
             gameObject.AddComponent<LayerInfo>().Init(district, modelButton, _tooltip, Find<RectTransform>(HudStyle.Legend));
-            controls.text += "\n<color=#E6F1FF>L          </color>lasso: select blocks (Tools)";
+            controls.text += "\n" + L.T("<color=#E6F1FF>L          </color>lasso: select blocks (Tools)");
             // F5: present mode, the district's story step by step with the panels hidden.
             gameObject.AddComponent<PresentMode>().Init(district, _legendTitle.font, _tooltipBody.font, GetComponent<CanvasScaler>());
-            controls.text += "\n<color=#E6F1FF>F5         </color>present mode";
-            controls.text += "\n<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low";
-            controls.text += "\n<color=#E6F1FF>R          </color>residents as dots (Tools)";
-            controls.text += "\n<color=#E6F1FF>M          </color>mouse drag: move the map / paint";
+            controls.text += "\n" + L.T("<color=#E6F1FF>F5         </color>present mode");
+            controls.text += "\n" + L.T("<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low");
+            controls.text += "\n" + L.T("<color=#E6F1FF>R          </color>residents as dots (Tools)");
+            controls.text += "\n" + L.T("<color=#E6F1FF>M          </color>mouse drag: move the map / paint");
             // Spot check (v1.12): before the menu, which offers it and reads its tally.
             _spotCheck = gameObject.AddComponent<SpotCheck>();
             _spotCheck.Init(district, dash);
@@ -305,14 +305,14 @@ namespace CoolCairo
         {
             var review = GetComponent<PlanReview>();
             bool drawn = review != null && review.Available && review.Model.Count > 0;
-            return district.Model.HasPlan ? "The plan on the map will be lost unless you saved it (Tools, Save plan)."
-                 : drawn ? "The compound you drew or opened will be cleared." : "Nothing on this map will be lost.";
+            return district.Model.HasPlan ? L.T("The plan on the map will be lost unless you saved it (Tools, Save plan).")
+                 : drawn ? L.T("The compound you drew or opened will be cleared.") : L.T("Nothing on this map will be lost.");
         }
 
-        void AskGlobe() => _confirm.Ask("Go back to the globe?", $"You will leave {district.Data.name}. {Unsaved()}",
-                                        "Go to globe", "Stay here", () => SceneManager.LoadScene(0));
+        void AskGlobe() => _confirm.Ask(L.T("Go back to the globe?"), L.F($"You will leave {district.Data.name}. {Unsaved()}"),
+                                        L.T("Go to globe"), L.T("Stay here"), () => SceneManager.LoadScene(0));
 
-        internal void AskExit() => _confirm.Ask(ConfirmPopup.ExitTitle, $"The app will close. {Unsaved()}",
+        internal void AskExit() => _confirm.Ask(ConfirmPopup.ExitTitle, L.F($"The app will close. {Unsaved()}"),
                                                 ConfirmPopup.ExitYes, ConfirmPopup.ExitNo, QuitGuard.Quit);
 
         void OnDestroy()
@@ -359,7 +359,7 @@ namespace CoolCairo
             _legendSource.name = SourceRow;
             _legendSource.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
             var label = _legendSource.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel");
-            label.text = "DATA";
+            label.text = L.T("DATA");
             var buttons = _legendSource.GetComponentsInChildren<Button>(true);
             var sources = new[] { (MaterialSource.Enmap, "EnMAP"), (MaterialSource.Sentinel2, "Sentinel-2") };
             for (int k = 0; k < buttons.Length; k++)
@@ -383,9 +383,9 @@ namespace CoolCairo
             _classRow = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
             _classRow.name = ClassRow;
             _classRow.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
-            _classRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = "CLASSES";
+            _classRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = L.T("CLASSES");
             var buttons = _classRow.GetComponentsInChildren<Button>(true);
-            var options = new[] { (RiskClassing.Smooth, "Smooth"), (RiskClassing.Fixed, "5 steps"), (RiskClassing.EqualCount, "Same count") };
+            var options = new[] { (RiskClassing.Smooth, L.T("Smooth")), (RiskClassing.Fixed, L.T("5 steps")), (RiskClassing.EqualCount, L.T("Same count")) };
             for (int k = 0; k < buttons.Length; k++)
             {
                 if (k >= options.Length) { Destroy(buttons[k].gameObject); continue; }
@@ -406,12 +406,12 @@ namespace CoolCairo
             _daysRow = Instantiate(_legendPalettes, _legendPalettes.transform.parent);
             _daysRow.name = DaysRow;
             _daysRow.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex() + 1);
-            _daysRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = "DAYS";
+            _daysRow.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel").text = L.T("DAYS");
             var buttons = _daysRow.GetComponentsInChildren<Button>(true);
             int pct = district.Data.hotDays?.percentile ?? 95;
             // v1.12: a third option steps through the clear summer scenes one by one.
-            var options = new List<(int kind, string text)> { (0, "Typical"), (1, $"Hottest {100 - pct}%") };
-            if (district.Data.HasScenes) options.Add((2, "Each scene"));
+            var options = new List<(int kind, string text)> { (0, L.T("Typical")), (1, L.F($"Hottest {100 - pct}%")) };
+            if (district.Data.HasScenes) options.Add((2, L.T("Each scene")));
             for (int k = 0; k < buttons.Length; k++)
             {
                 if (k >= options.Count) { Destroy(buttons[k].gameObject); continue; }
@@ -495,11 +495,11 @@ namespace CoolCairo
             PlaceSpread(_spreadBox, b.lstP25C[h], b.lstP75C[h], 0.15f, 0.85f);
             PlaceSpread(_spreadMedian, b.lstC[h], b.lstC[h], 0f, 1f);
             PlaceSpread(_spreadP95, b.lstP95C[h], b.lstP95C[h], 0f, 1f);
-            string plan = shift < -0.05f ? $" (before the plan; it cools each day by about {-shift:0.0} °C)" : "";
-            return $"Hottest days <color=#FF8A3D>{b.lstP95C[h]:0.0} °C</color> ({d.hotDays.percentile}th pct. of {b.lstScenes[h]} clear scenes) · " +
-                   $"middle half {b.lstP25C[h]:0.0}–{b.lstP75C[h]:0.0} °C{plan}\n" +
-                   $"<size=85%><color=#8FA3BF>Spread {_spreadLo:0}–{_spreadHi:0} °C: whiskers coolest–hottest scene, box middle half, " +
-                   $"white median, orange hottest days</color></size>";
+            string head = shift < -0.05f
+                ? L.F($"Hottest days <color=#FF8A3D>{b.lstP95C[h]:0.0} °C</color> ({d.hotDays.percentile}th pct. of {b.lstScenes[h]} clear scenes) · middle half {b.lstP25C[h]:0.0}–{b.lstP75C[h]:0.0} °C (before the plan; it cools each day by about {-shift:0.0} °C)")
+                : L.F($"Hottest days <color=#FF8A3D>{b.lstP95C[h]:0.0} °C</color> ({d.hotDays.percentile}th pct. of {b.lstScenes[h]} clear scenes) · middle half {b.lstP25C[h]:0.0}–{b.lstP75C[h]:0.0} °C");
+            return head + "\n" +
+                   L.F($"<size=85%><color=#8FA3BF>Spread {_spreadLo:0}–{_spreadHi:0} °C: whiskers coolest–hottest scene, box middle half, white median, orange hottest days</color></size>");
         }
 
         void ShowClasses()
@@ -519,13 +519,13 @@ namespace CoolCairo
             row.name = CoatingRow;
             row.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
             var label = row.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel");
-            label.text = "ROOF COAT";
+            label.text = L.T("ROOF COAT");
             var buttons = row.GetComponentsInChildren<Button>(true);
             var coatings = new[]
             {
-                (RoofCoating.Standard, $"White {InterventionModel.StandardCoatingAlbedo:0.00}"),
-                (RoofCoating.HighPerformance, $"White {InterventionModel.HighPerformanceCoatingAlbedo:0.00}"),
-                (RoofCoating.CoolingPaint, "Cooling"),
+                (RoofCoating.Standard, L.F($"White {InterventionModel.StandardCoatingAlbedo:0.00}")),
+                (RoofCoating.HighPerformance, L.F($"White {InterventionModel.HighPerformanceCoatingAlbedo:0.00}")),
+                (RoofCoating.CoolingPaint, L.T("Cooling")),
             };
             for (int k = 0; k < buttons.Length; k++)
             {
@@ -547,7 +547,7 @@ namespace CoolCairo
             row.name = TreeAgeRow;
             row.transform.SetSiblingIndex(_legendPalettes.transform.GetSiblingIndex());
             var label = row.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == "PaletteLabel");
-            label.text = "TREE AGE";
+            label.text = L.T("TREE AGE");
             var buttons = row.GetComponentsInChildren<Button>(true);
             var ages = InterventionModel.TreeAges;
             for (int k = 0; k < buttons.Length; k++)
@@ -559,14 +559,14 @@ namespace CoolCairo
                 b.onClick.RemoveAllListeners();
                 b.onClick.AddListener(() => district.Model.TreeYears = years);
                 b.GetComponentInChildren<TextMeshProUGUI>().text =
-                    years >= InterventionModel.MatureTreeYears ? "Mature" : $"{years} y";
+                    years >= InterventionModel.MatureTreeYears ? L.T("Mature") : L.F($"{years} y");
                 _treeAgeButtons[years] = b;
             }
         }
 
         static string TreeAgeNote(InterventionModel model) =>
             model.TreeYears >= InterventionModel.MatureTreeYears ? "" :
-            $" <color=#FFB547>At {model.TreeYears} y: {model.TreeGrowth:P0} of mature shade (crown 1.2 → 6 m over 20 y, assumed).</color>";
+            " " + L.F($"<color=#FFB547>At {model.TreeYears} y: {model.TreeGrowth:P0} of mature shade (crown 1.2 → 6 m over 20 y, assumed).</color>");
 
         void ShowTreeAge()
         {
@@ -608,23 +608,20 @@ namespace CoolCairo
             _viewHint.text = mode switch
             {
                 ViewMode.Materials => district.Model.UsesEnmap
-                    ? $"What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({district.Data.enmap.acquired}): " +
-                      $"every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library " +
-                      (district.Data.enmap.LibraryCheckedHere
-                          ? $"({district.Data.enmap.libraryPixels} pixels, each checked by eye)."
-                          : $"borrowed from Cairo ({district.Data.enmap.libraryPixels} pixels checked by eye there; not yet checked here).")
-                    : "What surfaces are made of, per 90 m block (Sentinel-2, summer 2023–25): dark vs pale roofs, asphalt, sand and greenery.",
-                ViewMode.Heat => "Land surface temperature per 90 m block: median of summer 2023–25 Landsat 8/9 scenes. Surface, not air, temperature.",
+                    ? (district.Data.enmap.LibraryCheckedHere
+                        ? L.F($"What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({district.Data.enmap.acquired}): every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library ({district.Data.enmap.libraryPixels} pixels, each checked by eye).")
+                        : L.F($"What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({district.Data.enmap.acquired}): every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library borrowed from Cairo ({district.Data.enmap.libraryPixels} pixels checked by eye there; not yet checked here)."))
+                    : L.T("What surfaces are made of, per 90 m block (Sentinel-2, summer 2023–25): dark vs pale roofs, asphalt, sand and greenery."),
+                ViewMode.Heat => L.T("Land surface temperature per 90 m block: median of summer 2023–25 Landsat 8/9 scenes. Surface, not air, temperature."),
                 ViewMode.Growth => GrowthHint(),
                 ViewMode.Confidence => ConfidenceHint(district.Data),
-                _ => $"Heat exposure = residents × °C above {m.heatReferenceC:0.0} °C, the typical " +
-                     $"{(CityCatalog.CairoSelected ? "east-Cairo" : district.Data.CityName)} block. Residents: {(district.Data.ResidentsFromGhsl ? "GHS-POP 2025" : "WorldPop 2024")}.",
+                _ => L.F($"Heat exposure = residents × °C above {m.heatReferenceC:0.0} °C, the typical {(CityCatalog.CairoSelected ? L.T("east-Cairo") : district.Data.CityName)} block. Residents: {(district.Data.ResidentsFromGhsl ? "GHS-POP 2025" : "WorldPop 2024")}."),
             };
             ShowLegend(mode);
 
             int count = FiguresFor(mode).Count;
             _figuresButton.gameObject.SetActive(count > 0);
-            _figuresButtonLabel.text = count == 1 ? "Analysis map for this view  ›" : $"Analysis maps for this view ({count})  ›";
+            _figuresButtonLabel.text = count == 1 ? L.T("Analysis map for this view  ›") : L.F($"Analysis maps for this view ({count})  ›");
         }
 
         // ---------- analysis maps ----------
@@ -654,11 +651,8 @@ namespace CoolCairo
                 list.Insert(0, new AnalysisFigure
                 {
                     view = mode, image = photo,
-                    title = $"Satellite photo vs {ViewTitle(mode)}: drag to compare",
-                    caption = $"Left of the line: Sentinel-2 photo of this district ({PhotoDate}, 10 m). Right: the app's " +
-                              $"{ViewTitle(mode).ToLowerInvariant()} layer as it is on the map now, one colour per 90 m block, " +
-                              "with any plan you painted. Drag anywhere on the picture to move the line. " +
-                              "Contains modified Copernicus Sentinel data.",
+                    title = L.F($"Satellite photo vs {ViewTitle(mode)}: drag to compare"),
+                    caption = L.F($"Left of the line: Sentinel-2 photo of this district ({PhotoDate}, 10 m). Right: the app's {ViewTitle(mode).ToLowerInvariant()} layer as it is on the map now, one colour per 90 m block, with any plan you painted. Drag anywhere on the picture to move the line. Contains modified Copernicus Sentinel data."),
                 });
             return list;
         }
@@ -695,7 +689,7 @@ namespace CoolCairo
             }
             if (_photoShownOn == district.PhotoGround) return;
             _photoShownOn = district.PhotoGround;
-            _photoLabel.text = district.PhotoGround ? "Satellite photo ground: ON" : "Satellite photo ground: OFF";
+            _photoLabel.text = district.PhotoGround ? L.T("Satellite photo ground: ON") : L.T("Satellite photo ground: OFF");
             _photoLabel.color = district.PhotoGround ? HudStyle.Accent : HudStyle.Text;
         }
         Texture2D _photoApplied;
@@ -715,12 +709,12 @@ namespace CoolCairo
             }
         }
 
-        string PhotoDate => district.Data.flyIn != null && !string.IsNullOrEmpty(district.Data.flyIn.date) ? district.Data.flyIn.date : "summer";
+        string PhotoDate => district.Data.flyIn != null && !string.IsNullOrEmpty(district.Data.flyIn.date) ? district.Data.flyIn.date : L.T("summer");
 
         public static string ViewTitle(ViewMode m) => m switch
         {
-            ViewMode.Materials => "Materials", ViewMode.Heat => "Surface heat", ViewMode.Risk => "Heat risk",
-            ViewMode.Growth => "Growth", _ => "Data confidence",
+            ViewMode.Materials => L.T("Materials"), ViewMode.Heat => L.T("Surface heat"), ViewMode.Risk => L.T("Heat risk"),
+            ViewMode.Growth => L.T("Growth"), _ => L.T("Data confidence"),
         };
 
         // The map's block colours as a texture, one pixel per block (row 0 = south, as the photo's bottom).
@@ -749,27 +743,21 @@ namespace CoolCairo
             if (!d.HasEnmap) return list;
             var e = d.enmap;
             Texture2D Img(string file) => Resources.Load<Texture2D>($"Districts/{key}/{file}");
-            string borrowed = e.LibraryCheckedHere ? $"its own library of {e.libraryPixels} pixels, each checked by eye"
-                                                   : $"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)";
+            string borrowed = e.LibraryCheckedHere ? L.F($"its own library of {e.libraryPixels} pixels, each checked by eye")
+                                                   : L.F($"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)");
             var twins = new Dictionary<string, AnalysisFigure>
             {
                 ["fig3_model_fit"] = new AnalysisFigure
                 {
                     view = ViewMode.Heat, image = Img("fig3_model_fit_enmap"),
-                    title = $"Heat model v{Mathf.Max(e.modelVersion, 2)} (EnMAP): tested on areas it never saw",
-                    caption = "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned. " +
-                              $"Inputs: EnMAP material fractions{(e.UsesSpectrum ? ", the full EnMAP spectrum" : "")} and three SWIR absorption depths, seen through Landsat's ~100 m " +
-                              $"thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the " +
-                              $"first Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. " +
-                              $"Contains modified EnMAP data © DLR [{e.acquired.Substring(0, 4)}].",
+                    title = L.F($"Heat model v{Mathf.Max(e.modelVersion, 2)} (EnMAP): tested on areas it never saw"),
+                    caption = L.F($"Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned. Inputs: EnMAP material fractions{(e.UsesSpectrum ? L.T(", the full EnMAP spectrum") : "")} and three SWIR absorption depths, seen through Landsat's ~100 m thermal footprint, plus roof cover and building height. R² {e.r2Enmap:0.00} vs {e.r2Sentinel2:0.00} for the first Sentinel-2 model on the same {e.modelBlocks:N0} blocks. Materials from {borrowed}. Contains modified EnMAP data © DLR [{e.acquired.Substring(0, 4)}]."),
                 },
                 ["fig5_interventions"] = new AnalysisFigure
                 {
                     view = ViewMode.Risk, image = Img("fig5_interventions_enmap"),
-                    title = "What each cooling measure would do (EnMAP model)",
-                    caption = $"Change in {d.name}'s heat exposure with the EnMAP model. Blue: each measure at full adoption in " +
-                              $"every block. Orange: {e.targetedMeasures} on only the riskiest third of blocks; the black line " +
-                              "runs from weak to strong evidence (every effect at the low and the high end of its range).",
+                    title = L.T("What each cooling measure would do (EnMAP model)"),
+                    caption = L.F($"Change in {L.Place(d.name)}'s heat exposure with the EnMAP model. Blue: each measure at full adoption in every block. Orange: {L.Place(e.targetedMeasures)} on only the riskiest third of blocks; the black line runs from weak to strong evidence (every effect at the low and the high end of its range)."),
                 },
             };
             var result = new List<AnalysisFigure>();
@@ -786,38 +774,30 @@ namespace CoolCairo
             Texture2D Img(string file) => Resources.Load<Texture2D>($"Districts/{city.Key}/{file}");
             AnalysisFigure F(ViewMode view, string file, string title, string caption) =>
                 new AnalysisFigure { view = view, image = Img(file), title = title, caption = caption };
-            string district = $"{d.name} from the analysis: (a) Sentinel-2 summer photo, (b) surface materials at 10 m, " +
-                              "(c) summer surface temperature per 90 m block, (d) heat risk: residents × °C above the " +
-                              "typical block. White blocks in (d) are cooler than typical.";
+            string district = L.F($"{L.Place(d.name)} from the analysis: (a) Sentinel-2 summer photo, (b) surface materials at 10 m, (c) summer surface temperature per 90 m block, (d) heat risk: residents × °C above the typical block. White blocks in (d) are cooler than typical.");
             // With EnMAP (v1.4) the app's model is the EnMAP one; these two maps still show the
             // first, Sentinel-2 model, and say so.
-            string s2 = d.HasEnmap ? " (first model, Sentinel-2 materials)" : "";
+            bool s2 = d.HasEnmap;
             var list = new List<AnalysisFigure>
             {
-                F(ViewMode.Materials, "fig2_district", $"{d.name}: photo, materials, heat and risk", district),
-                F(ViewMode.Heat, "fig1_study_area", $"{city.Name}: summer surface temperature",
-                  $"The model area around {d.name}. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature " +
-                  "per 90 m block, centred on the typical urban block. The box is the district shown in this app."),
-                F(ViewMode.Heat, "fig3_model_fit", $"Heat model{s2}: tested on areas it never saw",
-                  "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned " +
-                  "(spatial cross-validation). Same pipeline and settings as Cairo; a test run, not yet validated on the ground."),
-                F(ViewMode.Risk, "fig2_district", $"{d.name}: photo, materials, heat and risk", district),
-                F(ViewMode.Risk, "fig5_interventions", $"What each cooling measure would do{s2}",
-                  $"Change in {d.name}'s heat exposure. Blue: each measure at full adoption in every block. Orange: cool " +
-                  "roofs and pocket parks on only the riskiest third of blocks."),
+                F(ViewMode.Materials, "fig2_district", L.F($"{L.Place(d.name)}: photo, materials, heat and risk"), district),
+                F(ViewMode.Heat, "fig1_study_area", L.F($"{city.Name}: summer surface temperature"),
+                  L.F($"The model area around {L.Place(d.name)}. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature per 90 m block, centred on the typical urban block. The box is the district shown in this app.")),
+                F(ViewMode.Heat, "fig3_model_fit", s2 ? L.T("Heat model (first model, Sentinel-2 materials): tested on areas it never saw") : L.T("Heat model: tested on areas it never saw"),
+                  L.T("Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned (spatial cross-validation). Same pipeline and settings as Cairo; a test run, not yet validated on the ground.")),
+                F(ViewMode.Risk, "fig2_district", L.F($"{L.Place(d.name)}: photo, materials, heat and risk"), district),
+                F(ViewMode.Risk, "fig5_interventions", s2 ? L.T("What each cooling measure would do (first model, Sentinel-2 materials)") : L.T("What each cooling measure would do"),
+                  L.F($"Change in {L.Place(d.name)}'s heat exposure. Blue: each measure at full adoption in every block. Orange: cool roofs and pocket parks on only the riskiest third of blocks.")),
             };
             var hs = d.hyperspectral;
             if (hs != null && hs.available == 1)   // after the heat model, as for Cairo
-                list.Insert(3, F(ViewMode.Heat, "fig4_hyperspectral", "Does hyperspectral data help?",
-                    $"How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km " +
-                    (hs.r2SpectraFull > 0f
-                        ? $"areas: R² {hs.r2SpectraFull:0.00} with EnMAP's full spectrum vs {hs.r2SpectraS2Bands:0.00} for the same scene at Sentinel-2's bands. "
-                        : $"areas: R² {hs.r2Hyperspectral:0.00} with EnMAP vs {hs.r2Multispectral:0.00} with Sentinel-2 (our features + spectra). ") +
-                    $"One EnMAP scene, {hs.acquired}. {hs.attribution}."));
+                list.Insert(3, F(ViewMode.Heat, "fig4_hyperspectral", L.T("Does hyperspectral data help?"),
+                    hs.r2SpectraFull > 0f
+                        ? L.F($"How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km areas: R² {hs.r2SpectraFull:0.00} with EnMAP's full spectrum vs {hs.r2SpectraS2Bands:0.00} for the same scene at Sentinel-2's bands. One EnMAP scene, {hs.acquired}. {hs.attribution}.")
+                        : L.F($"How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km areas: R² {hs.r2Hyperspectral:0.00} with EnMAP vs {hs.r2Multispectral:0.00} with Sentinel-2 (our features + spectra). One EnMAP scene, {hs.acquired}. {hs.attribution}.")));
             if (d.HasGrowth)
-                list.Add(F(ViewMode.Growth, "fig6_growth", $"Urban growth {d.growth.firstYear}–{d.growth.lastYear}",
-                    "From Google Open Buildings Temporal: (a) block classes, same colours as this view; (b) building " +
-                    "footprint area per year; (c) mean summer surface temperature of blocks built before, built since and still open."));
+                list.Add(F(ViewMode.Growth, "fig6_growth", L.F($"Urban growth {d.growth.firstYear}–{d.growth.lastYear}"),
+                    L.T("From Google Open Buildings Temporal: (a) block classes, same colours as this view; (b) building footprint area per year; (c) mean summer surface temperature of blocks built before, built since and still open.")));
             return WithEnmapTwins(list.Where(f => f.image != null).ToArray(), city.Key, d);
         }
 
@@ -845,26 +825,29 @@ namespace CoolCairo
             {
                 _figureImage.enabled = false;
                 _figureFit.aspectRatio = 1f;
-                _chart.ShowSwipe(f.image, LayerTexture(), $"SENTINEL-2 PHOTO · {PhotoDate}", $"{ViewTitle(district.Mode).ToUpperInvariant()} LAYER");
-                if (_figureTag != null) _figureTag.text = "COMPARE";
+                _chart.ShowSwipe(f.image, LayerTexture(), L.F($"SENTINEL-2 PHOTO · {PhotoDate}"), L.F($"{ViewTitle(district.Mode).ToUpperInvariant()} LAYER"));
+                if (_figureTag != null) _figureTag.text = L.T("COMPARE");
             }
             else if (kind != ChartView.Kind.None)
             {
                 _figureImage.enabled = false;
                 _figureFit.aspectRatio = ChartView.Aspect(kind);
                 _chart.Show(kind, Charts, district.Data, f.image);
-                if (_figureTag != null) _figureTag.text = "ANALYSIS CHART";
+                if (_figureTag != null) _figureTag.text = L.T("ANALYSIS CHART");
             }
             else
             {
                 _chart.Hide();
-                if (_figureTag != null) _figureTag.text = "ANALYSIS MAP";
+                if (_figureTag != null) _figureTag.text = L.T("ANALYSIS MAP");
                 _figureImage.enabled = true;
                 _figureImage.texture = f.image;
                 _figureFit.aspectRatio = f.image.width / (float)f.image.height;   // keep the figure's shape
             }
-            _figureTitle.text = f.title;
-            _figureCaption.text = kind == ChartView.Kind.Hyperspectral ? HyperspectralCaption(Charts.hyperspectral) ?? f.caption : f.caption;
+            // Cairo's maps carry their texts from the scene (ProjectSetup): translated by exact match;
+            // the other cities' texts were already translated where they were built.
+            string Exact(string s) => L.TryExact(s, out var ar) ? ar : s;
+            _figureTitle.text = Exact(f.title);
+            _figureCaption.text = kind == ChartView.Kind.Hyperspectral ? HyperspectralCaption(Charts.hyperspectral) ?? Exact(f.caption) : Exact(f.caption);
             _figureCount.text = $"{_figureIndex + 1} / {_figuresShown.Count}";
             SetPageable(_figurePrev, _figureIndex > 0);
             SetPageable(_figureNext, _figureIndex < _figuresShown.Count - 1);
@@ -872,7 +855,7 @@ namespace CoolCairo
             bool many = _figuresShown.Count > 1;
             _figurePrev.gameObject.SetActive(many);
             _figureNext.gameObject.SetActive(many);
-            _figureKeys.text = many ? "← → TO PAGE · ESC TO CLOSE" : "ESC TO CLOSE";
+            _figureKeys.text = many ? L.T("← → TO PAGE · ESC TO CLOSE") : L.T("ESC TO CLOSE");
         }
 
         // A page button with nowhere to go is switched off and faded, label included (the button
@@ -889,15 +872,14 @@ namespace CoolCairo
         {
             var g = district.Data.growth;
             if (g == null || g.available != 1) return "";
-            return $"Building cover per block, {g.firstYear} → {g.lastYear} (Google Open Buildings Temporal): " +
-                   $"{g.builtFirstKm2:0.00} → {g.builtLastKm2:0.00} km²; {g.newBlocks} new, {g.denserBlocks} denser blocks.";
+            return L.F($"Building cover per block, {g.firstYear} → {g.lastYear} (Google Open Buildings Temporal): {g.builtFirstKm2:0.00} → {g.builtLastKm2:0.00} km²; {g.newBlocks} new, {g.denserBlocks} denser blocks.");
         }
 
         // SHADE and WATER, beside the four tools of the scene and in their style.
         void AddScenarioTools()
         {
             var park = Find<Button>(HudStyle.ToolButtonPrefix + Intervention.PocketPark);
-            foreach (var (kind, key, name) in new[] { (Intervention.ShadeCanopy, "SHADE", "canopies"), (Intervention.StreetWatering, "WATER", "wet streets") })
+            foreach (var (kind, key, name) in new[] { (Intervention.ShadeCanopy, L.T("SHADE"), L.T("canopies")), (Intervention.StreetWatering, L.T("WATER"), L.T("wet streets")) })
             {
                 var b = Instantiate(park, park.transform.parent);
                 b.name = HudStyle.ToolButtonPrefix + kind;
@@ -912,11 +894,8 @@ namespace CoolCairo
         }
 
         static string ScenarioHint(Intervention tool, InterventionModel model) => tool == Intervention.ShadeCanopy
-            ? $"Light canopies over up to {InterventionModel.ShadeMaxShare:P0} of a block's asphalt: the ground below is about {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler " +
-              $"at the hottest hours. The satellite sees only their tops, so the block average falls by {-model.ShadeDelta:0.0} °C per unit of area. " +
-              "<color=#FF8A3D>Scenario</color> from tests in Phoenix; not tested in Cairo."
-            : $"Wet the asphalt nothing else covers on heatwave days: {Minus(model.StreetWateringDelta)} °C while it is wet (range {Minus(InterventionModel.WateringDeltaWeak)} to {Minus(InterventionModel.WateringDeltaStrong)} °C), " +
-              "and at least 3.2 litres per m² a day. <color=#FF8A3D>Scenario</color> from tests in Paris; not tested in Cairo.";
+            ? L.F($"Light canopies over up to {InterventionModel.ShadeMaxShare:P0} of a block's asphalt: the ground below is about {InterventionModel.ShadedGroundLow:0}–{InterventionModel.ShadedGroundHigh:0} °C cooler at the hottest hours. The satellite sees only their tops, so the block average falls by {-model.ShadeDelta:0.0} °C per unit of area. <color=#FF8A3D>Scenario</color> from tests in Phoenix; not tested in Cairo.")
+            : L.F($"Wet the asphalt nothing else covers on heatwave days: {Minus(model.StreetWateringDelta)} °C while it is wet (range {Minus(InterventionModel.WateringDeltaWeak)} to {Minus(InterventionModel.WateringDeltaStrong)} °C), and at least 3.2 litres per m² a day. <color=#FF8A3D>Scenario</color> from tests in Paris; not tested in Cairo.");
 
         void ShowTool(Intervention tool)
         {
@@ -926,56 +905,52 @@ namespace CoolCairo
             var model = district.Model;
             var e = district.Data.enmap;
             // How to use it first, then what it does.
-            _toolHint.text = "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color> " + (tool == Intervention.CoolRoof && model.UsesCoolingPaint ? CoolingPaintHint(model)
+            _toolHint.text = L.T("<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color>") + " " + (tool == Intervention.CoolRoof && model.UsesCoolingPaint ? CoolingPaintHint(model)
                 : tool >= Intervention.ShadeCanopy ? ScenarioHint(tool, model)
                 : model.UsesEnmap ? tool switch
             {
                 Intervention.CoolRoof when model.Coating == RoofCoating.HighPerformance =>
-                    $"Coat every roof with high-performance paint (albedo {model.CoatingAlbedo:0.00}): {Minus(model.CoolRoofDarkDelta)} °C per unit of area on dusty roofs, " +
-                    $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs." + CoatingNote(model),
+                    L.F($"Coat every roof with high-performance paint (albedo {model.CoatingAlbedo:0.00}): {Minus(model.CoolRoofDarkDelta)} °C per unit of area on dusty roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs.") + CoatingNote(model),
                 Intervention.CoolRoof =>
-                    $"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dusty roofs, " +
-                    $"{Minus(model.CoolRoofPaleDelta)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → {model.CoatingAlbedo:0.00}).",
+                    L.F($"Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dusty roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs (albedo {e.albedoDustyRoof:0.00} and {e.albedoPaleRoof:0.00} measured from the spectra → {model.CoatingAlbedo:0.00})."),
                 Intervention.Trees =>
-                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model; range {Minus(e.treesDeltaCWeak)} to {Minus(e.treesDeltaCStrong)} °C)." +
+                    L.F($"Plant street trees on up to {model.TreeMaxShare:P0} of a block's asphalt: {Minus(e.treesDeltaC)} °C per unit of area planted (our EnMAP heat model; range {Minus(e.treesDeltaCWeak)} to {Minus(e.treesDeltaCStrong)} °C).") +
                     TreeAgeNote(model),
                 Intervention.CoolPavement =>
-                    $"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40). " +
+                    L.F($"Coat asphalt with reflective paint: {Minus(e.coolPavementDeltaC)} °C per unit of area coated (albedo {e.albedoAsphalt:0.00} measured by EnMAP → 0.40).") + " " +
                     GlareNote,
                 _ =>
-                    $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(e.pocketParkDeltaC)} °C per unit of area greened (our EnMAP heat model; range {Minus(e.pocketParkDeltaCWeak)} to {Minus(e.pocketParkDeltaCStrong)} °C).",
+                    L.F($"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(e.pocketParkDeltaC)} °C per unit of area greened (our EnMAP heat model; range {Minus(e.pocketParkDeltaCWeak)} to {Minus(e.pocketParkDeltaCStrong)} °C)."),
             } : tool switch
             {
                 Intervention.CoolRoof =>
-                    $"Coat every roof in a block white. Per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dark roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs (published values, coating albedo {model.CoatingAlbedo:0.00})." +
+                    L.F($"Coat every roof in a block white. Per unit of area coated: {Minus(model.CoolRoofDarkDelta)} °C on dark roofs, {Minus(model.CoolRoofPaleDelta)} °C on pale roofs (published values, coating albedo {model.CoatingAlbedo:0.00}).") +
                     CoatingNote(model),
                 Intervention.Trees =>
-                    $"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data." +
+                    L.F($"Plant street trees on up to {model.TreeMaxShare:P0} of a block's dark ground. Effect estimated from our own data.") +
                     TreeAgeNote(model),
                 Intervention.CoolPavement =>
-                    $"Coat asphalt and dark paving with reflective paint: {Minus(m.coolPavementDeltaC)} °C per unit of area coated (published values, conservative). " +
+                    L.F($"Coat asphalt and dark paving with reflective paint: {Minus(m.coolPavementDeltaC)} °C per unit of area coated (published values, conservative).") + " " +
                     GlareNote,
                 _ =>
-                    $"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(m.pocketParkDeltaC)} °C per unit of area greened (our own data).",
+                    L.F($"Turn up to {model.ParkMaxShare:P0} of a block's bare sand into a small park: {Minus(m.pocketParkDeltaC)} °C per unit of area greened (our own data)."),
             });
         }
 
         // City of Phoenix and ASU, Cool Pavement Phase 2 (October 2024): 5.5 °F more heat felt at noon and in the afternoon.
-        const string GlareNote = "It reflects sun onto people: in Phoenix, walkers felt about 3 °C more heat by day.";
+        static string GlareNote => L.T("It reflects sun onto people: in Phoenix, walkers felt about 3 °C more heat by day.");
 
         static string CoolingPaintHint(InterventionModel model)
         {
             float pale = model.CoatingAlbedo - model.PaleRoofAlbedo, dark = model.CoatingAlbedo - model.DarkRoofAlbedo;
             float trial = -InterventionModel.RoofTrialDtsPerAlbedo;
-            return $"Cooling paint on every roof: about {trial * pale:0}–{trial * dark:0} °C cooler on the roof itself in full sun; the block average " +
-                   $"falls by its roof share × {-model.CoolRoofPaleDelta:0}–{-model.CoolRoofDarkDelta:0} °C. " +
-                   "<color=#FF8A3D>Scenario</color> from field trials, dust counted; not tested in Cairo.";
+            return L.F($"Cooling paint on every roof: about {trial * pale:0}–{trial * dark:0} °C cooler on the roof itself in full sun; the block average falls by its roof share × {-model.CoolRoofPaleDelta:0}–{-model.CoolRoofDarkDelta:0} °C. <color=#FF8A3D>Scenario</color> from field trials, dust counted; not tested in Cairo.");
         }
 
         // Shown only with the high-performance coating: what the scenario assumes.
         static string CoatingNote(InterventionModel model) =>
             model.Coating == RoofCoating.HighPerformance
-                ? " <color=#FF8A3D>Sensitivity test:</color> assumes it stays at 0.90; Cairo dust lowers it."
+                ? " " + L.T("<color=#FF8A3D>Sensitivity test:</color> assumes it stays at 0.90; Cairo dust lowers it.")
                 : "";
 
         // How many blocks one dab covers away from the edges (1, 5, 13, 29, ...).
@@ -983,7 +958,7 @@ namespace CoolCairo
         {
             var d = district.Data;
             int n = brush.Footprint(d.rows / 2 * d.cols + d.cols / 2).Count;
-            _brushValue.text = n == 1 ? "1 block" : $"{n} blocks";
+            _brushValue.text = n == 1 ? L.T("1 block") : L.F($"{n} blocks");
         }
 
         internal static void Highlight(Button b, bool selected)
@@ -1016,15 +991,15 @@ namespace CoolCairo
             var sel = Scope.Where(model.IsValid).ToList();
             if (sel.Count == 0) sel = Scope.ToList();
             _beforeLst = sel.Average(model.BaselineLst);
-            _kpiTitle.text = "⌜ SURFACE TEMP · SELECTION ⌝";
-            _delta.sub.text = $"{Scope.Count} blocks selected · Esc clears";
+            _kpiTitle.text = L.T("⌜ SURFACE TEMP · SELECTION ⌝");
+            _delta.sub.text = L.F($"{Scope.Count} blocks selected · Esc clears");
             Retarget(_delta, sel.Average(model.Lst), lowerIsBetter: true);
             float e0 = Scope.Sum(b => model.Exposure(b, false)), e1 = Scope.Sum(b => model.Exposure(b));
             _exposure.sub.text = e1 < e0 - 0.5f
-                ? $"person·°C · selection · {Minus(e0 > 0f ? 100f * (e1 - e0) / e0 : 0f, "0")}%"
-                : "person·°C · in the selection";
+                ? L.F($"person·°C · selection · {Minus(e0 > 0f ? 100f * (e1 - e0) / e0 : 0f, "0")}%")
+                : L.T("person·°C · in the selection");
             Retarget(_exposure, e1, lowerIsBetter: true);
-            _residents.sub.text = $"of {Scope.Sum(model.Residents):N0} in the selection";
+            _residents.sub.text = L.F($"of {Scope.Sum(model.Residents):N0} in the selection");
             Retarget(_residents, Scope.Where(b => model.DeltaLst(b) < -0.01f).Sum(model.Residents), lowerIsBetter: false);
             _kpisReady = true;
         }
@@ -1049,15 +1024,17 @@ namespace CoolCairo
             {
                 _beforeLst = treated.before;
                 after = treated.after;
-                _kpiTitle.text = "⌜ SURFACE TEMP · TREATED ⌝";
-                _delta.sub.text = $"{treated.blocks} {(treated.blocks == 1 ? "block" : "blocks")} · up to {Minus(treated.maxCooling)} °C";
+                _kpiTitle.text = L.T("⌜ SURFACE TEMP · TREATED ⌝");
+                _delta.sub.text = treated.blocks == 1
+                    ? L.F($"{treated.blocks} block · up to {Minus(treated.maxCooling)} °C")
+                    : L.F($"{treated.blocks} blocks · up to {Minus(treated.maxCooling)} °C");
             }
             else
             {
                 _beforeLst = model.MeanLst(false);
                 after = model.MeanLst();
-                _kpiTitle.text = "⌜ SURFACE TEMP · AVG ⌝";
-                _delta.sub.text = $"today · mean of {blocks} blocks";
+                _kpiTitle.text = L.T("⌜ SURFACE TEMP · AVG ⌝");
+                _delta.sub.text = L.F($"today · mean of {blocks} blocks");
             }
             Retarget(_delta, after, lowerIsBetter: true);
 
@@ -1067,14 +1044,20 @@ namespace CoolCairo
             if (plan && model.HasRanges && nowRisk < baseRisk - 0.5f)
             {
                 var (weak, strong) = model.ExposureRange();
-                string r = PlanDashboard.RangeText(baseRisk, weak, strong);
-                if (r.Contains(" to ")) range = $" ({r.Replace("%", "")})";   // no range: just the figure
+                // A range only when its ends differ (what RangeText writes as "a to b"); decided from
+                // the numbers, not the text, which may be translated.
+                float w = 100f * (baseRisk - weak) / baseRisk, s = 100f * (baseRisk - strong) / baseRisk;
+                if (Mathf.RoundToInt(w) != Mathf.RoundToInt(s))
+                    range = PlanDashboard.RangeText(baseRisk, weak, strong).Replace("%", "");   // no range: just the figure
             }
             // With a range the card is full: "person·°C · −94% (−80 to −95)"; else "… vs today".
-            _exposure.sub.text = plan ? $"{(model.IsScenario ? "<color=#FF8A3D>scenario</color>" : "person·°C")} · {Minus(pct, "0")}%{(range.Length > 0 ? range : " vs today")}" : "person·°C · no plan yet";
+            string unit = model.IsScenario ? L.T("<color=#FF8A3D>scenario</color>") : L.T("person·°C");
+            _exposure.sub.text = !plan ? L.T("person·°C · no plan yet")
+                : range.Length > 0 ? L.F($"{unit} · {Minus(pct, "0")}% ({range})")
+                : L.F($"{unit} · {Minus(pct, "0")}% vs today");
             Retarget(_exposure, nowRisk, lowerIsBetter: true);
 
-            _residents.sub.text = $"of {model.TotalResidents():N0} residents";
+            _residents.sub.text = L.F($"of {model.TotalResidents():N0} residents");
             Retarget(_residents, model.ResidentsInCooledBlocks(), lowerIsBetter: false);
             _kpisReady = true;
         }
@@ -1105,7 +1088,7 @@ namespace CoolCairo
                 r.glow.color = c;
             }
             bool cooler = _delta.target < _beforeLst - 0.005f;
-            _delta.value.text = cooler ? $"{_beforeLst:0.0} → {_delta.shown:0.0} °C" : $"{_delta.shown:0.0} °C";
+            _delta.value.text = cooler ? L.F($"{_beforeLst:0.0} → {_delta.shown:0.0} °C") : L.F($"{_delta.shown:0.0} °C");
             _delta.value.color = cooler ? HudStyle.Good : HudStyle.Text;
             float baseRisk = ScopedExposureBefore;   // the selection's own today when lassoed
             _exposure.value.text = $"{_exposure.shown:N0}";
@@ -1155,18 +1138,18 @@ namespace CoolCairo
             if (_daysRow != null) _daysRow.SetActive(mode == ViewMode.Heat && district.Data.HasHotDays && !district.Night);
             if (mode == ViewMode.Materials)
             {
-                _legendTitle.text = LayerTitle(mode) ?? "Surface materials (share per block)";
+                _legendTitle.text = LayerTitle(mode) ?? L.T("Surface materials (share per block)");
                 return;
             }
             if (mode == ViewMode.Confidence)
             {
-                _legendTitle.text = LayerTitle(mode) ?? "Data confidence (inputs per block)";
+                _legendTitle.text = LayerTitle(mode) ?? L.T("Data confidence (inputs per block)");
                 return;
             }
             if (mode == ViewMode.Growth)
             {
                 var g = district.Data.growth;
-                _legendTitle.text = $"Urban growth {g.firstYear}–{g.lastYear}";
+                _legendTitle.text = L.F($"Urban growth {g.firstYear}–{g.lastYear}");
                 return;
             }
             var px = new Color[_rampTex.width];
@@ -1181,23 +1164,23 @@ namespace CoolCairo
             _rampTex.Apply(false);
             if (mode == ViewMode.Heat)
             {
-                string days = district.Scene >= 0 ? $", scene {district.SceneDate}"
-                            : district.HotDays ? $", hottest days ({district.Data.hotDays.percentile}th pct.)" : "";
-                if (district.Model.Future && !district.Night) days += ", summers ~2045";
-                string what = district.Night ? "Night surface temperature, summer" : "Land surface temperature";
+                string days = district.Scene >= 0 ? L.F($", scene {district.SceneDate}")
+                            : district.HotDays ? L.F($", hottest days ({district.Data.hotDays.percentile}th pct.)") : "";
+                if (district.Model.Future && !district.Night) days += L.T(", summers ~2045");
+                string what = district.Night ? L.T("Night surface temperature, summer") : L.T("Land surface temperature");
                 _legendTitle.text = district.Palette == HeatPalette.Report
-                    ? $"{what}{days} (grey = {(district.Night ? "middle" : "typical")} block, {district.HeatReference:0.0} °C)"
-                    : $"{what}{days}";
+                    ? L.F($"{what}{days} (grey = {(district.Night ? L.T("middle") : L.T("typical"))} block, {district.HeatReference:0.0} °C)")
+                    : what + days;
                 string f = district.Night ? "0.0" : "0";   // the whole night scale is about 1 °C wide
-                _legendMin.text = $"{district.HeatMin.ToString(f)} °C";
-                _legendMax.text = $"{district.HeatMax.ToString(f)} °C";
+                _legendMin.text = L.F($"{district.HeatMin.ToString(f)} °C");
+                _legendMax.text = L.F($"{district.HeatMax.ToString(f)} °C");
             }
             else
             {
                 _legendTitle.text = classes
-                    ? $"Heat exposure (person·°C per block), {(district.Classing == RiskClassing.Fixed ? "5 fixed steps" : "5 groups, same block count")}"
-                    : "Heat exposure (person·°C per block)";
-                if (district.Model.Future) _legendTitle.text += ", summers ~2045";
+                    ? L.F($"Heat exposure (person·°C per block), {(district.Classing == RiskClassing.Fixed ? L.T("5 fixed steps") : L.T("5 groups, same block count"))}")
+                    : L.T("Heat exposure (person·°C per block)");
+                if (district.Model.Future) _legendTitle.text += L.T(", summers ~2045");
                 _legendMin.text = "> 0";
                 _legendMax.text = $"{district.RiskMax:N0}+";
             }
@@ -1315,10 +1298,10 @@ namespace CoolCairo
             var b = district.Data.blocks;
             float t0 = model.BaselineLst(h), t1 = model.Lst(h);
             float e0 = model.Exposure(h, false), e1 = model.Exposure(h);
-            string temp = $"{t0:0.0} °C";
+            string temp = L.F($"{t0:0.0} °C");
             if (t1 < t0 - 0.01f)
             {
-                temp = $"{t0:0.0} °C → <color=#4CD08A>{t1:0.0} °C</color>";
+                temp = L.F($"{t0:0.0} °C → <color=#4CD08A>{t1:0.0} °C</color>");
                 if (model.HasRanges)   // every effect weak – strong
                 {
                     var (dw, ds) = model.DeltaRange(h);
@@ -1326,29 +1309,30 @@ namespace CoolCairo
                 }
             }
             string expo = e1 < e0 - 0.5f ? $"{e0:N0} → <color=#4CD08A>{e1:N0}</color>" : $"{e0:N0}";
-            _tooltipTitle.text = $"⌜ BLOCK {h:0000} ⌝   R{h / district.Data.cols:00} · C{h % district.Data.cols:00}";
+            _tooltipTitle.text = L.F($"⌜ BLOCK {h:0000} ⌝   R{h / district.Data.cols:00} · C{h % district.Data.cols:00}");
             // Short card (v1.6): five or six lines; I opens everything else in a big window.
+            string mostly = string.Join(L.T(", "), Materials(district.Data, model, h).Take(2)
+                                                  .Select(m => $"<color=#E8EEF6>{L.T(m.name).ToLower()} {m.share:P0}</color>"));
             var lines = new List<string>
             {
-                $"{(district.Mode == ViewMode.Heat && district.Night ? "Morning surface (10:30)" : "Surface temperature")}  <color=#E8EEF6>{temp}</color>",
-                CompareText(h).Replace("vs typical block", "vs typical"),
-                $"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color>",
-                "Mostly " + string.Join(", ", Materials(district.Data, model, h).Take(2)
-                                                  .Select(m => $"<color=#E8EEF6>{m.name.ToLower()} {m.share:P0}</color>")),
+                $"{(district.Mode == ViewMode.Heat && district.Night ? L.T("Morning surface (10:30)") : L.T("Surface temperature"))}  <color=#E8EEF6>{temp}</color>",
+                CompareText(h, shortForm: true),
+                L.F($"Residents <color=#E8EEF6>{model.Residents(h):N0}</color>  ·  heat exposure <color=#E8EEF6>{expo}</color>"),
+                L.F($"Mostly {mostly}"),
             };
             string layer = LayerCardLine(h);
             if (layer.Length > 0) lines.Add(layer);
             string trust = ConfidenceText(district.Data, h);
             if (trust.Length > 0) lines.Add(trust.Split('\n')[0]);
             if (TreatNote(model, district.Data, h).Length > 0)
-                lines.Add("<color=#FFB84D>Little to treat here</color>");
-            lines.Add(pinnedCard ? "<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>"
-                                 : "<size=90%><color=#8FA3BF>Press I for all about this block</color></size>");
+                lines.Add(L.T("<color=#FFB84D>Little to treat here</color>"));
+            lines.Add(pinnedCard ? L.T("<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>")
+                                 : L.T("<size=90%><color=#8FA3BF>Press I for all about this block</color></size>"));
             _tooltipBody.text = string.Join("\n", lines);
             if (_detailsButton != null) _detailsButton.gameObject.SetActive(pinnedCard);
             if (Input.GetKeyDown(KeyCode.I) && !Typing) _details.Show(h);
 
-            if (pinnedCard) _tooltipTitle.text += "   <color=#FF8A3D>PINNED · ESC</color>";
+            if (pinnedCard) _tooltipTitle.text += "   " + L.T("<color=#FF8A3D>PINNED · ESC</color>");
 
             // Follow the mouse (or sit next to the pinned block), flipping sides near the screen edges.
             Vector2 anchor = Input.mousePosition;
@@ -1369,7 +1353,8 @@ namespace CoolCairo
         // not at a glance. With a plan painted, the treated difference follows the arrow.
         float[] _districtLst;
         DistrictData _districtLstFor;
-        public string CompareText(int h)
+        // shortForm: the block card's shorter "vs typical" (the details window says "vs typical block").
+        public string CompareText(int h, bool shortForm = false)
         {
             var d = district.Data;
             var model = district.Model;
@@ -1379,15 +1364,19 @@ namespace CoolCairo
                 _districtLstFor = d;
             }
             float r = d.model.heatReferenceC, t0 = model.BaselineLst(h), t1 = model.Lst(h);
-            static string Diff(float x) =>
-                $"<color={(x > 0.5f ? "#FF8A3D" : x < -0.5f ? "#6FC3FF" : "#E8EEF6")}>{x:+0.0;−0.0;0.0} °C</color>";
+            static string Diff(float x)
+            {
+                string hex = x > 0.5f ? "#FF8A3D" : x < -0.5f ? "#6FC3FF" : "#E8EEF6";
+                return L.F($"<color={hex}>{x:+0.0;−0.0;0.0} °C</color>");
+            }
             string diff = Diff(t0 - r);
             if (t1 < t0 - 0.01f) diff += " → " + Diff(t1 - r);
             int n = _districtLst.Length, hotter = _districtLst.Count(v => v < t0), cooler = _districtLst.Count(v => v > t0);
             string rank = hotter >= cooler
-                ? $"hotter than {hotter * 100 / n} %"
-                : $"cooler than {cooler * 100 / n} %";
-            return $"{diff} vs typical block {r:0.0} °C  ·  {rank}";
+                ? L.F($"hotter than {hotter * 100 / n} %")
+                : L.F($"cooler than {cooler * 100 / n} %");
+            return shortForm ? L.F($"{diff} vs typical {r:0.0} °C  ·  {rank}")
+                             : L.F($"{diff} vs typical block {r:0.0} °C  ·  {rank}");
         }
 
         // Heat-island index (app v1.5): how much hotter the block is than the district's own cool
@@ -1416,9 +1405,9 @@ namespace CoolCairo
         {
             var model = district.Model;
             float c = CoolTenthC, i0 = model.BaselineLst(h) - c, i1 = model.Lst(h) - c;
-            string v = $"<color=#E8EEF6>{i0:+0.0;−0.0;0.0} °C</color>";
-            if (i1 < i0 - 0.05f) v += $" → <color=#4CD08A>{i1:+0.0;−0.0;0.0} °C</color>";
-            return $"Heat-island index {v} over the district's coolest tenth of blocks ({c:0.0} °C)";
+            string v = L.F($"<color=#E8EEF6>{i0:+0.0;−0.0;0.0} °C</color>");
+            if (i1 < i0 - 0.05f) v += " → " + L.F($"<color=#4CD08A>{i1:+0.0;−0.0;0.0} °C</color>");
+            return L.F($"Heat-island index {v} over the district's coolest tenth of blocks ({c:0.0} °C)");
         }
 
         // Heat-vulnerable residents (app v1.5): under-5s and 65+, and the block's 1-5 score among
@@ -1428,30 +1417,28 @@ namespace CoolCairo
         public static string RoomText(DistrictData d, int block)
         {
             var parts = new List<string>();
-            if (d.HasTreeSpots) parts.Add($"room for <color=#E8EEF6>{d.TreeSpots(block)}</color> street trees");
-            if (d.HasOpenSpace && d.blocks.openSpaceM2[block] >= 1f) parts.Add($"open space <color=#E8EEF6>{d.blocks.openSpaceM2[block]:N0} m²</color>");
-            string room = parts.Count == 0 ? "" : "Streets: " + string.Join("  ·  ", parts) + " <color=#8FA3BF>(OSM)</color>";
+            if (d.HasTreeSpots) parts.Add(L.F($"room for <color=#E8EEF6>{d.TreeSpots(block)}</color> street trees"));
+            if (d.HasOpenSpace && d.blocks.openSpaceM2[block] >= 1f) parts.Add(L.F($"open space <color=#E8EEF6>{d.blocks.openSpaceM2[block]:N0} m²</color>"));
+            string joined = string.Join("  ·  ", parts);
+            string room = parts.Count == 0 ? "" : L.F($"Streets: {joined} <color=#8FA3BF>(OSM)</color>");
             if (d.HasHelpPlaces)
                 room += (room.Length > 0 ? "\n" : "") +
-                        $"Walk to a clinic <color=#E8EEF6>{Walk(d.blocks.clinicWalkM[block])}</color>  ·  a cool public place " +
-                        $"<color=#E8EEF6>{Walk(d.blocks.coolWalkM[block])}</color> <color=#8FA3BF>(OSM network)</color>";
+                        L.F($"Walk to a clinic <color=#E8EEF6>{Walk(d.blocks.clinicWalkM[block])}</color>  ·  a cool public place <color=#E8EEF6>{Walk(d.blocks.coolWalkM[block])}</color> <color=#8FA3BF>(OSM network)</color>");
             return room;
         }
 
-        static string Walk(float m) => m >= 5000f ? "over 5 km" : m >= 1000f ? $"{m / 1000f:0.0} km" : $"{Mathf.Round(m / 10f) * 10f:0} m";
+        static string Walk(float m) => m >= 5000f ? L.T("over 5 km") : m >= 1000f ? L.F($"{m / 1000f:0.0} km") : L.F($"{Mathf.Round(m / 10f) * 10f:0} m");
 
         public static string VulnerabilityText(DistrictData d, int block)
         {
             if (!d.HasVulnerability || block < 0 || block >= d.BlockCount || d.blocks.valid[block] != 1) return "";
             var b = d.blocks;
             int s = Mathf.Clamp(b.vulnerability[block], 0, 5);
-            string counts = $"Vulnerable residents <color=#E8EEF6>{b.under5[block]:N0}</color> under 5 · " +
-                            $"<color=#E8EEF6>{b.over65[block]:N0}</color> aged 65+";
+            string counts = L.F($"Vulnerable residents <color=#E8EEF6>{b.under5[block]:N0}</color> under 5 · <color=#E8EEF6>{b.over65[block]:N0}</color> aged 65+");
             if (!d.VulnerabilityScored)
-                return counts + $" ({b.vulnerableShare[block]:P0})\n<size=85%><color=#8FA3BF>No 1–5 score: the age mix in this data is " +
-                       $"nearly the same in every block ({d.vulnerability.shareP10:P1}–{d.vulnerability.shareP90:P1})</color></size>";
-            if (s == 0) return counts + " · <color=#8FA3BF>too few residents to score</color>";
-            return counts + $" ({b.vulnerableShare[block]:P0}) · score <color={VulnerabilityHex[s]}>{s} of 5</color>";
+                return L.F($"{counts} ({b.vulnerableShare[block]:P0})\n<size=85%><color=#8FA3BF>No 1–5 score: the age mix in this data is nearly the same in every block ({d.vulnerability.shareP10:P1}–{d.vulnerability.shareP90:P1})</color></size>");
+            if (s == 0) return L.F($"{counts} · <color=#8FA3BF>too few residents to score</color>");
+            return L.F($"{counts} ({b.vulnerableShare[block]:P0}) · score <color={VulnerabilityHex[s]}>{s} of 5</color>");
         }
 
         // A block the four measures can hardly change (under 5% of it is roofs, asphalt or the park
@@ -1463,9 +1450,9 @@ namespace CoolCairo
             float treatable = model.TreatableShare(block);
             if (treatable >= 0.05f) return "";
             string cause = d.blocks.roofFrac[block] <= 0f && model.Residents(block) >= 1f
-                ? "No roofs mapped, though residents live here (likely an OpenStreetMap gap). "
-                : "Mostly pale paving and greenery, which these measures do not change. ";
-            return $"<color=#FFB84D>Little to treat: {cause}The measures can change at most {treatable:P0} of this block.</color>";
+                ? L.T("No roofs mapped, though residents live here (likely an OpenStreetMap gap).")
+                : L.T("Mostly pale paving and greenery, which these measures do not change.");
+            return L.F($"<color=#FFB84D>Little to treat: {cause} The measures can change at most {treatable:P0} of this block.</color>");
         }
 
         // ---------- data confidence ----------
@@ -1481,39 +1468,37 @@ namespace CoolCairo
             if (!d.HasQuality || block < 0 || block >= d.BlockCount) return "";
             var b = d.blocks;
             int c = Mathf.Clamp(b.confidence[block], 0, 2), why = b.confidenceReason[block];
-            string head = $"Data confidence  <color={ConfidenceHex[c]}>{ConfidenceNames[c]}</color>" +
-                          (c < 2 && why >= 0 && why < 3 ? $"  ·  {ConfidenceCause[why]}" : "");
+            // The names and causes stay English in the arrays (the self-test reads them); shown translated.
+            string head = L.F($"Data confidence  <color={ConfidenceHex[c]}>{L.T(ConfidenceNames[c])}</color>") +
+                          (c < 2 && why >= 0 && why < 3 ? "  ·  " + L.T(ConfidenceCause[why]) : "");
             float fc = b.footprintCompleteness[block];
-            string footprints = fc < 0f ? "little built-up area" : $"{fc:P0} of built-up area mapped";
+            string footprints = fc < 0f ? L.T("little built-up area") : L.F($"{fc:P0} of built-up area mapped");
             float filled = b.footprintFilledShare != null && b.footprintFilledShare.Length == d.BlockCount
                 ? b.footprintFilledShare[block] : 0f;
-            if (filled >= 0.005f) footprints += $" ({filled:P0} from Google / Microsoft outlines)";
+            if (filled >= 0.005f) footprints += " " + L.F($"({filled:P0} from Google / Microsoft outlines)");
             float hm = b.heightMeasuredShare[block], hg = b.heightGhslShare[block];
             string heights;
-            if (hm < 0f) heights = "no buildings";
+            if (hm < 0f) heights = L.T("no buildings");
             else
             {
-                var parts = new List<string> { $"{hm:P0} measured" };
-                if (hg >= 0.005f) parts.Add($"{hg:P0} GHSL 100 m");
+                var parts = new List<string> { L.F($"{hm:P0} measured") };
+                if (hg >= 0.005f) parts.Add(L.F($"{hg:P0} GHSL 100 m"));
                 float guessed = 1f - hm - Mathf.Max(0f, hg);
-                if (guessed >= 0.005f) parts.Add($"{guessed:P0} default");
-                heights = string.Join(", ", parts);
+                if (guessed >= 0.005f) parts.Add(L.F($"{guessed:P0} default"));
+                heights = string.Join(L.T(", "), parts);
             }
             string residents = d.ResidentsFromGhsl ? "GHS-POP" : "WorldPop";
-            return head + $"\n<size=90%>Footprints {footprints} · heights {heights} · residents {residents}</size>";
+            return head + "\n" + L.F($"<size=90%>Footprints {footprints} · heights {heights} · residents {residents}</size>");
         }
 
         public static string ConfidenceHint(DistrictData d)
         {
             if (!d.HasQuality) return "";
             var q = d.dataQuality;
-            string reference = string.IsNullOrEmpty(q.footprintReference) ? "satellite built-up area" : q.footprintReference;
-            return $"How far each block's numbers can be trusted, from its inputs: OpenStreetMap footprints vs the built-up " +
-                   $"area seen from space ({reference}), measured building heights, and the residents layer. " +
-                   (q.footprintsFilled > 0f ? $"{q.footprintsFilled:P0} of buildings fill OpenStreetMap gaps with Google / Microsoft outlines. " : "") +
-                   $"Low means " +
-                   $"under {q.footprintMedium:P0} of buildings mapped or heights mostly guessed. In this district: " +
-                   $"{q.high:P0} high, {q.medium:P0} medium, {q.low:P0} low.";
+            string reference = string.IsNullOrEmpty(q.footprintReference) ? L.T("satellite built-up area") : q.footprintReference;
+            return L.F($"How far each block's numbers can be trusted, from its inputs: OpenStreetMap footprints vs the built-up area seen from space ({reference}), measured building heights, and the residents layer.") + " " +
+                   (q.footprintsFilled > 0f ? L.F($"{q.footprintsFilled:P0} of buildings fill OpenStreetMap gaps with Google / Microsoft outlines.") + " " : "") +
+                   L.F($"Low means under {q.footprintMedium:P0} of buildings mapped or heights mostly guessed. In this district: {q.high:P0} high, {q.medium:P0} medium, {q.low:P0} low.");
         }
 
         // ---------- texts from district.json ----------
@@ -1527,37 +1512,30 @@ namespace CoolCairo
             {
                 var e = d.enmap;
                 string lib = e.LibraryCheckedHere
-                    ? $"{e.libraryPixels} library pixels checked by eye"
-                    : $"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)";
-                string v2 = e.modelVersion >= 2
-                    ? $" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint"
+                    ? L.F($"{e.libraryPixels} library pixels checked by eye")
+                    : L.F($"Cairo's library ({e.libraryPixels} pixels checked by eye in Cairo, not yet here)");
+                // The model's extra inputs (v2, v3) as one phrase after "EnMAP fractions".
+                string v2 = e.modelVersion >= 3
+                    ? L.F($" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint, the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height, distance to open desert and the block's share in building shadow at the satellite's 10:30 pass (heat model v{e.modelVersion}: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})")
+                    : e.modelVersion >= 2
+                    ? L.F($" plus three SWIR band depths, seen through Landsat's {e.footprintFwhmM:0} m thermal footprint")
                     : "";
-                if (e.modelVersion >= 3)
-                    v2 += ", the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height, distance to open desert " +
-                          "and the block's share in building shadow at the satellite's 10:30 pass " +
-                          $"(heat model v{e.modelVersion}: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {e.r2EnmapV2:0.00})";
                 int n = e.modelBlocks > 0 ? e.modelBlocks : m.nBlocks;
-                text = $"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. " +
-                       $"Heat model on EnMAP fractions{v2}: spatial cross-validated R² {e.r2Enmap:0.00} " +
-                       $"(first Sentinel-2 model: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {n:N0} urban blocks.";
+                text = L.F($"Block-level (90 m) land surface temperature. Materials: EnMAP ({e.acquired}), unmixed with {lib}. Heat model on EnMAP fractions{v2}: spatial cross-validated R² {e.r2Enmap:0.00} (first Sentinel-2 model: {e.r2Sentinel2:0.00}), error ±{e.maeEnmap:0.0} °C, same {n:N0} urban blocks.");
                 if (e.UsesSpectrum)
-                    text += $" The full EnMAP spectrum ({e.spectrumComponents} components) is one of its inputs: R² {e.r2EnmapV3:0.00} without it. " +
-                            "Planting trees in a plan moves a block's spectrum from asphalt towards vegetation.";
+                    text += " " + L.F($"The full EnMAP spectrum ({e.spectrumComponents} components) is one of its inputs: R² {e.r2EnmapV3:0.00} without it. Planting trees in a plan moves a block's spectrum from asphalt towards vegetation.");
             }
             else
-                text = $"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, " +
-                       $"error ±{m.maeSpatialCv:0.0} °C, {m.nBlocks:N0} urban blocks.";
+                text = L.F($"Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {m.r2SpatialCv:0.00}, error ±{m.maeSpatialCv:0.0} °C, {m.nBlocks:N0} urban blocks.");
             if (district.Model.UsesEnmap) text += EffectNotes(d.enmap);
             text = d.TrustLine + "\n" + text;
             var h = d.hyperspectral;
             if (h != null && h.available == 1)
                 text += h.r2SpectraFull > 0f
-                    ? $"\nHyperspectral EnMAP ({h.acquired}): the full spectrum explains heat at R² {h.r2SpectraFull:0.00} vs {h.r2SpectraS2Bands:0.00} for the same scene at Sentinel-2's bands."
-                    : $"\nHyperspectral EnMAP ({h.acquired}) explains heat at R² {h.r2Hyperspectral:0.00} vs {h.r2Multispectral:0.00} with Sentinel-2.";
+                    ? "\n" + L.F($"Hyperspectral EnMAP ({h.acquired}): the full spectrum explains heat at R² {h.r2SpectraFull:0.00} vs {h.r2SpectraS2Bands:0.00} for the same scene at Sentinel-2's bands.")
+                    : "\n" + L.F($"Hyperspectral EnMAP ({h.acquired}) explains heat at R² {h.r2Hyperspectral:0.00} vs {h.r2Multispectral:0.00} with Sentinel-2.");
             // Satellites measure surfaces, not air; give the air effect only as a cited city-wide range.
-            text += "\n<b>Surface ≠ air temperature.</b> Studies suggest city-wide cool roofs lower air temperature by " +
-                    "~0.1–0.33 °C per +0.1 roof albedo (Santamouris 2014, cited in Wang et al. 2020); the effect on air " +
-                    "is smaller than on surfaces and spreads beyond the district.";
+            text += "\n" + L.T("<b>Surface ≠ air temperature.</b> Studies suggest city-wide cool roofs lower air temperature by ~0.1–0.33 °C per +0.1 roof albedo (Santamouris 2014, cited in Wang et al. 2020); the effect on air is smaller than on surfaces and spreads beyond the district.");
             return text;
         }
 
@@ -1566,21 +1544,22 @@ namespace CoolCairo
         {
             string t = "";
             if (e.HasAoa)
-                t += e.aoaPlanOutside == 0
-                    ? $"\nPlan within the model's data: after the targeted plan, all {e.aoaPlanTreated} treated blocks still look like blocks the model learned from" +
-                      (e.aoaOutsideToday > 0 ? $" ({e.aoaOutsideToday} of {e.aoaBlocks} blocks are unusual already today)." : ".")
-                    : $"\n<color=#FFB547>Plan partly outside the model's data:</color> after the targeted plan, {e.aoaPlanOutside} of {e.aoaPlanTreated} treated blocks " +
-                      $"have inputs unlike any block the model learned from ({e.aoaPlanOutsideBefore} already today); their tree cooling is less certain.";
+                t += "\n" + (e.aoaPlanOutside == 0
+                    ? e.aoaOutsideToday > 0
+                        ? L.F($"Plan within the model's data: after the targeted plan, all {e.aoaPlanTreated} treated blocks still look like blocks the model learned from ({e.aoaOutsideToday} of {e.aoaBlocks} blocks are unusual already today).")
+                        : L.F($"Plan within the model's data: after the targeted plan, all {e.aoaPlanTreated} treated blocks still look like blocks the model learned from.")
+                    : L.F($"<color=#FFB547>Plan partly outside the model's data:</color> after the targeted plan, {e.aoaPlanOutside} of {e.aoaPlanTreated} treated blocks have inputs unlike any block the model learned from ({e.aoaPlanOutsideBefore} already today); their tree cooling is less certain."));
             if (e.TreesFromCairo)
-                t += $"\nStreet trees: only {e.treesEligibleBlocks} blocks here have enough paving to plant, too few to measure; Cairo's value is used.";
+                t += "\n" + L.F($"Street trees: only {e.treesEligibleBlocks} blocks here have enough paving to plant, too few to measure; Cairo's value is used.");
             if (e.ParksFromCairo)
-                t += $"\nPocket parks: only {e.pocketParkEligibleBlocks} blocks here have enough bare ground, too few to measure; Cairo's value is used.";
+                t += "\n" + L.F($"Pocket parks: only {e.pocketParkEligibleBlocks} blocks here have enough bare ground, too few to measure; Cairo's value is used.");
             if (e.treesCapped == 1 || e.pocketParkCapped == 1)
-                t += $"\nCapped at {e.effectCapC:0} °C per unit area, just beyond Cairo's strongest estimate: " +
-                     (e.treesCapped == 1 && e.pocketParkCapped == 1 ? "street trees and pocket parks." : e.treesCapped == 1 ? "street trees." : "pocket parks.");
+            {
+                string capped = e.treesCapped == 1 && e.pocketParkCapped == 1 ? L.T("street trees and pocket parks.") : e.treesCapped == 1 ? L.T("street trees.") : L.T("pocket parks.");
+                t += "\n" + L.F($"Capped at {e.effectCapC:0} °C per unit area, just beyond Cairo's strongest estimate: {capped}");
+            }
             if (e.dtsPerAlbedoLiteratureWeak < 0f)
-                t += $"\nCool roofs and pavements: {e.dtsPerAlbedoWeak:0} to {e.dtsPerAlbedoStrong:0} K per unit albedo here; published studies span " +
-                     $"{e.dtsPerAlbedoLiteratureWeak:0} to {e.dtsPerAlbedoLiteratureStrong:0} K, so the stronger published values would cool more.";
+                t += "\n" + L.F($"Cool roofs and pavements: {e.dtsPerAlbedoWeak:0} to {e.dtsPerAlbedoStrong:0} K per unit albedo here; published studies span {e.dtsPerAlbedoLiteratureWeak:0} to {e.dtsPerAlbedoLiteratureStrong:0} K, so the stronger published values would cool more.");
             return t;
         }
 
@@ -1594,17 +1573,19 @@ namespace CoolCairo
             {
                 int n = src.sceneIds?.Length ?? 0;
                 string dates = src.firstDate == src.lastDate ? src.firstDate : $"{src.firstDate} → {src.lastDate}";
-                parts.Add($"<color=#4FD6FF>></color> {src.satellite.ToUpperInvariant()} · {n} {(n == 1 ? "SCENE" : "SCENES")} · {dates} · {src.use.ToUpperInvariant()}");
+                parts.Add(n == 1
+                    ? L.F($"<color=#4FD6FF>></color> {src.satellite.ToUpperInvariant()} · {n} SCENE · {dates} · {L.Place(src.use).ToUpperInvariant()}")
+                    : L.F($"<color=#4FD6FF>></color> {src.satellite.ToUpperInvariant()} · {n} SCENES · {dates} · {L.Place(src.use).ToUpperInvariant()}"));
             }
             var m = d.model;
             if (district.Model.UsesEnmap)
-                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP {(d.enmap.UsesSpectrum ? "MATERIALS + FULL SPECTRUM" : "MATERIAL FRACTIONS")} · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {(d.enmap.modelBlocks > 0 ? d.enmap.modelBlocks : m.nBlocks):N0} BLOCKS");
+                parts.Add(L.F($"<color=#4FD6FF>></color> HEAT MODEL · ENMAP {(d.enmap.UsesSpectrum ? L.T("MATERIALS + FULL SPECTRUM") : L.T("MATERIAL FRACTIONS"))} · R² {d.enmap.r2Enmap:0.00} SPATIAL CV (SENTINEL-2 {d.enmap.r2Sentinel2:0.00}) · ±{d.enmap.maeEnmap:0.0} °C · {(d.enmap.modelBlocks > 0 ? d.enmap.modelBlocks : m.nBlocks):N0} BLOCKS"));
             else
-                parts.Add($"<color=#4FD6FF>></color> HEAT MODEL · R² {m.r2SpatialCv:0.00} SPATIAL CV · ±{m.maeSpatialCv:0.0} °C · {m.nBlocks:N0} BLOCKS");
-            parts.Add($"<color=#4FD6FF>></color> {(d.ResidentsFromGhsl ? "GHS-POP 2025" : "WORLDPOP 2024")} · {district.Model.TotalResidents():N0} RESIDENTS IN THIS DISTRICT");
+                parts.Add(L.F($"<color=#4FD6FF>></color> HEAT MODEL · R² {m.r2SpatialCv:0.00} SPATIAL CV · ±{m.maeSpatialCv:0.0} °C · {m.nBlocks:N0} BLOCKS"));
+            parts.Add(L.F($"<color=#4FD6FF>></color> {(d.ResidentsFromGhsl ? "GHS-POP 2025" : "WORLDPOP 2024")} · {district.Model.TotalResidents():N0} RESIDENTS IN THIS DISTRICT"));
             if (d.HasQuality)
-                parts.Add($"<color=#4FD6FF>></color> DATA CONFIDENCE · {d.dataQuality.high:P0} HIGH · {d.dataQuality.medium:P0} MEDIUM · {d.dataQuality.low:P0} LOW");
-            parts.Add($"<color=#4FD6FF>></color> CREDITS · {Credits()}");
+                parts.Add(L.F($"<color=#4FD6FF>></color> DATA CONFIDENCE · {d.dataQuality.high:P0} HIGH · {d.dataQuality.medium:P0} MEDIUM · {d.dataQuality.low:P0} LOW"));
+            parts.Add(L.F($"<color=#4FD6FF>></color> CREDITS · {Credits()}"));
             return string.Join("      ", parts);
         }
 

@@ -33,10 +33,10 @@ namespace CoolCairo
         partial void BuildFilter(RectTransform panel)
         {
             _dash.Divider(panel);
-            _dash.Section(panel, "FILTER BLOCKS");
+            _dash.Section(panel, L.T("FILTER BLOCKS"));
             var row = PlanDashboard.Row(panel, "ToolsFilterRow", 24, 4);
-            var options = new List<(FilterBy, string)> { (FilterBy.Temperature, "°C"), (FilterBy.Exposure, "Exposure"), (FilterBy.Residents, "Residents") };
-            if (_district.Data.HasHotDays) options.Add((FilterBy.HotDays, "Hot days"));
+            var options = new List<(FilterBy, string)> { (FilterBy.Temperature, L.T("°C")), (FilterBy.Exposure, L.T("Exposure")), (FilterBy.Residents, L.T("Residents")) };
+            if (_district.Data.HasHotDays) options.Add((FilterBy.HotDays, L.T("Hot days")));
             foreach (var (by, label) in options)
             {
                 var b = _dash.MakeButton(row, FilterPrefix + by, label, 9, out _);
@@ -45,20 +45,20 @@ namespace CoolCairo
                 _filterButtons[by] = b;
             }
             _filterHist = new Histogram(panel, "ToolsFilterHistogram", 54, _panel.GetComponent<Image>().sprite);
-            _from = SliderRow(panel, "From", FilterFrom);
-            _to = SliderRow(panel, "To", FilterTo);
+            _from = SliderRow(panel, L.T("From"), FilterFrom);
+            _to = SliderRow(panel, L.T("To"), FilterTo);
             _filterText = _dash.Label(panel, FilterText, "", 10, HudStyle.Muted, wrap: true);
             var actions = PlanDashboard.Row(panel, "ToolsFilterActions", 24, 6);
-            var select = _dash.MakeButton(actions, FilterSelect, "Select these", 10, out _);
+            var select = _dash.MakeButton(actions, FilterSelect, L.T("Select these"), 10, out _);
             PlanDashboard.Flex(select.gameObject);
             select.onClick.AddListener(() => { if (FilterOn) SetSelection(_kept); });
-            _filterReset = _dash.MakeButton(actions, FilterReset, "Remove filter", 10, out _);
+            _filterReset = _dash.MakeButton(actions, FilterReset, L.T("Remove filter"), 10, out _);
             PlanDashboard.Fixed(_filterReset.gameObject, 110, 24);
             _filterReset.onClick.AddListener(ResetFilter);
 
             // While a filter is on, a chip at the top of the map says so and removes it with one
             // click, also when the Tools panel is closed.
-            _filterChip = _dash.MakeButton((RectTransform)transform, FilterChip, "FILTER ON  ·  ✕", 11, out _chipLabel);
+            _filterChip = _dash.MakeButton((RectTransform)transform, FilterChip, L.T("FILTER ON  ·  ✕"), 11, out _chipLabel);
             var crt = (RectTransform)_filterChip.transform;
             crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 1);
             crt.anchoredPosition = new Vector2(0, -16 - 56 - 14);
@@ -101,9 +101,9 @@ namespace CoolCairo
 
         string FilterUnit(float v) => FilterVariable switch
         {
-            FilterBy.Exposure => $"{v:N0} person·°C",
-            FilterBy.Residents => $"{v:N0} residents",
-            _ => $"{v:0.0} °C",
+            FilterBy.Exposure => L.F($"{v:N0} person·°C"),
+            FilterBy.Residents => L.F($"{v:N0} residents"),
+            _ => L.F($"{v:0.0} °C"),
         };
 
         List<int> FilterBlocks() =>
@@ -156,14 +156,14 @@ namespace CoolCairo
             if (_filterChip != null)
             {
                 _filterChip.gameObject.SetActive(FilterOn);
-                _chipLabel.text = $"FILTER ON · {_kept.Count} BLOCKS  ✕";
+                _chipLabel.text = L.F($"FILTER ON · {_kept.Count} BLOCKS  ✕");
             }
             _filterHist.Band(FilterOn ? lo : (float?)null, FilterOn ? hi : (float?)null);
             _filterText.text = FilterOn
-                ? $"<color=#E6F1FF>Keeping {_kept.Count} of {blocks.Count} blocks</color>, {FilterUnit(lo)} to {FilterUnit(hi)}; the rest are dimmed. " +
-                  $"{_kept.Sum(_district.Model.Residents):N0} residents."
-                : $"All {blocks.Count} blocks, {FilterUnit(_filterHist.Min)} to {FilterUnit(_filterHist.Max)}. Move the sliders to keep a range.";
-            if (_filterHist.RootScale) _filterText.text += " <color=#7F8FA6>Bar heights: square root, so the few high blocks show.</color>";
+                ? L.F($"<color=#E6F1FF>Keeping {_kept.Count} of {blocks.Count} blocks</color>, {FilterUnit(lo)} to {FilterUnit(hi)}; the rest are dimmed.") + " " +
+                  L.F($"{_kept.Sum(_district.Model.Residents):N0} residents.")
+                : L.F($"All {blocks.Count} blocks, {FilterUnit(_filterHist.Min)} to {FilterUnit(_filterHist.Max)}.") + " " + L.T("Move the sliders to keep a range.");
+            if (_filterHist.RootScale) _filterText.text += " " + L.T("<color=#7F8FA6>Bar heights: square root, so the few high blocks show.</color>");
         }
 
         public void ResetFilter() => SetFilterVariable(FilterVariable);

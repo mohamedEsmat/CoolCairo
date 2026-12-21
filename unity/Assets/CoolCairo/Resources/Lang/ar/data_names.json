@@ -1,0 +1,14 @@
+{
+ "items": [
+  {
+   "en": "cool roofs + street trees + cool pavements + pocket parks",
+   "ar": "أسطح باردة + أشجار الشوارع + رصف بارد + حدائق صغيرة",
+   "at": "district.json targetedMeasures"
+  },
+  {
+   "en": "cool roofs + street trees + cool pavements",
+   "ar": "أسطح باردة + أشجار الشوارع + رصف بارد",
+   "at": "district.json targetedMeasures"
+  }
+ ]
+}

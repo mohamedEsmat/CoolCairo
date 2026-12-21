@@ -1,0 +1,919 @@
+{
+ "items": [
+  {
+   "en": "About this district",
+   "ar": "عن هذا الحي",
+   "at": "UI/AssistantBrain.cs:48"
+  },
+  {
+   "en": "Where to act first?",
+   "ar": "أين نبدأ أولا؟",
+   "at": "UI/AssistantBrain.cs:48"
+  },
+  {
+   "en": "Which measure is best?",
+   "ar": "ما أفضل إجراء تبريد؟",
+   "at": "UI/AssistantBrain.cs:49"
+  },
+  {
+   "en": "How accurate is this?",
+   "ar": "ما مدى دقة النتائج؟",
+   "at": "UI/AssistantBrain.cs:49"
+  },
+  {
+   "en": "You're welcome. Ask me anything else about this district or the plan.",
+   "ar": "على الرحب والسعة. اسألني عن أي شيء آخر يخص هذا الحي أو الخطة.",
+   "at": "UI/AssistantBrain.cs:278"
+  },
+  {
+   "en": "<b>Undo</b>: CTRL+Z or the UNDO button takes back the last stroke or plan. <b>Reset</b> clears every measure (and can be undone too). Right-drag erases one area.",
+   "ar": "<b>التراجع</b>: يلغي CTRL+Z أو زر تراجع آخر ضربة رسم أو آخر خطة. <b>إعادة الضبط</b> تمسح جميع إجراءات التبريد (ويمكن التراجع عنها أيضا). السحب بالزر الأيمن يمسح منطقة واحدة.",
+   "at": "UI/AssistantBrain.cs:282"
+  },
+  {
+   "en": "How do I paint measures?",
+   "ar": "كيف أرسم إجراءات التبريد؟",
+   "at": "UI/AssistantBrain.cs:283"
+  },
+  {
+   "en": "What does my plan do?",
+   "ar": "ماذا تحقق خطتي؟",
+   "at": "UI/AssistantBrain.cs:283"
+  },
+  {
+   "en": "{0}, east Cairo",
+   "ar": "{0}، شرق القاهرة",
+   "at": "UI/AssistantBrain.cs:327"
+  },
+  {
+   "en": "{0}, {1}",
+   "ar": "{0}، {1}",
+   "at": "UI/AssistantBrain.cs:327"
+  },
+  {
+   "en": "R{0:00}·C{1:00}",
+   "ar": "R{0:00}·C{1:00}",
+   "at": "UI/AssistantBrain.cs:328"
+  },
+  {
+   "en": "GHS-POP (WorldPop has no file here)",
+   "ar": "GHS-POP (لا يتوفر ملف WorldPop لهذا المكان)",
+   "at": "UI/AssistantBrain.cs:332"
+  },
+  {
+   "en": "tree",
+   "ar": "شجرة",
+   "at": "UI/AssistantBrain.cs:335"
+  },
+  {
+   "en": "m²",
+   "ar": "م²",
+   "at": "UI/AssistantBrain.cs:335"
+  },
+  {
+   "en": "I'm a simple offline assistant built into Cool Cairo. There is no AI model behind me yet: I match your question to a topic and fill the answer from this district's own data and your live plan, so every number is the same one the panels show. A real offline AI model is planned for later.",
+   "ar": "أنا مساعد بسيط يعمل دون اتصال ومدمج في CoolCairo. لا يقف خلفي نموذج ذكاء اصطناعي حتى الآن: أطابق سؤالك مع موضوع، وأملأ الإجابة من بيانات هذا الحي وخطتك الحالية، لذا فكل رقم هو نفسه الذي تعرضه اللوحات. نموذج ذكاء اصطناعي حقيقي يعمل دون اتصال مخطط له لاحقا.",
+   "at": "UI/AssistantBrain.cs:355"
+  },
+  {
+   "en": "What can I ask?",
+   "ar": "ماذا يمكنني أن أسأل؟",
+   "at": "UI/AssistantBrain.cs:356"
+  },
+  {
+   "en": "I can answer about:\n• <b>The district</b>: overview, hottest / coolest blocks, residents, heat exposure, materials\n• <b>Your plan</b>: what it does, cost, which measure works best, plan A vs B\n• <b>The measures</b>: cool roofs, street trees, cool pavements, pocket parks\n• <b>The analysis</b>: accuracy, data sources, EnMAP, surface vs air temperature\n• <b>A block</b>: pin one (click it) and ask \"this block\", or say \"block R12 C30\"\n• <b>The app</b>: painting, undo, before/after, PDF export, analysing another city",
+   "ar": "يمكنني الإجابة عن:\n• <b>الحي</b>: نظرة عامة، المربعات الأشد حرارة / الأبرد، السكان، التعرض للحرارة، المواد\n• <b>خطتك</b>: ماذا تحقق، التكلفة، أي إجراء تبريد أنجح، الخطة أ مقابل الخطة ب\n• <b>إجراءات التبريد</b>: أسطح باردة، أشجار الشوارع، رصف بارد، حدائق صغيرة\n• <b>التحليل</b>: الدقة، مصادر البيانات، EnMAP، حرارة السطح مقابل حرارة الهواء\n• <b>مربع</b>: ثبت مربعا (انقر عليه) واسأل \"هذا المربع\"، أو قل \"المربع ص12 ع30\"\n• <b>التطبيق</b>: الرسم، التراجع، قبل/بعد، تصدير PDF، تحليل مدينة أخرى",
+   "at": "UI/AssistantBrain.cs:359"
+  },
+  {
+   "en": "Hi! You're looking at {0}. {1:N0} residents here live in blocks hotter than the typical block ({2} surface). The targeted plan would remove about {3} of their heat exposure. What would you like to know?",
+   "ar": "مرحبا! أنت تشاهد {0}. يعيش هنا {1:N0} من السكان في مربعات أشد حرارة من المربع المعتاد (درجة حرارة سطحه {2}). ستزيل الخطة الموجهة نحو {3} من تعرضهم للحرارة. ماذا تود أن تعرف؟",
+   "at": "UI/AssistantBrain.cs:366"
+  },
+  {
+   "en": "<b>{0}</b>: {1}×{2} blocks of {3:0} m ({4:N0} with data), summer 2023–25.",
+   "ar": "<b>{0}</b>: {1}×{2} مربعا بضلع {3:0} م ({4:N0} منها ببيانات)، صيف 2023–25.",
+   "at": "UI/AssistantBrain.cs:378"
+  },
+  {
+   "en": "• Surface temperature: mean {0}, from {1} to {2}; typical block {3}.",
+   "ar": "• درجة حرارة السطح: المتوسط {0}، من {1} إلى {2}؛ المربع المعتاد {3}.",
+   "at": "UI/AssistantBrain.cs:379"
+  },
+  {
+   "en": "• Residents: {0:N0} ({1}); {2} ({3:P0}) live in hotter-than-typical blocks.",
+   "ar": "• السكان: {0:N0} ({1})؛ يعيش {2} ({3:P0}) منهم في مربعات أشد حرارة من المعتاد.",
+   "at": "UI/AssistantBrain.cs:380"
+  },
+  {
+   "en": "• Heat exposure today: {0:N0} person·°C.",
+   "ar": "• التعرض للحرارة اليوم: {0:N0} شخص·°م.",
+   "at": "UI/AssistantBrain.cs:381"
+  },
+  {
+   "en": "• Targeted plan ({0} on the riskiest third, {1} blocks): {2} of that exposure.",
+   "ar": "• الخطة الموجهة ({0} على الثلث الأعلى خطرا، {1} مربعا): {2} من هذا التعرض.",
+   "at": "UI/AssistantBrain.cs:382"
+  },
+  {
+   "en": "• Model: <color={0}>{1}</color>, R² {2:0.00}.",
+   "ar": "• النموذج: <color={0}>{1}</color>، R² {2:0.00}.",
+   "at": "UI/AssistantBrain.cs:383"
+  },
+  {
+   "en": "This district has no blocks with data.",
+   "ar": "لا توجد في هذا الحي مربعات ببيانات.",
+   "at": "UI/AssistantBrain.cs:390"
+  },
+  {
+   "en": "{0}. {1}: {2}, {3:N0} residents",
+   "ar": "{0}. {1}: {2}، السكان {3:N0}",
+   "at": "UI/AssistantBrain.cs:392"
+  },
+  {
+   "en": " (was {0} before your plan)",
+   "ar": " (كانت {0} قبل خطتك)",
+   "at": "UI/AssistantBrain.cs:393"
+  },
+  {
+   "en": "The hottest blocks with your plan (summer surface temperature):",
+   "ar": "المربعات الأشد حرارة مع خطتك (درجة حرارة السطح صيفا):",
+   "at": "UI/AssistantBrain.cs:395"
+  },
+  {
+   "en": "The hottest blocks (summer surface temperature):",
+   "ar": "المربعات الأشد حرارة (درجة حرارة السطح صيفا):",
+   "at": "UI/AssistantBrain.cs:395"
+  },
+  {
+   "en": "The coolest blocks with your plan:",
+   "ar": "المربعات الأبرد مع خطتك:",
+   "at": "UI/AssistantBrain.cs:396"
+  },
+  {
+   "en": "The coolest blocks:",
+   "ar": "المربعات الأبرد:",
+   "at": "UI/AssistantBrain.cs:396"
+  },
+  {
+   "en": "Hottest isn't always most urgent: a hot block with few residents matters less. Ask \"where should we act first?\" for the riskiest blocks.",
+   "ar": "الأشد حرارة ليس دائما الأكثر إلحاحا: المربع الحار قليل السكان أقل أهمية. اسأل \"أين نبدأ أولا؟\" لمعرفة المربعات الأعلى خطرا.",
+   "at": "UI/AssistantBrain.cs:398"
+  },
+  {
+   "en": "Cool blocks usually have more greenery, pale paving or shade.",
+   "ar": "المربعات الباردة فيها عادة خضرة أكثر أو رصف فاتح أو ظل.",
+   "at": "UI/AssistantBrain.cs:399"
+  },
+  {
+   "en": "What are surfaces made of?",
+   "ar": "مم تتكون الأسطح؟",
+   "at": "UI/AssistantBrain.cs:401"
+  },
+  {
+   "en": "Show me that block",
+   "ar": "أرني هذا المربع",
+   "at": "UI/AssistantBrain.cs:401"
+  },
+  {
+   "en": "No block has heat exposure left: every resident is at or below the typical block's temperature.",
+   "ar": "لم يعد أي مربع معرضا للحرارة: كل السكان عند درجة حرارة المربع المعتاد أو دونها.",
+   "at": "UI/AssistantBrain.cs:410"
+  },
+  {
+   "en": "{0}. {1}: {2:N0} person·°C · {3} · {4:N0} residents",
+   "ar": "{0}. {1}: {2:N0} شخص·°م · {3} · السكان {4:N0}",
+   "at": "UI/AssistantBrain.cs:413"
+  },
+  {
+   "en": "Act first where heat meets people. The blocks with the most heat exposure with your plan:",
+   "ar": "ابدأ حيث تلتقي الحرارة بالناس. المربعات الأكثر تعرضا للحرارة مع خطتك:",
+   "at": "UI/AssistantBrain.cs:417"
+  },
+  {
+   "en": "Act first where heat meets people. The blocks with the most heat exposure:",
+   "ar": "ابدأ حيث تلتقي الحرارة بالناس. المربعات الأكثر تعرضا للحرارة:",
+   "at": "UI/AssistantBrain.cs:418"
+  },
+  {
+   "en": "The targeted plan treats the riskiest third ({0} blocks) with {1}: {2} exposure. Open PLAN RESULTS → Riskiest for the top 10, or Build to try your own share.",
+   "ar": "تعالج الخطة الموجهة الثلث الأعلى خطرا ({0} مربعا) بـ{1}: {2} من التعرض. افتح نتائج الخطة → الأعلى خطرا لرؤية أعلى 10 مربعات، أو بناء لتجربة النسبة التي تختارها.",
+   "at": "UI/AssistantBrain.cs:420"
+  },
+  {
+   "en": "How much would it cost?",
+   "ar": "كم تبلغ التكلفة؟",
+   "at": "UI/AssistantBrain.cs:421"
+  },
+  {
+   "en": " With your plan: {0} ({1:N0} fewer).",
+   "ar": " مع خطتك: {0} (أقل بـ{1:N0}).",
+   "at": "UI/AssistantBrain.cs:430"
+  },
+  {
+   "en": "About {0:N0} people live in this district ({1}, 100 m grid shared out to the blocks). {2} of them live in blocks hotter than the typical block ({3}).{4}",
+   "ar": "يعيش في هذا الحي نحو {0:N0} شخص ({1}، شبكة 100 م موزعة على المربعات). يعيش {2} منهم في مربعات أشد حرارة من المربع المعتاد ({3}).{4}",
+   "at": "UI/AssistantBrain.cs:434"
+  },
+  {
+   "en": "The most populated block is {0} with {1:N0} residents ({2}).",
+   "ar": "المربع الأكثر سكانا هو {0}، وفيه {1:N0} من السكان ({2}).",
+   "at": "UI/AssistantBrain.cs:435"
+  },
+  {
+   "en": "What is heat exposure?",
+   "ar": "ما التعرض للحرارة؟",
+   "at": "UI/AssistantBrain.cs:436"
+  },
+  {
+   "en": "<b>Heat exposure</b> = residents × how much hotter their block is than the typical block ({0}), summed over blocks, in person·°C. A block at or below typical counts zero; so does an empty block.",
+   "ar": "<b>التعرض للحرارة</b> = السكان × مقدار زيادة حرارة مربعهم عن المربع المعتاد ({0})، مجموعا على المربعات، بوحدة شخص·°م. المربع الذي حرارته عند المعتاد أو دونه يحسب صفرا، وكذلك المربع الخالي من السكان.",
+   "at": "UI/AssistantBrain.cs:445"
+  },
+  {
+   "en": "Today: {0:N0} person·°C.",
+   "ar": "اليوم: {0:N0} شخص·°م.",
+   "at": "UI/AssistantBrain.cs:446"
+  },
+  {
+   "en": " With your plan: {0} ({1}).",
+   "ar": " مع خطتك: {0} ({1}).",
+   "at": "UI/AssistantBrain.cs:447"
+  },
+  {
+   "en": "The typical block is the median surface temperature of the area's urban blocks, so about half the blocks start above it.",
+   "ar": "المربع المعتاد هو وسيط درجة حرارة السطح في المربعات العمرانية للمنطقة، لذا يبدأ نحو نصف المربعات فوقه.",
+   "at": "UI/AssistantBrain.cs:448"
+  },
+  {
+   "en": "Summer surface temperature (median of 2023–25 Landsat 8/9 daytime scenes, ~10:30 local):",
+   "ar": "درجة حرارة السطح صيفا (وسيط مشاهد Landsat 8/9 النهارية 2023–25، نحو 10:30 بالتوقيت المحلي):",
+   "at": "UI/AssistantBrain.cs:459"
+  },
+  {
+   "en": "• District mean {0} → {1} with your plan",
+   "ar": "• متوسط الحي {0} → {1} مع خطتك",
+   "at": "UI/AssistantBrain.cs:460"
+  },
+  {
+   "en": "• District mean {0}",
+   "ar": "• متوسط الحي {0}",
+   "at": "UI/AssistantBrain.cs:460"
+  },
+  {
+   "en": "• Coolest block {0}, hottest {1}; the middle 80% of blocks span {2:0.0} °C",
+   "ar": "• أبرد مربع {0}، وأشدها حرارة {1}؛ الـ80% الوسطى من المربعات تمتد على {2:0.0} °م",
+   "at": "UI/AssistantBrain.cs:461"
+  },
+  {
+   "en": "• Typical block (reference for heat exposure): {0}",
+   "ar": "• المربع المعتاد (مرجع التعرض للحرارة): {0}",
+   "at": "UI/AssistantBrain.cs:462"
+  },
+  {
+   "en": "These are surface, not air, temperatures.",
+   "ar": "هذه درجات حرارة السطح، لا الهواء.",
+   "at": "UI/AssistantBrain.cs:463"
+  },
+  {
+   "en": "Surface vs air temperature?",
+   "ar": "حرارة السطح أم حرارة الهواء؟",
+   "at": "UI/AssistantBrain.cs:464"
+  },
+  {
+   "en": "Which blocks are hottest?",
+   "ar": "ما المربعات الأشد حرارة؟",
+   "at": "UI/AssistantBrain.cs:464"
+  },
+  {
+   "en": "The map shows <b>land surface temperature</b>: how hot roofs, roads and ground are, measured by Landsat's thermal sensor around 10:30 in the morning. On an average summer morning Nasr City's surface is about 13 °C hotter than the air measured at Cairo Airport at the same time, and the air peaks later, around 35 °C at 15:00 (see <i>Surface vs air temperature</i> in the Heat view's analysis maps). Dark roofs and asphalt run hotter still. Air temperature follows the surface but more weakly, so the cooling shown is surface cooling; the air near the ground cools by less. That's why results are given as heat exposure, a comparison between blocks, not as a forecast of what a thermometer would read.",
+   "ar": "تعرض الخريطة <b>درجة حرارة سطح الأرض</b>: مدى سخونة الأسطح والطرق والأرض، كما يقيسها المستشعر الحراري لـLandsat نحو الساعة 10:30 صباحا. في صباح صيفي معتاد يكون سطح مدينة نصر أشد حرارة بنحو 13 °م من الهواء المقيس في مطار القاهرة في الوقت نفسه، ويبلغ الهواء ذروته لاحقا، نحو 35 °م عند الساعة 15:00 (انظر <i>حرارة السطح مقابل حرارة الهواء</i> في خرائط التحليل بعرض الحرارة). والأسطح الداكنة والأسفلت أشد حرارة من ذلك. تتبع حرارة الهواء حرارة السطح ولكن بدرجة أضعف، لذا فالتبريد المعروض هو تبريد السطح؛ ويبرد الهواء القريب من الأرض بقدر أقل. لهذا تعرض النتائج بوصفها تعرضا للحرارة، أي مقارنة بين المربعات، لا تنبؤا بما سيقرؤه مقياس الحرارة.",
+   "at": "UI/AssistantBrain.cs:468"
+  },
+  {
+   "en": "The heat model on EnMAP materials{0} explains {1:P0} of the block-to-block differences in surface temperature (R² {2:0.00}, typical error ±{3:0.0} °C), tested on 1 km tiles it never saw (spatial cross-validation). With Sentinel-2 materials: R² {4:0.00}.",
+   "ar": "يفسر نموذج الحرارة المبني على مواد EnMAP{0} نسبة {1:P0} من الفروق في درجة حرارة السطح بين المربعات (R² {2:0.00}، الخطأ المعتاد ±{3:0.0} °م)، وقد اختبر على مربعات 1 كم لم يرها من قبل (تحقق متقاطع مكاني). مع مواد Sentinel-2: R² {4:0.00}.",
+   "at": "UI/AssistantBrain.cs:478"
+  },
+  {
+   "en": "The heat model explains {0:P0} of the block-to-block differences (R² {1:0.00}, typical error ±{2:0.0} °C), tested on 1 km tiles it never saw (spatial cross-validation, {3:N0} blocks).",
+   "ar": "يفسر نموذج الحرارة نسبة {0:P0} من الفروق بين المربعات (R² {1:0.00}، الخطأ المعتاد ±{2:0.0} °م)، وقد اختبر على مربعات 1 كم لم يرها من قبل (تحقق متقاطع مكاني، {3:N0} مربعا).",
+   "at": "UI/AssistantBrain.cs:479"
+  },
+  {
+   "en": "Data confidence per block: {0:P0} high, {1:P0} medium, {2:P0} low (building footprints, heights and residents checked against other sources). See the Data confidence view.",
+   "ar": "موثوقية البيانات لكل مربع: {0:P0} عالية، {1:P0} متوسطة، {2:P0} منخفضة (فحصت مساقط المباني وارتفاعاتها والسكان مقابل مصادر أخرى). انظر عرض موثوقية البيانات.",
+   "at": "UI/AssistantBrain.cs:481"
+  },
+  {
+   "en": "Plan results show a range (weak to strong end of each measure's published effect).",
+   "ar": "تعرض نتائج الخطة نطاقا (من الحد الأضعف إلى الأقوى للأثر المنشور لكل إجراء تبريد).",
+   "at": "UI/AssistantBrain.cs:484"
+  },
+  {
+   "en": "Status: <color={0}>{1}</color>. {2}",
+   "ar": "الحالة: <color={0}>{1}</color>. {2}",
+   "at": "UI/AssistantBrain.cs:487"
+  },
+  {
+   "en": "The temperatures themselves are measured, not modelled.",
+   "ar": "درجات الحرارة نفسها مقيسة، لا محسوبة بالنموذج.",
+   "at": "UI/AssistantBrain.cs:488"
+  },
+  {
+   "en": "Use it to compare blocks and plans (screening), not for detailed design.",
+   "ar": "استخدمه للمقارنة بين المربعات والخطط (فرز أولي)، لا للتصميم التفصيلي.",
+   "at": "UI/AssistantBrain.cs:489"
+  },
+  {
+   "en": "Which data is used?",
+   "ar": "ما البيانات المستخدمة؟",
+   "at": "UI/AssistantBrain.cs:490"
+  },
+  {
+   "en": "1 scene",
+   "ar": "مشهد واحد",
+   "at": "UI/AssistantBrain.cs:500"
+  },
+  {
+   "en": "{0} scenes",
+   "ar": "{0} مشاهد",
+   "at": "UI/AssistantBrain.cs:500"
+  },
+  {
+   "en": ", {0} to {1}",
+   "ar": "، من {0} إلى {1}",
+   "at": "UI/AssistantBrain.cs:501"
+  },
+  {
+   "en": "• <b>{0}</b>: {1} ({2}{3})",
+   "ar": "• <b>{0}</b>: {1} ({2}{3})",
+   "at": "UI/AssistantBrain.cs:502"
+  },
+  {
+   "en": "• <b>Buildings</b>: OpenStreetMap footprints{0}; heights from OSM tags, else GHSL or a default",
+   "ar": "• <b>المباني</b>: مساقط من OpenStreetMap{0}؛ الارتفاعات من وسوم OSM، وإلا فمن GHSL أو قيمة افتراضية",
+   "at": "UI/AssistantBrain.cs:505"
+  },
+  {
+   "en": ", gaps filled with Google / Microsoft outlines",
+   "ar": "، مع سد الفجوات بحدود مباني Google / Microsoft",
+   "at": "UI/AssistantBrain.cs:505"
+  },
+  {
+   "en": "• <b>Residents</b>: {0}",
+   "ar": "• <b>السكان</b>: {0}",
+   "at": "UI/AssistantBrain.cs:506"
+  },
+  {
+   "en": "Everything comes from free, open data:",
+   "ar": "كل شيء مصدره بيانات مجانية ومفتوحة:",
+   "at": "UI/AssistantBrain.cs:508"
+  },
+  {
+   "en": "The (i) button on the colour key shows the source, dates and resolution of the layer on screen.",
+   "ar": "يعرض زر (i) في مفتاح الألوان مصدر الطبقة الظاهرة وتواريخها ودقتها المكانية.",
+   "at": "UI/AssistantBrain.cs:509"
+  },
+  {
+   "en": "What is EnMAP?",
+   "ar": "ما هو EnMAP؟",
+   "at": "UI/AssistantBrain.cs:510"
+  },
+  {
+   "en": "EnMAP is a German hyperspectral satellite: it sees each 30 m pixel in about 220 colours instead of a dozen, which tells roof, sand and asphalt materials apart much better. It isn't processed for this district (it needs a DLR login and a manual download), so materials here come from Sentinel-2.",
+   "ar": "EnMAP قمر صناعي ألماني فائق الطيفية: يرى كل بكسل 30 م بنحو 220 لونا بدلا من عشرة تقريبا، مما يميز مواد الأسطح والرمال والأسفلت بدقة أكبر بكثير. لم تعالج بياناته لهذا الحي (تتطلب تسجيل دخول لدى DLR وتنزيلا يدويا)، لذا فالمواد هنا من Sentinel-2.",
+   "at": "UI/AssistantBrain.cs:517"
+  },
+  {
+   "en": "EnMAP is a German hyperspectral satellite (~220 bands). The scene from {0} was unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with a spectral library of {1} pixels{2}",
+   "ar": "EnMAP قمر صناعي ألماني فائق الطيفية (~220 نطاقا). فصل مشهد {0} إلى رمال وسطح فاتح وسطح مغبر وأسفلت وغطاء نباتي وظل باستخدام مكتبة طيفية من {1} بكسل{2}",
+   "at": "UI/AssistantBrain.cs:521"
+  },
+  {
+   "en": " checked by eye.",
+   "ar": "، فحصت بالعين.",
+   "at": "UI/AssistantBrain.cs:521"
+  },
+  {
+   "en": " borrowed from Cairo (not yet checked here).",
+   "ar": " مستعارة من القاهرة (لم تفحص هنا بعد).",
+   "at": "UI/AssistantBrain.cs:521"
+  },
+  {
+   "en": "It explains surface heat better than Sentinel-2: R² {0:0.00} vs {1:0.00} on held-out tiles. Switch with DATA: EnMAP / Sentinel-2 on the colour key{2}.",
+   "ar": "وهو يفسر حرارة السطح أفضل من Sentinel-2: R² {0:0.00} مقابل {1:0.00} على مربعات مستبعدة من التدريب. بدل بينهما عبر البيانات: EnMAP / Sentinel-2 في مفتاح الألوان{2}.",
+   "at": "UI/AssistantBrain.cs:522"
+  },
+  {
+   "en": " (EnMAP is on now)",
+   "ar": " (EnMAP مفعل الآن)",
+   "at": "UI/AssistantBrain.cs:522"
+  },
+  {
+   "en": "Average block surfaces (EnMAP): {0:P0} sand, {1:P0} pale roof, {2:P0} dusty roof, {3:P0} asphalt, {4:P0} green, {5:P0} shade.",
+   "ar": "متوسط أسطح المربع (EnMAP): {0:P0} رمال، {1:P0} سطح فاتح، {2:P0} سطح مغبر، {3:P0} أسفلت، {4:P0} خضرة، {5:P0} ظل.",
+   "at": "UI/AssistantBrain.cs:533"
+  },
+  {
+   "en": "Average block surfaces (Sentinel-2): {0:P0} dark roof, {1:P0} pale roof, {2:P0} dark ground (asphalt), {3:P0} sand, {4:P0} green.",
+   "ar": "متوسط أسطح المربع (Sentinel-2): {0:P0} سطح داكن، {1:P0} سطح فاتح، {2:P0} أرض داكنة (أسفلت)، {3:P0} رمال، {4:P0} خضرة.",
+   "at": "UI/AssistantBrain.cs:534"
+  },
+  {
+   "en": "Buildings cover {0:P0} of an average block, mean height {1:0} m. Dark roofs and asphalt run hottest; that's what cool roofs and pavements target. The Materials view maps it block by block.",
+   "ar": "تغطي المباني {0:P0} من المربع المتوسط، بمتوسط ارتفاع {1:0} م. الأسطح الداكنة والأسفلت هي الأشد حرارة، وهذا ما تستهدفه الأسطح الباردة والرصف البارد. يعرض عرض المواد ذلك مربعا مربعا.",
+   "at": "UI/AssistantBrain.cs:536"
+  },
+  {
+   "en": "There's no urban-growth data for this district (it needs Google Open Buildings 2.5D Temporal tiles).",
+   "ar": "لا توجد بيانات عن النمو العمراني لهذا الحي (تتطلب مربعات Google Open Buildings 2.5D Temporal).",
+   "at": "UI/AssistantBrain.cs:543"
+  },
+  {
+   "en": "Building footprint area went from {0:0.00} km² ({1}) to {2:0.00} km² ({3}). {4} blocks were newly built up and {5} got denser (cover +{6:P0} or more). The Growth view maps it.",
+   "ar": "ارتفعت مساحة مساقط المباني من {0:0.00} كم² ({1}) إلى {2:0.00} كم² ({3}). عمر {4} مربعا حديثا، وازدادت كثافة {5} (تغطية +{6:P0} أو أكثر). يعرض عرض النمو العمراني ذلك على الخريطة.",
+   "at": "UI/AssistantBrain.cs:547"
+  },
+  {
+   "en": "There's no plan yet. Paint measures on the map (pick one at the bottom, then left-drag), or open PLAN RESULTS and click <b>Targeted plan</b>: {0} on the riskiest third ({1} blocks) would remove about {2} of today's heat exposure.",
+   "ar": "لا توجد خطة بعد. ارسم إجراءات التبريد على الخريطة (اختر إجراء من الأسفل ثم اسحب بالزر الأيسر)، أو افتح نتائج الخطة وانقر <b>الخطة الموجهة</b>: {0} على الثلث الأعلى خطرا ({1} مربعا) ستزيل نحو {2} من التعرض للحرارة الحالي.",
+   "at": "UI/AssistantBrain.cs:557"
+  },
+  {
+   "en": "{0} {1:P0}",
+   "ar": "{0} {1:P0}",
+   "at": "UI/AssistantBrain.cs:564"
+  },
+  {
+   "en": "Share of the removal: {0}",
+   "ar": "حصة كل إجراء من الخفض: {0}",
+   "at": "UI/AssistantBrain.cs:565"
+  },
+  {
+   "en": "Rough cost: {0} (range {1}–{2}).",
+   "ar": "التكلفة التقريبية: {0} (النطاق {1}–{2}).",
+   "at": "UI/AssistantBrain.cs:567"
+  },
+  {
+   "en": "Your plan ({0} on {1} blocks):",
+   "ar": "خطتك ({0} على {1} مربعا):",
+   "at": "UI/AssistantBrain.cs:570"
+  },
+  {
+   "en": "• Heat exposure {0:N0} → {1} person·°C: {2}",
+   "ar": "• التعرض للحرارة {0:N0} → {1} شخص·°م: {2}",
+   "at": "UI/AssistantBrain.cs:571"
+  },
+  {
+   "en": "• Residents in hotter-than-typical blocks {0:N0} → {1}",
+   "ar": "• السكان في مربعات أشد حرارة من المعتاد {0:N0} → {1}",
+   "at": "UI/AssistantBrain.cs:572"
+  },
+  {
+   "en": "• District mean surface {0} → {1}",
+   "ar": "• متوسط حرارة سطح الحي {0} → {1}",
+   "at": "UI/AssistantBrain.cs:573"
+  },
+  {
+   "en": "Computed with {0}.",
+   "ar": "حسبت باستخدام {0}.",
+   "at": "UI/AssistantBrain.cs:574"
+  },
+  {
+   "en": "Compare plan A and B",
+   "ar": "قارن الخطة أ بالخطة ب",
+   "at": "UI/AssistantBrain.cs:575"
+  },
+  {
+   "en": "• {0}: {1:0.##} {2} per {3} (range {4:0.##}–{5:0.##}; {6}, {7})",
+   "ar": "• {0}: {1:0.##} {2} لكل {3} (النطاق {4:0.##}–{5:0.##}؛ {6}، {7})",
+   "at": "UI/AssistantBrain.cs:585"
+  },
+  {
+   "en": "No plan yet, so nothing to price. Unit costs used:",
+   "ar": "لا توجد خطة بعد، فلا شيء لتسعيره. تكاليف الوحدة المستخدمة:",
+   "at": "UI/AssistantBrain.cs:588"
+  },
+  {
+   "en": "What does the targeted plan do?",
+   "ar": "ماذا تحقق الخطة الموجهة؟",
+   "at": "UI/AssistantBrain.cs:589"
+  },
+  {
+   "en": "Unit costs aren't complete in this build, so the plan can't be priced.",
+   "ar": "تكاليف الوحدة غير مكتملة في هذا الإصدار، لذا لا يمكن تسعير الخطة.",
+   "at": "UI/AssistantBrain.cs:591"
+  },
+  {
+   "en": "• {0}: {1} (~{2:N0} trees)",
+   "ar": "• {0}: {1} (~{2:N0} شجرة)",
+   "at": "UI/AssistantBrain.cs:594"
+  },
+  {
+   "en": "• {0}: {1} ({2:N0} m²)",
+   "ar": "• {0}: {1} ({2:N0} م²)",
+   "at": "UI/AssistantBrain.cs:595"
+  },
+  {
+   "en": "About {0} per resident taken out of above-typical heat.",
+   "ar": "نحو {0} لكل ساكن يخرج من الحرارة الزائدة عن المعتاد.",
+   "at": "UI/AssistantBrain.cs:597"
+  },
+  {
+   "en": "Your plan costs about <b>{0}</b> (range {1}–{2}):",
+   "ar": "تبلغ تكلفة خطتك نحو <b>{0}</b> (النطاق {1}–{2}):",
+   "at": "UI/AssistantBrain.cs:600"
+  },
+  {
+   "en": "Published unit costs, not local quotes; prices are in their source year.",
+   "ar": "تكاليف وحدة منشورة، لا عروض أسعار محلية؛ الأسعار بقيمة سنة مصدرها.",
+   "at": "UI/AssistantBrain.cs:601"
+  },
+  {
+   "en": "{0}. {1}: −{2:0}%",
+   "ar": "{0}. {1}: −{2:0}%",
+   "at": "UI/AssistantBrain.cs:610"
+  },
+  {
+   "en": "Each measure on its own, in every block at full adoption (share of today's heat exposure removed):",
+   "ar": "كل إجراء تبريد بمفرده، في كل المربعات وبتطبيق كامل (نسبة ما يزيله من التعرض للحرارة الحالي):",
+   "at": "UI/AssistantBrain.cs:614"
+  },
+  {
+   "en": "Here {0} do the most. Combining measures on the riskiest blocks is usually best value: the targeted plan ({1} on a third of the blocks) gets {2}.",
+   "ar": "هنا تحقق {0} الأثر الأكبر. والجمع بين إجراءات التبريد في المربعات الأعلى خطرا هو عادة الأفضل قيمة: الخطة الموجهة ({1} على ثلث المربعات) تحقق {2}.",
+   "at": "UI/AssistantBrain.cs:616"
+  },
+  {
+   "en": "Figures use {0} materials.",
+   "ar": "الأرقام مبنية على مواد {0}.",
+   "at": "UI/AssistantBrain.cs:617"
+  },
+  {
+   "en": "Tell me about {0}",
+   "ar": "حدثني عن {0}",
+   "at": "UI/AssistantBrain.cs:618"
+  },
+  {
+   "en": "Cost about {0:0.##} {1} per {2}.",
+   "ar": "التكلفة نحو {0:0.##} {1} لكل {2}.",
+   "at": "UI/AssistantBrain.cs:626"
+  },
+  {
+   "en": ", cooling paint: a scenario from field trials",
+   "ar": "، طلاء التبريد: سيناريو مستند إلى تجارب ميدانية",
+   "at": "UI/AssistantBrain.cs:627"
+  },
+  {
+   "en": ", high-performance paint",
+   "ar": "، طلاء عالي الأداء",
+   "at": "UI/AssistantBrain.cs:628"
+  },
+  {
+   "en": ", standard white; press C for cooling paint",
+   "ar": "، أبيض عادي؛ اضغط C لطلاء التبريد",
+   "at": "UI/AssistantBrain.cs:628"
+  },
+  {
+   "en": "<b>Cool roofs</b>: reflective white coating on roofs (albedo {0:0.00}{1}). A block whose whole area were dark roof would cool by {2:0.0} °C; pale roofs gain less ({3:0.0} °C).",
+   "ar": "<b>أسطح باردة</b>: طلاء أبيض عاكس على الأسطح (الانعكاسية {0:0.00}{1}). المربع الذي تكون كل مساحته أسطحا داكنة سيبرد بمقدار {2:0.0} °م؛ والأسطح الفاتحة تستفيد أقل ({3:0.0} °م).",
+   "at": "UI/AssistantBrain.cs:632"
+  },
+  {
+   "en": "<b>Street trees</b>: shade trees over asphalt, up to {0:P0} of a block's dark ground. Per unit of block area planted: {1:0.0} °C.",
+   "ar": "<b>أشجار الشوارع</b>: أشجار ظل فوق الأسفلت، حتى {0:P0} من الأرض الداكنة في المربع. لكل وحدة من مساحة المربع المزروعة: {1:0.0} °م.",
+   "at": "UI/AssistantBrain.cs:634"
+  },
+  {
+   "en": "<b>Cool pavements</b>: reflective coating on asphalt and dark ground. Per unit of block area coated: {0:0.0} °C.",
+   "ar": "<b>رصف بارد</b>: طلاء عاكس على الأسفلت والأرض الداكنة. لكل وحدة من مساحة المربع المطلية: {0:0.0} °م.",
+   "at": "UI/AssistantBrain.cs:636"
+  },
+  {
+   "en": "<b>Shade canopies</b> (scenario): light canopies over up to {0:P0} of a block's dark ground. The ground below is about {1:0}–{2:0} °C cooler at the hottest hours (tests in Phoenix), but a satellite sees only the canopy tops: {3:0.0} °C per unit of block area.",
+   "ar": "<b>مظلات</b> (سيناريو): مظلات خفيفة فوق ما يصل إلى {0:P0} من الأرض الداكنة في المربع. الأرض تحتها أبرد بنحو {1:0}–{2:0} °م في أشد الساعات حرارة (تجارب في فينيكس)، لكن القمر الصناعي لا يرى إلا أسطح المظلات: {3:0.0} °م لكل وحدة من مساحة المربع.",
+   "at": "UI/AssistantBrain.cs:638"
+  },
+  {
+   "en": "<b>Street watering</b> (scenario): wetting bare asphalt on heatwave days. While wet it is {0:0} °C cooler (range 4 to 13, tests in Paris), and needs at least 3.2 litres per m² a day.",
+   "ar": "<b>رش الشوارع</b> (سيناريو): ترطيب الأسفلت المكشوف في أيام الموجات الحارة. يكون أبرد بمقدار {0:0} °م ما دام رطبا (النطاق 4 إلى 13، تجارب في باريس)، ويحتاج 3.2 لتر على الأقل لكل م² يوميا.",
+   "at": "UI/AssistantBrain.cs:640"
+  },
+  {
+   "en": "<b>Pocket parks</b>: greening bare sand, up to {0:P0} of it per block. Per unit of block area greened: {1:0.0} °C.",
+   "ar": "<b>حدائق صغيرة</b>: تخضير الرمال المكشوفة، حتى {0:P0} منها في كل مربع. لكل وحدة من مساحة المربع المخضرة: {1:0.0} °م.",
+   "at": "UI/AssistantBrain.cs:642"
+  },
+  {
+   "en": "In every block, on its own, it would remove {0} of today's heat exposure. To use it: choose {1} at the bottom and left-drag over blocks.",
+   "ar": "لو طبق بمفرده في كل المربعات لأزال {0} من التعرض للحرارة الحالي. لاستخدامه: اختر {1} في الأسفل واسحب بالزر الأيسر فوق المربعات.",
+   "at": "UI/AssistantBrain.cs:647"
+  },
+  {
+   "en": "No saved plans yet. Open PLAN RESULTS → Compare, press <b>Save A</b> for the plan on screen, change the plan, then <b>Save B</b>. The page lines them up against today, and the COMPARE row on the colour key swipes between them.",
+   "ar": "لا توجد خطط محفوظة بعد. افتح نتائج الخطة → مقارنة، واضغط <b>حفظ أ</b> للخطة المعروضة، ثم غير الخطة واضغط <b>حفظ ب</b>. تضعهما الصفحة جنبا إلى جنب مع الوضع الحالي، ويتيح صف المقارنة في مفتاح الألوان التنقل بينهما.",
+   "at": "UI/AssistantBrain.cs:657"
+  },
+  {
+   "en": "How do I use before/after?",
+   "ar": "كيف أستخدم قبل/بعد؟",
+   "at": "UI/AssistantBrain.cs:658"
+  },
+  {
+   "en": "• {0}: not saved",
+   "ar": "• {0}: غير محفوظة",
+   "at": "UI/AssistantBrain.cs:659"
+  },
+  {
+   "en": "• {0} ({1}, {2} blocks): {3} exposure",
+   "ar": "• {0} ({1}، {2} مربعا): {3} من التعرض",
+   "at": "UI/AssistantBrain.cs:660"
+  },
+  {
+   "en": ", {0}/resident",
+   "ar": "، {0} لكل ساكن",
+   "at": "UI/AssistantBrain.cs:662"
+  },
+  {
+   "en": "{0} removes more ({1:0}% vs {2:0}%).",
+   "ar": "{0} تزيل أكثر ({1:0}% مقابل {2:0}%).",
+   "at": "UI/AssistantBrain.cs:667"
+  },
+  {
+   "en": "Better value per resident: {0}.",
+   "ar": "الأفضل قيمة لكل ساكن: {0}.",
+   "at": "UI/AssistantBrain.cs:669"
+  },
+  {
+   "en": "plan A",
+   "ar": "الخطة أ",
+   "at": "UI/AssistantBrain.cs:669"
+  },
+  {
+   "en": "plan B",
+   "ar": "الخطة ب",
+   "at": "UI/AssistantBrain.cs:669"
+  },
+  {
+   "en": "Saved plans:",
+   "ar": "الخطط المحفوظة:",
+   "at": "UI/AssistantBrain.cs:671"
+  },
+  {
+   "en": "Block {0} has no data (outside the urban area or no satellite reading).",
+   "ar": "لا توجد بيانات للمربع {0} (خارج المنطقة العمرانية أو بلا قراءة من القمر الصناعي).",
+   "at": "UI/AssistantBrain.cs:680"
+  },
+  {
+   "en": "Which block? Click one on the map to pin it, then ask again, or name it like \"block R12 C30\".",
+   "ar": "أي مربع؟ انقر مربعا على الخريطة لتثبيته ثم اسأل مجددا، أو سمه هكذا: \"المربع ص12 ع30\".",
+   "at": "UI/AssistantBrain.cs:681"
+  },
+  {
+   "en": " → {0} with your plan",
+   "ar": " → {0} مع خطتك",
+   "at": "UI/AssistantBrain.cs:687"
+  },
+  {
+   "en": "No residents, so no heat exposure here.",
+   "ar": "لا سكان هنا، فلا تعرض للحرارة.",
+   "at": "UI/AssistantBrain.cs:692"
+  },
+  {
+   "en": "At or below the typical block: no excess heat.",
+   "ar": "عند المربع المعتاد أو دونه: لا حرارة زائدة.",
+   "at": "UI/AssistantBrain.cs:692"
+  },
+  {
+   "en": "Heat exposure {0:N0} person·°C → {1}.",
+   "ar": "التعرض للحرارة {0:N0} شخص·°م → {1}.",
+   "at": "UI/AssistantBrain.cs:694"
+  },
+  {
+   "en": "Heat exposure {0:N0} person·°C.",
+   "ar": "التعرض للحرارة {0:N0} شخص·°م.",
+   "at": "UI/AssistantBrain.cs:695"
+  },
+  {
+   "en": "Best single measure here: {0} ({1:0.0} °C at full adoption).",
+   "ar": "أفضل إجراء منفرد هنا: {0} ({1:0.0} °م بتطبيق كامل).",
+   "at": "UI/AssistantBrain.cs:699"
+  },
+  {
+   "en": "<b>Block {0}</b>: surface {1}{2}, {3:+0.0;−0.0} °C vs typical; hotter than {4}% of blocks.",
+   "ar": "<b>المربع {0}</b>: السطح {1}{2}، {3:+0.0;−0.0} °م مقارنة بالمعتاد؛ أشد حرارة من {4}% من المربعات.",
+   "at": "UI/AssistantBrain.cs:702"
+  },
+  {
+   "en": "{0:N0} residents. {1}{2}{3}",
+   "ar": "السكان {0:N0}. {1}{2}{3}",
+   "at": "UI/AssistantBrain.cs:703"
+  },
+  {
+   "en": "1. Pick a measure in the bottom dock: COOL ROOF, TREES, COOL PAVEMENT or POCKET PARK.\n2. Left-drag over blocks to paint it; right-drag erases. (With PAINT closed, dragging moves the map.) The slider sets the brush size.\n3. Rings show what's painted; the cards at the top update live.\nShortcut: PLAN RESULTS → Targeted plan, or Build to choose measures, share of blocks and adoption.",
+   "ar": "1. اختر إجراء تبريد من الشريط السفلي: سطح بارد، أو أشجار، أو رصف بارد، أو حديقة صغيرة.\n2. اسحب بالزر الأيسر فوق المربعات لرسمه؛ والسحب بالزر الأيمن يمسح. (عند إغلاق رسم، يحرك السحب الخريطة.) يحدد شريط التمرير حجم الفرشاة.\n3. تظهر الحلقات ما رسم، وتتحدث البطاقات في الأعلى مباشرة.\nاختصار: نتائج الخطة → الخطة الموجهة، أو بناء لاختيار إجراءات التبريد ونسبة المربعات ونسبة التطبيق.",
+   "at": "UI/AssistantBrain.cs:710"
+  },
+  {
+   "en": "How do I undo?",
+   "ar": "كيف أتراجع؟",
+   "at": "UI/AssistantBrain.cs:711"
+  },
+  {
+   "en": "Use the COMPARE row on the colour key (or press B): <b>Swipe</b> drags a divider between before and after, <b>Flip</b> toggles them in place (T), <b>2-Up</b> shows both side by side. LEFT SIDE chooses Today, Plan A or Plan B.",
+   "ar": "استخدم صف المقارنة في مفتاح الألوان (أو اضغط B): <b>ستارة</b> تسحب فاصلا بين قبل وبعد، و<b>تبديل</b> يقلب بينهما في المكان نفسه (T)، و<b>شاشتان</b> تعرضهما جنبا إلى جنب. يختار الجانب الأيسر: اليوم أو الخطة أ أو الخطة ب.",
+   "at": "UI/AssistantBrain.cs:714"
+  },
+  {
+   "en": "How do I export a report?",
+   "ar": "كيف أصدر تقريرا؟",
+   "at": "UI/AssistantBrain.cs:715"
+  },
+  {
+   "en": "Open PLAN RESULTS → Compare. <b>Report PNG + PDF</b> writes a one-page report of today and your saved plans; <b>CSV</b> writes the plan summary and per-block table; <b>Folder</b> opens where they're saved.",
+   "ar": "افتح نتائج الخطة → مقارنة. <b>تقرير PNG + PDF</b> ينشئ تقريرا من صفحة واحدة للوضع الحالي وخططك المحفوظة؛ و<b>CSV</b> ينشئ ملخص الخطة وجدولا لكل مربع؛ و<b>المجلد</b> يفتح مكان حفظها.",
+   "at": "UI/AssistantBrain.cs:718"
+  },
+  {
+   "en": "Press GLOBE (top left) and search any place. Cities already analysed open straight away. For a new place, <b>ANALYZE</b> first checks the archive (Landsat and Sentinel-2 summer scenes, OSM buildings, WorldPop). On a PC with the analysis set up, RUN ANALYSIS builds the district in about 20–30 minutes; otherwise SAVE REQUEST records it. The analysis needs internet; I don't.",
+   "ar": "اضغط الكرة الأرضية (أعلى اليسار) وابحث عن أي مكان. المدن المحللة مسبقا تفتح فورا. وللمكان الجديد، يفحص <b>تحليل</b> الأرشيف أولا (مشاهد Landsat وSentinel-2 الصيفية، ومباني OSM، وWorldPop). على جهاز مجهز للتحليل، ينشئ تشغيل التحليل الحي في نحو 20–30 دقيقة؛ وإلا فإن حفظ الطلب يسجله. يحتاج التحليل إلى الإنترنت؛ أما أنا فلا.",
+   "at": "UI/AssistantBrain.cs:722"
+  },
+  {
+   "en": "Views (left side): <b>Materials</b> what surfaces are made of; <b>Surface heat</b> measured summer temperature; <b>Heat risk</b> heat exposure (heat × residents); {0}{1}The colour key on the right explains the colours; its (i) button gives the source and dates.",
+   "ar": "طرق العرض (الجانب الأيسر): <b>المواد</b> مم تتكون الأسطح؛ <b>حرارة السطح</b> درجة الحرارة الصيفية المقيسة؛ <b>خطر الحرارة</b> التعرض للحرارة (الحرارة × السكان)؛ {0}{1}يشرح مفتاح الألوان على اليمين الألوان، ويعرض زر (i) فيه المصدر والتواريخ.",
+   "at": "UI/AssistantBrain.cs:726"
+  },
+  {
+   "en": "<b>Growth</b> urban growth; ",
+   "ar": "<b>النمو العمراني</b> توسع العمران؛ ",
+   "at": "UI/AssistantBrain.cs:726"
+  },
+  {
+   "en": "<b>Data confidence</b> how sure each block's inputs are. ",
+   "ar": "<b>موثوقية البيانات</b> مدى الثقة في مدخلات كل مربع. ",
+   "at": "UI/AssistantBrain.cs:726"
+  },
+  {
+   "en": "Mouse: left-drag moves the map · right-drag turns it · with PAINT open they paint and erase (M switches) · ALT+drag or Q/E rotate · scroll zoom · W A S D move.\nKeys: 1 / 2 / 3 camera 3D / top / low · CTRL+Z undo · P plan results · C roof coating · B before/after · T flip · H hide panels · F11 fullscreen · ESC unpin.",
+   "ar": "الفأرة: السحب بالزر الأيسر يحرك الخريطة · السحب بالزر الأيمن يديرها · عند فتح رسم يرسمان ويمسحان (M للتبديل) · ALT+سحب أو Q/E للتدوير · عجلة الفأرة للتكبير · W A S D للتحريك.\nالمفاتيح: 1 / 2 / 3 الكاميرا ثلاثية الأبعاد / من أعلى / منخفضة · CTRL+Z تراجع · P نتائج الخطة · C طلاء الأسطح · B قبل/بعد · T تبديل · H إخفاء اللوحات · F11 ملء الشاشة · ESC إلغاء التثبيت.",
+   "at": "UI/AssistantBrain.cs:730"
+  },
+  {
+   "en": "Cool Cairo finds where summer heat hits people hardest, block by block, and tests cooling plans before anyone builds them. It combines satellite surface temperature (Landsat), materials (Sentinel-2, EnMAP), buildings (OpenStreetMap) and residents (WorldPop) in a 3D district, then lets you paint cool roofs, trees, cool pavements and pocket parks and see the effect and cost.",
+   "ar": "يحدد CoolCairo، مربعا مربعا، أين تصيب حرارة الصيف الناس أشد إصابة، ويختبر خطط التبريد قبل تنفيذها. يجمع درجة حرارة السطح من الأقمار الصناعية (Landsat)، والمواد (Sentinel-2، EnMAP)، والمباني (OpenStreetMap)، والسكان (WorldPop) في حي ثلاثي الأبعاد، ثم يتيح لك رسم أسطح باردة وأشجار ورصف بارد وحدائق صغيرة ورؤية الأثر والتكلفة.",
+   "at": "UI/AssistantBrain.cs:734"
+  },
+  {
+   "en": "I don't have an answer for that. I only know this district, the plan and the app. Try one of these, or ask \"what can I ask?\".",
+   "ar": "لا أملك إجابة عن ذلك. لا أعرف إلا هذا الحي والخطة والتطبيق. جرب أحد هذه الأسئلة، أو اسأل \"ماذا يمكنني أن أسأل؟\".",
+   "at": "UI/AssistantBrain.cs:738"
+  },
+  {
+   "en": "▸  ASK",
+   "ar": "▸  اسأل",
+   "at": "UI/AssistantPanel.cs:65"
+  },
+  {
+   "en": "⌜ ASK ABOUT THIS DISTRICT ⌝",
+   "ar": "⌜ اسأل عن هذا الحي ⌝",
+   "at": "UI/AssistantPanel.cs:78"
+  },
+  {
+   "en": "Offline · answers from this district's data and your plan · no AI model yet",
+   "ar": "دون اتصال · إجابات من بيانات هذا الحي وخطتك · لا نموذج ذكاء اصطناعي بعد",
+   "at": "UI/AssistantPanel.cs:80"
+  },
+  {
+   "en": "SEND",
+   "ar": "إرسال",
+   "at": "UI/AssistantPanel.cs:104"
+  },
+  {
+   "en": "Ask about this district…",
+   "ar": "اسأل عن هذا الحي…",
+   "at": "UI/AssistantPanel.cs:176"
+  },
+  {
+   "en": "▾  ASK",
+   "ar": "▾  اسأل",
+   "at": "UI/AssistantPanel.cs:212"
+  },
+  {
+   "en": "YOU",
+   "ar": "أنت",
+   "at": "UI/AssistantPanel.cs:312"
+  },
+  {
+   "en": "COOLCAIRO · OFFLINE",
+   "ar": "CoolCairo · دون اتصال",
+   "at": "UI/AssistantPanel.cs:312"
+  },
+  {
+   "en": "Cool roofs",
+   "ar": "أسطح باردة",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Street trees",
+   "ar": "أشجار الشوارع",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Cool pavements",
+   "ar": "رصف بارد",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Pocket parks",
+   "ar": "حدائق صغيرة",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Shade canopies",
+   "ar": "مظلات",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Street watering",
+   "ar": "رش الشوارع",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "USD",
+   "ar": "دولار",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Surface temperature",
+   "ar": "درجة حرارة السطح",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Surface materials, vegetation",
+   "ar": "مواد السطح، الغطاء النباتي",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Hyperspectral heat drivers",
+   "ar": "عوامل الحرارة فائقة الطيفية",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Cairo",
+   "ar": "القاهرة",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Nasr City",
+   "ar": "مدينة نصر",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "New Cairo",
+   "ar": "القاهرة الجديدة",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Casablanca",
+   "ar": "الدار البيضاء",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Hay Mohammadi",
+   "ar": "الحي المحمدي",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Algiers",
+   "ar": "الجزائر",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Bab El Oued",
+   "ar": "باب الوادي",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Dubai",
+   "ar": "دبي",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Al Karama",
+   "ar": "الكرامة",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Riyadh",
+   "ar": "الرياض",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  },
+  {
+   "en": "Al Malaz",
+   "ar": "الملز",
+   "at": "UI/AssistantBrain.cs (L.T on a fixed list)"
+  }
+ ]
+}

@@ -28,12 +28,12 @@ namespace CoolCairo
 
         partial void BuildSelection(RectTransform panel)
         {
-            _dash.Section(panel, "SELECT BLOCKS");
+            _dash.Section(panel, L.T("SELECT BLOCKS"));
             var row = PlanDashboard.Row(panel, "ToolsSelectRow", 26, 6);
-            _lassoButton = _dash.MakeButton(row, LassoButton, "Lasso (L)", 10, out _);
+            _lassoButton = _dash.MakeButton(row, LassoButton, L.T("Lasso (L)"), 10, out _);
             PlanDashboard.Flex(_lassoButton.gameObject);
             _lassoButton.onClick.AddListener(() => ArmLasso(!LassoArmed));
-            var clear = _dash.MakeButton(row, ClearButton, "Clear", 10, out _);
+            var clear = _dash.MakeButton(row, ClearButton, L.T("Clear"), 10, out _);
             PlanDashboard.Fixed(clear.gameObject, 80, 26);
             clear.onClick.AddListener(ClearSelection);
             _selectionText = _dash.Label(panel, SelectionText, "", 10, HudStyle.Muted, wrap: true);
@@ -166,12 +166,12 @@ namespace CoolCairo
             _paintButton.gameObject.SetActive(_selection.Count > 0);
             if (LassoArmed)
             {
-                _selectionText.text = "<color=#E6F1FF>Draw round blocks with the left mouse.</color> Esc cancels; painting is off meanwhile.";
+                _selectionText.text = L.T("<color=#E6F1FF>Draw round blocks with the left mouse.</color> Esc cancels; painting is off meanwhile.");
                 return;
             }
             if (_selection.Count == 0)
             {
-                _selectionText.text = "Lasso blocks on the map: the result cards then count only them.";
+                _selectionText.text = L.T("Lasso blocks on the map: the result cards then count only them.");
                 return;
             }
             var model = _district.Model;
@@ -179,10 +179,10 @@ namespace CoolCairo
             float e0 = _selection.Sum(b => model.Exposure(b, false)), e1 = _selection.Sum(b => model.Exposure(b));
             float t0 = _selection.Average(model.BaselineLst), t1 = _selection.Average(model.Lst);
             string pct = e0 > 0f && e1 < e0 - 0.5f ? $" (−{100f * (e0 - e1) / e0:0}%)" : "";
-            _selectionText.text = $"<color=#E6F1FF>{_selection.Count} blocks selected</color> · {res:N0} residents\n" +
-                                  $"heat exposure {e0:N0} → {e1:N0} person·°C{pct}\n" +
-                                  $"mean surface {t0:0.0} → {t1:0.0} °C · the result cards count only these (Esc clears)";
-            _paintLabel.text = $"▶  Paint all {_selection.Count}: {PlanSummary.MeasureNames[(int)_brush.Tool].ToLowerInvariant()}";
+            _selectionText.text = L.F($"<color=#E6F1FF>{_selection.Count} blocks selected</color> · {res:N0} residents") + "\n" +
+                                  L.F($"heat exposure {e0:N0} → {e1:N0} person·°C{pct}") + "\n" +
+                                  L.F($"mean surface {t0:0.0} → {t1:0.0} °C · the result cards count only these (Esc clears)");
+            _paintLabel.text = L.F($"▶  Paint all {_selection.Count}: {L.T(PlanSummary.MeasureNames[(int)_brush.Tool]).ToLowerInvariant()}");
         }
     }
 }

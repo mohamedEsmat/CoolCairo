@@ -138,7 +138,8 @@ namespace CoolCairo
                 if (UsesCoolingPaint) parts.Add(shade || water ? "paint" : "cooling paint");
                 if (shade) parts.Add("shade");
                 if (water) parts.Add("watering");
-                return string.Join(" + ", parts);
+                // Shown on screen only: one of seven fixed texts, all in the Arabic table.
+                return L.T(string.Join(" + ", parts));
             }
         }
 
@@ -626,8 +627,8 @@ namespace CoolCairo
             : new[] { Intervention.CoolRoof, Intervention.PocketPark };
 
         public string TargetedPlanName => UsesEnmap
-            ? (TargetedParks ? "roofs + trees + pavements + parks" : "roofs + trees + pavements")
-            : "roofs + parks";
+            ? (TargetedParks ? L.T("roofs + trees + pavements + parks") : L.T("roofs + trees + pavements"))
+            : L.T("roofs + parks");
 
         // TargetedMeasures on TargetedPlanBlocks, added to the current plan; one undo step.
         public void ApplyTargetedPlan() => ApplyOn(TargetedPlanBlocks());

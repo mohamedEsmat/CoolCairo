@@ -22,6 +22,12 @@ namespace CoolCairo
             public string Label => Live && District != Name ? $"{Name} — {District}" : Name;
             // "Nasr City, Cairo"; a place analysed from the app is named once ("Jeddah").
             public string Place => District == null || District == Name ? Name : $"{District}, {Name}";
+            // The same for the screen, in the app's language (Name, District, Label and Place stay
+            // English: they are keys, search matches and file names). Places analysed from the app
+            // have no translation and stay as named.
+            public string NameShown => L.T(Name);
+            public string LabelShown => Live && District != Name ? L.T(Name) + " — " + L.T(District) : L.T(Name);
+            public string PlaceShown => District == null || District == Name ? L.T(Name) : L.T(District) + L.T(", ") + L.T(Name);
         }
 
         static readonly City[] BuiltIn =

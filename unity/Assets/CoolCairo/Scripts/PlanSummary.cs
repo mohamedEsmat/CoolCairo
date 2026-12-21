@@ -46,6 +46,9 @@ namespace CoolCairo
         // "USD, 2004–2019 prices": each measure keeps its source's price year.
         public string PriceLabel => items == null || items.Length == 0 ? currency
             : $"{currency}, {items.Min(i => i.year)}–{items.Max(i => i.year)} prices";
+        // The same for the screen; PriceLabel stays English for the CSV.
+        public string PriceText => items == null || items.Length == 0 ? currency
+            : L.F($"{currency}, {items.Min(i => i.year)}–{items.Max(i => i.year)} prices");
 
         public bool Complete => Enum.GetValues(typeof(Intervention)).Cast<Intervention>()
             .All(k => k == Intervention.StreetWatering || For(k) != null);   // watering: a running cost, not priced
@@ -144,6 +147,10 @@ namespace CoolCairo
         public float CostPerResident => AboveRemoved >= 1f ? TotalCentral / AboveRemoved : 0f;
 
         public string Measures => HasPlan
+            ? string.Join(" + ", Enumerable.Range(0, AreaM2.Length).Where(k => AreaM2[k] > 0.5f).Select(k => L.T(MeasureNames[k].ToLowerInvariant())))
+            : L.T("no plan");
+        // English for the CSV.
+        string MeasuresCsv => HasPlan
             ? string.Join(" + ", Enumerable.Range(0, AreaM2.Length).Where(k => AreaM2[k] > 0.5f).Select(k => MeasureNames[k].ToLowerInvariant()))
             : "no plan";
 
@@ -220,45 +227,54 @@ namespace CoolCairo
         static float Percent(float before, float after) => before > 0f ? 100f * (before - after) / before : 0f;
 
         public string SourceLabel => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
-                                     (Coating == RoofCoating.CoolingPaint ? " · cooling paint (scenario)"
-                                      : Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70") +
-                                     (Shades || Waters ? $" · {(Shades ? "shade" : "")}{(Shades && Waters ? " and " : "")}{(Waters ? "watering" : "")} (scenario)" : "");
+                                     (Coating == RoofCoating.CoolingPaint ? L.T(" · cooling paint (scenario)")
+                                      : Coating == RoofCoating.HighPerformance ? L.T(" · high-perf. roof 0.90") : L.T(" · white roof 0.70")) +
+                                     (Shades && Waters ? L.T(" · shade and watering (scenario)")
+                                      : Shades ? L.T(" · shade (scenario)") : Waters ? L.T(" · watering (scenario)") : "");
+        // English for the CSV.
+        string SourceLabelCsv => (Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2") +
+                                 (Coating == RoofCoating.CoolingPaint ? " · cooling paint (scenario)"
+                                  : Coating == RoofCoating.HighPerformance ? " · high-perf. roof 0.90" : " · white roof 0.70") +
+                                 (Shades || Waters ? $" · {(Shades ? "shade" : "")}{(Shades && Waters ? " and " : "")}{(Waters ? "watering" : "")} (scenario)" : "");
 
         public bool Shades => AreaM2[(int)Intervention.ShadeCanopy] > 0.5f;
         public bool Waters => AreaM2[(int)Intervention.StreetWatering] > 0.5f;
 
         // "5.1–17 GWh/yr", "none" without coated roofs, "–" without a plan or where the study has no city.
-        public string PowerText => !HasPlan || !HasPower ? "–" : PowerHigh < 1f ? "none"
-            : PowerHigh >= 1e6f ? $"{Sig2(PowerLow) / 1e6f:0.#}–{Sig2(PowerHigh) / 1e6f:0.#} GWh/yr"
-            : $"{Sig2(PowerLow) / 1e3f:0.#}–{Sig2(PowerHigh) / 1e3f:0.#} MWh/yr";
+        public string PowerText => !HasPlan || !HasPower ? "–" : PowerHigh < 1f ? L.T("none")
+            : PowerHigh >= 1e6f ? L.F($"{Sig2(PowerLow) / 1e6f:0.#}–{Sig2(PowerHigh) / 1e6f:0.#} GWh/yr")
+            : L.F($"{Sig2(PowerLow) / 1e3f:0.#}–{Sig2(PowerHigh) / 1e3f:0.#} MWh/yr");
 
         public string PaintText => !HasPlan || AreaM2[0] < 0.5f ? "–"
+            : Coating == RoofCoating.CoolingPaint ? L.T("cooling") : Coating == RoofCoating.HighPerformance ? L.T("white 0.90") : L.T("white");
+        // English for the CSV.
+        string PaintCsv => !HasPlan || AreaM2[0] < 0.5f ? "–"
             : Coating == RoofCoating.CoolingPaint ? "cooling" : Coating == RoofCoating.HighPerformance ? "white 0.90" : "white";
 
         public string PctText => !HasPlan ? "0%"
             : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%"
-            : $"−{Pct:0}% (−{WeakPct:0} to −{StrongPct:0})";
+            : L.F($"−{Pct:0}% (−{WeakPct:0} to −{StrongPct:0})");
 
         // "−72 to −83%", or one figure when the evidence gives no range.
         public string RangeText => !HasPlan ? "–"
-            : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%" : $"−{WeakPct:0} to −{StrongPct:0}%";
+            : Mathf.RoundToInt(WeakPct) == Mathf.RoundToInt(StrongPct) ? $"−{Pct:0}%" : L.F($"−{WeakPct:0} to −{StrongPct:0}%");
 
         public static string Money(float usd)
         {
-            if (usd >= 1e6f) return $"${usd / 1e6f:0.0} M";
-            if (usd >= 1e3f) return $"${usd / 1e3f:0} k";
-            return $"${usd:0}";
+            if (usd >= 1e6f) return L.F($"${usd / 1e6f:0.0} M");
+            if (usd >= 1e3f) return L.F($"${usd / 1e3f:0} k");
+            return L.F($"${usd:0}");
         }
 
-        public string CostText => !HasCosts ? "unit costs missing" : !HasPlan ? "–" : MoneyRange(TotalLow, TotalHigh);
+        public string CostText => !HasCosts ? L.T("unit costs missing") : !HasPlan ? "–" : MoneyRange(TotalLow, TotalHigh);
 
         // "420–590 m³/day", "none" for a plan with no planting, "–" without a plan or without the city's ET0.
         // Two significant figures: the plant factors are not more precise than that.
-        public string WaterText => WaterRange("m³/day");
-        public string WaterCell => WaterRange("m³/d");   // the compare table's narrow cell
+        public string WaterText => WaterRange(L.T("m³/day"));
+        public string WaterCell => WaterRange(L.T("m³/d"));   // the compare table's narrow cell
 
         string WaterRange(string unit) => !HasPlan || !HasWater ? "–"
-            : TotalWaterHigh < 0.5f ? "none"
+            : TotalWaterHigh < 0.5f ? L.T("none")
             : TotalWaterHigh < 10f ? $"{TotalWaterLow:0.0}–{TotalWaterHigh:0.0} {unit}"
             : $"{Sig2(TotalWaterLow):N0}–{Sig2(TotalWaterHigh):N0} {unit}";
 
@@ -272,9 +288,9 @@ namespace CoolCairo
         // "$13.8–47.8 M", "$260–1,200 k": one unit for both ends, short enough for a table cell.
         public static string MoneyRange(float low, float high)
         {
-            if (high >= 1e6f) return $"${low / 1e6f:0.0}–{high / 1e6f:0.0} M";
-            if (high >= 1e3f) return $"${low / 1e3f:N0}–{high / 1e3f:N0} k";
-            return $"${low:0}–{high:0}";
+            if (high >= 1e6f) return L.F($"${low / 1e6f:0.0}–{high / 1e6f:0.0} M");
+            if (high >= 1e3f) return L.F($"${low / 1e3f:N0}–{high / 1e3f:N0} k");
+            return L.F($"${low:0}–{high:0}");
         }
 
         // ---------- CSV ----------
@@ -290,8 +306,8 @@ namespace CoolCairo
             void Row(string metric, string unit, Func<PlanSummary, string> value) =>
                 sb.AppendLine($"{Q(metric)},{Q(unit)}," + string.Join(",", plans.Select(p => Q(value(p)))));
             Row("district", "", _ => $"{d.name}, {d.CityName}");
-            Row("measures", "", p => p.Measures);
-            Row("materials and roof coating", "", p => p.SourceLabel);
+            Row("measures", "", p => p.MeasuresCsv);
+            Row("materials and roof coating", "", p => p.SourceLabelCsv);
             Row("heat exposure today", "person·°C", p => F(p.ExposureBefore, "0"));
             Row("heat exposure with plan", "person·°C", p => F(p.ExposureAfter, "0"));
             Row("heat exposure removed", "%", p => F(p.Pct, "0.0"));
@@ -315,7 +331,7 @@ namespace CoolCairo
             Row($"capital cost, high ({c.PriceLabel})", c.currency, p => F(p.TotalHigh, "0"));
             Row("central cost per person·°C removed", c.currency, p => F(p.CostPerExposure, "0"));
             Row("central cost per resident out of above-typical heat", c.currency, p => F(p.CostPerResident, "0"));
-            Row("roof paint", "", p => p.PaintText);
+            Row("roof paint", "", p => p.PaintCsv);
             Row("painted roofs themselves, full sun", "°C", p => p.RoofDelta < 0f ? F(p.RoofDelta, "0.0") : "");
             Row("air-conditioning electricity saved, low", "kWh/yr", p => p.HasPower ? F(p.PowerLow, "0") : "");
             Row("air-conditioning electricity saved, high", "kWh/yr", p => p.HasPower ? F(p.PowerHigh, "0") : "");

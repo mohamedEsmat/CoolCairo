@@ -87,8 +87,7 @@ namespace CoolCairo
             bool enmap = _district.Model.UsesEnmap;
             _title.text = $"(i)  {LayerName(_shownMode, enmap).ToUpperInvariant()}";
             var r = Rows(_district.Data, _shownMode, enmap);
-            _body.text = $"<color=#E6F1FF>Source</color>  {r[0]}\n<color=#E6F1FF>Dates</color>  {r[1]}\n" +
-                         $"<color=#E6F1FF>Resolution</color>  {r[2]}\n<color=#E6F1FF>Known error</color>  {r[3]}";
+            _body.text = L.F($"<color=#E6F1FF>Source</color>  {r[0]}\n<color=#E6F1FF>Dates</color>  {r[1]}\n<color=#E6F1FF>Resolution</color>  {r[2]}\n<color=#E6F1FF>Known error</color>  {r[3]}");
             Place();
         }
 
@@ -101,61 +100,55 @@ namespace CoolCairo
 
         public static string LayerName(ViewMode mode, bool enmap) => mode switch
         {
-            ViewMode.Materials => enmap ? "Materials (EnMAP)" : "Materials (Sentinel-2)",
-            ViewMode.Heat => "Surface heat",
-            ViewMode.Risk => "Heat risk",
-            ViewMode.Growth => "Growth",
-            _ => "Data confidence",
+            ViewMode.Materials => enmap ? L.T("Materials (EnMAP)") : L.T("Materials (Sentinel-2)"),
+            ViewMode.Heat => L.T("Surface heat"),
+            ViewMode.Risk => L.T("Heat risk"),
+            ViewMode.Growth => L.T("Growth"),
+            _ => L.T("Data confidence"),
         };
 
         // Source, dates, resolution, known error.
         public static string[] Rows(DistrictData d, ViewMode mode, bool enmap)
         {
             bool cairo = CityCatalog.CairoSelected;
-            string notHere = $"not measured for {d.CityName} yet";
+            string notHere = L.F($"not measured for {L.T(d.CityName)} yet");
             switch (mode)
             {
                 case ViewMode.Materials when enmap:
                     var e = d.enmap;
                     return new[]
                     {
-                        $"EnMAP hyperspectral (DLR), 1 scene, unmixed into 6 materials with a {e.libraryPixels}-pixel spectral library " +
-                        (e.LibraryCheckedHere ? "checked by eye here" : "borrowed from Cairo"),
+                        L.F($"EnMAP hyperspectral (DLR), 1 scene, unmixed into 6 materials with a {e.libraryPixels}-pixel spectral library {(e.LibraryCheckedHere ? L.T("checked by eye here") : L.T("borrowed from Cairo"))}"),
                         e.acquired,
-                        "30 m pixels, averaged to 90 m blocks",
-                        $"shares not checked against ground surveys; the plan model built on them{(e.UsesSpectrum ? " and the full spectrum" : "")}: R² {e.r2Enmap:0.00}, " +
-                        $"mean error ±{e.maeEnmap:0.0} °C on held-out 1 km tiles",
+                        L.T("30 m pixels, averaged to 90 m blocks"),
+                        L.F($"shares not checked against ground surveys; the plan model built on them{(e.UsesSpectrum ? L.T(" and the full spectrum") : "")}: R² {e.r2Enmap:0.00}, mean error ±{e.maeEnmap:0.0} °C on held-out 1 km tiles"),
                     };
                 case ViewMode.Materials:
                     var (s2n, s2a, s2b) = Scenes(d, "sentinel-2");
                     return new[]
                     {
-                        $"Sentinel-2 L2A (Copernicus), {s2n} summer scenes; classes from spectral indices and building footprints",
+                        L.F($"Sentinel-2 L2A (Copernicus), {s2n} summer scenes; classes from spectral indices and building footprints"),
                         $"{s2a} → {s2b}",
-                        "10–20 m pixels, averaged to 90 m blocks",
-                        (cairo ? "spot check: 89 % agreement at 18 points (not blind); " : $"spot check {notHere}; ") +
-                        $"plan model: R² {d.model.r2SpatialCv:0.00}, mean error ±{d.model.maeSpatialCv:0.0} °C on held-out tiles",
+                        L.T("10–20 m pixels, averaged to 90 m blocks"),
+                        L.F($"{(cairo ? L.T("spot check: 89 % agreement at 18 points (not blind)") : L.F($"spot check {notHere}"))}; plan model: R² {d.model.r2SpatialCv:0.00}, mean error ±{d.model.maeSpatialCv:0.0} °C on held-out tiles"),
                     };
                 case ViewMode.Heat:
                     var (ln, la, lb) = Scenes(d, "landsat");
                     return new[]
                     {
-                        $"Landsat 8/9 Collection 2 surface temperature (USGS), median of {ln} summer scenes at ~10:30 local",
+                        L.F($"Landsat 8/9 Collection 2 surface temperature (USGS), median of {ln} summer scenes at ~10:30 local"),
                         $"{la} → {lb}",
-                        "100 m thermal band (delivered on a 30 m grid), averaged to 90 m blocks",
-                        (cairo ? "a stable block moves 0.61 °C from one summer to the next; 95 % move under 1.2 °C"
-                               : $"year-to-year noise {notHere} (east Cairo: 95 % of stable blocks within 1.2 °C)") +
-                        "; surface, not air, temperature",
+                        L.T("100 m thermal band (delivered on a 30 m grid), averaged to 90 m blocks"),
+                        L.F($"{(cairo ? L.T("a stable block moves 0.61 °C from one summer to the next; 95 % move under 1.2 °C") : L.F($"year-to-year noise {notHere} (east Cairo: 95 % of stable blocks within 1.2 °C)"))}; surface, not air, temperature"),
                     };
                 case ViewMode.Risk:
                     var (rn, ra, rb) = Scenes(d, "landsat");
                     return new[]
                     {
-                        $"residents ({(d.ResidentsFromGhsl ? "GHS-POP 2025, EU JRC" : "WorldPop 2024")}) × °C above the typical block " +
-                        $"({d.model.heatReferenceC:0.0} °C, median of the area's urban blocks), Landsat as in Surface heat",
-                        $"residents {(d.ResidentsFromGhsl ? "2025" : "2024")}; heat {ra} → {rb}",
-                        "100 m population grid, shared over 90 m blocks",
-                        "residents are modelled estimates, not census counts; carries the surface-heat noise too",
+                        L.F($"residents ({(d.ResidentsFromGhsl ? "GHS-POP 2025, EU JRC" : "WorldPop 2024")}) × °C above the typical block ({d.model.heatReferenceC:0.0} °C, median of the area's urban blocks), Landsat as in Surface heat"),
+                        L.F($"residents {(d.ResidentsFromGhsl ? "2025" : "2024")}; heat {ra} → {rb}"),
+                        L.T("100 m population grid, shared over 90 m blocks"),
+                        L.T("residents are modelled estimates, not census counts; carries the surface-heat noise too"),
                     };
                 case ViewMode.Growth:
                     var g = d.growth;
@@ -164,18 +157,17 @@ namespace CoolCairo
                         {
                             g.source,
                             $"{g.firstYear} → {g.lastYear}",
-                            "4 m building presence, summed to 90 m blocks",
-                            $"yearly model predictions, so small changes are partly noise; only the {g.firstYear} → {g.lastYear} change is used",
+                            L.T("4 m building presence, summed to 90 m blocks"),
+                            L.F($"yearly model predictions, so small changes are partly noise; only the {g.firstYear} → {g.lastYear} change is used"),
                         }
-                        : new[] { "no growth data for this district", "–", "–", "–" };
+                        : new[] { L.T("no growth data for this district"), "–", "–", "–" };
                 default:
                     return new[]
                     {
-                        "per block, from the inputs: footprints (OpenStreetMap, Google / Microsoft outlines), heights " +
-                        "(OSM tags, Google Open Buildings 2.5D, GHSL) and residents",
-                        "as the inputs",
-                        "90 m blocks",
-                        "a rating of the inputs, not a measured accuracy",
+                        L.T("per block, from the inputs: footprints (OpenStreetMap, Google / Microsoft outlines), heights (OSM tags, Google Open Buildings 2.5D, GHSL) and residents"),
+                        L.T("as the inputs"),
+                        L.T("90 m blocks"),
+                        L.T("a rating of the inputs, not a measured accuracy"),
                     };
             }
         }
@@ -195,7 +187,7 @@ namespace CoolCairo
             return string.Join("\n", modes.Select(m =>
             {
                 var r = Rows(d, m, enmap);
-                return $"<color=#E6F1FF>{LayerName(m, enmap)}:</color> {r[1]} · {r[2]} · <i>{r[3]}</i>";
+                return L.F($"<color=#E6F1FF>{LayerName(m, enmap)}:</color> {r[1]} · {r[2]} · <i>{r[3]}</i>");
             }));
         }
     }

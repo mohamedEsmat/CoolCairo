@@ -124,44 +124,39 @@ namespace CoolCairo
         {
             var d = _district.Data;
             var model = _district.Model;
-            string place = $"{d.name}{(CityCatalog.CairoSelected ? ", east Cairo" : ", " + d.CityName)}";
+            string place = L.T(d.name) + (CityCatalog.CairoSelected ? L.T(", east Cairo") : L.T(", ") + L.T(d.CityName));   // district and city names
             _steps.Add(new Step
             {
-                title = $"{place}: surface heat in summer",
+                title = L.F($"{place}: surface heat in summer"),
                 caption = () =>
                 {
                     var lst = Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Select(model.BaselineLst).ToList();
-                    return $"Each 90 m block coloured by its summer land-surface temperature (median of Landsat 8/9 scenes, 2023–25): " +
-                           $"{lst.Min():0} to {lst.Max():0} °C. The typical block is {d.model.heatReferenceC:0.0} °C. Surface, not air, temperature.";
+                    return L.F($"Each 90 m block coloured by its summer land-surface temperature (median of Landsat 8/9 scenes, 2023–25): {lst.Min():0} to {lst.Max():0} °C. The typical block is {d.model.heatReferenceC:0.0} °C. Surface, not air, temperature.");
                 },
                 show = () => { model.ResetAll(); _district.SetHotDays(false); _district.SetMode(ViewMode.Heat); _swipe?.SetMode(SwipeMode.Off); },
             });
             _steps.Add(new Step
             {
-                title = "Where the heat meets people",
-                caption = () => $"Heat exposure = residents × °C above the typical block: {model.TotalExposure(false):N0} person·°C today. " +
-                                $"{model.ResidentsAboveTypical(false):N0} of {Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Sum(model.Residents):N0} " +
-                                "residents live in blocks hotter than typical.",
+                title = L.T("Where the heat meets people"),
+                caption = () => L.F($"Heat exposure = residents × °C above the typical block: {model.TotalExposure(false):N0} person·°C today. {model.ResidentsAboveTypical(false):N0} of {Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Sum(model.Residents):N0} residents live in blocks hotter than typical."),
                 show = () => { model.ResetAll(); _district.SetHotDays(false); _district.SetMode(ViewMode.Risk); _swipe?.SetMode(SwipeMode.Off); },
             });
             _steps.Add(new Step
             {
-                title = "Act first where it counts",
+                title = L.T("Act first where it counts"),
                 caption = () =>
                 {
                     float before = model.TotalExposure(false), after = model.TotalExposure();
                     float pct = before > 0f ? 100f * (before - after) / before : 0f;
-                    return $"Targeted plan, {model.TargetedPlanName} on the riskiest third of blocks: heat exposure " +
-                           $"<color=#4CD08A>−{pct:0}%</color> ({before:N0} → {after:N0} person·°C), {model.TreatedBlocks()} blocks, " +
-                           $"{model.ResidentsInCooledBlocks():N0} residents in cooled blocks.";
+                    return L.F($"Targeted plan, {model.TargetedPlanName} on the riskiest third of blocks: heat exposure <color=#4CD08A>−{pct:0}%</color> ({before:N0} → {after:N0} person·°C), {model.TreatedBlocks()} blocks, {model.ResidentsInCooledBlocks():N0} residents in cooled blocks.");
                 },
                 show = () => { model.ResetAll(); model.ApplyTargetedPlan(); _district.SetHotDays(false); _district.SetMode(ViewMode.Risk); _swipe?.SetMode(SwipeMode.Off); },
             });
             if (_swipe != null)
                 _steps.Add(new Step
                 {
-                    title = "Before and after",
-                    caption = () => "Left of the line: today. Right: with the targeted plan. Drag the line to compare any street.",
+                    title = L.T("Before and after"),
+                    caption = () => L.T("Left of the line: today. Right: with the targeted plan. Drag the line to compare any street."),
                     show = () =>
                     {
                         if (!model.HasPlan) model.ApplyTargetedPlan();
@@ -172,13 +167,11 @@ namespace CoolCairo
             if (d.HasHotDays)
                 _steps.Add(new Step
                 {
-                    title = "On the hottest days",
+                    title = L.T("On the hottest days"),
                     caption = () =>
                     {
                         var hot = Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Select(b => d.blocks.lstP95C[b]).ToList();
-                        return $"The hottest 5% of clear summer days: blocks reach up to {hot.Max():0} °C, on average " +
-                               $"{hot.Average() - Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Average(model.BaselineLst):0.0} °C above a typical day. " +
-                               "The plan's cooling, in °C, applies on those days too.";
+                        return L.F($"The hottest 5% of clear summer days: blocks reach up to {hot.Max():0} °C, on average {hot.Average() - Enumerable.Range(0, d.BlockCount).Where(model.IsValid).Average(model.BaselineLst):0.0} °C above a typical day. The plan's cooling, in °C, applies on those days too.");
                     },
                     show = () =>
                     {
@@ -190,9 +183,8 @@ namespace CoolCairo
                 });
             _steps.Add(new Step
             {
-                title = "For screening, not detailed design",
-                caption = () => "90 m block averages from open satellite data (Landsat, Sentinel-2, EnMAP), WorldPop residents and OpenStreetMap. " +
-                                "CoolCairo shows where to look first; check a site before you build.",
+                title = L.T("For screening, not detailed design"),
+                caption = () => L.T("90 m block averages from open satellite data (Landsat, Sentinel-2, EnMAP), WorldPop residents and OpenStreetMap. CoolCairo shows where to look first; check a site before you build."),
                 show = () => { _swipe?.SetMode(SwipeMode.Off); _district.SetHotDays(false); _district.SetMode(ViewMode.Risk); },
             });
         }
@@ -259,7 +251,7 @@ namespace CoolCairo
             step.show();
             _title.text = step.title;
             _caption.text = step.caption();
-            _counter.text = $"{StepIndex + 1} / {_steps.Count}    →  next    ←  back    Esc  end";
+            _counter.text = L.F($"{StepIndex + 1} / {_steps.Count}    →  next    ←  back    Esc  end");
         }
     }
 }

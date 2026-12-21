@@ -1,0 +1,954 @@
+{
+ "items": [
+  {
+   "en": "roofs + trees + pavements + parks",
+   "ar": "الأسطح + الأشجار + الرصف + الحدائق",
+   "at": "InterventionModel.cs:630"
+  },
+  {
+   "en": "roofs + trees + pavements",
+   "ar": "الأسطح + الأشجار + الرصف",
+   "at": "InterventionModel.cs:630"
+  },
+  {
+   "en": "roofs + parks",
+   "ar": "الأسطح + الحدائق",
+   "at": "InterventionModel.cs:631"
+  },
+  {
+   "en": "{0}, {1}–{2} prices",
+   "ar": "{0}، بأسعار {1}–{2}",
+   "at": "PlanSummary.cs:51"
+  },
+  {
+   "en": "no plan",
+   "ar": "لا توجد خطة",
+   "at": "PlanSummary.cs:151"
+  },
+  {
+   "en": " · cooling paint (scenario)",
+   "ar": " · طلاء التبريد (سيناريو)",
+   "at": "PlanSummary.cs:230"
+  },
+  {
+   "en": " · high-perf. roof 0.90",
+   "ar": " · سطح عالي الأداء 0.90",
+   "at": "PlanSummary.cs:231"
+  },
+  {
+   "en": " · white roof 0.70",
+   "ar": " · سطح أبيض 0.70",
+   "at": "PlanSummary.cs:231"
+  },
+  {
+   "en": " · shade and watering (scenario)",
+   "ar": " · ظل ورش الشوارع (سيناريو)",
+   "at": "PlanSummary.cs:232"
+  },
+  {
+   "en": " · shade (scenario)",
+   "ar": " · ظل (سيناريو)",
+   "at": "PlanSummary.cs:233"
+  },
+  {
+   "en": " · watering (scenario)",
+   "ar": " · رش الشوارع (سيناريو)",
+   "at": "PlanSummary.cs:233"
+  },
+  {
+   "en": "none",
+   "ar": "لا شيء",
+   "at": "PlanSummary.cs:244"
+  },
+  {
+   "en": "{0:0.#}–{1:0.#} GWh/yr",
+   "ar": "{0:0.#}–{1:0.#} ج.و.س/سنة",
+   "at": "PlanSummary.cs:245"
+  },
+  {
+   "en": "{0:0.#}–{1:0.#} MWh/yr",
+   "ar": "{0:0.#}–{1:0.#} م.و.س/سنة",
+   "at": "PlanSummary.cs:246"
+  },
+  {
+   "en": "cooling",
+   "ar": "طلاء تبريد",
+   "at": "PlanSummary.cs:249"
+  },
+  {
+   "en": "white 0.90",
+   "ar": "أبيض 0.90",
+   "at": "PlanSummary.cs:249"
+  },
+  {
+   "en": "white",
+   "ar": "أبيض",
+   "at": "PlanSummary.cs:249"
+  },
+  {
+   "en": "−{0:0}% (−{1:0} to −{2:0})",
+   "ar": "−{0:0}% (−{1:0} إلى −{2:0})",
+   "at": "PlanSummary.cs:256"
+  },
+  {
+   "en": "−{0:0} to −{1:0}%",
+   "ar": "−{0:0} إلى −{1:0}%",
+   "at": "PlanSummary.cs:260"
+  },
+  {
+   "en": "${0:0.0} M",
+   "ar": "{0:0.0} مليون $",
+   "at": "PlanSummary.cs:264"
+  },
+  {
+   "en": "${0:0} k",
+   "ar": "{0:0} ألف $",
+   "at": "PlanSummary.cs:265"
+  },
+  {
+   "en": "${0:0}",
+   "ar": "{0:0} دولار",
+   "at": "PlanSummary.cs:266"
+  },
+  {
+   "en": "unit costs missing",
+   "ar": "تكاليف الوحدة غير متوفرة",
+   "at": "PlanSummary.cs:269"
+  },
+  {
+   "en": "m³/day",
+   "ar": "م³/يوم",
+   "at": "PlanSummary.cs:273"
+  },
+  {
+   "en": "m³/d",
+   "ar": "م³/يوم",
+   "at": "PlanSummary.cs:274"
+  },
+  {
+   "en": "${0:0.0}–{1:0.0} M",
+   "ar": "{0:0.0}–{1:0.0} مليون $",
+   "at": "PlanSummary.cs:291"
+  },
+  {
+   "en": "${0:N0}–{1:N0} k",
+   "ar": "{0:N0}–{1:N0} ألف $",
+   "at": "PlanSummary.cs:292"
+  },
+  {
+   "en": "${0:0}–{1:0}",
+   "ar": "{0:0}–{1:0} دولار",
+   "at": "PlanSummary.cs:293"
+  },
+  {
+   "en": "WEIGH MOST · CLICK TO FLY THERE",
+   "ar": "الأكثر وزنا · انقر للانتقال إليها",
+   "at": "UI/KpiDrill.cs:81"
+  },
+  {
+   "en": "⌜ SURFACE TEMPERATURE · WHAT DRIVES IT ⌝",
+   "ar": "⌜ درجة حرارة السطح · ما الذي يحددها ⌝",
+   "at": "UI/KpiDrill.cs:145"
+  },
+  {
+   "en": "<b>Treated blocks, before → after.</b> Each block's land surface temperature (Landsat, median of the clear summer scenes) minus the cooling of the measures painted there. The district mean also counts every untreated block.",
+   "ar": "<b>المربعات المعالجة، قبل → بعد.</b> درجة حرارة سطح الأرض في كل مربع (Landsat، وسيط مشاهد الصيف الصافية) مطروحا منها تبريد الإجراءات المرسومة فيه. ويشمل متوسط الحي أيضا كل مربع غير معالج.",
+   "at": "UI/KpiDrill.cs:147"
+  },
+  {
+   "en": "<b>Mean of {0} blocks'</b> land surface temperature (Landsat 8/9, ~10:30, median of the clear summer scenes 2023–25). Surface, not air, temperature.",
+   "ar": "<b>متوسط درجة حرارة سطح الأرض في {0} مربعا</b> (Landsat 8/9، ~10:30، وسيط مشاهد الصيف الصافية 2023–25). درجة حرارة السطح، وليست درجة حرارة الهواء.",
+   "at": "UI/KpiDrill.cs:148"
+  },
+  {
+   "en": "{0:0.0} °C {1} {2:0.0} °C",
+   "ar": "{2:0.0} °م {1} {0:0.0} °م",
+   "at": "UI/KpiDrill.cs:150"
+  },
+  {
+   "en": "Grey: block surface temperatures today; green: with the plan. Outlined: the {0} treated blocks.",
+   "ar": "الرمادي: درجات حرارة سطح المربعات اليوم؛ الأخضر: مع الخطة. المحددة: المربعات المعالجة وعددها {0}.",
+   "at": "UI/KpiDrill.cs:154"
+  },
+  {
+   "en": "Blocks per temperature step. Outlined: the hottest tenth ({0} blocks), at or above {1:0.0} °C.",
+   "ar": "عدد المربعات لكل درجة حرارة. المحددة: العشر الأشد حرارة ({0} مربعا)، عند {1:0.0} °م أو أعلى.",
+   "at": "UI/KpiDrill.cs:155"
+  },
+  {
+   "en": "{0:0.0} → {1:0.0} °C",
+   "ar": "{0:0.0} → {1:0.0} °م",
+   "at": "UI/KpiDrill.cs:160"
+  },
+  {
+   "en": "{0:0.0} °C · {1:N0} residents",
+   "ar": "{0:0.0} °م · {1:N0} ساكن",
+   "at": "UI/KpiDrill.cs:160"
+  },
+  {
+   "en": "⌜ HEAT EXPOSURE · WHAT DRIVES IT ⌝",
+   "ar": "⌜ التعرض للحرارة · ما الذي يحدده ⌝",
+   "at": "UI/KpiDrill.cs:166"
+  },
+  {
+   "en": "<b>Σ residents × (surface temperature − {0:0.0} °C)</b> over the blocks hotter than the typical east-Cairo block; cooler blocks count 0. Today {1:N0}, now {2:N0} person·°C.",
+   "ar": "<b>Σ السكان × (درجة حرارة السطح − {0:0.0} °م)</b> على المربعات الأشد حرارة من المربع المعتاد في شرق القاهرة؛ والمربعات الأبرد تحسب صفرا. اليوم {1:N0}، والآن {2:N0} شخص·°م.",
+   "at": "UI/KpiDrill.cs:169"
+  },
+  {
+   "en": "0 person·°C {0} {1:N0}",
+   "ar": "{1:N0} {0} شخص·°م 0",
+   "at": "UI/KpiDrill.cs:173"
+  },
+  {
+   "en": "Blocks per exposure step (only the {0} blocks above typical carry any; green: the {1} still above typical with the plan). The 10 riskiest carry {2:P0} of it. Outlined: the {3} blocks with exposure now.",
+   "ar": "عدد المربعات لكل مستوى تعرض (لا يحمل التعرض إلا المربعات فوق المعتاد وعددها {0}؛ الأخضر: {1} مربعا تبقى فوق المعتاد مع الخطة). تحمل المربعات العشرة الأعلى خطرا {2:P0} منه. المحددة: المربعات التي بها تعرض الآن وعددها {3}.",
+   "at": "UI/KpiDrill.cs:179"
+  },
+  {
+   "en": "Blocks per exposure step (only the {0} blocks above typical carry any). The 10 riskiest carry {1:P0} of it. Outlined: the {2} blocks with exposure now.",
+   "ar": "عدد المربعات لكل مستوى تعرض (لا يحمل التعرض إلا المربعات فوق المعتاد وعددها {0}). تحمل المربعات العشرة الأعلى خطرا {1:P0} منه. المحددة: المربعات التي بها تعرض الآن وعددها {2}.",
+   "at": "UI/KpiDrill.cs:180"
+  },
+  {
+   "en": "{0:N0} person·°C = {1:N0} × {2:0.0} °C",
+   "ar": "{0:N0} شخص·°م = {1:N0} × {2:0.0} °م",
+   "at": "UI/KpiDrill.cs:184"
+  },
+  {
+   "en": "⌜ RESIDENTS COOLED · WHAT DRIVES IT ⌝",
+   "ar": "⌜ السكان المستفيدون من التبريد · ما الذي يحدده ⌝",
+   "at": "UI/KpiDrill.cs:190"
+  },
+  {
+   "en": "<b>Σ residents of every block the plan cools</b> (by at least 0.01 °C), WorldPop 2024. {0:N0} of {1:N0} residents, {2} blocks.",
+   "ar": "<b>Σ سكان كل مربع تبرده الخطة</b> (بمقدار 0.01 °م على الأقل)، WorldPop 2024. {0:N0} من {1:N0} ساكن، {2} مربعا.",
+   "at": "UI/KpiDrill.cs:192"
+  },
+  {
+   "en": "0 °C cooler {0} {1:0.0} °C",
+   "ar": "{1:0.0} °م {0} تبريد 0 °م",
+   "at": "UI/KpiDrill.cs:194"
+  },
+  {
+   "en": "Cooled blocks per step of cooling. Outlined: the {0} cooled blocks.",
+   "ar": "عدد المربعات المبردة لكل مستوى تبريد. المحددة: المربعات المبردة وعددها {0}.",
+   "at": "UI/KpiDrill.cs:197"
+  },
+  {
+   "en": "No plan yet: paint a measure, or use the targeted plan in PLAN RESULTS.",
+   "ar": "لا توجد خطة بعد: ارسم إجراء تبريد، أو استخدم الخطة الموجهة في نتائج الخطة.",
+   "at": "UI/KpiDrill.cs:198"
+  },
+  {
+   "en": "{0:N0} residents · {1:0.0} °C",
+   "ar": "{0:N0} ساكن · {1:0.0} °م",
+   "at": "UI/KpiDrill.cs:202"
+  },
+  {
+   "en": "{0:0.0} °C",
+   "ar": "{0:0.0} °م",
+   "at": "UI/PlanDashboard.Compare.cs:57"
+  },
+  {
+   "en": "{0:N0} res.",
+   "ar": "{0:N0} نسمة",
+   "at": "UI/PlanDashboard.Compare.cs:58"
+  },
+  {
+   "en": "{0} measures",
+   "ar": "{0} إجراءات",
+   "at": "UI/PlanDashboard.Compare.cs:78"
+  },
+  {
+   "en": "all four",
+   "ar": "الأربعة",
+   "at": "UI/PlanDashboard.Compare.cs:79"
+  },
+  {
+   "en": "3 of 4",
+   "ar": "3 من 4",
+   "at": "UI/PlanDashboard.Compare.cs:79"
+  },
+  {
+   "en": "measured",
+   "ar": "مقاس",
+   "at": "UI/PlanDashboard.Compare.cs:87"
+  },
+  {
+   "en": "{0:0.0} ha",
+   "ar": "{0:0.0} هكتار",
+   "at": "UI/PlanDashboard.Compare.cs:91"
+  },
+  {
+   "en": "{0:N0} m²",
+   "ar": "{0:N0} م²",
+   "at": "UI/PlanDashboard.Compare.cs:91"
+  },
+  {
+   "en": "SAVE THE CURRENT PLAN AS",
+   "ar": "حفظ الخطة الحالية باسم",
+   "at": "UI/PlanDashboard.Compare.cs:130"
+  },
+  {
+   "en": "Plan A",
+   "ar": "الخطة أ",
+   "at": "UI/PlanDashboard.Compare.cs:132"
+  },
+  {
+   "en": "Plan B",
+   "ar": "الخطة ب",
+   "at": "UI/PlanDashboard.Compare.cs:133"
+  },
+  {
+   "en": "TODAY",
+   "ar": "اليوم",
+   "at": "UI/PlanDashboard.Compare.cs:140"
+  },
+  {
+   "en": "PLAN A",
+   "ar": "الخطة أ",
+   "at": "UI/PlanDashboard.Compare.cs:142"
+  },
+  {
+   "en": "PLAN B",
+   "ar": "الخطة ب",
+   "at": "UI/PlanDashboard.Compare.cs:143"
+  },
+  {
+   "en": "Load A",
+   "ar": "تحميل أ",
+   "at": "UI/PlanDashboard.Compare.cs:161"
+  },
+  {
+   "en": "Load B",
+   "ar": "تحميل ب",
+   "at": "UI/PlanDashboard.Compare.cs:162"
+  },
+  {
+   "en": "EXPORT",
+   "ar": "تصدير",
+   "at": "UI/PlanDashboard.Compare.cs:168"
+  },
+  {
+   "en": "Report PNG + PDF",
+   "ar": "تقرير PNG + PDF",
+   "at": "UI/PlanDashboard.Compare.cs:171"
+  },
+  {
+   "en": "Folder",
+   "ar": "المجلد",
+   "at": "UI/PlanDashboard.Compare.cs:172"
+  },
+  {
+   "en": "TODAY is the district as measured, with no measures; it stays fixed. Capital cost from published unit costs ({0}), low to high; no maintenance. Summer water: irrigation for trees and parks (evaporation × plant factor × area), low to high; roofs and pavements need none. AC power saved by lighter roofs, if every top floor is cooled: insulated to poorly insulated roofs. Sources are listed in the CSV and the report. Loading a plan replaces the current one; Undo takes it back.",
+   "ar": "اليوم هو الحي كما قيس، دون أي إجراءات تبريد؛ ويبقى ثابتا. التكلفة الرأسمالية من تكاليف الوحدة المنشورة ({0})، من الأدنى إلى الأعلى؛ دون الصيانة. مياه الصيف: ري الأشجار والحدائق (التبخر × معامل النبات × المساحة)، من الأدنى إلى الأعلى؛ ولا تحتاج الأسطح والرصف إلى مياه. كهرباء التكييف الموفرة بالأسطح الأفتح، إذا كان كل طابق أخير مكيفا: من الأسطح المعزولة إلى ضعيفة العزل. المصادر مذكورة في ملف CSV وفي التقرير. تحميل خطة يحل محل الخطة الحالية؛ والتراجع يعيدها.",
+   "at": "UI/PlanDashboard.Compare.cs:180"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> {0} and _blocks.csv\nin {1}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> {0} و _blocks.csv\nفي {1}",
+   "at": "UI/PlanDashboard.Compare.cs:207"
+  },
+  {
+   "en": "<color=#FFB547>Could not save: {0}</color>",
+   "ar": "<color=#FFB547>تعذر الحفظ: {0}</color>",
+   "at": "UI/PlanDashboard.Compare.cs:211"
+  },
+  {
+   "en": "<color=#4CD08A>Saved</color> report PNG + PDF and two CSVs\nin {0}",
+   "ar": "<color=#4CD08A>تم الحفظ</color> التقرير PNG + PDF وملفا CSV\nفي {0}",
+   "at": "UI/PlanDashboard.Compare.cs:242"
+  },
+  {
+   "en": "<color=#FFB547>Could not save the report: {0}</color>",
+   "ar": "<color=#FFB547>تعذر حفظ التقرير: {0}</color>",
+   "at": "UI/PlanDashboard.Compare.cs:246"
+  },
+  {
+   "en": "▶  Targeted plan: {0} on the riskiest third",
+   "ar": "▶  الخطة الموجهة: {0} على الثلث الأعلى خطرا",
+   "at": "UI/PlanDashboard.cs:109"
+  },
+  {
+   "en": "▾  PLAN RESULTS",
+   "ar": "▾  نتائج الخطة",
+   "at": "UI/PlanDashboard.cs:129"
+  },
+  {
+   "en": "▸  PLAN RESULTS",
+   "ar": "▸  نتائج الخطة",
+   "at": "UI/PlanDashboard.cs:129"
+  },
+  {
+   "en": "hottest {0}% · {1} of {2} blocks",
+   "ar": "الأشد حرارة {0}% · {1} من {2} مربعا",
+   "at": "UI/PlanDashboard.cs:201"
+  },
+  {
+   "en": "most populated {0}% · {1} of {2} blocks",
+   "ar": "الأكثر سكانا {0}% · {1} من {2} مربعا",
+   "at": "UI/PlanDashboard.cs:202"
+  },
+  {
+   "en": "most coolable {0}% · {1} of {2} blocks",
+   "ar": "الأكثر قابلية للتبريد {0}% · {1} من {2} مربعا",
+   "at": "UI/PlanDashboard.cs:203"
+  },
+  {
+   "en": "first by weights {0}% · {1} of {2} blocks",
+   "ar": "الأولى حسب الأوزان {0}% · {1} من {2} مربعا",
+   "at": "UI/PlanDashboard.cs:204"
+  },
+  {
+   "en": "riskiest {0}% · {1} of {2} blocks",
+   "ar": "الأعلى خطرا {0}% · {1} من {2} مربعا",
+   "at": "UI/PlanDashboard.cs:205"
+  },
+  {
+   "en": "{0:P0} of each measure's potential",
+   "ar": "{0:P0} من إمكانات كل إجراء",
+   "at": "UI/PlanDashboard.cs:207"
+  },
+  {
+   "en": "Choose at least one measure.",
+   "ar": "اختر إجراء تبريد واحدا على الأقل.",
+   "at": "UI/PlanDashboard.cs:211"
+  },
+  {
+   "en": " · range {0}",
+   "ar": " · النطاق {0}",
+   "at": "UI/PlanDashboard.cs:224"
+  },
+  {
+   "en": "heat exposure {0:N0} → {1:N0} person·°C",
+   "ar": "التعرض للحرارة {0:N0} → {1:N0} شخص·°م",
+   "at": "UI/PlanDashboard.cs:226"
+  },
+  {
+   "en": "residents in above-typical heat {0:N0} → {1:N0}",
+   "ar": "السكان في حرارة فوق المعتاد {0:N0} → {1:N0}",
+   "at": "UI/PlanDashboard.cs:227"
+  },
+  {
+   "en": "{0} blocks · district mean {1:0.0} → {2:0.0} °C",
+   "ar": "المربعات: {0} · متوسط الحي {1:0.0} → {2:0.0} °م",
+   "at": "UI/PlanDashboard.cs:228"
+  },
+  {
+   "en": "<color=#FF8A3D>SCENARIO: {0}</color>",
+   "ar": "<color=#FF8A3D>سيناريو: {0}</color>",
+   "at": "UI/PlanDashboard.cs:253"
+  },
+  {
+   "en": "of today's heat exposure",
+   "ar": "من التعرض للحرارة اليوم",
+   "at": "UI/PlanDashboard.cs:253"
+  },
+  {
+   "en": "{0:N0} → {1:N0} person·°C",
+   "ar": "{0:N0} → {1:N0} شخص·°م",
+   "at": "UI/PlanDashboard.cs:254"
+  },
+  {
+   "en": "range {0}",
+   "ar": "النطاق {0}",
+   "at": "UI/PlanDashboard.cs:260"
+  },
+  {
+   "en": "<color=#E6F1FF>Residents in above-typical heat: {0:N0} → {1:N0} (−{2:0}%)</color>",
+   "ar": "<color=#E6F1FF>السكان في حرارة فوق المعتاد: {0:N0} → {1:N0} (−{2:0}%)</color>",
+   "at": "UI/PlanDashboard.cs:268"
+  },
+  {
+   "en": "Treated blocks {0:0.0} → {1:0.0} °C (up to {2:0.0}) · district average {3:0.00} → {4:0.00} °C",
+   "ar": "المربعات المعالجة {0:0.0} → {1:0.0} °م (حتى {2:0.0}) · متوسط الحي {3:0.00} → {4:0.00} °م",
+   "at": "UI/PlanDashboard.cs:269"
+  },
+  {
+   "en": "{0} block treated · {1:N0} residents in cooled blocks",
+   "ar": "مربع معالج: {0} · {1:N0} ساكن في المربعات المبردة",
+   "at": "UI/PlanDashboard.cs:271"
+  },
+  {
+   "en": "{0} blocks treated · {1:N0} residents in cooled blocks",
+   "ar": "المربعات المعالجة: {0} · {1:N0} ساكن في المربعات المبردة",
+   "at": "UI/PlanDashboard.cs:272"
+  },
+  {
+   "en": "No plan yet: paint measures, or use the targeted plan above. {0:N0} residents live in above-typical heat today.",
+   "ar": "لا توجد خطة بعد: ارسم إجراءات التبريد، أو استخدم الخطة الموجهة أعلاه. يعيش {0:N0} ساكن في حرارة فوق المعتاد اليوم.",
+   "at": "UI/PlanDashboard.cs:274"
+  },
+  {
+   "en": "<color=#E6F1FF>Capital cost {0}</color> (street watering not priced)",
+   "ar": "<color=#E6F1FF>التكلفة الرأسمالية {0}</color> (رش الشوارع غير مسعر)",
+   "at": "UI/PlanDashboard.cs:311"
+  },
+  {
+   "en": "<color=#E6F1FF>Capital cost {0}</color> (published unit costs, see Compare)",
+   "ar": "<color=#E6F1FF>التكلفة الرأسمالية {0}</color> (تكاليف الوحدة المنشورة، انظر مقارنة)",
+   "at": "UI/PlanDashboard.cs:312"
+  },
+  {
+   "en": "<color=#E6F1FF>Summer water {0}</color> (planting and watered streets)",
+   "ar": "<color=#E6F1FF>مياه الصيف {0}</color> (الزراعة والشوارع المرشوشة)",
+   "at": "UI/PlanDashboard.cs:315"
+  },
+  {
+   "en": "<color=#E6F1FF>Summer water {0}</color> (trees and parks; roofs and pavements need none)",
+   "ar": "<color=#E6F1FF>مياه الصيف {0}</color> (الأشجار والحدائق؛ لا تحتاج الأسطح والرصف إلى مياه)",
+   "at": "UI/PlanDashboard.cs:316"
+  },
+  {
+   "en": "<color=#4CD08A>Painted roofs themselves: about {0:0} °C cooler in full sun</color> (field trials; the figures above are block averages)",
+   "ar": "<color=#4CD08A>الأسطح المطلية نفسها: أبرد بنحو {0:0} °م في الشمس الكاملة</color> (تجارب ميدانية؛ الأرقام أعلاه متوسطات للمربعات)",
+   "at": "UI/PlanDashboard.cs:318"
+  },
+  {
+   "en": "<color=#E6F1FF>Air-conditioning power saved {0}</color> (if every top floor is cooled)",
+   "ar": "<color=#E6F1FF>كهرباء التكييف الموفرة {0}</color> (إذا كان كل طابق أخير مكيفا)",
+   "at": "UI/PlanDashboard.cs:320"
+  },
+  {
+   "en": "<color=#4CD08A>Ground under the canopies: {0:0}–{1:0} °C cooler at the hottest hours</color> (Phoenix; not in the figures above)",
+   "ar": "<color=#4CD08A>الأرض تحت المظلات: أبرد بمقدار {0:0}–{1:0} °م في أشد الساعات حرارة</color> (فينيكس؛ غير مشمولة في الأرقام أعلاه)",
+   "at": "UI/PlanDashboard.cs:322"
+  },
+  {
+   "en": "<color=#FF8A3D>Street watering cools only while the street is wet:</color> for heatwave days",
+   "ar": "<color=#FF8A3D>رش الشوارع يبرد فقط ما دام الشارع مبتلا:</color> لأيام موجات الحر",
+   "at": "UI/PlanDashboard.cs:323"
+  },
+  {
+   "en": "<color=#4FD6FF>{0:00}</color>  R{1:00}·C{2:00}   <color=#E6F1FF>{3:N0}</color> person·°C   {4:0.0} °C   {5:N0} res.",
+   "ar": "<color=#4FD6FF>{0:00}</color>  R{1:00}·C{2:00}   <color=#E6F1FF>{3:N0}</color> شخص·°م   {4:0.0} °م   {5:N0} نسمة",
+   "at": "UI/PlanDashboard.cs:352"
+  },
+  {
+   "en": "Results",
+   "ar": "النتائج",
+   "at": "UI/PlanDashboard.cs:384"
+  },
+  {
+   "en": "Build",
+   "ar": "بناء",
+   "at": "UI/PlanDashboard.cs:385"
+  },
+  {
+   "en": "Compare",
+   "ar": "مقارنة",
+   "at": "UI/PlanDashboard.cs:386"
+  },
+  {
+   "en": "Riskiest",
+   "ar": "الأعلى خطرا",
+   "at": "UI/PlanDashboard.cs:387"
+  },
+  {
+   "en": "⌜ HEAT EXPOSURE REMOVED ⌝",
+   "ar": "⌜ التعرض للحرارة المزال ⌝",
+   "at": "UI/PlanDashboard.cs:415"
+  },
+  {
+   "en": "▶  Maximum cooling: cooling paint, shade and every lasting measure",
+   "ar": "▶  أقصى تبريد: طلاء التبريد والظل وكل إجراء دائم",
+   "at": "UI/PlanDashboard.cs:441"
+  },
+  {
+   "en": "YOUR PLAN · EXPOSURE REMOVED BY MEASURE",
+   "ar": "خطتك · التعرض المزال حسب الإجراء",
+   "at": "UI/PlanDashboard.cs:450"
+  },
+  {
+   "en": "ONE MEASURE EVERYWHERE vs YOUR PLAN",
+   "ar": "إجراء واحد في كل مكان مقابل خطتك",
+   "at": "UI/PlanDashboard.cs:457"
+  },
+  {
+   "en": "Your plan",
+   "ar": "خطتك",
+   "at": "UI/PlanDashboard.cs:460"
+  },
+  {
+   "en": "▶  Lean plan: the same on the {0} of {1} hot blocks",
+   "ar": "▶  الخطة المختصرة: الإجراءات نفسها على {0} من {1} مربعا حارا",
+   "at": "UI/PlanDashboard.cs:474"
+  },
+  {
+   "en": "MEASURES",
+   "ar": "إجراءات التبريد",
+   "at": "UI/PlanDashboard.cs:479"
+  },
+  {
+   "en": "Roofs",
+   "ar": "الأسطح",
+   "at": "UI/PlanDashboard.cs:481"
+  },
+  {
+   "en": "Trees",
+   "ar": "الأشجار",
+   "at": "UI/PlanDashboard.cs:481"
+  },
+  {
+   "en": "Roads",
+   "ar": "الطرق",
+   "at": "UI/PlanDashboard.cs:481"
+  },
+  {
+   "en": "Parks",
+   "ar": "الحدائق",
+   "at": "UI/PlanDashboard.cs:481"
+  },
+  {
+   "en": "Shade (scenario)",
+   "ar": "ظل (سيناريو)",
+   "at": "UI/PlanDashboard.cs:493"
+  },
+  {
+   "en": "Watering (scenario)",
+   "ar": "رش (سيناريو)",
+   "at": "UI/PlanDashboard.cs:493"
+  },
+  {
+   "en": "RANK BLOCKS BY",
+   "ar": "ترتيب المربعات حسب",
+   "at": "UI/PlanDashboard.cs:499"
+  },
+  {
+   "en": "Heat risk",
+   "ar": "خطر الحرارة",
+   "at": "UI/PlanDashboard.cs:502"
+  },
+  {
+   "en": "Hottest",
+   "ar": "الأشد حرارة",
+   "at": "UI/PlanDashboard.cs:502"
+  },
+  {
+   "en": "Residents",
+   "ar": "السكان",
+   "at": "UI/PlanDashboard.cs:502"
+  },
+  {
+   "en": "Potential",
+   "ar": "الإمكانات",
+   "at": "UI/PlanDashboard.cs:502"
+  },
+  {
+   "en": "Where first: weights",
+   "ar": "الأولوية: الأوزان",
+   "at": "UI/PlanDashboard.cs:502"
+  },
+  {
+   "en": "TARGET",
+   "ar": "الهدف",
+   "at": "UI/PlanDashboard.cs:512"
+  },
+  {
+   "en": "ADOPTION",
+   "ar": "نسبة التطبيق",
+   "at": "UI/PlanDashboard.cs:518"
+  },
+  {
+   "en": "THIS PLAN WOULD REMOVE",
+   "ar": "هذه الخطة ستزيل",
+   "at": "UI/PlanDashboard.cs:524"
+  },
+  {
+   "en": "▶  Apply this plan",
+   "ar": "▶  تطبيق هذه الخطة",
+   "at": "UI/PlanDashboard.cs:532"
+  },
+  {
+   "en": "Report plan",
+   "ar": "خطة التقرير",
+   "at": "UI/PlanDashboard.cs:535"
+  },
+  {
+   "en": "Potential: blocks where these measures remove the most heat exposure (skips hot blocks with nothing to treat). Applying replaces the current plan; Undo takes it back.",
+   "ar": "الإمكانات: المربعات التي تزيل فيها هذه الإجراءات أكبر قدر من التعرض للحرارة (تتخطى المربعات الحارة التي لا يوجد فيها ما يعالج). التطبيق يحل محل الخطة الحالية؛ والتراجع يعيدها.",
+   "at": "UI/PlanDashboard.cs:538"
+  },
+  {
+   "en": "Reset",
+   "ar": "إعادة ضبط",
+   "at": "UI/PlanDashboard.cs:566"
+  },
+  {
+   "en": "off",
+   "ar": "متوقف",
+   "at": "UI/PlanDashboard.cs:585"
+  },
+  {
+   "en": "Same blocks as Heat risk (heat × residents).",
+   "ar": "المربعات نفسها التي يختارها خطر الحرارة (الحرارة × السكان).",
+   "at": "UI/PlanDashboard.cs:593"
+  },
+  {
+   "en": "{0} of {1} blocks differ from Heat risk.",
+   "ar": "{0} من {1} مربعا تختلف عن خطر الحرارة.",
+   "at": "UI/PlanDashboard.cs:594"
+  },
+  {
+   "en": " Vulnerable: off, the age data hardly varies between blocks here.",
+   "ar": " الأكثر عرضة: متوقف، فبيانات الأعمار لا تكاد تختلف بين المربعات هنا.",
+   "at": "UI/PlanDashboard.cs:595"
+  },
+  {
+   "en": "RISKIEST BLOCKS NOW · CLICK TO FLY THERE",
+   "ar": "المربعات الأعلى خطرا الآن · انقر للانتقال إليها",
+   "at": "UI/PlanDashboard.cs:618"
+  },
+  {
+   "en": "Ranked by heat exposure (residents × °C above the typical block). The list updates as you paint.",
+   "ar": "مرتبة حسب التعرض للحرارة (السكان × °م فوق المربع المعتاد). تتحدث القائمة أثناء الرسم.",
+   "at": "UI/PlanDashboard.cs:631"
+  },
+  {
+   "en": "ROOF PAINT",
+   "ar": "طلاء الأسطح",
+   "at": "UI/PlanDashboard.RoofPaint.cs:17"
+  },
+  {
+   "en": "White",
+   "ar": "أبيض",
+   "at": "UI/PlanDashboard.RoofPaint.cs:18"
+  },
+  {
+   "en": "Cooling paint",
+   "ar": "طلاء التبريد",
+   "at": "UI/PlanDashboard.RoofPaint.cs:19"
+  },
+  {
+   "en": "Cool roofs",
+   "ar": "أسطح باردة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Street trees",
+   "ar": "أشجار الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Cool pavements",
+   "ar": "رصف بارد",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Pocket parks",
+   "ar": "حدائق صغيرة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Shade canopies",
+   "ar": "مظلات",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Street watering",
+   "ar": "رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "cool roofs",
+   "ar": "أسطح باردة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "street trees",
+   "ar": "أشجار الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "cool pavements",
+   "ar": "رصف بارد",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "pocket parks",
+   "ar": "حدائق صغيرة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "shade canopies",
+   "ar": "مظلات",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "street watering",
+   "ar": "رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "roofs",
+   "ar": "أسطح",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "trees",
+   "ar": "أشجار",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "roads",
+   "ar": "طرق",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "parks",
+   "ar": "حدائق",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "shade",
+   "ar": "ظل",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "water",
+   "ar": "رش",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Heat",
+   "ar": "الحرارة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Vulnerable",
+   "ar": "الأكثر عرضة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Room to act",
+   "ar": "مجال التدخل",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "cooling paint",
+   "ar": "طلاء التبريد",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "watering",
+   "ar": "رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "paint + shade",
+   "ar": "طلاء + ظل",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "paint + watering",
+   "ar": "طلاء + رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "paint + shade + watering",
+   "ar": "طلاء + ظل + رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "shade + watering",
+   "ar": "ظل + رش الشوارع",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Measures",
+   "ar": "الإجراءات",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Materials",
+   "ar": "المواد",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Exposure removed",
+   "ar": "التعرض المزال",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "  weak – strong",
+   "ar": "  ضعيف – قوي",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Heat exposure",
+   "ar": "التعرض للحرارة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Mean surface",
+   "ar": "متوسط السطح",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Above-typical heat",
+   "ar": "فوق المعتاد",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Blocks treated",
+   "ar": "مربعات معالجة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Roofs coated",
+   "ar": "أسطح مطلية",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "  paint",
+   "ar": "  الطلاء",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Pavement coated",
+   "ar": "رصف مطلي",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Parks greened",
+   "ar": "حدائق مزروعة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Streets watered",
+   "ar": "شوارع مرشوشة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Capital cost",
+   "ar": "تكلفة رأسمالية",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "  per resident",
+   "ar": "  لكل ساكن",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Summer water",
+   "ar": "مياه الصيف",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "AC power saved",
+   "ar": "كهرباء تكييف موفرة",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Current plan",
+   "ar": "الخطة الحالية",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  },
+  {
+   "en": "Today",
+   "ar": "اليوم",
+   "at": "dynamic L.T (PlanDashboard / PlanSummary / InterventionModel)"
+  }
+ ]
+}

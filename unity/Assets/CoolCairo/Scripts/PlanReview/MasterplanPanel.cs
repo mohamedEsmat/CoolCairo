@@ -21,8 +21,8 @@ namespace CoolCairo
                               YardColor = new Color(0.68f, 0.66f, 0.52f), LawnColor = new Color(0.36f, 0.62f, 0.32f);
 
         // results/masterplan_test_newcairo.json
-        const string DrawingNote = "A ranking, not a temperature forecast. Tested with maps of 31 real New Cairo developments hidden from the " +
-                                   "model: it picked the hotter of two 87% of the time when the greenery was known, 74% when it was not.";
+        static string DrawingNote => L.T("A ranking, not a temperature forecast.") + " " +
+                                     L.T("Tested with maps of 31 real New Cairo developments hidden from the model: it picked the hotter of two 87% of the time when the greenery was known, 74% when it was not.");
 
         MasterplanImport _import;
         string _drawNote;
@@ -50,7 +50,7 @@ namespace CoolCairo
         {
             _fileText = _dash.Label(into, FileTextName, "", 11.5f, HudStyle.Text, wrap: true, align: TextAlignmentOptions.TopLeft);
             _fileText.overflowMode = TextOverflowModes.Overflow;
-            var hint = _dash.Label(into, "LayerHint", "What each layer is (click to change):", 10.5f, HudStyle.Muted, wrap: true);
+            var hint = _dash.Label(into, "LayerHint", L.T("What each layer is (click to change):"), 10.5f, HudStyle.Muted, wrap: true);
             hint.alignment = TextAlignmentOptions.TopLeft;
             for (int i = 0; i < LayerRows; i++)
             {
@@ -74,7 +74,7 @@ namespace CoolCairo
             var more = PlanDashboard.Row(into, "PlanReviewFileMore", 24, 6);
             _layerPage = _dash.MakeButton(more, LayerPageName, "", 10, out _layerPageText);
             PlanDashboard.Flex(_layerPage.gameObject);
-            var close = _dash.MakeButton(more, CloseFileName, "Close the drawing", 10, out _);
+            var close = _dash.MakeButton(more, CloseFileName, L.T("Close the drawing"), 10, out _);
             PlanDashboard.Flex(close.gameObject);
             close.onClick.AddListener(CloseDrawing);
             _layerPage.onClick.AddListener(() =>
@@ -95,7 +95,7 @@ namespace CoolCairo
             foreach (var t in new[] { _restText, _floorsText }) t.characterSpacing = 0;
             var move = PlanDashboard.Row(into, "PlanReviewMoveRow", 26, 6);
             _moveRow = move.gameObject;
-            foreach (var (name, arrow, dc, dr) in new[] { ("West", "Move west", -1, 0), ("East", "east", 1, 0), ("South", "south", 0, -1), ("North", "north", 0, 1) })
+            foreach (var (name, arrow, dc, dr) in new[] { ("West", L.T("Move west"), -1, 0), ("East", L.T("east"), 1, 0), ("South", L.T("south"), 0, -1), ("North", L.T("north"), 0, 1) })
             {
                 var b = _dash.MakeButton(move, MovePrefix + name, arrow, 10, out _);
                 PlanDashboard.Flex(b.gameObject);
@@ -107,7 +107,7 @@ namespace CoolCairo
 
         void ChooseDrawing()
         {
-            string path = OpenFileDialog.Ask("Open a masterplan", "Masterplan drawings (*.dxf, *.geojson)\0*.dxf;*.geojson;*.json;*.dwg\0", DrawingsFolder);
+            string path = OpenFileDialog.Ask(L.T("Open a masterplan"), L.T("Masterplan drawings (*.dxf, *.geojson)") + "\0*.dxf;*.geojson;*.json;*.dwg\0", DrawingsFolder);
             if (path != null) OpenDrawing(path);
         }
 
@@ -124,8 +124,8 @@ namespace CoolCairo
             catch (Exception e)
             {
                 if (!(e is FormatException || e is IOException || e is UnauthorizedAccessException)) Debug.LogWarning($"[PlanReview] {e}");
-                string why = e is FormatException || e is IOException || e is UnauthorizedAccessException ? e.Message : "the drawing could not be read.";
-                _score.text = $"<color=#FFB547>Not opened: {why}</color>";
+                string why = e is FormatException || e is IOException || e is UnauthorizedAccessException ? e.Message : L.T("the drawing could not be read.");
+                _score.text = L.F($"<color=#FFB547>Not opened: {why}</color>");
                 return false;
             }
             _import = new MasterplanImport(plan, d.rows, d.cols, d.blockSize, d.originX, d.originY);
@@ -170,8 +170,8 @@ namespace CoolCairo
 
         static string SurfaceName(PlanSurface s) => s switch
         {
-            PlanSurface.Building => "buildings", PlanSurface.Paving => "roads, paving", PlanSurface.Green => "greenery",
-            PlanSurface.Sand => "bare sand", PlanSurface.SiteEdge => "site boundary", _ => "not used",
+            PlanSurface.Building => L.T("buildings"), PlanSurface.Paving => L.T("roads, paving"), PlanSurface.Green => L.T("greenery"),
+            PlanSurface.Sand => L.T("bare sand"), PlanSurface.SiteEdge => L.T("site boundary"), _ => L.T("not used"),
         };
 
         static Color SurfaceColor(PlanSurface s) => s switch
@@ -179,8 +179,6 @@ namespace CoolCairo
             PlanSurface.Building => TypeColors[0], PlanSurface.Paving => PavingColor, PlanSurface.Green => LawnColor,
             PlanSurface.Sand => SandColor, PlanSurface.SiteEdge => HudStyle.Accent, _ => new Color(1, 1, 1, 0.12f),
         };
-
-        static string Count(int n, string what) => $"{n} {what}{(n == 1 ? "" : "s")}";
 
         void ShowFile()
         {
@@ -192,8 +190,8 @@ namespace CoolCairo
             if (!open) return;
             var p = _import.Plan;
             var s = _import.Share;
-            _fileText.text = $"<b><noparse>{p.File}</noparse></b>   {p.MaxX - p.MinX:N0} × {p.MaxY - p.MinY:N0} m, {_import.Blocks.Count} blocks\n" +
-                             $"<color=#A9B8CC>Drawn: buildings {s[2] * 100:0}%, paving {s[1] * 100:0}%, greenery {s[0] * 100:0}%</color>";
+            _fileText.text = L.F($"<b><noparse>{p.File}</noparse></b>   {p.MaxX - p.MinX:N0} × {p.MaxY - p.MinY:N0} m, {_import.Blocks.Count} blocks") + "\n" +
+                             L.F($"<color=#A9B8CC>Drawn: buildings {s[2] * 100:0}%, paving {s[1] * 100:0}%, greenery {s[0] * 100:0}%</color>");
             int pages = Mathf.CeilToInt(p.Layers.Count / (float)LayerRows);
             for (int i = 0; i < LayerRows; i++)
             {
@@ -202,27 +200,36 @@ namespace CoolCairo
                 button.gameObject.SetActive(k < p.Layers.Count);
                 if (k >= p.Layers.Count) continue;
                 string name = p.Layers[k].Name;
+                if (name == "(no layer)") name = L.T("(no layer)");   // the GeoJSON reader's stand-in name
                 if (name.Length > 26) name = name.Substring(0, 25) + "…";
-                // The text component writes left to right only: Arabic goes in back to front.
-                if (name.Any(ch => ch >= 0x0600 && ch <= 0x06FF)) name = new string(name.Reverse().ToArray());
+                // The text component writes left to right only: Arabic goes in back to front. In the
+                // Arabic app the text is laid out right to left where it is drawn, so it stays as it is.
+                if (!L.Arabic && name.Any(ch => ch >= 0x0600 && ch <= 0x06FF)) name = new string(name.Reverse().ToArray());
                 label.text = $"<noparse>{name}</noparse>  <color=#A9B8CC>→</color>  <b>{SurfaceName(p.Layers[k].Surface)}</b>";
                 swatch.color = SurfaceColor(p.Layers[k].Surface);
             }
             _layerPage.gameObject.SetActive(pages > 1);
-            _layerPageText.text = $"More layers ({_page + 1} of {pages})";
-            _restText.text = "Ground not drawn:  <b>" + (_import.Rest == MasterplanImport.Undrawn.Yards ? "ordinary finished yards"
-                              : _import.Rest == MasterplanImport.Undrawn.Sand ? "bare sand" : "pale paving") + "</b>";
+            _layerPageText.text = L.F($"More layers ({_page + 1} of {pages})");
+            string rest = _import.Rest == MasterplanImport.Undrawn.Yards ? L.T("ordinary finished yards")
+                        : _import.Rest == MasterplanImport.Undrawn.Sand ? L.T("bare sand") : L.T("pale paving");
+            _restText.text = L.F($"Ground not drawn:  <b>{rest}</b>");
             _floors.gameObject.SetActive(_import.BuildingsNoHeight > 0);
-            _floorsText.text = $"{_import.BuildingsNoHeight} of {_import.Buildings} buildings have no height:  <b>{_import.Floors} floors</b>";
+            _floorsText.text = L.F($"{_import.BuildingsNoHeight} of {_import.Buildings} buildings have no height:  <b>{_import.Floors} floors</b>");
             _moveRow.SetActive(!p.Placed);
 
             var warn = new List<string>();
-            if (s[0] < 0.01 && _import.Blocks.Count > 0) warn.Add("No greenery drawn, so the score is rough. Add the landscape layers.");
-            if (_import.Buildings == 0) warn.Add("No buildings found. Click the layer that holds them.");
-            if (_import.OpenOutlines > 0) warn.Add($"Not closed, so left out: {Count(_import.OpenOutlines, "building line")}.");
-            if (p.UnitsGuessed) warn.Add($"No unit in the file; its size suggests {p.Units}.");
-            if (_import.BuiltAlready > 0) warn.Add($"Left out: {Count(_import.BuiltAlready, "block")} already built on.");
-            if (_import.OutsideBlocks > 0) warn.Add($"Outside this map: about {Count(_import.OutsideBlocks, "block")}.");
+            if (s[0] < 0.01 && _import.Blocks.Count > 0) warn.Add(L.T("No greenery drawn, so the score is rough. Add the landscape layers."));
+            if (_import.Buildings == 0) warn.Add(L.T("No buildings found. Click the layer that holds them."));
+            if (_import.OpenOutlines > 0)
+                warn.Add(_import.OpenOutlines == 1 ? L.T("Not closed, so left out: 1 building line.")
+                                                   : L.F($"Not closed, so left out: {_import.OpenOutlines} building lines."));
+            if (p.UnitsGuessed) warn.Add(L.F($"No unit in the file; its size suggests {L.T(p.Units)}."));
+            if (_import.BuiltAlready > 0)
+                warn.Add(_import.BuiltAlready == 1 ? L.T("Left out: 1 block already built on.")
+                                                   : L.F($"Left out: {_import.BuiltAlready} blocks already built on."));
+            if (_import.OutsideBlocks > 0)
+                warn.Add(_import.OutsideBlocks == 1 ? L.T("Outside this map: about 1 block.")
+                                                    : L.F($"Outside this map: about {_import.OutsideBlocks} blocks."));
             _warn.text = string.Join("\n", warn);
             _warn.gameObject.SetActive(warn.Count > 0);
         }

@@ -102,16 +102,16 @@ namespace CoolCairo
         // change 2016–2023 (Cairo). Checks pending: the pipeline runs and the model is scored on
         // hidden areas, but the materials are not checked by eye in this city.
         public bool Tested => HasEnmap && enmap.LibraryCheckedHere;
-        public string TrustLabel => Tested ? "TESTED" : "CHECKS PENDING";
+        public string TrustLabel => Tested ? L.T("TESTED") : L.T("CHECKS PENDING");
         public string TrustColor => Tested ? "#4CD08A" : "#FFB547";
         public float ModelR2 => HasEnmap ? enmap.r2Enmap : model.r2SpatialCv;
         public string TrustReason => Tested
-            ? "materials checked by eye, model tested on hidden areas and on 2016–2023 change"
-            : HasEnmap ? "materials library borrowed from Cairo, not yet checked by eye here"
-                       : model.IsV3 ? "no EnMAP scene: Sentinel-2 materials, heat model v3"
-                       : "no usable EnMAP scene: Sentinel-2 materials only";
+            ? L.T("materials checked by eye, model tested on hidden areas and on 2016–2023 change")
+            : HasEnmap ? L.T("materials library borrowed from Cairo, not yet checked by eye here")
+                       : model.IsV3 ? L.T("no EnMAP scene: Sentinel-2 materials, heat model v3")
+                       : L.T("no usable EnMAP scene: Sentinel-2 materials only");
         public string TrustLine =>
-            $"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas" +
+            L.F($"<color={TrustColor}>{TrustLabel}</color> · {TrustReason} · heat model R² {ModelR2:0.00} on hidden 1 km areas") +
             (string.IsNullOrEmpty(spotCheckNote) ? "" : $" · {spotCheckNote}");
 
         // The user's own spot check of the materials map (SpotCheck, v1.12); not in district.json.

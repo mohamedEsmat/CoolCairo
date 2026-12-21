@@ -78,7 +78,7 @@ namespace CoolCairo
             _hist = new Histogram(_panel, "KpiDrillHistogram", 70, _panel.GetComponent<Image>().sprite);
             _axis = _dash.Label(_panel, "KpiDrillAxis", "", 10, HudStyle.Muted, mono: true);
             _caption = _dash.Label(_panel, "KpiDrillCaption", "", 10, HudStyle.Muted, wrap: true);
-            _dash.Section(_panel, "WEIGH MOST · CLICK TO FLY THERE");
+            _dash.Section(_panel, L.T("WEIGH MOST · CLICK TO FLY THERE"));
             for (int i = 0; i < 5; i++)
             {
                 int row = i;
@@ -142,67 +142,64 @@ namespace CoolCairo
             {
                 case Card.Temperature:
                 {
-                    _title.text = "⌜ SURFACE TEMPERATURE · WHAT DRIVES IT ⌝";
+                    _title.text = L.T("⌜ SURFACE TEMPERATURE · WHAT DRIVES IT ⌝");
                     _formula.text = plan
-                        ? "<b>Treated blocks, before → after.</b> Each block's land surface temperature (Landsat, median of the clear summer scenes) " +
-                          "minus the cooling of the measures painted there. The district mean also counts every untreated block."
-                        : $"<b>Mean of {valid.Count} blocks'</b> land surface temperature (Landsat 8/9, ~10:30, median of the clear summer scenes " +
-                          "2023–25). Surface, not air, temperature.";
+                        ? L.T("<b>Treated blocks, before → after.</b> Each block's land surface temperature (Landsat, median of the clear summer scenes) minus the cooling of the measures painted there. The district mean also counts every untreated block.")
+                        : L.F($"<b>Mean of {valid.Count} blocks'</b> land surface temperature (Landsat 8/9, ~10:30, median of the clear summer scenes 2023–25). Surface, not air, temperature.");
                     _hist.Show(valid.Select(model.BaselineLst).ToList(), plan ? valid.Select(model.Lst).ToList() : null);
-                    _axis.text = $"{_hist.Min:0.0} °C {new string(' ', 44)} {_hist.Max:0.0} °C";
+                    _axis.text = L.F($"{_hist.Min:0.0} °C {new string(' ', 44)} {_hist.Max:0.0} °C");
                     var hottest = valid.OrderByDescending(model.Lst).ToList();
                     _marked.AddRange(plan ? valid.Where(b => model.DeltaLst(b) < -0.01f) : hottest.Take(Mathf.Max(1, valid.Count / 10)));
                     _caption.text = plan
-                        ? $"Grey: block surface temperatures today; green: with the plan. Outlined: the {_marked.Count} treated blocks."
-                        : $"Blocks per temperature step. Outlined: the hottest tenth ({_marked.Count} blocks), at or above {model.Lst(hottest[_marked.Count - 1]):0.0} °C.";
+                        ? L.F($"Grey: block surface temperatures today; green: with the plan. Outlined: the {_marked.Count} treated blocks.")
+                        : L.F($"Blocks per temperature step. Outlined: the hottest tenth ({_marked.Count} blocks), at or above {model.Lst(hottest[_marked.Count - 1]):0.0} °C.");
                     var top = plan ? valid.OrderBy(model.DeltaLst).Take(5) : hottest.Take(5);
                     foreach (var b in top)
                     {
                         _rowBlocks.Add(b);
-                        rows.Add(Row(b, plan ? $"{model.BaselineLst(b):0.0} → {model.Lst(b):0.0} °C" : $"{model.Lst(b):0.0} °C · {model.Residents(b):N0} residents"));
+                        rows.Add(Row(b, plan ? L.F($"{model.BaselineLst(b):0.0} → {model.Lst(b):0.0} °C") : L.F($"{model.Lst(b):0.0} °C · {model.Residents(b):N0} residents")));
                     }
                     break;
                 }
                 case Card.Exposure:
                 {
-                    _title.text = "⌜ HEAT EXPOSURE · WHAT DRIVES IT ⌝";
+                    _title.text = L.T("⌜ HEAT EXPOSURE · WHAT DRIVES IT ⌝");
                     float total = model.TotalExposure();
                     var carrying = valid.Where(b => model.Exposure(b, false) > 0f).ToList();
-                    _formula.text = $"<b>Σ residents × (surface temperature − {reference:0.0} °C)</b> over the blocks hotter than the typical " +
-                                    $"east-Cairo block; cooler blocks count 0. Today {model.TotalExposure(false):N0}, now {total:N0} person·°C.";
+                    _formula.text = L.F($"<b>Σ residents × (surface temperature − {reference:0.0} °C)</b> over the blocks hotter than the typical east-Cairo block; cooler blocks count 0. Today {model.TotalExposure(false):N0}, now {total:N0} person·°C.");
                     // With a plan, green: the blocks still above typical (the rest drop to 0).
                     _hist.Show(carrying.Select(b => model.Exposure(b, false)).ToList(),
                                plan ? carrying.Select(b => model.Exposure(b)).Where(e => e > 0f).ToList() : null, 0f);
-                    _axis.text = $"0 person·°C {new string(' ', 40)} {_hist.Max:N0}";
+                    _axis.text = L.F($"0 person·°C {new string(' ', 40)} {_hist.Max:N0}");
                     var ranked = valid.OrderByDescending(b => model.Exposure(b)).ToList();
                     _marked.AddRange(valid.Where(b => model.Exposure(b) > 0f));
                     float top10 = ranked.Take(10).Sum(b => model.Exposure(b));
-                    _caption.text = $"Blocks per exposure step (only the {carrying.Count} blocks above typical carry any" +
-                                    (plan ? $"; green: the {_marked.Count} still above typical with the plan). " : "). ") +
-                                    $"The 10 riskiest carry {(total > 0f ? top10 / total : 0f):P0} of it. Outlined: the {_marked.Count} blocks with exposure now.";
+                    float share = total > 0f ? top10 / total : 0f;
+                    _caption.text = plan
+                        ? L.F($"Blocks per exposure step (only the {carrying.Count} blocks above typical carry any; green: the {_marked.Count} still above typical with the plan). The 10 riskiest carry {share:P0} of it. Outlined: the {_marked.Count} blocks with exposure now.")
+                        : L.F($"Blocks per exposure step (only the {carrying.Count} blocks above typical carry any). The 10 riskiest carry {share:P0} of it. Outlined: the {_marked.Count} blocks with exposure now.");
                     foreach (var b in ranked.Take(5))
                     {
                         _rowBlocks.Add(b);
-                        rows.Add(Row(b, $"{model.Exposure(b):N0} person·°C = {model.Residents(b):N0} × {Mathf.Max(0f, model.Lst(b) - reference):0.0} °C"));
+                        rows.Add(Row(b, L.F($"{model.Exposure(b):N0} person·°C = {model.Residents(b):N0} × {Mathf.Max(0f, model.Lst(b) - reference):0.0} °C")));
                     }
                     break;
                 }
                 case Card.Residents:
                 {
-                    _title.text = "⌜ RESIDENTS COOLED · WHAT DRIVES IT ⌝";
+                    _title.text = L.T("⌜ RESIDENTS COOLED · WHAT DRIVES IT ⌝");
                     var cooled = valid.Where(b => model.DeltaLst(b) < -0.01f).ToList();
-                    _formula.text = $"<b>Σ residents of every block the plan cools</b> (by at least 0.01 °C), WorldPop 2024. " +
-                                    $"{model.ResidentsInCooledBlocks():N0} of {model.TotalResidents():N0} residents, {cooled.Count} blocks.";
+                    _formula.text = L.F($"<b>Σ residents of every block the plan cools</b> (by at least 0.01 °C), WorldPop 2024. {model.ResidentsInCooledBlocks():N0} of {model.TotalResidents():N0} residents, {cooled.Count} blocks.");
                     _hist.Show(cooled.Select(b => -model.DeltaLst(b)).ToList(), null, 0f);
-                    _axis.text = cooled.Count > 0 ? $"0 °C cooler {new string(' ', 40)} {_hist.Max:0.0} °C" : "";
+                    _axis.text = cooled.Count > 0 ? L.F($"0 °C cooler {new string(' ', 40)} {_hist.Max:0.0} °C") : "";
                     _marked.AddRange(cooled);
                     _caption.text = cooled.Count > 0
-                        ? $"Cooled blocks per step of cooling. Outlined: the {cooled.Count} cooled blocks."
-                        : "No plan yet: paint a measure, or use the targeted plan in PLAN RESULTS.";
+                        ? L.F($"Cooled blocks per step of cooling. Outlined: the {cooled.Count} cooled blocks.")
+                        : L.T("No plan yet: paint a measure, or use the targeted plan in PLAN RESULTS.");
                     foreach (var b in cooled.OrderByDescending(model.Residents).Take(5))
                     {
                         _rowBlocks.Add(b);
-                        rows.Add(Row(b, $"{model.Residents(b):N0} residents · {model.DeltaLst(b):0.0} °C"));
+                        rows.Add(Row(b, L.F($"{model.Residents(b):N0} residents · {model.DeltaLst(b):0.0} °C")));
                     }
                     break;
                 }

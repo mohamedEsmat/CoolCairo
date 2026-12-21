@@ -1,0 +1,1084 @@
+{
+ "items": [
+  {
+   "en": "TESTED",
+   "ar": "تم اختباره",
+   "at": "DistrictData.cs:105"
+  },
+  {
+   "en": "CHECKS PENDING",
+   "ar": "بانتظار الفحص",
+   "at": "DistrictData.cs:105"
+  },
+  {
+   "en": "materials checked by eye, model tested on hidden areas and on 2016–2023 change",
+   "ar": "المواد فحصت بالعين، والنموذج اختبر على مناطق محجوبة وعلى تغير 2016–2023",
+   "at": "DistrictData.cs:109"
+  },
+  {
+   "en": "materials library borrowed from Cairo, not yet checked by eye here",
+   "ar": "مكتبة المواد مستعارة من القاهرة، ولم تفحص بالعين هنا بعد",
+   "at": "DistrictData.cs:110"
+  },
+  {
+   "en": "no EnMAP scene: Sentinel-2 materials, heat model v3",
+   "ar": "لا يوجد مشهد EnMAP: مواد من Sentinel-2، ونموذج الحرارة v3",
+   "at": "DistrictData.cs:111"
+  },
+  {
+   "en": "no usable EnMAP scene: Sentinel-2 materials only",
+   "ar": "لا يوجد مشهد EnMAP صالح: مواد من Sentinel-2 فقط",
+   "at": "DistrictData.cs:112"
+  },
+  {
+   "en": "<color={0}>{1}</color> · {2} · heat model R² {3:0.00} on hidden 1 km areas",
+   "ar": "<color={0}>{1}</color> · {2} · نموذج الحرارة R² {3:0.00} على مناطق محجوبة من 1 كم",
+   "at": "DistrictData.cs:114"
+  },
+  {
+   "en": "Vegetation",
+   "ar": "غطاء نباتي",
+   "at": "DistrictView.cs:179"
+  },
+  {
+   "en": "Asphalt / paved",
+   "ar": "أسفلت / مرصوف",
+   "at": "DistrictView.cs:180"
+  },
+  {
+   "en": "Pale roof (concrete, light paint)",
+   "ar": "سطح فاتح (خرسانة، طلاء فاتح)",
+   "at": "DistrictView.cs:181"
+  },
+  {
+   "en": "Dusty roof",
+   "ar": "سطح مغبر",
+   "at": "DistrictView.cs:182"
+  },
+  {
+   "en": "Sand / bare ground",
+   "ar": "رمال / أرض جرداء",
+   "at": "DistrictView.cs:183"
+  },
+  {
+   "en": "Shade (shadow, material unseen)",
+   "ar": "ظل (المادة غير مرئية)",
+   "at": "DistrictView.cs:184"
+  },
+  {
+   "en": "Cool roof, coated (your plan)",
+   "ar": "سطح بارد مطلي (خطتك)",
+   "at": "DistrictView.cs:185"
+  },
+  {
+   "en": "Cool pavement, coated (your plan)",
+   "ar": "رصف بارد مطلي (خطتك)",
+   "at": "DistrictView.cs:186"
+  },
+  {
+   "en": "Dark surface: asphalt, dark roofs",
+   "ar": "سطح داكن: أسفلت، أسطح داكنة",
+   "at": "DistrictView.cs:190"
+  },
+  {
+   "en": "Pale surface: concrete, pale roofs",
+   "ar": "سطح فاتح: خرسانة، أسطح فاتحة",
+   "at": "DistrictView.cs:191"
+  },
+  {
+   "en": "Bare soil / sand",
+   "ar": "تربة جرداء / رمال",
+   "at": "DistrictView.cs:192"
+  },
+  {
+   "en": "New built-up since {0}",
+   "ar": "عمران جديد منذ {0}",
+   "at": "DistrictView.cs:202"
+  },
+  {
+   "en": "Denser since {0} (+{1:0} pts building cover)",
+   "ar": "أكثف منذ {0} (+{1:0} نقطة في تغطية المباني)",
+   "at": "DistrictView.cs:203"
+  },
+  {
+   "en": "Built up before {0}, little change",
+   "ar": "عمران قبل {0}، تغير طفيف",
+   "at": "DistrictView.cs:204"
+  },
+  {
+   "en": "Still open land in {0}",
+   "ar": "لا تزال أرضا مفتوحة في {0}",
+   "at": "DistrictView.cs:205"
+  },
+  {
+   "en": "High: footprints, heights and residents measured",
+   "ar": "عالية: مساقط المباني وارتفاعاتها والسكان مقاسة",
+   "at": "DistrictView.cs:210"
+  },
+  {
+   "en": "Medium: some inputs estimated",
+   "ar": "متوسطة: بعض المدخلات تقديرية",
+   "at": "DistrictView.cs:211"
+  },
+  {
+   "en": "Low: footprints missing or heights guessed",
+   "ar": "منخفضة: مساقط ناقصة أو ارتفاعات مخمنة",
+   "at": "DistrictView.cs:212"
+  },
+  {
+   "en": "under {0:N0}",
+   "ar": "أقل من {0:N0}",
+   "at": "DistrictView.cs:322"
+  },
+  {
+   "en": "{0:N0} or more",
+   "ar": "{0:N0} فأكثر",
+   "at": "DistrictView.cs:322"
+  },
+  {
+   "en": "{0}: {1} person·°C",
+   "ar": "{0}: {1} شخص·°م",
+   "at": "DistrictView.cs:323"
+  },
+  {
+   "en": "Agree: shares within {0:P0} of each other",
+   "ar": "اتفاق: الحصص متقاربة في حدود {0:P0}",
+   "at": "DistrictView.Layers.cs:236"
+  },
+  {
+   "en": "Partly: within {0:P0}",
+   "ar": "اتفاق جزئي: في حدود {0:P0}",
+   "at": "DistrictView.Layers.cs:237"
+  },
+  {
+   "en": "Disagree: further apart",
+   "ar": "اختلاف: فرق أكبر",
+   "at": "DistrictView.Layers.cs:238"
+  },
+  {
+   "en": "Trees",
+   "ar": "الأشجار",
+   "at": "DistrictView.Layers.cs:245"
+  },
+  {
+   "en": "Grass, shrubs, crops",
+   "ar": "عشب وشجيرات ومحاصيل",
+   "at": "DistrictView.Layers.cs:246"
+  },
+  {
+   "en": "Built-up",
+   "ar": "عمران",
+   "at": "DistrictView.Layers.cs:247"
+  },
+  {
+   "en": "Bare / sand",
+   "ar": "أرض جرداء / رمال",
+   "at": "DistrictView.Layers.cs:248"
+  },
+  {
+   "en": "Water",
+   "ar": "مياه",
+   "at": "DistrictView.Layers.cs:249"
+  },
+  {
+   "en": "{0:P0}+ of the block under tree canopy",
+   "ar": "{0:P0}+ من المربع تحت ظلال الأشجار",
+   "at": "DistrictView.Layers.cs:253"
+  },
+  {
+   "en": "100% of the block in building shade",
+   "ar": "100% من المربع في ظل المباني",
+   "at": "DistrictView.Layers.cs:257"
+  },
+  {
+   "en": "{0}{1:0.0} °C",
+   "ar": "{0}{1:0.0} °م",
+   "at": "Fx/PaintFeedback.cs:87"
+  },
+  {
+   "en": "<color=#4CD08A>the streets of those {0} blocks have room for {1:N0}</color>",
+   "ar": "<color=#4CD08A>شوارع هذه المربعات (وعددها {0}) تتسع لـ {1:N0}</color>",
+   "at": "OpenSpaceIndicator.cs:125"
+  },
+  {
+   "en": "<color=#FFB547>the streets of those {0} blocks have room for {1:N0}; the rest needs yards, car parks or squares</color>",
+   "ar": "<color=#FFB547>شوارع هذه المربعات (وعددها {0}) تتسع لـ {1:N0}؛ والباقي يحتاج إلى أفنية أو مواقف سيارات أو ساحات</color>",
+   "at": "OpenSpaceIndicator.cs:126"
+  },
+  {
+   "en": "Street trees: the plan's canopy is ≈ {0:N0} trees of {1:0} m crowns; {2} (OSM kerbs, {3:0} m apart, off crossings and buildings).",
+   "ar": "أشجار الشوارع: ظلال الخطة تعادل ≈ {0:N0} شجرة بتيجان قطرها {1:0} م؛ {2} (أرصفة OSM، بتباعد {3:0} م، بعيدا عن المعابر والمباني).",
+   "at": "OpenSpaceIndicator.cs:127"
+  },
+  {
+   "en": "<color=#E6F1FF>Open space (SDG 11.7.1): {0} of the land</color> (UN-Habitat guide {1:0}–{2:0}%) · residents within {3:0} m of a 1 ha+ space: {4}. OpenStreetMap, streets not counted; straight line.",
+   "ar": "<color=#E6F1FF>المساحات المفتوحة (مؤشر التنمية المستدامة 11.7.1): {0} من الأرض</color> (دليل موئل الأمم المتحدة {1:0}–{2:0}%) · السكان على بعد {3:0} م من مساحة 1 هكتار فأكثر: {4}. بيانات OpenStreetMap، دون احتساب الشوارع؛ مسافة بخط مستقيم.",
+   "at": "OpenSpaceIndicator.cs:141"
+  },
+  {
+   "en": "HEAT",
+   "ar": "الحرارة",
+   "at": "UI/BlockDetails.cs:89"
+  },
+  {
+   "en": "PEOPLE",
+   "ar": "السكان",
+   "at": "UI/BlockDetails.cs:91"
+  },
+  {
+   "en": "WHAT THE BLOCK IS MADE OF",
+   "ar": "مكونات المربع",
+   "at": "UI/BlockDetails.cs:95"
+  },
+  {
+   "en": "STREETS AND HELP NEARBY",
+   "ar": "الشوارع والمساعدة القريبة",
+   "at": "UI/BlockDetails.cs:99"
+  },
+  {
+   "en": "DATA",
+   "ar": "البيانات",
+   "at": "UI/BlockDetails.cs:101"
+  },
+  {
+   "en": "ESC OR × TO CLOSE",
+   "ar": "ESC أو × للإغلاق",
+   "at": "UI/BlockDetails.cs:104"
+  },
+  {
+   "en": "⌜ BLOCK {0:0000} ⌝   ROW {1:00} · COLUMN {2:00}",
+   "ar": "⌜ المربع {0:0000} ⌝   الصف {1:00} · العمود {2:00}",
+   "at": "UI/BlockDetails.cs:153"
+  },
+  {
+   "en": "<b>{0:0.0} °C</b>",
+   "ar": "<b>{0:0.0} °م</b>",
+   "at": "UI/BlockDetails.cs:156"
+  },
+  {
+   "en": " → <color=#4CD08A><b>{0:0.0} °C</b></color> with the plan",
+   "ar": " → <color=#4CD08A><b>{0:0.0} °م</b></color> مع الخطة",
+   "at": "UI/BlockDetails.cs:159"
+  },
+  {
+   "en": " <color=#8FA3BF>(range {0:0.0}–{1:0.0})</color>",
+   "ar": " <color=#8FA3BF>(النطاق {0:0.0}–{1:0.0})</color>",
+   "at": "UI/BlockDetails.cs:163"
+  },
+  {
+   "en": "Surface temperature {0}",
+   "ar": "درجة حرارة السطح {0}",
+   "at": "UI/BlockDetails.cs:168"
+  },
+  {
+   "en": "The painted roofs themselves: about <color=#4CD08A><b>{0:0} °C cooler</b></color> in full sun <color=#8FA3BF>(field trials)</color>",
+   "ar": "الأسطح المطلية نفسها: <color=#4CD08A><b>أبرد بنحو {0:0} °م</b></color> تحت الشمس المباشرة <color=#8FA3BF>(تجارب ميدانية)</color>",
+   "at": "UI/BlockDetails.cs:176"
+  },
+  {
+   "en": "Ground under the canopies: <color=#4CD08A><b>{0:0}–{1:0} °C cooler</b></color> at the hottest hours <color=#8FA3BF>(tests in Phoenix)</color>",
+   "ar": "الأرض تحت المظلات: <color=#4CD08A><b>أبرد بـ {0:0}–{1:0} °م</b></color> في أشد الساعات حرارة <color=#8FA3BF>(اختبارات في فينيكس)</color>",
+   "at": "UI/BlockDetails.cs:178"
+  },
+  {
+   "en": "<size=90%><color=#8FA3BF>Surface, not air, temperature: the summer median of clear Landsat scenes. Typical block = median of the area's urban blocks; % = of the blocks in this district.</color></size>",
+   "ar": "<size=90%><color=#8FA3BF>درجة حرارة السطح، لا الهواء: الوسيط الصيفي لمشاهد Landsat الصافية. المربع المعتاد = وسيط المربعات الحضرية في المنطقة؛ % = من مربعات هذا الحي.</color></size>",
+   "at": "UI/BlockDetails.cs:179"
+  },
+  {
+   "en": "Residents <b>{0:N0}</b>",
+   "ar": "السكان <b>{0:N0}</b>",
+   "at": "UI/BlockDetails.cs:187"
+  },
+  {
+   "en": "Heat exposure <b>{0}</b> person·°C <color=#8FA3BF>(residents × °C above the typical block)</color>",
+   "ar": "التعرض للحرارة <b>{0}</b> شخص·°م <color=#8FA3BF>(السكان × °م فوق المربع المعتاد)</color>",
+   "at": "UI/BlockDetails.cs:188"
+  },
+  {
+   "en": "Building cover {0} → {1}: {2:P0} → {3:P0}",
+   "ar": "تغطية المباني {0} → {1}: {2:P0} → {3:P0}",
+   "at": "UI/BlockDetails.cs:200"
+  },
+  {
+   "en": "<color=#8FA3BF>No street or growth data for this city.</color>",
+   "ar": "<color=#8FA3BF>لا توجد بيانات شوارع أو نمو لهذه المدينة.</color>",
+   "at": "UI/BlockDetails.cs:201"
+  },
+  {
+   "en": "<color=#8FA3BF>Materials from {0}.</color>",
+   "ar": "<color=#8FA3BF>المواد من {0}.</color>",
+   "at": "UI/BlockDetails.cs:209"
+  },
+  {
+   "en": "EnMAP hyperspectral (30 m), averaged over the 90 m block",
+   "ar": "EnMAP فائق الطيفية (30 م)، بمتوسط على المربع البالغ 90 م",
+   "at": "UI/BlockDetails.cs:209"
+  },
+  {
+   "en": "Sentinel-2 (10 m)",
+   "ar": "Sentinel-2 (10 م)",
+   "at": "UI/BlockDetails.cs:209"
+  },
+  {
+   "en": "Exit CoolCairo?",
+   "ar": "الخروج من CoolCairo؟",
+   "at": "UI/ConfirmPopup.cs:15"
+  },
+  {
+   "en": "Exit",
+   "ar": "خروج",
+   "at": "UI/ConfirmPopup.cs:15"
+  },
+  {
+   "en": "Stay",
+   "ar": "البقاء",
+   "at": "UI/ConfirmPopup.cs:15"
+  },
+  {
+   "en": "VIEW",
+   "ar": "عرض",
+   "at": "UI/GameDock.cs:17"
+  },
+  {
+   "en": "PAINT",
+   "ar": "رسم",
+   "at": "UI/GameDock.cs:17"
+  },
+  {
+   "en": "TOOLS",
+   "ar": "أدوات",
+   "at": "UI/GameDock.cs:17"
+  },
+  {
+   "en": "ASK",
+   "ar": "اسأل",
+   "at": "UI/GameDock.cs:17"
+  },
+  {
+   "en": "PLAN",
+   "ar": "الخطة",
+   "at": "UI/GameDock.cs:17"
+  },
+  {
+   "en": "layers",
+   "ar": "الطبقات",
+   "at": "UI/GameDock.cs:18"
+  },
+  {
+   "en": "measures",
+   "ar": "الإجراءات",
+   "at": "UI/GameDock.cs:18"
+  },
+  {
+   "en": "lasso · files",
+   "ar": "تحديد · ملفات",
+   "at": "UI/GameDock.cs:18"
+  },
+  {
+   "en": "questions",
+   "ar": "أسئلة",
+   "at": "UI/GameDock.cs:18"
+  },
+  {
+   "en": "results",
+   "ar": "النتائج",
+   "at": "UI/GameDock.cs:18"
+  },
+  {
+   "en": "3D",
+   "ar": "مجسم",
+   "at": "UI/GameDock.cs:41"
+  },
+  {
+   "en": "TOP",
+   "ar": "علوي",
+   "at": "UI/GameDock.cs:41"
+  },
+  {
+   "en": "LOW",
+   "ar": "منخفض",
+   "at": "UI/GameDock.cs:41"
+  },
+  {
+   "en": "MOUSE DRAG",
+   "ar": "سحب الفأرة",
+   "at": "UI/GameDock.cs:121"
+  },
+  {
+   "en": "VIEW FROM",
+   "ar": "زاوية العرض",
+   "at": "UI/GameDock.cs:131"
+  },
+  {
+   "en": "FEWER OPTIONS  ▾",
+   "ar": "خيارات أقل  ▾",
+   "at": "UI/GameDock.cs:184"
+  },
+  {
+   "en": "MORE OPTIONS  ▸",
+   "ar": "خيارات أكثر  ▸",
+   "at": "UI/GameDock.cs:184"
+  },
+  {
+   "en": "MOVE MAP",
+   "ar": "تحريك الخريطة",
+   "at": "UI/GameDock.cs:224"
+  },
+  {
+   "en": "DRAW",
+   "ar": "تحديد",
+   "at": "UI/GameDock.cs:224"
+  },
+  {
+   "en": "{0}\n<size=80%><alpha=#B8>M: switch</size>",
+   "ar": "{0}\n<size=80%><alpha=#B8>M: تبديل</size>",
+   "at": "UI/GameDock.cs:228"
+  },
+  {
+   "en": "UTC {0:HH:mm:ss}",
+   "ar": "UTC {0:HH:mm:ss}",
+   "at": "UI/HudMotion.cs:85"
+  },
+  {
+   "en": "<color=#E6F1FF>Source</color>  {0}\n<color=#E6F1FF>Dates</color>  {1}\n<color=#E6F1FF>Resolution</color>  {2}\n<color=#E6F1FF>Known error</color>  {3}",
+   "ar": "<color=#E6F1FF>المصدر</color>  {0}\n<color=#E6F1FF>التواريخ</color>  {1}\n<color=#E6F1FF>الدقة المكانية</color>  {2}\n<color=#E6F1FF>الخطأ المعروف</color>  {3}",
+   "at": "UI/LayerInfo.cs:90"
+  },
+  {
+   "en": "Materials (EnMAP)",
+   "ar": "المواد (EnMAP)",
+   "at": "UI/LayerInfo.cs:103"
+  },
+  {
+   "en": "Materials (Sentinel-2)",
+   "ar": "المواد (Sentinel-2)",
+   "at": "UI/LayerInfo.cs:103"
+  },
+  {
+   "en": "Surface heat",
+   "ar": "حرارة السطح",
+   "at": "UI/LayerInfo.cs:104"
+  },
+  {
+   "en": "Heat risk",
+   "ar": "خطر الحرارة",
+   "at": "UI/LayerInfo.cs:105"
+  },
+  {
+   "en": "Growth",
+   "ar": "النمو العمراني",
+   "at": "UI/LayerInfo.cs:106"
+  },
+  {
+   "en": "Data confidence",
+   "ar": "موثوقية البيانات",
+   "at": "UI/LayerInfo.cs:107"
+  },
+  {
+   "en": "not measured for {0} yet",
+   "ar": "لم يقس بعد في {0}",
+   "at": "UI/LayerInfo.cs:114"
+  },
+  {
+   "en": "EnMAP hyperspectral (DLR), 1 scene, unmixed into 6 materials with a {0}-pixel spectral library {1}",
+   "ar": "EnMAP فائق الطيفية (DLR)، مشهد واحد، مفكك إلى 6 مواد بمكتبة طيفية من {0} بكسل {1}",
+   "at": "UI/LayerInfo.cs:121"
+  },
+  {
+   "en": "checked by eye here",
+   "ar": "فحصت بالعين هنا",
+   "at": "UI/LayerInfo.cs:121"
+  },
+  {
+   "en": "borrowed from Cairo",
+   "ar": "مستعارة من القاهرة",
+   "at": "UI/LayerInfo.cs:121"
+  },
+  {
+   "en": "30 m pixels, averaged to 90 m blocks",
+   "ar": "بكسلات 30 م، بمتوسط على مربعات 90 م",
+   "at": "UI/LayerInfo.cs:123"
+  },
+  {
+   "en": "shares not checked against ground surveys; the plan model built on them{0}: R² {1:0.00}, mean error ±{2:0.0} °C on held-out 1 km tiles",
+   "ar": "الحصص غير مقارنة بمسوح ميدانية؛ نموذج الخطة المبني عليها{0}: R² {1:0.00}، متوسط الخطأ ±{2:0.0} °م على مربعات 1 كم محجوبة",
+   "at": "UI/LayerInfo.cs:124"
+  },
+  {
+   "en": " and the full spectrum",
+   "ar": " وعلى الطيف الكامل",
+   "at": "UI/LayerInfo.cs:124"
+  },
+  {
+   "en": "Sentinel-2 L2A (Copernicus), {0} summer scenes; classes from spectral indices and building footprints",
+   "ar": "Sentinel-2 L2A (Copernicus)، {0} من المشاهد الصيفية؛ الفئات من المؤشرات الطيفية ومساقط المباني",
+   "at": "UI/LayerInfo.cs:130"
+  },
+  {
+   "en": "10–20 m pixels, averaged to 90 m blocks",
+   "ar": "بكسلات 10–20 م، بمتوسط على مربعات 90 م",
+   "at": "UI/LayerInfo.cs:132"
+  },
+  {
+   "en": "{0}; plan model: R² {1:0.00}, mean error ±{2:0.0} °C on held-out tiles",
+   "ar": "{0}؛ نموذج الخطة: R² {1:0.00}، متوسط الخطأ ±{2:0.0} °م على مربعات محجوبة",
+   "at": "UI/LayerInfo.cs:133"
+  },
+  {
+   "en": "spot check: 89 % agreement at 18 points (not blind)",
+   "ar": "فحص عينة: اتفاق 89 % في 18 نقطة (غير معمى)",
+   "at": "UI/LayerInfo.cs:133"
+  },
+  {
+   "en": "spot check {0}",
+   "ar": "فحص عينة: {0}",
+   "at": "UI/LayerInfo.cs:133"
+  },
+  {
+   "en": "Landsat 8/9 Collection 2 surface temperature (USGS), median of {0} summer scenes at ~10:30 local",
+   "ar": "درجة حرارة السطح من Landsat 8/9 Collection 2 (USGS)، وسيط {0} من المشاهد الصيفية نحو الساعة 10:30 بالتوقيت المحلي",
+   "at": "UI/LayerInfo.cs:139"
+  },
+  {
+   "en": "100 m thermal band (delivered on a 30 m grid), averaged to 90 m blocks",
+   "ar": "نطاق حراري 100 م (مسلم على شبكة 30 م)، بمتوسط على مربعات 90 م",
+   "at": "UI/LayerInfo.cs:141"
+  },
+  {
+   "en": "{0}; surface, not air, temperature",
+   "ar": "{0}؛ درجة حرارة السطح، لا الهواء",
+   "at": "UI/LayerInfo.cs:142"
+  },
+  {
+   "en": "a stable block moves 0.61 °C from one summer to the next; 95 % move under 1.2 °C",
+   "ar": "يتغير المربع المستقر 0.61 °م من صيف إلى الذي يليه؛ و95 % تتغير بأقل من 1.2 °م",
+   "at": "UI/LayerInfo.cs:142"
+  },
+  {
+   "en": "year-to-year noise {0} (east Cairo: 95 % of stable blocks within 1.2 °C)",
+   "ar": "التذبذب من عام لآخر: {0} (شرق القاهرة: 95 % من المربعات المستقرة في حدود 1.2 °م)",
+   "at": "UI/LayerInfo.cs:142"
+  },
+  {
+   "en": "residents ({0}) × °C above the typical block ({1:0.0} °C, median of the area's urban blocks), Landsat as in Surface heat",
+   "ar": "السكان ({0}) × °م فوق المربع المعتاد ({1:0.0} °م، وسيط المربعات الحضرية في المنطقة)، وبيانات Landsat كما في حرارة السطح",
+   "at": "UI/LayerInfo.cs:148"
+  },
+  {
+   "en": "residents {0}; heat {1} → {2}",
+   "ar": "السكان {0}؛ الحرارة {1} → {2}",
+   "at": "UI/LayerInfo.cs:149"
+  },
+  {
+   "en": "100 m population grid, shared over 90 m blocks",
+   "ar": "شبكة سكان 100 م، موزعة على مربعات 90 م",
+   "at": "UI/LayerInfo.cs:150"
+  },
+  {
+   "en": "residents are modelled estimates, not census counts; carries the surface-heat noise too",
+   "ar": "أعداد السكان تقديرات نموذجية لا تعدادات؛ ويحمل أيضا تذبذب حرارة السطح",
+   "at": "UI/LayerInfo.cs:151"
+  },
+  {
+   "en": "4 m building presence, summed to 90 m blocks",
+   "ar": "وجود المباني بدقة 4 م، مجمع على مربعات 90 م",
+   "at": "UI/LayerInfo.cs:160"
+  },
+  {
+   "en": "yearly model predictions, so small changes are partly noise; only the {0} → {1} change is used",
+   "ar": "تنبؤات نموذج سنوية، فالتغيرات الصغيرة تذبذب في جزء منها؛ لا يستخدم إلا تغير {0} → {1}",
+   "at": "UI/LayerInfo.cs:161"
+  },
+  {
+   "en": "no growth data for this district",
+   "ar": "لا توجد بيانات نمو لهذا الحي",
+   "at": "UI/LayerInfo.cs:163"
+  },
+  {
+   "en": "per block, from the inputs: footprints (OpenStreetMap, Google / Microsoft outlines), heights (OSM tags, Google Open Buildings 2.5D, GHSL) and residents",
+   "ar": "لكل مربع، من المدخلات: مساقط المباني (OpenStreetMap، ومخططات Google / Microsoft)، والارتفاعات (وسوم OSM، وGoogle Open Buildings 2.5D، وGHSL)، والسكان",
+   "at": "UI/LayerInfo.cs:167"
+  },
+  {
+   "en": "as the inputs",
+   "ar": "كالمدخلات",
+   "at": "UI/LayerInfo.cs:168"
+  },
+  {
+   "en": "90 m blocks",
+   "ar": "مربعات 90 م",
+   "at": "UI/LayerInfo.cs:169"
+  },
+  {
+   "en": "a rating of the inputs, not a measured accuracy",
+   "ar": "تقييم للمدخلات، لا دقة مقاسة",
+   "at": "UI/LayerInfo.cs:170"
+  },
+  {
+   "en": "<color=#E6F1FF>{0}:</color> {1} · {2} · <i>{3}</i>",
+   "ar": "<color=#E6F1FF>{0}:</color> {1} · {2} · <i>{3}</i>",
+   "at": "UI/LayerInfo.cs:190"
+  },
+  {
+   "en": "H · SHOW PANELS",
+   "ar": "H · إظهار اللوحات",
+   "at": "UI/PanelFolds.cs:275"
+  },
+  {
+   "en": ", east Cairo",
+   "ar": "، شرق القاهرة",
+   "at": "UI/PresentMode.cs:127"
+  },
+  {
+   "en": ", ",
+   "ar": "، ",
+   "at": "UI/PresentMode.cs:127"
+  },
+  {
+   "en": "{0}: surface heat in summer",
+   "ar": "{0}: حرارة السطح في الصيف",
+   "at": "UI/PresentMode.cs:130"
+  },
+  {
+   "en": "Each 90 m block coloured by its summer land-surface temperature (median of Landsat 8/9 scenes, 2023–25): {0:0} to {1:0} °C. The typical block is {2:0.0} °C. Surface, not air, temperature.",
+   "ar": "كل مربع 90 م ملون بحسب درجة حرارة سطح الأرض في الصيف (وسيط مشاهد Landsat 8/9، 2023–25): من {0:0} إلى {1:0} °م. المربع المعتاد {2:0.0} °م. درجة حرارة السطح، لا الهواء.",
+   "at": "UI/PresentMode.cs:134"
+  },
+  {
+   "en": "Where the heat meets people",
+   "ar": "حيث تلتقي الحرارة بالناس",
+   "at": "UI/PresentMode.cs:140"
+  },
+  {
+   "en": "Heat exposure = residents × °C above the typical block: {0:N0} person·°C today. {1:N0} of {2:N0} residents live in blocks hotter than typical.",
+   "ar": "التعرض للحرارة = السكان × °م فوق المربع المعتاد: {0:N0} شخص·°م اليوم. يعيش {1:N0} من أصل {2:N0} من السكان في مربعات أشد حرارة من المعتاد.",
+   "at": "UI/PresentMode.cs:141"
+  },
+  {
+   "en": "Act first where it counts",
+   "ar": "ابدأ حيث الأثر أكبر",
+   "at": "UI/PresentMode.cs:146"
+  },
+  {
+   "en": "Targeted plan, {0} on the riskiest third of blocks: heat exposure <color=#4CD08A>−{1:0}%</color> ({2:N0} → {3:N0} person·°C), {4} blocks, {5:N0} residents in cooled blocks.",
+   "ar": "الخطة الموجهة، {0} على الثلث الأعلى خطرا من المربعات: التعرض للحرارة <color=#4CD08A>−{1:0}%</color> ({2:N0} → {3:N0} شخص·°م)، عدد المربعات {4}، والسكان في المربعات المبردة {5:N0}.",
+   "at": "UI/PresentMode.cs:151"
+  },
+  {
+   "en": "Before and after",
+   "ar": "قبل وبعد",
+   "at": "UI/PresentMode.cs:158"
+  },
+  {
+   "en": "Left of the line: today. Right: with the targeted plan. Drag the line to compare any street.",
+   "ar": "يسار الخط: اليوم. يمينه: مع الخطة الموجهة. اسحب الخط لمقارنة أي شارع.",
+   "at": "UI/PresentMode.cs:159"
+  },
+  {
+   "en": "On the hottest days",
+   "ar": "في أشد الأيام حرارة",
+   "at": "UI/PresentMode.cs:170"
+  },
+  {
+   "en": "The hottest 5% of clear summer days: blocks reach up to {0:0} °C, on average {1:0.0} °C above a typical day. The plan's cooling, in °C, applies on those days too.",
+   "ar": "أشد 5% من أيام الصيف الصافية حرارة: تصل المربعات إلى {0:0} °م، أي {1:0.0} °م في المتوسط فوق اليوم المعتاد. وينطبق تبريد الخطة، بالدرجات °م، على تلك الأيام أيضا.",
+   "at": "UI/PresentMode.cs:174"
+  },
+  {
+   "en": "For screening, not detailed design",
+   "ar": "للفرز الأولي، لا للتصميم التفصيلي",
+   "at": "UI/PresentMode.cs:186"
+  },
+  {
+   "en": "90 m block averages from open satellite data (Landsat, Sentinel-2, EnMAP), WorldPop residents and OpenStreetMap. CoolCairo shows where to look first; check a site before you build.",
+   "ar": "متوسطات مربعات 90 م من بيانات أقمار صناعية مفتوحة (Landsat وSentinel-2 وEnMAP)، وسكان WorldPop، وOpenStreetMap. يبين CoolCairo أين تنظر أولا؛ افحص الموقع قبل البناء.",
+   "at": "UI/PresentMode.cs:187"
+  },
+  {
+   "en": "{0} / {1}    →  next    ←  back    Esc  end",
+   "ar": "{0} / {1}    →  التالي    ←  السابق    Esc  إنهاء",
+   "at": "UI/PresentMode.cs:254"
+  },
+  {
+   "en": "Can't tell · skip",
+   "ar": "لا يمكن التحديد · تخط",
+   "at": "UI/SpotCheck.cs:102"
+  },
+  {
+   "en": "Stop",
+   "ar": "إيقاف",
+   "at": "UI/SpotCheck.cs:105"
+  },
+  {
+   "en": "Sentinel-2 photo, 10 m pixels",
+   "ar": "صورة Sentinel-2، بكسلات 10 م",
+   "at": "UI/SpotCheck.cs:141"
+  },
+  {
+   "en": "no photo for this city: judge from the map's ground",
+   "ar": "لا توجد صورة لهذه المدينة: احكم من أرضية الخريطة",
+   "at": "UI/SpotCheck.cs:141"
+  },
+  {
+   "en": "   <color=#8FA3BF>so far you agree with the map on {0} of {1}</color>",
+   "ar": "   <color=#8FA3BF>حتى الآن تتفق مع الخريطة في {0} من {1}</color>",
+   "at": "UI/SpotCheck.cs:142"
+  },
+  {
+   "en": "<b>SPOT CHECK</b>  block {0} of {1}   <color=#8FA3BF>({2}; buildings hidden; north up)</color>\nWhat covers <b>most</b> of the outlined block?{3}",
+   "ar": "<b>فحص عينة</b>  المربع {0} من {1}   <color=#8FA3BF>({2}؛ المباني مخفية؛ الشمال إلى الأعلى)</color>\nما الذي يغطي <b>معظم</b> المربع المحدد؟{3}",
+   "at": "UI/SpotCheck.cs:143"
+  },
+  {
+   "en": "your spot check: {0} of {1} blocks agree ({2:P0})",
+   "ar": "فحص العينة الخاص بك: {0} من {1} من المربعات متفقة ({2:P0})",
+   "at": "UI/SpotCheck.cs:189"
+  },
+  {
+   "en": "COMPARE",
+   "ar": "مقارنة",
+   "at": "UI/SwipeView.cs:76"
+  },
+  {
+   "en": "LEFT SIDE",
+   "ar": "الجانب الأيسر",
+   "at": "UI/SwipeView.cs:79"
+  },
+  {
+   "en": "heat exposure −{0:0}%",
+   "ar": "التعرض للحرارة −{0:0}%",
+   "at": "UI/SwipeView.cs:391"
+  },
+  {
+   "en": "heat exposure as measured",
+   "ar": "التعرض للحرارة كما قيس",
+   "at": "UI/SwipeView.cs:392"
+  },
+  {
+   "en": "  ·  T flips",
+   "ar": "  ·  T للتبديل",
+   "at": "UI/SwipeView.cs:393"
+  },
+  {
+   "en": "<b>YOUR PLAN</b>{0}\n<size=80%><color=#A9B8CC>{1}</color></size>",
+   "ar": "<b>خطتك</b>{0}\n<size=80%><color=#A9B8CC>{1}</color></size>",
+   "at": "UI/SwipeView.cs:396"
+  },
+  {
+   "en": "01 // VIEW",
+   "ar": "01 // العرض",
+   "at": "Main.unity"
+  },
+  {
+   "en": "02 // MODEL NOTES",
+   "ar": "02 // ملاحظات النموذج",
+   "at": "Main.unity"
+  },
+  {
+   "en": "03 // INTERVENTION",
+   "ar": "03 // إجراءات التبريد",
+   "at": "Main.unity"
+  },
+  {
+   "en": "04 // CONTROLS",
+   "ar": "04 // التحكم",
+   "at": "Main.unity"
+  },
+  {
+   "en": "<color=#E6F1FF>LEFT-DRAG  </color>paint the chosen measure\n<color=#E6F1FF>RIGHT-DRAG </color>erase\n<color=#E6F1FF>CTRL+Z     </color>undo the last stroke\n<color=#E6F1FF>ALT+DRAG </color>rotate (or Q / E keys)\n<color=#E6F1FF>W A S D    </color>move  · SCROLL zoom\n<color=#E6F1FF>F11        </color>window / fullscreen",
+   "ar": "<color=#E6F1FF>سحب بالزر الأيسر  </color>رسم الإجراء المختار\n<color=#E6F1FF>سحب بالزر الأيمن </color>مسح\n<color=#E6F1FF>CTRL+Z     </color>التراجع عن آخر حركة\n<color=#E6F1FF>ALT+سحب </color>تدوير (أو المفتاحان Q / E)\n<color=#E6F1FF>W A S D    </color>تحريك  · عجلة الفأرة للتكبير\n<color=#E6F1FF>F11        </color>نافذة / ملء الشاشة",
+   "at": "Main.unity"
+  },
+  {
+   "en": "ANALYSIS MAP",
+   "ar": "خريطة تحليلية",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Analysis maps",
+   "ar": "الخرائط التحليلية",
+   "at": "Main.unity"
+  },
+  {
+   "en": "BRUSH",
+   "ar": "الفرشاة",
+   "at": "Main.unity"
+  },
+  {
+   "en": "COLOURS",
+   "ar": "الألوان",
+   "at": "Main.unity"
+  },
+  {
+   "en": "DOWNLINK",
+   "ar": "الوصلة الهابطة",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Inferno",
+   "ar": "حراري",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Materials",
+   "ar": "المواد",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Next ›",
+   "ar": "التالي ›",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Report",
+   "ar": "التقرير",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Reset all",
+   "ar": "إعادة ضبط الكل",
+   "at": "Main.unity"
+  },
+  {
+   "en": "SAT LINK",
+   "ar": "اتصال القمر",
+   "at": "Main.unity"
+  },
+  {
+   "en": "UTC 00:00:00",
+   "ar": "UTC 00:00:00",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Undo",
+   "ar": "تراجع",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Warm",
+   "ar": "دافئ",
+   "at": "Main.unity"
+  },
+  {
+   "en": "[ COOLCAIRO <color=#4FD6FF>//</color> NASR CITY ]",
+   "ar": "[ COOLCAIRO <color=#4FD6FF>//</color> مدينة نصر ]",
+   "at": "Main.unity"
+  },
+  {
+   "en": "[PARK]\n<size=70%><alpha=#B0>pocket parks</size>",
+   "ar": "[حديقة]\n<size=70%><alpha=#B0>حدائق صغيرة</size>",
+   "at": "Main.unity"
+  },
+  {
+   "en": "[ROAD]\n<size=70%><alpha=#B0>cool pavement</size>",
+   "ar": "[طريق]\n<size=70%><alpha=#B0>رصف بارد</size>",
+   "at": "Main.unity"
+  },
+  {
+   "en": "[ROOF]\n<size=70%><alpha=#B0>cool roofs</size>",
+   "ar": "[سطح]\n<size=70%><alpha=#B0>أسطح باردة</size>",
+   "at": "Main.unity"
+  },
+  {
+   "en": "[TREE]\n<size=70%><alpha=#B0>street trees</size>",
+   "ar": "[شجرة]\n<size=70%><alpha=#B0>أشجار الشوارع</size>",
+   "at": "Main.unity"
+  },
+  {
+   "en": "‹ GLOBE",
+   "ar": "‹ الكرة",
+   "at": "Main.unity"
+  },
+  {
+   "en": "‹ Previous",
+   "ar": "‹ السابق",
+   "at": "Main.unity"
+  },
+  {
+   "en": "← → TO PAGE · ESC TO CLOSE",
+   "ar": "← → للتنقل · ESC للإغلاق",
+   "at": "Main.unity"
+  },
+  {
+   "en": "⌜ HEAT EXPOSURE ⌝",
+   "ar": "⌜ التعرض للحرارة ⌝",
+   "at": "Main.unity"
+  },
+  {
+   "en": "⌜ RESIDENTS COOLED ⌝",
+   "ar": "⌜ السكان المستفيدون ⌝",
+   "at": "Main.unity"
+  },
+  {
+   "en": "⌜ SURFACE TEMP · AVG ⌝",
+   "ar": "⌜ حرارة السطح · المتوسط ⌝",
+   "at": "Main.unity"
+  },
+  {
+   "en": "Cairo",
+   "ar": "القاهرة",
+   "at": "UI/LayerInfo.cs (L.T(d.CityName))"
+  },
+  {
+   "en": "Casablanca",
+   "ar": "الدار البيضاء",
+   "at": "UI/LayerInfo.cs (L.T(d.CityName))"
+  },
+  {
+   "en": "Algiers",
+   "ar": "الجزائر",
+   "at": "UI/LayerInfo.cs (L.T(d.CityName))"
+  },
+  {
+   "en": "Dubai",
+   "ar": "دبي",
+   "at": "UI/LayerInfo.cs (L.T(d.CityName))"
+  },
+  {
+   "en": "Riyadh",
+   "ar": "الرياض",
+   "at": "UI/LayerInfo.cs (L.T(d.CityName))"
+  },
+  {
+   "en": "Nasr City",
+   "ar": "مدينة نصر",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "Hay Mohammadi",
+   "ar": "الحي المحمدي",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "Bab El Oued",
+   "ar": "باب الوادي",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "Al Karama",
+   "ar": "الكرامة",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "Al Malaz",
+   "ar": "الملز",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "New Cairo",
+   "ar": "القاهرة الجديدة",
+   "at": "UI/PresentMode.cs (L.T(d.name))"
+  },
+  {
+   "en": "Low",
+   "ar": "منخفض",
+   "at": "DistrictView.cs (L.T(RiskClassNames[k]))"
+  },
+  {
+   "en": "Moderate",
+   "ar": "معتدل",
+   "at": "DistrictView.cs (L.T(RiskClassNames[k]))"
+  },
+  {
+   "en": "High",
+   "ar": "مرتفع",
+   "at": "DistrictView.cs (L.T(RiskClassNames[k]))"
+  },
+  {
+   "en": "Very high",
+   "ar": "مرتفع جدا",
+   "at": "DistrictView.cs (L.T(RiskClassNames[k]))"
+  },
+  {
+   "en": "Extreme",
+   "ar": "شديد",
+   "at": "DistrictView.cs (L.T(RiskClassNames[k]))"
+  },
+  {
+   "en": "Pale roof",
+   "ar": "سطح فاتح",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Asphalt",
+   "ar": "أسفلت",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Sand",
+   "ar": "رمال",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Green",
+   "ar": "خضرة",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Shade",
+   "ar": "الظل",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Dark roof",
+   "ar": "سطح داكن",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Dark ground",
+   "ar": "أرض داكنة",
+   "at": "UI/BlockDetails.cs (L.T(parts[i].name))"
+  },
+  {
+   "en": "Off",
+   "ar": "بدون",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Swipe",
+   "ar": "ستارة",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Flip",
+   "ar": "تبديل",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "2-Up",
+   "ar": "شاشتان",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Today",
+   "ar": "اليوم",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Plan A",
+   "ar": "الخطة أ",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Plan B",
+   "ar": "الخطة ب",
+   "at": "UI/SwipeView.cs (L.T(names[k]))"
+  },
+  {
+   "en": "Roofs",
+   "ar": "الأسطح",
+   "at": "UI/SpotCheck.cs (L.T(CoverNames[c]))"
+  },
+  {
+   "en": "Paved / dark",
+   "ar": "مرصوف / داكن",
+   "at": "UI/SpotCheck.cs (L.T(CoverNames[c]))"
+  },
+  {
+   "en": "Sand / bare",
+   "ar": "رمال / جرداء",
+   "at": "UI/SpotCheck.cs (L.T(CoverNames[c]))"
+  }
+ ]
+}

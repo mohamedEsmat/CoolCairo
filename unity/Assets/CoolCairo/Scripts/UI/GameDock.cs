@@ -14,8 +14,8 @@ namespace CoolCairo
     {
         public enum Panel { View, Paint, Tools, Ask, Plan }
         public const string DockName = "SlimDock", ButtonPrefix = "Dock_";
-        static readonly string[] Labels = { "VIEW", "PAINT", "TOOLS", "ASK", "PLAN" };
-        static readonly string[] Hints = { "layers", "measures", "lasso · files", "questions", "results" };
+        static readonly string[] Labels = { L.T("VIEW"), L.T("PAINT"), L.T("TOOLS"), L.T("ASK"), L.T("PLAN") };
+        static readonly string[] Hints = { L.T("layers"), L.T("measures"), L.T("lasso · files"), L.T("questions"), L.T("results") };
         const float Left = 16f, Top = -16f - 56f - 14f, Width = 78f, Gap = 10f;
         public const float PanelX = Left + Width + Gap;
 
@@ -38,7 +38,7 @@ namespace CoolCairo
 
         // Camera presets under the panel buttons; keys 1 / 2 / 3.
         public const string CameraPrefix = "Cam_";
-        static readonly string[] CamLabels = { "3D", "TOP", "LOW" };
+        static readonly string[] CamLabels = { L.T("3D"), L.T("TOP"), L.T("LOW") };
         readonly Dictionary<OrbitCamera.Preset, TextMeshProUGUI> _camLabels = new Dictionary<OrbitCamera.Preset, TextMeshProUGUI>();
         OrbitCamera _orbit;
         OrbitCamera.Preset? _camShown = (OrbitCamera.Preset)(-1);
@@ -118,7 +118,7 @@ namespace CoolCairo
             _review = GetComponent<PlanReview>();
             _orbit.DragBlocked = () => (_tools != null && _tools.LassoArmed) || (present != null && present.Active) ||
                                        (spot != null && spot.Running);
-            var dragHead = _dash.Label(dock, "DragHead", "MOUSE DRAG", 9, HudStyle.Muted);
+            var dragHead = _dash.Label(dock, "DragHead", L.T("MOUSE DRAG"), 9, HudStyle.Muted);
             dragHead.alignment = TextAlignmentOptions.Center;
             PlanDashboard.Fixed(dragHead.gameObject, -1, 14);
             _drag = _dash.MakeButton(dock, DragName, "", 11, out _dragLabel);
@@ -128,7 +128,7 @@ namespace CoolCairo
             _dragLabel.rectTransform.offsetMax = new Vector2(-2, 0);
             PlanDashboard.Fixed(_drag.gameObject, -1, 38);
             _drag.onClick.AddListener(() => OrbitCamera.DragMoves = !OrbitCamera.DragMoves);
-            var head = _dash.Label(dock, "CameraHead", "VIEW FROM", 9, HudStyle.Muted);
+            var head = _dash.Label(dock, "CameraHead", L.T("VIEW FROM"), 9, HudStyle.Muted);
             head.alignment = TextAlignmentOptions.Center;
             PlanDashboard.Fixed(head.gameObject, -1, 14);
             foreach (OrbitCamera.Preset preset in System.Enum.GetValues(typeof(OrbitCamera.Preset)))
@@ -181,7 +181,7 @@ namespace CoolCairo
         {
             if (_options == null) return;
             _options.SetActive(open);
-            _optionsLabel.text = open ? "FEWER OPTIONS  ▾" : "MORE OPTIONS  ▸";
+            _optionsLabel.text = open ? L.T("FEWER OPTIONS  ▾") : L.T("MORE OPTIONS  ▸");
         }
 
         public void Toggle(Panel p) => Show(Shown == p ? (Panel?)null : p);
@@ -221,11 +221,11 @@ namespace CoolCairo
         {
             Sync();
             if (_orbit == null) return;
-            string does = OrbitCamera.DragMoves ? "MOVE MAP" : _review != null && _review.Running ? "DRAW" : "PAINT";
+            string does = OrbitCamera.DragMoves ? L.T("MOVE MAP") : _review != null && _review.Running ? L.T("DRAW") : L.T("PAINT");
             if (_dragShown != does)
             {
                 _dragShown = does;
-                _dragLabel.text = does + "\n<size=80%><alpha=#B8>M: switch</size>";
+                _dragLabel.text = L.F($"{does}\n<size=80%><alpha=#B8>M: switch</size>");
                 _dash.Tab(_drag, !OrbitCamera.DragMoves);
             }
             if (!DistrictUI.Typing)

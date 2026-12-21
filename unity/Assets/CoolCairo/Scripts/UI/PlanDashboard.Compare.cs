@@ -54,8 +54,8 @@ namespace CoolCairo
             ("Exposure removed", p => p.HasPlan ? $"−{p.Pct:0}%" : "0%"),
             ("  weak – strong", p => p.RangeText),
             ("Heat exposure", p => $"{p.ExposureAfter:N0}"),
-            ("Mean surface", p => $"{p.MeanAfter:0.0} °C"),
-            ("Above-typical heat", p => $"{p.AboveAfter:N0} res."),
+            ("Mean surface", p => L.F($"{p.MeanAfter:0.0} °C")),
+            ("Above-typical heat", p => L.F($"{p.AboveAfter:N0} res.")),
             ("Blocks treated", p => $"{p.TreatedBlocks}"),
             ("Roofs coated", p => Area(p.AreaM2[0])),
             ("  paint", p => p.PaintText),
@@ -73,22 +73,22 @@ namespace CoolCairo
         // "roofs·parks"; three or four do not fit the cell ("3 of 4", "all four"): the rows below list them.
         static string MeasuresCell(PlanSummary p)
         {
-            if (!p.HasPlan) return "none";
-            var used = Enumerable.Range(0, p.AreaM2.Length).Where(k => p.AreaM2[k] > 0.5f).Select(k => ShortMeasures[k]).ToList();
-            if (used.Count > 2 && (p.Shades || p.Waters)) return $"{used.Count} measures";
-            return used.Count == 4 ? "all four" : used.Count == 3 ? "3 of 4" : string.Join("·", used);
+            if (!p.HasPlan) return L.T("none");
+            var used = Enumerable.Range(0, p.AreaM2.Length).Where(k => p.AreaM2[k] > 0.5f).Select(k => L.T(ShortMeasures[k])).ToList();
+            if (used.Count > 2 && (p.Shades || p.Waters)) return L.F($"{used.Count} measures");
+            return used.Count == 4 ? L.T("all four") : used.Count == 3 ? L.T("3 of 4") : string.Join("·", used);
         }
 
         // Rows that have a value today; the rest (what a plan does or costs) read "–" there.
         static readonly string[] TodayRows = { "Heat exposure", "Mean surface", "Above-typical heat" };
 
         static string TodayCell(string label, PlanSummary today) =>
-            label == "Measures" ? "none"
-            : label == "Materials" ? "measured"
+            label == "Measures" ? L.T("none")
+            : label == "Materials" ? L.T("measured")
             : TodayRows.Contains(label) ? CompareRows.First(r => r.label == label).value(today)
             : "–";
 
-        static string Area(float m2) => m2 < 0.5f ? "–" : m2 >= 1e4f ? $"{m2 / 1e4f:0.0} ha" : $"{m2:N0} m²";
+        static string Area(float m2) => m2 < 0.5f ? "–" : m2 >= 1e4f ? L.F($"{m2 / 1e4f:0.0} ha") : L.F($"{m2:N0} m²");
 
         // ---------- save / load ----------
 
@@ -127,25 +127,25 @@ namespace CoolCairo
         void BuildCompare()
         {
             _comparePage = MakePage("PlanCompare");
-            Section(_comparePage, "SAVE THE CURRENT PLAN AS");
+            Section(_comparePage, L.T("SAVE THE CURRENT PLAN AS"));
             var row = Row(_comparePage, "PlanSaveRow", 26, 6);
-            var a = MakeButton(row, SaveA, "Plan A", 10, out _);
-            var b = MakeButton(row, SaveB, "Plan B", 10, out _);
+            var a = MakeButton(row, SaveA, L.T("Plan A"), 10, out _);
+            var b = MakeButton(row, SaveB, L.T("Plan B"), 10, out _);
             Flex(a.gameObject); Flex(b.gameObject);
             a.onClick.AddListener(() => SavePlan(0));
             b.onClick.AddListener(() => SavePlan(1));
 
             var head = Row(_comparePage, "PlanCompareHead", 16, 6);
             Fixed(Label(head, "Blank", "", 10, HudStyle.Muted).gameObject, 92, 16);
-            var ht = Label(head, "Today", "TODAY", 10, HudStyle.Muted, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
+            var ht = Label(head, "Today", L.T("TODAY"), 10, HudStyle.Muted, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
             Fixed(ht.gameObject, 66, 16);
-            var ha = Label(head, "A", "PLAN A", 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
-            var hb = Label(head, "B", "PLAN B", 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
+            var ha = Label(head, "A", L.T("PLAN A"), 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
+            var hb = Label(head, "B", L.T("PLAN B"), 10, HudStyle.ChromeBright, mono: true, bold: true, align: TextAlignmentOptions.MidlineRight);
             Flex(ha.gameObject); Flex(hb.gameObject);
             for (int r = 0; r < CompareRows.Length; r++)
             {
                 var line = Row(_comparePage, CompareRowPrefix + r, 15, 6);
-                var l = Label(line, "Label", CompareRows[r].label, 10, HudStyle.Muted);
+                var l = Label(line, "Label", L.T(CompareRows[r].label), 10, HudStyle.Muted);
                 Fixed(l.gameObject, 92, 15);
                 string label = CompareRows[r].label;
                 bool key = label == "Exposure removed" || label == "Capital cost";
@@ -158,18 +158,18 @@ namespace CoolCairo
                 _compareCells.Add((ct, ca, cb));
             }
             row = Row(_comparePage, "PlanLoadRow", 24, 6);
-            _loadA = MakeButton(row, LoadA, "Load A", 10, out _);
-            _loadB = MakeButton(row, LoadB, "Load B", 10, out _);
+            _loadA = MakeButton(row, LoadA, L.T("Load A"), 10, out _);
+            _loadB = MakeButton(row, LoadB, L.T("Load B"), 10, out _);
             Flex(_loadA.gameObject); Flex(_loadB.gameObject);
             _loadA.onClick.AddListener(() => LoadPlan(0));
             _loadB.onClick.AddListener(() => LoadPlan(1));
 
             Divider(_comparePage);
-            Section(_comparePage, "EXPORT");
+            Section(_comparePage, L.T("EXPORT"));
             row = Row(_comparePage, "PlanExportRow", 26, 6);
             var csv = MakeButton(row, ExportCsv, "CSV", 10, out _);
-            var page = MakeButton(row, ExportPage, "Report PNG + PDF", 10, out _);
-            _openFolder = MakeButton(row, ExportOpen, "Folder", 10, out _);
+            var page = MakeButton(row, ExportPage, L.T("Report PNG + PDF"), 10, out _);
+            _openFolder = MakeButton(row, ExportOpen, L.T("Folder"), 10, out _);
             Fixed(csv.gameObject, 64, 26); Flex(page.gameObject); Fixed(_openFolder.gameObject, 76, 26);
             csv.onClick.AddListener(() => ExportCsvFiles());
             page.onClick.AddListener(() => { if (!Exporting) StartCoroutine(ExportReport()); });
@@ -177,11 +177,7 @@ namespace CoolCairo
             _exportStatus = Label(_comparePage, "PlanExportStatus", "", 10, HudStyle.Muted, wrap: true);
             var c = UnitCosts.Load();
             Label(_comparePage, "PlanCostNote",
-                  "TODAY is the district as measured, with no measures; it stays fixed. " +
-                  $"Capital cost from published unit costs ({c.PriceLabel}), low to high; no maintenance. " +
-                  "Summer water: irrigation for trees and parks (evaporation × plant factor × area), low to high; roofs and pavements need none. " +
-                  "AC power saved by lighter roofs, if every top floor is cooled: insulated to poorly insulated roofs. " +
-                  "Sources are listed in the CSV and the report. Loading a plan replaces the current one; Undo takes it back.",
+                  L.F($"TODAY is the district as measured, with no measures; it stays fixed. Capital cost from published unit costs ({c.PriceText}), low to high; no maintenance. Summer water: irrigation for trees and parks (evaporation × plant factor × area), low to high; roofs and pavements need none. AC power saved by lighter roofs, if every top floor is cooled: insulated to poorly insulated roofs. Sources are listed in the CSV and the report. Loading a plan replaces the current one; Undo takes it back."),
                   10, HudStyle.Muted, wrap: true);
             RefreshCompare();
         }
@@ -208,11 +204,11 @@ namespace CoolCairo
                 var utf8 = new System.Text.UTF8Encoding(true);
                 File.WriteAllText(LastExportSummaryCsv, PlanSummary.SummaryCsv(_district.Data, ExportPlans().ToArray()), utf8);
                 File.WriteAllText(LastExportBlocksCsv, PlanSummary.BlocksCsv(_district.Model, _district.Data), utf8);
-                _exportStatus.text = $"<color=#4CD08A>Saved</color> {Path.GetFileName(LastExportSummaryCsv)} and _blocks.csv\nin {ExportDir}";
+                _exportStatus.text = L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(LastExportSummaryCsv)} and _blocks.csv\nin {ExportDir}");
             }
             catch (Exception e)
             {
-                _exportStatus.text = $"<color=#FFB547>Could not save: {e.Message}</color>";
+                _exportStatus.text = L.F($"<color=#FFB547>Could not save: {e.Message}</color>");
             }
             RefreshCompare();
         }
@@ -243,11 +239,11 @@ namespace CoolCairo
                 File.WriteAllBytes(LastExportPng, shot.EncodeToPNG());
                 File.WriteAllBytes(LastExportPdf, MinimalPdf.FromJpeg(shot.EncodeToJPG(92), shot.width, shot.height,
                                                                       $"CoolCairo plan report: {_district.Data.name}, {_district.Data.CityName}"));
-                _exportStatus.text = $"<color=#4CD08A>Saved</color> report PNG + PDF and two CSVs\nin {ExportDir}";
+                _exportStatus.text = L.F($"<color=#4CD08A>Saved</color> report PNG + PDF and two CSVs\nin {ExportDir}");
             }
             catch (Exception e)
             {
-                _exportStatus.text = $"<color=#FFB547>Could not save the report: {e.Message}</color>";
+                _exportStatus.text = L.F($"<color=#FFB547>Could not save the report: {e.Message}</color>");
             }
             Destroy(shot);
             Exporting = false;

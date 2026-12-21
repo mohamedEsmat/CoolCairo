@@ -84,7 +84,7 @@ namespace CoolCairo
             label.world = district.transform.TransformPoint(district.Data.BlockCentre(block) + Vector3.up * (roof + 10f));
             label.born = Time.time;
             bool cooler = delta < -0.005f;
-            label.text.text = (cooler ? "−" : "+") + Mathf.Abs(delta).ToString("0.0") + " °C";
+            label.text.text = L.F($"{(cooler ? "−" : "+")}{Mathf.Abs(delta):0.0} °C");
             label.text.color = cooler ? HudStyle.Good : HudStyle.Accent;
             label.rt.gameObject.SetActive(true);
             label.rt.SetAsLastSibling();

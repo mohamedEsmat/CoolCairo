@@ -122,10 +122,9 @@ namespace CoolCairo
             var (needed, room, blocks) = StreetTrees(d, model);
             if (blocks == 0) return "";
             string fits = needed <= room
-                ? $"<color=#4CD08A>the streets of those {blocks} blocks have room for {room:N0}</color>"
-                : $"<color=#FFB547>the streets of those {blocks} blocks have room for {room:N0}; the rest needs yards, car parks or squares</color>";
-            return $"Street trees: the plan's canopy is ≈ {needed:N0} trees of {CrownDiameterM:0} m crowns; {fits} " +
-                   $"(OSM kerbs, {d.treeSpots.spacingM:0} m apart, off crossings and buildings).";
+                ? L.F($"<color=#4CD08A>the streets of those {blocks} blocks have room for {room:N0}</color>")
+                : L.F($"<color=#FFB547>the streets of those {blocks} blocks have room for {room:N0}; the rest needs yards, car parks or squares</color>");
+            return L.F($"Street trees: the plan's canopy is ≈ {needed:N0} trees of {CrownDiameterM:0} m crowns; {fits} (OSM kerbs, {d.treeSpots.spacingM:0} m apart, off crossings and buildings).");
         }
 
         // One line for the plan panel.
@@ -139,9 +138,7 @@ namespace CoolCairo
             string within = r.WithinAfter > r.WithinBefore + 1e-4f
                 ? $"{100f * r.WithinBefore:0}% → {100f * r.WithinAfter:0}%"
                 : $"{100f * r.WithinBefore:0}%";
-            return $"<color=#E6F1FF>Open space (SDG 11.7.1): {share} of the land</color> " +
-                   $"(UN-Habitat guide {100f * GuideShareLow:0}–{100f * GuideShareHigh:0}%) · residents within " +
-                   $"{d.openSpace.largeAccessM:0} m of a 1 ha+ space: {within}. OpenStreetMap, streets not counted; straight line.";
+            return L.F($"<color=#E6F1FF>Open space (SDG 11.7.1): {share} of the land</color> (UN-Habitat guide {100f * GuideShareLow:0}–{100f * GuideShareHigh:0}%) · residents within {d.openSpace.largeAccessM:0} m of a 1 ha+ space: {within}. OpenStreetMap, streets not counted; straight line.");
         }
     }
 }

@@ -9,7 +9,7 @@ namespace CoolCairo
     // GeoJSON, as QGIS and ArcGIS export it.
     public static partial class MasterplanReader
     {
-        const string BadJson = "This file is not readable GeoJSON.";
+        static readonly string BadJson = L.T("This file is not readable GeoJSON.");
 
         static Masterplan GeoJson(string text, string crs)
         {

@@ -75,18 +75,18 @@ namespace CoolCairo
             int after = _daysRow != null ? _daysRow.transform.GetSiblingIndex() + 1 : _legendPalettes.transform.GetSiblingIndex() + 1;
             if (d.HasNight)
             {
-                _timeRow = OptionRow(TimeRow, "TIME", _legendPalettes.transform.GetSiblingIndex() + 1,
-                    (TimeDayButton, "Morning 10:30", () => district.SetNight(false)),
-                    (TimeNightButton, "Night", () => district.SetNight(true)));
+                _timeRow = OptionRow(TimeRow, L.T("TIME"), _legendPalettes.transform.GetSiblingIndex() + 1,
+                    (TimeDayButton, L.T("Morning 10:30"), () => district.SetNight(false)),
+                    (TimeNightButton, L.T("Night"), () => district.SetNight(true)));
                 _timeDay = ButtonIn(_timeRow, TimeDayButton);
                 _timeNight = ButtonIn(_timeRow, TimeNightButton);
                 after++;
             }
             if (d.HasScenes)
             {
-                _sceneRow = OptionRow(SceneRow, "SCENE", after,
+                _sceneRow = OptionRow(SceneRow, L.T("SCENE"), after,
                     (ScenePrev, "◀", () => { PlayingScenes = false; district.StepScene(-1); }),
-                    (ScenePlay, "▶ Play", () => { PlayingScenes = !PlayingScenes; _playClock = 0f; }),
+                    (ScenePlay, L.T("▶ Play"), () => { PlayingScenes = !PlayingScenes; _playClock = 0f; }),
                     (SceneNext, "▶", () => { PlayingScenes = false; district.StepScene(1); }));
                 _scenePlayLabel = ButtonIn(_sceneRow, ScenePlay).GetComponentInChildren<TextMeshProUGUI>();
                 after++;
@@ -94,37 +94,37 @@ namespace CoolCairo
             if (d.HasClimate)
             {
                 var c = d.climate2050;
-                _climateRow = OptionRow(ClimateRow, "SUMMERS", after,
-                    (ClimateTodayButton, "Today", () => district.Model.ClimateShiftC = 0f),
-                    (ClimateFutureButton, $"~2045 +{c.deltaC:0.0} °C", () => district.Model.ClimateShiftC = c.deltaC));
+                _climateRow = OptionRow(ClimateRow, L.T("SUMMERS"), after,
+                    (ClimateTodayButton, L.T("Today"), () => district.Model.ClimateShiftC = 0f),
+                    (ClimateFutureButton, L.F($"~2045 +{c.deltaC:0.0} °C"), () => district.Model.ClimateShiftC = c.deltaC));
                 _climateToday = ButtonIn(_climateRow, ClimateTodayButton);
                 _climateFuture = ButtonIn(_climateRow, ClimateFutureButton);
                 after++;
             }
-            var layers = new[] { (MaterialLayer.Materials, "Materials"), (MaterialLayer.LandCover, "Land cover"),
-                                 (MaterialLayer.Canopy, "Tree canopy"), (MaterialLayer.Shade, "Shade") }
+            var layers = new[] { (MaterialLayer.Materials, L.T("Materials")), (MaterialLayer.LandCover, L.T("Land cover")),
+                                 (MaterialLayer.Canopy, L.T("Tree canopy")), (MaterialLayer.Shade, L.T("Shade")) }
                 .Where(l => district.HasMaterialLayer(l.Item1)).ToArray();
             if (layers.Length > 1)
             {
-                _layerRow = OptionRow(LayerRow, "LAYER", after,
+                _layerRow = OptionRow(LayerRow, L.T("LAYER"), after,
                     layers.Select(l => (LayerButtonPrefix + l.Item1, l.Item2, (Action)(() => district.SetMaterialLayer(l.Item1)))).ToArray());
                 foreach (var (l, _) in layers) _layerButtons[l] = ButtonIn(_layerRow, LayerButtonPrefix + l);
                 after++;
             }
             if (d.HasShade)
             {
-                _hourRow = OptionRow(HourRow, "HOUR", after,
+                _hourRow = OptionRow(HourRow, L.T("HOUR"), after,
                     (HourPrev, "◀", () => { PlayingHours = false; district.SetShadeHour(district.ShadeHourIndex - 1); }),
-                    (HourPlay, "▶ Play", () => { PlayingHours = !PlayingHours; _playClock = 0f; }),
+                    (HourPlay, L.T("▶ Play"), () => { PlayingHours = !PlayingHours; _playClock = 0f; }),
                     (HourNext, "▶", () => { PlayingHours = false; district.SetShadeHour(district.ShadeHourIndex + 1); }));
                 _hourPlayLabel = ButtonIn(_hourRow, HourPlay).GetComponentInChildren<TextMeshProUGUI>();
                 after++;
             }
             if (d.HasAgreement)
             {
-                _checkRow = OptionRow(CheckRow, "CHECK", after,
-                    (CheckButtonPrefix + ConfidenceLayer.Inputs, "Inputs", () => district.SetConfidenceLayer(ConfidenceLayer.Inputs)),
-                    (CheckButtonPrefix + ConfidenceLayer.Sensors, "3 satellites agree?", () => district.SetConfidenceLayer(ConfidenceLayer.Sensors)));
+                _checkRow = OptionRow(CheckRow, L.T("CHECK"), after,
+                    (CheckButtonPrefix + ConfidenceLayer.Inputs, L.T("Inputs"), () => district.SetConfidenceLayer(ConfidenceLayer.Inputs)),
+                    (CheckButtonPrefix + ConfidenceLayer.Sensors, L.T("3 satellites agree?"), () => district.SetConfidenceLayer(ConfidenceLayer.Sensors)));
                 foreach (ConfidenceLayer l in Enum.GetValues(typeof(ConfidenceLayer)))
                     _checkButtons[l] = ButtonIn(_checkRow, CheckButtonPrefix + l);
             }
@@ -155,8 +155,8 @@ namespace CoolCairo
                 if (_playClock >= HourSeconds) { _playClock = 0f; district.SetShadeHour(district.ShadeHourIndex + 1); }
             }
             else PlayingHours = false;
-            if (_scenePlayLabel != null) _scenePlayLabel.text = PlayingScenes ? "❚❚ Pause" : "▶ Play";
-            if (_hourPlayLabel != null) _hourPlayLabel.text = PlayingHours ? "❚❚ Pause" : "▶ Play";
+            if (_scenePlayLabel != null) _scenePlayLabel.text = PlayingScenes ? L.T("❚❚ Pause") : L.T("▶ Play");
+            if (_hourPlayLabel != null) _hourPlayLabel.text = PlayingHours ? L.T("❚❚ Pause") : L.T("▶ Play");
             if (district.Scene != _shownScene || district.MaterialLayer != _shownLayer || district.ShadeHourIndex != _shownHour ||
                 district.ConfidenceLayer != _shownCheck || district.Model.Future != _shownFuture ||
                 district.Night != _shownNight)
@@ -211,39 +211,41 @@ namespace CoolCairo
             if (mode == ViewMode.Heat && district.Night)
             {
                 var n = d.nightHeat;
-                return $"<color=#E6F1FF>NASA ECOSTRESS, {n.nights} clear summer nights</color> ({n.dates[0].Substring(0, 4)}–{n.dates[n.nights - 1].Substring(0, 4)}, " +
-                       $"70 m). {d.name}'s middle block is {n.typicalC:0.0} °C at night and {n.typicalDayC:0.0} °C at 10:30. {n.sharedHottest:P0} of the warmest " +
-                       $"third at night is also the hottest third by day; {n.nightOnlyBlocks} blocks ({n.nightOnlyResidents:N0} residents) stand out only at night.\n" +
-                       $"<color=#FFB547>Blocks differ by only about {n.spreadC:0.0} °C: read areas, not single blocks.</color> Surface, not air. " +
-                       "Plans and summers ~2045 are not shown here: their numbers are for the morning.";
+                string y0 = n.dates[0].Substring(0, 4), y1 = n.dates[n.nights - 1].Substring(0, 4);
+                return L.F($"<color=#E6F1FF>NASA ECOSTRESS, {n.nights} clear summer nights</color> ({y0}–{y1}, 70 m).") + " " +
+                       L.F($"{L.Place(d.name)}'s middle block is {n.typicalC:0.0} °C at night and {n.typicalDayC:0.0} °C at 10:30.") + " " +
+                       L.F($"{n.sharedHottest:P0} of the warmest third at night is also the hottest third by day; {n.nightOnlyBlocks} blocks ({n.nightOnlyResidents:N0} residents) stand out only at night.") + "\n" +
+                       L.F($"<color=#FFB547>Blocks differ by only about {n.spreadC:0.0} °C: read areas, not single blocks.</color>") + " " +
+                       L.T("Surface, not air.") + " " +
+                       L.T("Plans and summers ~2045 are not shown here: their numbers are for the morning.");
             }
             if ((mode == ViewMode.Heat || mode == ViewMode.Risk) && district.Model.Future)
             {
                 var c = d.climate2050;
-                return $"<color=#FFB547>Summers around 2045 ({c.futureYears[0]}–{c.futureYears[1]}):</color> {c.models.Length} CMIP6 models " +
-                       $"agree on +{c.deltaMinC:0.0} to +{c.deltaMaxC:0.0} °C in summer daily maximum air temperature (median +{c.deltaC:0.0} °C), " +
-                       $"and days as hot as today's hottest 10% rise from {c.hotDaysBase:0} to {c.hotDaysFuture:0} per summer. " +
-                       "Every block is shifted by the median, assuming the surface warms like the air. Heat exposure keeps today's " +
-                       $"typical temperature, so it grows from {TodayExposure():N0} to {district.Model.TotalExposure(false):N0} person·°C " +
-                       "before any plan: most blocks now sit above today's typical block. Open-Meteo, CC BY 4.0.";
+                return L.F($"<color=#FFB547>Summers around 2045 ({c.futureYears[0]}–{c.futureYears[1]}):</color> {c.models.Length} CMIP6 models agree on +{c.deltaMinC:0.0} to +{c.deltaMaxC:0.0} °C in summer daily maximum air temperature (median +{c.deltaC:0.0} °C), and days as hot as today's hottest 10% rise from {c.hotDaysBase:0} to {c.hotDaysFuture:0} per summer.") + " " +
+                       L.T("Every block is shifted by the median, assuming the surface warms like the air.") + " " +
+                       L.F($"Heat exposure keeps today's typical temperature, so it grows from {TodayExposure():N0} to {district.Model.TotalExposure(false):N0} person·°C before any plan: most blocks now sit above today's typical block.") + " " +
+                       "Open-Meteo, CC BY 4.0.";
             }
             if (mode == ViewMode.Heat && district.Scene >= 0)
             {
                 var sp = d.scenePlayback;
                 int cloudy = Enumerable.Range(0, d.BlockCount).Count(i => district.Model.IsValid(i) && float.IsNaN(d.SceneLst(district.Scene, i)));
-                return $"Landsat scene {district.Scene + 1} of {sp.dates.Length}, {sp.dates[district.Scene]} (~10:30): district median " +
-                       $"{sp.districtMedianC[district.Scene]:0.0} °C" + (cloudy > 0 ? $"; {cloudy} cloudy blocks grey" : "") +
-                       ". Plans still cool each block by the same amount. Heat exposure stays on the median of all scenes.";
+                float median = sp.districtMedianC[district.Scene];
+                return (cloudy > 0
+                           ? L.F($"Landsat scene {district.Scene + 1} of {sp.dates.Length}, {sp.dates[district.Scene]} (~10:30): district median {median:0.0} °C; {cloudy} cloudy blocks grey.")
+                           : L.F($"Landsat scene {district.Scene + 1} of {sp.dates.Length}, {sp.dates[district.Scene]} (~10:30): district median {median:0.0} °C.")) + " " +
+                       L.T("Plans still cool each block by the same amount. Heat exposure stays on the median of all scenes.");
             }
             if (mode == ViewMode.Confidence && district.ConfidenceLayer == ConfidenceLayer.Sensors)
             {
                 var a = d.sensorAgreement;
                 float Corr(string n) { int k = Array.IndexOf(a.correlationNames, n); return k >= 0 ? a.correlations[k] : float.NaN; }
                 IEnumerable<float> VegR() => a.correlationNames.Select((n, k) => (n, k)).Where(x => x.n.EndsWith("_veg")).Select(x => a.correlations[x.k]);
-                return $"Vegetation and sand share per block from Sentinel-2, EnMAP and Landsat ({a.landsatScenes} scenes). " +
-                       $"{a.agreeShare:P0} of blocks agree, {a.partlyShare:P0} partly, {a.disagreeShare:P0} disagree. " +
-                       $"Vegetation agrees well (r {VegR().Min():0.00}–{VegR().Max():0.00}); sand does not " +
-                       $"(EnMAP vs Sentinel-2 r {Corr("s2_enmap_sand"):0.00}), as the blind check also found.";
+                float vegLo = VegR().Min(), vegHi = VegR().Max(), sandR = Corr("s2_enmap_sand");
+                return L.F($"Vegetation and sand share per block from Sentinel-2, EnMAP and Landsat ({a.landsatScenes} scenes).") + " " +
+                       L.F($"{a.agreeShare:P0} of blocks agree, {a.partlyShare:P0} partly, {a.disagreeShare:P0} disagree.") + " " +
+                       L.F($"Vegetation agrees well (r {vegLo:0.00}–{vegHi:0.00}); sand does not (EnMAP vs Sentinel-2 r {sandR:0.00}), as the blind check also found.");
             }
             if (mode != ViewMode.Materials) return "";
             switch (district.MaterialLayer)
@@ -251,30 +253,27 @@ namespace CoolCairo
                 case MaterialLayer.LandCover:
                 {
                     var w = d.landCover;
-                    string s = $"ESA WorldCover 2021 (10 m): district {w.builtShare:P0} built-up, {w.treeShare:P1} trees, " +
-                               $"{w.greenShare:P1} grass / shrubs, {w.bareShare:P1} bare. CC BY 4.0.";
+                    string s = L.F($"ESA WorldCover 2021 (10 m): district {w.builtShare:P0} built-up, {w.treeShare:P1} trees, {w.greenShare:P1} grass / shrubs, {w.bareShare:P1} bare.") + " CC BY 4.0.";
                     if (d.ghslContext != null && d.ghslContext.available == 1)
                     {
                         var g = d.ghslContext;
                         int n = g.epochs.Length - 1;
-                        s += $"\n<color=#E6F1FF>GHSL:</color> {g.smodName} (degree of urbanisation 2020). Built-up area, east Cairo " +
-                             $"{g.eastCairoBuiltKm2[0]:0} km² ({g.epochs[0]}) → {g.eastCairoBuiltKm2[n]:0} km² ({g.epochs[n]}); this district " +
-                             $"{g.districtBuiltKm2[0]:0.00} → {g.districtBuiltKm2[n]:0.00} km².";
+                        s += "\n" + L.F($"<color=#E6F1FF>GHSL:</color> {L.T(g.smodName)} (degree of urbanisation 2020).") + " " +
+                             L.F($"Built-up area, east Cairo {g.eastCairoBuiltKm2[0]:0} km² ({g.epochs[0]}) → {g.eastCairoBuiltKm2[n]:0} km² ({g.epochs[n]}); this district {g.districtBuiltKm2[0]:0.00} → {g.districtBuiltKm2[n]:0.00} km².");
                     }
                     if (d.uhiCard != null && d.uhiCard.available == 1)
                     {
                         var u = d.uhiCard;
-                        s += $"\n<color=#E6F1FF>Surface heat island (day, summer):</color> {u.suhiC:+0.0;−0.0} °C, built-up east Cairo " +
-                             $"{u.urbanC:0.0} °C vs open desert around {u.ruralC:0.0} °C (Yale Global SUHI method, our Landsat; not Yale's value). " +
-                             (u.suhiC < 0 ? "By day the desert is hotter than the city, as in many desert cities." : "");
+                        s += "\n" + L.F($"<color=#E6F1FF>Surface heat island (day, summer):</color> {u.suhiC:+0.0;−0.0} °C, built-up east Cairo {u.urbanC:0.0} °C vs open desert around {u.ruralC:0.0} °C (Yale Global SUHI method, our Landsat; not Yale's value).") + " " +
+                             (u.suhiC < 0 ? L.T("By day the desert is hotter than the city, as in many desert cities.") : "");
                     }
                     return s;
                 }
                 case MaterialLayer.Canopy:
                 {
                     var c = d.canopy;
-                    return $"Meta / WRI canopy height (1 m, 2024): {c.districtCover:P1} of the district under trees ≥ {c.minHeightM:0} m, " +
-                           $"{c.meanHeightM:0.0} m tall on average. Small patches are street trees, large ones parks. CC BY 4.0.";
+                    return L.F($"Meta / WRI canopy height (1 m, 2024): {c.districtCover:P1} of the district under trees ≥ {c.minHeightM:0} m, {c.meanHeightM:0.0} m tall on average.") + " " +
+                           L.T("Small patches are street trees, large ones parks.") + " CC BY 4.0.";
                 }
                 case MaterialLayer.Shade:
                 {
@@ -282,13 +281,20 @@ namespace CoolCairo
                     int k = district.ShadeHourIndex;
                     float mean = 0f; int n = 0;
                     for (int i = 0; i < d.BlockCount; i++) if (district.Model.IsValid(i)) { mean += d.ShadeShare(k, i); n++; }
-                    return $"{s.hours[k]:00}:00 on {s.date} (summer time): sun {s.sunElevation[k]:0}° high, from {Compass(s.sunAzimuth[k])}; " +
-                           $"{mean / Mathf.Max(1, n):P0} of the district in building shade. The scene's sun turns to the same position; the ground colours show the shade. " +
-                           "Open Buildings 2.5D heights; trees and awnings not included.";
+                    float shaded = mean / Mathf.Max(1, n);
+                    return L.F($"{s.hours[k]:00}:00 on {s.date} (summer time): sun {s.sunElevation[k]:0}° high, from {L.T(Compass(s.sunAzimuth[k]))}; {shaded:P0} of the district in building shade.") + " " +
+                           L.T("The scene's sun turns to the same position; the ground colours show the shade.") + " " +
+                           L.T("Open Buildings 2.5D heights; trees and awnings not included.");
                 }
             }
             return "";
         }
+
+        // MENU > SETTINGS > Language (v1.13): asks like EXIT, then saves the choice and restarts.
+        // Plans are not saved on their own, so the body says what would be lost (as EXIT does).
+        internal void AskLanguage() => _confirm.Ask(L.Arabic ? L.T("Restart in English?") : L.T("Restart in Arabic?"),
+                                                    L.F($"CoolCairo starts again in the other language. {Unsaved()}"),
+                                                    L.T("Restart"), L.T("Cancel"), () => L.SwitchTo(!L.Arabic));
 
         // The trust line in the model notes, after a spot check changed it.
         public void RefreshModelText() => Find<TextMeshProUGUI>(HudStyle.ModelText).text = ModelSummary();
@@ -310,13 +316,13 @@ namespace CoolCairo
         string LayerTitle(ViewMode mode)
         {
             if (mode == ViewMode.Confidence && district.ConfidenceLayer == ConfidenceLayer.Sensors)
-                return "Do three satellites agree? (vegetation and sand per block)";
+                return L.T("Do three satellites agree? (vegetation and sand per block)");
             if (mode != ViewMode.Materials) return null;
             return district.MaterialLayer switch
             {
-                MaterialLayer.LandCover => "Land cover, ESA WorldCover 2021 (share per block)",
-                MaterialLayer.Canopy => "Tree canopy ≥ 3 m (share of each block)",
-                MaterialLayer.Shade => $"Building shade at {district.ShadeHour:00}:00, {district.Data.shadeByHour.date}",
+                MaterialLayer.LandCover => L.T("Land cover, ESA WorldCover 2021 (share per block)"),
+                MaterialLayer.Canopy => L.T("Tree canopy ≥ 3 m (share of each block)"),
+                MaterialLayer.Shade => L.F($"Building shade at {district.ShadeHour:00}:00, {district.Data.shadeByHour.date}"),
                 _ => null,
             };
         }
@@ -329,28 +335,28 @@ namespace CoolCairo
             if (district.Mode == ViewMode.Heat && district.Night)
             {
                 float v = district.ShownLst(h), diff = v - d.nightHeat.typicalC;
-                return float.IsNaN(v) ? "Night: <color=#8FA3BF>not measured here</color>"
-                     : $"Night surface <color=#E8EEF6>{v:0.0} °C</color>, " +
-                       (Mathf.Abs(diff) < 0.05f ? "like the middle block" : $"{Mathf.Abs(diff):0.0} °C {(diff > 0 ? "warmer" : "cooler")} than the middle block");
+                float gap = Mathf.Abs(diff);
+                return float.IsNaN(v) ? L.T("Night: <color=#8FA3BF>not measured here</color>")
+                     : gap < 0.05f ? L.F($"Night surface <color=#E8EEF6>{v:0.0} °C</color>, like the middle block")
+                     : diff > 0 ? L.F($"Night surface <color=#E8EEF6>{v:0.0} °C</color>, {gap:0.0} °C warmer than the middle block")
+                     : L.F($"Night surface <color=#E8EEF6>{v:0.0} °C</color>, {gap:0.0} °C cooler than the middle block");
             }
             if (district.Mode == ViewMode.Heat && district.Scene >= 0)
             {
                 float v = d.SceneLst(district.Scene, h);
-                return float.IsNaN(v) ? $"Scene {district.SceneDate}: <color=#8FA3BF>cloudy here</color>"
-                                      : $"Scene {district.SceneDate}: <color=#E8EEF6>{v:0.0} °C</color>";
+                return float.IsNaN(v) ? L.F($"Scene {district.SceneDate}: <color=#8FA3BF>cloudy here</color>")
+                                      : L.F($"Scene {district.SceneDate}: <color=#E8EEF6>{v:0.0} °C</color>");
             }
             if (district.Mode == ViewMode.Confidence && district.ConfidenceLayer == ConfidenceLayer.Sensors && b.agreeClass[h] >= 0)
-                return $"Green S2 / EnMAP / Landsat <color=#E8EEF6>{b.vegFrac[h]:P0} / {b.enmapVegetation[h]:P0} / {b.landsatVeg[h]:P0}</color> · " +
-                       $"sand <color=#E8EEF6>{b.soilFrac[h]:P0} / {b.enmapSand[h]:P0} / {b.landsatSand[h]:P0}</color>";
+                return L.F($"Green S2 / EnMAP / Landsat <color=#E8EEF6>{b.vegFrac[h]:P0} / {b.enmapVegetation[h]:P0} / {b.landsatVeg[h]:P0}</color> · sand <color=#E8EEF6>{b.soilFrac[h]:P0} / {b.enmapSand[h]:P0} / {b.landsatSand[h]:P0}</color>");
             if (district.Mode != ViewMode.Materials) return "";
             return district.MaterialLayer switch
             {
-                MaterialLayer.LandCover => $"WorldCover: built <color=#E8EEF6>{b.wcBuilt[h]:P0}</color>, trees {b.wcTree[h]:P0}, " +
-                                           $"grass {b.wcGreen[h]:P0}, bare {b.wcBare[h]:P0}",
+                MaterialLayer.LandCover => L.F($"WorldCover: built <color=#E8EEF6>{b.wcBuilt[h]:P0}</color>, trees {b.wcTree[h]:P0}, grass {b.wcGreen[h]:P0}, bare {b.wcBare[h]:P0}"),
                 MaterialLayer.Canopy => b.canopyCover[h] > 0.001f
-                    ? $"Tree canopy <color=#E8EEF6>{b.canopyCover[h]:P0}</color> of the block, {b.canopyHeightM[h]:0.0} m tall"
-                    : "No tree canopy ≥ 3 m here",
-                MaterialLayer.Shade => $"Building shade at {district.ShadeHour:00}:00 <color=#E8EEF6>{d.ShadeShare(district.ShadeHourIndex, h):P0}</color>",
+                    ? L.F($"Tree canopy <color=#E8EEF6>{b.canopyCover[h]:P0}</color> of the block, {b.canopyHeightM[h]:0.0} m tall")
+                    : L.T("No tree canopy ≥ 3 m here"),
+                MaterialLayer.Shade => L.F($"Building shade at {district.ShadeHour:00}:00 <color=#E8EEF6>{d.ShadeShare(district.ShadeHourIndex, h):P0}</color>"),
                 _ => "",
             };
         }

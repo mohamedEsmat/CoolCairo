@@ -176,22 +176,22 @@ namespace CoolCairo
         {
             if (Model.UsesEnmap)
             {
-                yield return ("Vegetation", vegetation);
-                yield return ("Asphalt / paved", darkSurface);
-                yield return ("Pale roof (concrete, light paint)", brightSurface);
-                yield return ("Dusty roof", DustyRoof);
-                yield return ("Sand / bare ground", soil);
-                yield return ("Shade (shadow, material unseen)", Shade);
-                yield return ("Cool roof, coated (your plan)", coolRoof);
-                yield return ("Cool pavement, coated (your plan)", coolPavement);
+                yield return (L.T("Vegetation"), vegetation);
+                yield return (L.T("Asphalt / paved"), darkSurface);
+                yield return (L.T("Pale roof (concrete, light paint)"), brightSurface);
+                yield return (L.T("Dusty roof"), DustyRoof);
+                yield return (L.T("Sand / bare ground"), soil);
+                yield return (L.T("Shade (shadow, material unseen)"), Shade);
+                yield return (L.T("Cool roof, coated (your plan)"), coolRoof);
+                yield return (L.T("Cool pavement, coated (your plan)"), coolPavement);
                 yield break;
             }
-            yield return ("Vegetation", vegetation);
-            yield return ("Dark surface: asphalt, dark roofs", darkSurface);
-            yield return ("Pale surface: concrete, pale roofs", brightSurface);
-            yield return ("Bare soil / sand", soil);
-            yield return ("Cool roof, coated (your plan)", coolRoof);
-            yield return ("Cool pavement, coated (your plan)", coolPavement);
+            yield return (L.T("Vegetation"), vegetation);
+            yield return (L.T("Dark surface: asphalt, dark roofs"), darkSurface);
+            yield return (L.T("Pale surface: concrete, pale roofs"), brightSurface);
+            yield return (L.T("Bare soil / sand"), soil);
+            yield return (L.T("Cool roof, coated (your plan)"), coolRoof);
+            yield return (L.T("Cool pavement, coated (your plan)"), coolPavement);
         }
 
         // Growth-view colours for the legend, in the order the legend shows them.
@@ -199,17 +199,17 @@ namespace CoolCairo
         {
             var g = Data.growth;
             int first = g?.firstYear ?? 2016, last = g?.lastYear ?? 2023;
-            yield return ($"New built-up since {first}", GrowthNew);
-            yield return ($"Denser since {first} (+{(g?.denserMin ?? 0.05f) * 100f:0} pts building cover)", GrowthDenser);
-            yield return ($"Built up before {first}, little change", GrowthStable);
-            yield return ($"Still open land in {last}", GrowthOpen);
+            yield return (L.F($"New built-up since {first}"), GrowthNew);
+            yield return (L.F($"Denser since {first} (+{(g?.denserMin ?? 0.05f) * 100f:0} pts building cover)"), GrowthDenser);
+            yield return (L.F($"Built up before {first}, little change"), GrowthStable);
+            yield return (L.F($"Still open land in {last}"), GrowthOpen);
         }
 
         public System.Collections.Generic.IEnumerable<(string label, Color color)> ConfidenceLegend()
         {
-            yield return ("High: footprints, heights and residents measured", ConfidenceHigh);
-            yield return ("Medium: some inputs estimated", ConfidenceMedium);
-            yield return ("Low: footprints missing or heights guessed", ConfidenceLow);
+            yield return (L.T("High: footprints, heights and residents measured"), ConfidenceHigh);
+            yield return (L.T("Medium: some inputs estimated"), ConfidenceMedium);
+            yield return (L.T("Low: footprints missing or heights guessed"), ConfidenceLow);
         }
 
         public Color BlockConfidenceColor(int block)
@@ -319,8 +319,8 @@ namespace CoolCairo
             var br = RiskBreaks;
             for (int k = 0; k < 5; k++)
             {
-                string range = k == 0 ? $"under {br[0]:N0}" : k == 4 ? $"{br[3]:N0} or more" : $"{br[k - 1]:N0}–{br[k]:N0}";
-                yield return ($"{RiskClassNames[k]}: {range} person·°C", ClassColor(k));
+                string range = k == 0 ? L.F($"under {br[0]:N0}") : k == 4 ? L.F($"{br[3]:N0} or more") : $"{br[k - 1]:N0}–{br[k]:N0}";
+                yield return (L.F($"{L.T(RiskClassNames[k])}: {range} person·°C"), ClassColor(k));
             }
         }
 

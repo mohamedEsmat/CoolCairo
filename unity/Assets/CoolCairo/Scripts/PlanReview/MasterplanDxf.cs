@@ -56,13 +56,13 @@ namespace CoolCairo
             public Dxf(byte[] bytes)
             {
                 if (Encoding.ASCII.GetString(bytes, 0, Math.Min(22, bytes.Length)).StartsWith("AutoCAD Binary DXF", StringComparison.Ordinal))
-                    throw new FormatException("This is a binary DXF. Save it again as an ASCII (text) DXF.");
+                    throw new FormatException(L.T("This is a binary DXF. Save it again as an ASCII (text) DXF."));
                 using (var r = new StringReader(Decode(bytes)))
                 {
                     string code, value;
                     while ((code = r.ReadLine()) != null && (value = r.ReadLine()) != null)
                     {
-                        if (!int.TryParse(code.Trim('\uFEFF', ' ', '\t'), out int c)) throw new FormatException("This file is not a readable DXF drawing.");
+                        if (!int.TryParse(code.Trim('\uFEFF', ' ', '\t'), out int c)) throw new FormatException(L.T("This file is not a readable DXF drawing."));
                         _p.Add((c, value.Trim()));
                     }
                 }
@@ -162,7 +162,7 @@ namespace CoolCairo
             {
                 string layer = e.Layer == "0" && inherit != null ? inherit : e.Layer;
                 if (_off.Contains(layer) || e.I(60) == 1 || e.I(67) == 1) return;   // off, hidden, or on a paper sheet
-                if (Plan.Shapes.Count > MaxShapes) throw new FormatException("The drawing has over 200,000 shapes. Save only the site plan's layers to a new file.");
+                if (Plan.Shapes.Count > MaxShapes) throw new FormatException(L.T("The drawing has over 200,000 shapes. Save only the site plan's layers to a new file."));
                 // Drawn from below: mirrored. Lines, points and 3D faces are stored unmirrored.
                 if (e.D(230, 1) < 0 && e.Type != "LINE" && e.Type != "POINT" && e.Type != "3DFACE") f = new Frame { A = -1, D = 1 }.Then(f);
                 double height = Math.Abs(e.D(39)) * f.Scale;

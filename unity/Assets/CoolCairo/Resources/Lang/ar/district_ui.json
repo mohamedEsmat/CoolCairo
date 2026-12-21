@@ -1,0 +1,1119 @@
+{
+ "items": [
+  {
+   "en": "How well each set of satellite data explains block surface temperature, tested on hidden 1, 2 and 3 km areas. On 1 km areas EnMAP's full spectrum reaches R² {0:0.00} vs {1:0.00} for the same scene reduced to Sentinel-2's bands. One EnMAP scene, {2}. {3}.",
+   "ar": "مدى قدرة كل مجموعة من بيانات الأقمار الصناعية على تفسير درجة حرارة سطح المربعات، مختبرة على مناطق مخفية بأبعاد 1 و2 و3 كم. في مناطق 1 كم يبلغ الطيف الكامل لـ EnMAP قيمة R² {0:0.00} مقابل {1:0.00} للمشهد نفسه مختزلا إلى نطاقات Sentinel-2. مشهد EnMAP واحد، {2}. {3}.",
+   "at": "UI/DistrictUI.cs:102"
+  },
+  {
+   "en": "No excess heat (at or below typical)",
+   "ar": "لا حرارة زائدة (عند المعتاد أو أقل)",
+   "at": "UI/DistrictUI.cs:219"
+  },
+  {
+   "en": "No residents",
+   "ar": "لا سكان",
+   "at": "UI/DistrictUI.cs:220"
+  },
+  {
+   "en": "Ring: {0}",
+   "ar": "حلقة: {0}",
+   "at": "UI/DistrictUI.cs:227"
+  },
+  {
+   "en": "EAST CAIRO",
+   "ar": "شرق القاهرة",
+   "at": "UI/DistrictUI.cs:232"
+  },
+  {
+   "en": "{0} · {1}×{2} BLOCKS @ {3:0} M · SUMMER 2023–25 · <color={4}>{5}</color>",
+   "ar": "{0} · {1}×{2} مربع بضلع {3:0} م · صيف 2023–25 · <color={4}>{5}</color>",
+   "at": "UI/DistrictUI.cs:234"
+  },
+  {
+   "en": "<color=#E6F1FF>P          </color>plan results panel",
+   "ar": "<color=#E6F1FF>P          </color>لوحة نتائج الخطة",
+   "at": "UI/DistrictUI.cs:247"
+  },
+  {
+   "en": "<color=#E6F1FF>C          </color>roof coating: white / cooling paint",
+   "ar": "<color=#E6F1FF>C          </color>طلاء الأسطح: أبيض / طلاء التبريد",
+   "at": "UI/DistrictUI.cs:248"
+  },
+  {
+   "en": "<color=#E6F1FF>H          </color>hide / show all panels",
+   "ar": "<color=#E6F1FF>H          </color>إخفاء / إظهار كل اللوحات",
+   "at": "UI/DistrictUI.cs:249"
+  },
+  {
+   "en": "<color=#E6F1FF>B          </color>before / after view",
+   "ar": "<color=#E6F1FF>B          </color>عرض قبل / بعد",
+   "at": "UI/DistrictUI.cs:250"
+  },
+  {
+   "en": "<color=#E6F1FF>T          </color>flip sides (flip view)",
+   "ar": "<color=#E6F1FF>T          </color>تبديل الجانبين (قلب العرض)",
+   "at": "UI/DistrictUI.cs:251"
+  },
+  {
+   "en": "DETAILS  ▸",
+   "ar": "التفاصيل  ▸",
+   "at": "UI/DistrictUI.cs:265"
+  },
+  {
+   "en": "<color=#E6F1FF>L          </color>lasso: select blocks (Tools)",
+   "ar": "<color=#E6F1FF>L          </color>التحديد الحر: تحديد مربعات (الأدوات)",
+   "at": "UI/DistrictUI.cs:277"
+  },
+  {
+   "en": "<color=#E6F1FF>F5         </color>present mode",
+   "ar": "<color=#E6F1FF>F5         </color>وضع العرض التقديمي",
+   "at": "UI/DistrictUI.cs:280"
+  },
+  {
+   "en": "<color=#E6F1FF>1 / 2 / 3  </color>camera: 3D / top (north up) / low",
+   "ar": "<color=#E6F1FF>1 / 2 / 3  </color>الكاميرا: ثلاثية الأبعاد / من أعلى (الشمال لأعلى) / منخفضة",
+   "at": "UI/DistrictUI.cs:281"
+  },
+  {
+   "en": "<color=#E6F1FF>R          </color>residents as dots (Tools)",
+   "ar": "<color=#E6F1FF>R          </color>السكان كنقاط (الأدوات)",
+   "at": "UI/DistrictUI.cs:282"
+  },
+  {
+   "en": "<color=#E6F1FF>M          </color>mouse drag: move the map / paint",
+   "ar": "<color=#E6F1FF>M          </color>السحب بالفأرة: تحريك الخريطة / الرسم",
+   "at": "UI/DistrictUI.cs:283"
+  },
+  {
+   "en": "The plan on the map will be lost unless you saved it (Tools, Save plan).",
+   "ar": "ستفقد الخطة المرسومة على الخريطة ما لم تكن قد حفظتها (الأدوات، حفظ الخطة).",
+   "at": "UI/DistrictUI.cs:306"
+  },
+  {
+   "en": "The compound you drew or opened will be cleared.",
+   "ar": "سيمسح المجمع السكني الذي رسمته أو فتحته.",
+   "at": "UI/DistrictUI.cs:307"
+  },
+  {
+   "en": "Nothing on this map will be lost.",
+   "ar": "لن يفقد شيء من هذه الخريطة.",
+   "at": "UI/DistrictUI.cs:307"
+  },
+  {
+   "en": "Go back to the globe?",
+   "ar": "العودة إلى الكرة الأرضية؟",
+   "at": "UI/DistrictUI.cs:310"
+  },
+  {
+   "en": "You will leave {0}. {1}",
+   "ar": "ستغادر {0}. {1}",
+   "at": "UI/DistrictUI.cs:310"
+  },
+  {
+   "en": "Go to globe",
+   "ar": "الذهاب إلى الكرة الأرضية",
+   "at": "UI/DistrictUI.cs:311"
+  },
+  {
+   "en": "Stay here",
+   "ar": "البقاء هنا",
+   "at": "UI/DistrictUI.cs:311"
+  },
+  {
+   "en": "The app will close. {0}",
+   "ar": "سيغلق التطبيق. {0}",
+   "at": "UI/DistrictUI.cs:313"
+  },
+  {
+   "en": "CLASSES",
+   "ar": "الفئات",
+   "at": "UI/DistrictUI.cs:384"
+  },
+  {
+   "en": "Smooth",
+   "ar": "متدرج",
+   "at": "UI/DistrictUI.cs:386"
+  },
+  {
+   "en": "5 steps",
+   "ar": "5 درجات",
+   "at": "UI/DistrictUI.cs:386"
+  },
+  {
+   "en": "Same count",
+   "ar": "عدد متساو",
+   "at": "UI/DistrictUI.cs:386"
+  },
+  {
+   "en": "DAYS",
+   "ar": "الأيام",
+   "at": "UI/DistrictUI.cs:407"
+  },
+  {
+   "en": "Typical",
+   "ar": "المعتادة",
+   "at": "UI/DistrictUI.cs:411"
+  },
+  {
+   "en": "Hottest {0}%",
+   "ar": "أشد {0}% حرارة",
+   "at": "UI/DistrictUI.cs:411"
+  },
+  {
+   "en": "Each scene",
+   "ar": "كل مشهد",
+   "at": "UI/DistrictUI.cs:412"
+  },
+  {
+   "en": "Hottest days <color=#FF8A3D>{0:0.0} °C</color> ({1}th pct. of {2} clear scenes) · middle half {3:0.0}–{4:0.0} °C (before the plan; it cools each day by about {5:0.0} °C)",
+   "ar": "أشد الأيام حرارة <color=#FF8A3D>{0:0.0} °م</color> (المئين {1} من {2} مشهدا صافيا) · النصف الأوسط {3:0.0}–{4:0.0} °م (قبل الخطة؛ تبرده يوميا بنحو {5:0.0} °م)",
+   "at": "UI/DistrictUI.cs:497"
+  },
+  {
+   "en": "Hottest days <color=#FF8A3D>{0:0.0} °C</color> ({1}th pct. of {2} clear scenes) · middle half {3:0.0}–{4:0.0} °C",
+   "ar": "أشد الأيام حرارة <color=#FF8A3D>{0:0.0} °م</color> (المئين {1} من {2} مشهدا صافيا) · النصف الأوسط {3:0.0}–{4:0.0} °م",
+   "at": "UI/DistrictUI.cs:498"
+  },
+  {
+   "en": "<size=85%><color=#8FA3BF>Spread {0:0}–{1:0} °C: whiskers coolest–hottest scene, box middle half, white median, orange hottest days</color></size>",
+   "ar": "<size=85%><color=#8FA3BF>المدى {0:0}–{1:0} °م: الخطان الجانبيان من أبرد مشهد إلى أشدها حرارة، والصندوق النصف الأوسط، والأبيض الوسيط، والبرتقالي أشد الأيام حرارة</color></size>",
+   "at": "UI/DistrictUI.cs:500"
+  },
+  {
+   "en": "ROOF COAT",
+   "ar": "طلاء السطح",
+   "at": "UI/DistrictUI.cs:520"
+  },
+  {
+   "en": "White {0:0.00}",
+   "ar": "أبيض {0:0.00}",
+   "at": "UI/DistrictUI.cs:524"
+  },
+  {
+   "en": "Cooling",
+   "ar": "تبريد",
+   "at": "UI/DistrictUI.cs:526"
+  },
+  {
+   "en": "TREE AGE",
+   "ar": "عمر الأشجار",
+   "at": "UI/DistrictUI.cs:548"
+  },
+  {
+   "en": "Mature",
+   "ar": "ناضجة",
+   "at": "UI/DistrictUI.cs:560"
+  },
+  {
+   "en": "{0} y",
+   "ar": "{0} سنة",
+   "at": "UI/DistrictUI.cs:560"
+  },
+  {
+   "en": "<color=#FFB547>At {0} y: {1:P0} of mature shade (crown 1.2 → 6 m over 20 y, assumed).</color>",
+   "ar": "<color=#FFB547>عند {0} سنة: {1:P0} من ظل الشجرة الناضجة (التاج 1.2 → 6 م خلال 20 سنة، افتراضا).</color>",
+   "at": "UI/DistrictUI.cs:567"
+  },
+  {
+   "en": "What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({0}): every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library ({1} pixels, each checked by eye).",
+   "ar": "مم تتكون الأسطح في كل مربع 90 م، من بيانات EnMAP فائقة الطيفية ({0}): كل بكسل مفكك إلى رمال وسطح فاتح وسطح مغبر وأسفلت وغطاء نباتي وظل باستخدام مكتبتنا الطيفية ({1} بكسل، فحص كل منها بالعين).",
+   "at": "UI/DistrictUI.cs:610"
+  },
+  {
+   "en": "What surfaces are made of, per 90 m block, from hyperspectral EnMAP ({0}): every pixel unmixed into sand, pale roof, dusty roof, asphalt, vegetation and shade with our spectral library borrowed from Cairo ({1} pixels checked by eye there; not yet checked here).",
+   "ar": "مم تتكون الأسطح في كل مربع 90 م، من بيانات EnMAP فائقة الطيفية ({0}): كل بكسل مفكك إلى رمال وسطح فاتح وسطح مغبر وأسفلت وغطاء نباتي وظل باستخدام مكتبتنا الطيفية المستعارة من القاهرة ({1} بكسل فحصت بالعين هناك؛ ولم تفحص هنا بعد).",
+   "at": "UI/DistrictUI.cs:611"
+  },
+  {
+   "en": "What surfaces are made of, per 90 m block (Sentinel-2, summer 2023–25): dark vs pale roofs, asphalt, sand and greenery.",
+   "ar": "مم تتكون الأسطح في كل مربع 90 م (Sentinel-2، صيف 2023–25): أسطح داكنة مقابل أسطح فاتحة، وأسفلت، ورمال، وخضرة.",
+   "at": "UI/DistrictUI.cs:612"
+  },
+  {
+   "en": "Land surface temperature per 90 m block: median of summer 2023–25 Landsat 8/9 scenes. Surface, not air, temperature.",
+   "ar": "درجة حرارة سطح الأرض لكل مربع 90 م: وسيط مشاهد Landsat 8/9 لصيف 2023–25. درجة حرارة السطح، لا الهواء.",
+   "at": "UI/DistrictUI.cs:613"
+  },
+  {
+   "en": "Heat exposure = residents × °C above {0:0.0} °C, the typical {1} block. Residents: {2}.",
+   "ar": "التعرض للحرارة = السكان × الدرجات °م فوق {0:0.0} °م، وهي درجة المربع المعتاد في {1}. السكان: {2}.",
+   "at": "UI/DistrictUI.cs:616"
+  },
+  {
+   "en": "east-Cairo",
+   "ar": "شرق القاهرة",
+   "at": "UI/DistrictUI.cs:616"
+  },
+  {
+   "en": "Analysis map for this view  ›",
+   "ar": "خريطة تحليلية لهذا العرض  ›",
+   "at": "UI/DistrictUI.cs:622"
+  },
+  {
+   "en": "Analysis maps for this view ({0})  ›",
+   "ar": "خرائط تحليلية لهذا العرض ({0})  ›",
+   "at": "UI/DistrictUI.cs:622"
+  },
+  {
+   "en": "Satellite photo vs {0}: drag to compare",
+   "ar": "صورة القمر الصناعي مقابل {0}: اسحب للمقارنة",
+   "at": "UI/DistrictUI.cs:652"
+  },
+  {
+   "en": "Left of the line: Sentinel-2 photo of this district ({0}, 10 m). Right: the app's {1} layer as it is on the map now, one colour per 90 m block, with any plan you painted. Drag anywhere on the picture to move the line. Contains modified Copernicus Sentinel data.",
+   "ar": "يسار الخط: صورة Sentinel-2 لهذا الحي ({0}، 10 م). يمين الخط: طبقة {1} في التطبيق كما تظهر على الخريطة الآن، بلون واحد لكل مربع 90 م، مع أي خطة رسمتها. اسحب في أي مكان على الصورة لتحريك الخط. يحتوي على بيانات Copernicus Sentinel معدلة.",
+   "at": "UI/DistrictUI.cs:653"
+  },
+  {
+   "en": "Satellite photo ground: ON",
+   "ar": "أرضية صورة القمر الصناعي: تشغيل",
+   "at": "UI/DistrictUI.cs:690"
+  },
+  {
+   "en": "Satellite photo ground: OFF",
+   "ar": "أرضية صورة القمر الصناعي: إيقاف",
+   "at": "UI/DistrictUI.cs:690"
+  },
+  {
+   "en": "summer",
+   "ar": "الصيف",
+   "at": "UI/DistrictUI.cs:710"
+  },
+  {
+   "en": "its own library of {0} pixels, each checked by eye",
+   "ar": "مكتبته الخاصة المؤلفة من {0} بكسل، فحص كل منها بالعين",
+   "at": "UI/DistrictUI.cs:744"
+  },
+  {
+   "en": "Cairo's library ({0} pixels checked by eye in Cairo, not yet here)",
+   "ar": "مكتبة القاهرة ({0} بكسل فحصت بالعين في القاهرة، ولم تفحص هنا بعد)",
+   "at": "UI/DistrictUI.cs:745"
+  },
+  {
+   "en": "Heat model v{0} (EnMAP): tested on areas it never saw",
+   "ar": "نموذج الحرارة v{0} (EnMAP): مختبر على مناطق لم يرها",
+   "at": "UI/DistrictUI.cs:751"
+  },
+  {
+   "en": "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned. Inputs: EnMAP material fractions{0} and three SWIR absorption depths, seen through Landsat's ~100 m thermal footprint, plus roof cover and building height. R² {1:0.00} vs {2:0.00} for the first Sentinel-2 model on the same {3:N0} blocks. Materials from {4}. Contains modified EnMAP data © DLR [{5}].",
+   "ar": "درجة حرارة سطح المربعات المقيسة مقابل المتوقعة، مع إخفاء مناطق كاملة بمساحة 1 كم أثناء تعلم النموذج. المدخلات: نسب مواد EnMAP{0} وثلاثة أعماق امتصاص في نطاق SWIR، كما تراها البصمة الحرارية لـ Landsat البالغة ~100 م، إضافة إلى تغطية الأسطح وارتفاع المباني. R² {1:0.00} مقابل {2:0.00} لنموذج Sentinel-2 الأول على المربعات نفسها وعددها {3:N0}. المواد من {4}. يحتوي على بيانات EnMAP معدلة © DLR [{5}].",
+   "at": "UI/DistrictUI.cs:752"
+  },
+  {
+   "en": ", the full EnMAP spectrum",
+   "ar": "، والطيف الكامل لـ EnMAP",
+   "at": "UI/DistrictUI.cs:752"
+  },
+  {
+   "en": "What each cooling measure would do (EnMAP model)",
+   "ar": "ما الذي سيحققه كل إجراء تبريد (نموذج EnMAP)",
+   "at": "UI/DistrictUI.cs:757"
+  },
+  {
+   "en": "Change in {0}'s heat exposure with the EnMAP model. Blue: each measure at full adoption in every block. Orange: {1} on only the riskiest third of blocks; the black line runs from weak to strong evidence (every effect at the low and the high end of its range).",
+   "ar": "التغير في التعرض للحرارة في {0} وفق نموذج EnMAP. الأزرق: كل إجراء مطبق بالكامل في كل المربعات. البرتقالي: {1} على الثلث الأعلى خطرا من المربعات فقط؛ ويمتد الخط الأسود من أضعف الأدلة إلى أقواها (كل أثر عند الطرفين الأدنى والأعلى من مداه).",
+   "at": "UI/DistrictUI.cs:758"
+  },
+  {
+   "en": "{0} from the analysis: (a) Sentinel-2 summer photo, (b) surface materials at 10 m, (c) summer surface temperature per 90 m block, (d) heat risk: residents × °C above the typical block. White blocks in (d) are cooler than typical.",
+   "ar": "{0} من التحليل: (a) صورة Sentinel-2 صيفية، (b) مواد السطح بدقة 10 م، (c) درجة حرارة السطح صيفا لكل مربع 90 م، (d) خطر الحرارة: السكان × الدرجات °م فوق المربع المعتاد. المربعات البيضاء في (d) أبرد من المعتاد.",
+   "at": "UI/DistrictUI.cs:775"
+  },
+  {
+   "en": "{0}: photo, materials, heat and risk",
+   "ar": "{0}: الصورة والمواد والحرارة والخطر",
+   "at": "UI/DistrictUI.cs:781"
+  },
+  {
+   "en": "{0}: summer surface temperature",
+   "ar": "{0}: درجة حرارة السطح صيفا",
+   "at": "UI/DistrictUI.cs:782"
+  },
+  {
+   "en": "The model area around {0}. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature per 90 m block, centred on the typical urban block. The box is the district shown in this app.",
+   "ar": "منطقة النموذج حول {0}. (a) صورة Sentinel-2 صيفية؛ (b) درجة حرارة السطح صيفا من Landsat لكل مربع 90 م، متمركزة على المربع الحضري المعتاد. الإطار هو الحي المعروض في هذا التطبيق.",
+   "at": "UI/DistrictUI.cs:783"
+  },
+  {
+   "en": "Heat model (first model, Sentinel-2 materials): tested on areas it never saw",
+   "ar": "نموذج الحرارة (النموذج الأول، مواد Sentinel-2): مختبر على مناطق لم يرها",
+   "at": "UI/DistrictUI.cs:784"
+  },
+  {
+   "en": "Heat model: tested on areas it never saw",
+   "ar": "نموذج الحرارة: مختبر على مناطق لم يرها",
+   "at": "UI/DistrictUI.cs:784"
+  },
+  {
+   "en": "Measured vs predicted block surface temperature, with whole 1 km areas hidden while the model learned (spatial cross-validation). Same pipeline and settings as Cairo; a test run, not yet validated on the ground.",
+   "ar": "درجة حرارة سطح المربعات المقيسة مقابل المتوقعة، مع إخفاء مناطق كاملة بمساحة 1 كم أثناء تعلم النموذج (تحقق متقاطع مكاني). خطوات المعالجة والإعدادات نفسها المستخدمة في القاهرة؛ تشغيل تجريبي لم يتحقق منه ميدانيا بعد.",
+   "at": "UI/DistrictUI.cs:785"
+  },
+  {
+   "en": "What each cooling measure would do (first model, Sentinel-2 materials)",
+   "ar": "ما الذي سيحققه كل إجراء تبريد (النموذج الأول، مواد Sentinel-2)",
+   "at": "UI/DistrictUI.cs:787"
+  },
+  {
+   "en": "What each cooling measure would do",
+   "ar": "ما الذي سيحققه كل إجراء تبريد",
+   "at": "UI/DistrictUI.cs:787"
+  },
+  {
+   "en": "Change in {0}'s heat exposure. Blue: each measure at full adoption in every block. Orange: cool roofs and pocket parks on only the riskiest third of blocks.",
+   "ar": "التغير في التعرض للحرارة في {0}. الأزرق: كل إجراء مطبق بالكامل في كل المربعات. البرتقالي: أسطح باردة وحدائق صغيرة على الثلث الأعلى خطرا من المربعات فقط.",
+   "at": "UI/DistrictUI.cs:788"
+  },
+  {
+   "en": "Does hyperspectral data help?",
+   "ar": "هل تفيد البيانات فائقة الطيفية؟",
+   "at": "UI/DistrictUI.cs:792"
+  },
+  {
+   "en": "How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km areas: R² {0:0.00} with EnMAP's full spectrum vs {1:0.00} for the same scene at Sentinel-2's bands. One EnMAP scene, {2}. {3}.",
+   "ar": "مدى قدرة كل مجموعة من نطاقات الأقمار الصناعية على تفسير درجة حرارة سطح المربعات، مختبرة على مناطق مخفية بأبعاد 1 و2 و3 كم: R² {0:0.00} مع الطيف الكامل لـ EnMAP مقابل {1:0.00} للمشهد نفسه بنطاقات Sentinel-2. مشهد EnMAP واحد، {2}. {3}.",
+   "at": "UI/DistrictUI.cs:794"
+  },
+  {
+   "en": "How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km areas: R² {0:0.00} with EnMAP vs {1:0.00} with Sentinel-2 (our features + spectra). One EnMAP scene, {2}. {3}.",
+   "ar": "مدى قدرة كل مجموعة من نطاقات الأقمار الصناعية على تفسير درجة حرارة سطح المربعات، مختبرة على مناطق مخفية بأبعاد 1 و2 و3 كم: R² {0:0.00} مع EnMAP مقابل {1:0.00} مع Sentinel-2 (خصائصنا + الأطياف). مشهد EnMAP واحد، {2}. {3}.",
+   "at": "UI/DistrictUI.cs:795"
+  },
+  {
+   "en": "Urban growth {0}–{1}",
+   "ar": "النمو العمراني {0}–{1}",
+   "at": "UI/DistrictUI.cs:797"
+  },
+  {
+   "en": "From Google Open Buildings Temporal: (a) block classes, same colours as this view; (b) building footprint area per year; (c) mean summer surface temperature of blocks built before, built since and still open.",
+   "ar": "من Google Open Buildings Temporal: (a) فئات المربعات، بألوان هذا العرض نفسها؛ (b) مساحة بصمات المباني لكل سنة؛ (c) متوسط درجة حرارة السطح صيفا للمربعات المبنية قبل الفترة، والمبنية خلالها، والتي ما زالت مفتوحة.",
+   "at": "UI/DistrictUI.cs:798"
+  },
+  {
+   "en": "SENTINEL-2 PHOTO · {0}",
+   "ar": "صورة Sentinel-2 · {0}",
+   "at": "UI/DistrictUI.cs:826"
+  },
+  {
+   "en": "{0} LAYER",
+   "ar": "طبقة {0}",
+   "at": "UI/DistrictUI.cs:826"
+  },
+  {
+   "en": "ANALYSIS CHART",
+   "ar": "رسم بياني تحليلي",
+   "at": "UI/DistrictUI.cs:834"
+  },
+  {
+   "en": "Building cover per block, {0} → {1} (Google Open Buildings Temporal): {2:0.00} → {3:0.00} km²; {4} new, {5} denser blocks.",
+   "ar": "تغطية المباني لكل مربع، {0} → {1} (Google Open Buildings Temporal): {2:0.00} → {3:0.00} كم²؛ مربعات جديدة: {4}، مربعات أكثف: {5}.",
+   "at": "UI/DistrictUI.cs:870"
+  },
+  {
+   "en": "SHADE",
+   "ar": "تظليل",
+   "at": "UI/DistrictUI.cs:877"
+  },
+  {
+   "en": "canopies",
+   "ar": "مظلات",
+   "at": "UI/DistrictUI.cs:877"
+  },
+  {
+   "en": "WATER",
+   "ar": "مياه",
+   "at": "UI/DistrictUI.cs:877"
+  },
+  {
+   "en": "wet streets",
+   "ar": "شوارع مبللة",
+   "at": "UI/DistrictUI.cs:877"
+  },
+  {
+   "en": "Light canopies over up to {0:P0} of a block's asphalt: the ground below is about {1:0}–{2:0} °C cooler at the hottest hours. The satellite sees only their tops, so the block average falls by {3:0.0} °C per unit of area. <color=#FF8A3D>Scenario</color> from tests in Phoenix; not tested in Cairo.",
+   "ar": "مظلات خفيفة فوق ما يصل إلى {0:P0} من أسفلت المربع: الأرض تحتها أبرد بنحو {1:0}–{2:0} °م في أشد الساعات حرارة. لا يرى القمر الصناعي إلا أسطحها العلوية، لذا ينخفض متوسط المربع بمقدار {3:0.0} °م لكل وحدة مساحة. <color=#FF8A3D>سيناريو</color> مبني على تجارب في فينيكس؛ لم يختبر في القاهرة.",
+   "at": "UI/DistrictUI.cs:892"
+  },
+  {
+   "en": "Wet the asphalt nothing else covers on heatwave days: {0} °C while it is wet (range {1} to {2} °C), and at least 3.2 litres per m² a day. <color=#FF8A3D>Scenario</color> from tests in Paris; not tested in Cairo.",
+   "ar": "رش الأسفلت غير المغطى في أيام موجات الحر: {0} °م ما دام مبللا (المدى من {1} إلى {2} °م)، وما لا يقل عن 3.2 لتر لكل م² يوميا. <color=#FF8A3D>سيناريو</color> مبني على تجارب في باريس؛ لم يختبر في القاهرة.",
+   "at": "UI/DistrictUI.cs:893"
+  },
+  {
+   "en": "<color=#E6F1FF>Drag over blocks to paint, right-drag to erase.</color>",
+   "ar": "<color=#E6F1FF>اسحب بالزر الأيسر فوق المربعات للرسم، وبالزر الأيمن للمسح.</color>",
+   "at": "UI/DistrictUI.cs:903"
+  },
+  {
+   "en": "Coat every roof with high-performance paint (albedo {0:0.00}): {1} °C per unit of area on dusty roofs, {2} °C on pale roofs.",
+   "ar": "طلاء كل سطح بطلاء عالي الأداء (الألبيدو {0:0.00}): {1} °م لكل وحدة مساحة على الأسطح المغبرة، و{2} °م على الأسطح الفاتحة.",
+   "at": "UI/DistrictUI.cs:908"
+  },
+  {
+   "en": "Coat every roof in a block white. Roof materials from EnMAP; per unit of area coated: {0} °C on dusty roofs, {1} °C on pale roofs (albedo {2:0.00} and {3:0.00} measured from the spectra → {4:0.00}).",
+   "ar": "طلاء كل أسطح المربع باللون الأبيض. مواد الأسطح من EnMAP؛ لكل وحدة مساحة مطلية: {0} °م على الأسطح المغبرة، و{1} °م على الأسطح الفاتحة (الألبيدو {2:0.00} و{3:0.00} مقيس من الأطياف → {4:0.00}).",
+   "at": "UI/DistrictUI.cs:910"
+  },
+  {
+   "en": "Plant street trees on up to {0:P0} of a block's asphalt: {1} °C per unit of area planted (our EnMAP heat model; range {2} to {3} °C).",
+   "ar": "زراعة أشجار الشوارع على ما يصل إلى {0:P0} من أسفلت المربع: {1} °م لكل وحدة مساحة مزروعة (نموذج الحرارة EnMAP الخاص بنا؛ المدى من {2} إلى {3} °م).",
+   "at": "UI/DistrictUI.cs:912"
+  },
+  {
+   "en": "Coat asphalt with reflective paint: {0} °C per unit of area coated (albedo {1:0.00} measured by EnMAP → 0.40).",
+   "ar": "طلاء الأسفلت بطلاء عاكس: {0} °م لكل وحدة مساحة مطلية (الألبيدو {1:0.00} مقيس بواسطة EnMAP → 0.40).",
+   "at": "UI/DistrictUI.cs:915"
+  },
+  {
+   "en": "Turn up to {0:P0} of a block's bare sand into a small park: {1} °C per unit of area greened (our EnMAP heat model; range {2} to {3} °C).",
+   "ar": "تحويل ما يصل إلى {0:P0} من الرمال الجرداء في المربع إلى حديقة صغيرة: {1} °م لكل وحدة مساحة مخضرة (نموذج الحرارة EnMAP الخاص بنا؛ المدى من {2} إلى {3} °م).",
+   "at": "UI/DistrictUI.cs:918"
+  },
+  {
+   "en": "Coat every roof in a block white. Per unit of area coated: {0} °C on dark roofs, {1} °C on pale roofs (published values, coating albedo {2:0.00}).",
+   "ar": "طلاء كل أسطح المربع باللون الأبيض. لكل وحدة مساحة مطلية: {0} °م على الأسطح الداكنة، و{1} °م على الأسطح الفاتحة (قيم منشورة، ألبيدو الطلاء {2:0.00}).",
+   "at": "UI/DistrictUI.cs:922"
+  },
+  {
+   "en": "Plant street trees on up to {0:P0} of a block's dark ground. Effect estimated from our own data.",
+   "ar": "زراعة أشجار الشوارع على ما يصل إلى {0:P0} من الأرض الداكنة في المربع. الأثر مقدر من بياناتنا.",
+   "at": "UI/DistrictUI.cs:925"
+  },
+  {
+   "en": "Coat asphalt and dark paving with reflective paint: {0} °C per unit of area coated (published values, conservative).",
+   "ar": "طلاء الأسفلت والرصف الداكن بطلاء عاكس: {0} °م لكل وحدة مساحة مطلية (قيم منشورة، تقدير متحفظ).",
+   "at": "UI/DistrictUI.cs:928"
+  },
+  {
+   "en": "Turn up to {0:P0} of a block's bare sand into a small park: {1} °C per unit of area greened (our own data).",
+   "ar": "تحويل ما يصل إلى {0:P0} من الرمال الجرداء في المربع إلى حديقة صغيرة: {1} °م لكل وحدة مساحة مخضرة (من بياناتنا).",
+   "at": "UI/DistrictUI.cs:931"
+  },
+  {
+   "en": "It reflects sun onto people: in Phoenix, walkers felt about 3 °C more heat by day.",
+   "ar": "يعكس أشعة الشمس على المارة: في فينيكس شعر المشاة بحرارة أكثر بنحو 3 °م نهارا.",
+   "at": "UI/DistrictUI.cs:936"
+  },
+  {
+   "en": "Cooling paint on every roof: about {0:0}–{1:0} °C cooler on the roof itself in full sun; the block average falls by its roof share × {2:0}–{3:0} °C. <color=#FF8A3D>Scenario</color> from field trials, dust counted; not tested in Cairo.",
+   "ar": "طلاء التبريد على كل سطح: أبرد بنحو {0:0}–{1:0} °م على السطح نفسه في الشمس الكاملة؛ وينخفض متوسط المربع بمقدار حصة الأسطح × {2:0}–{3:0} °م. <color=#FF8A3D>سيناريو</color> مبني على تجارب ميدانية مع احتساب الغبار؛ لم يختبر في القاهرة.",
+   "at": "UI/DistrictUI.cs:942"
+  },
+  {
+   "en": "<color=#FF8A3D>Sensitivity test:</color> assumes it stays at 0.90; Cairo dust lowers it.",
+   "ar": "<color=#FF8A3D>اختبار حساسية:</color> يفترض بقاءه عند 0.90؛ وغبار القاهرة يخفضه.",
+   "at": "UI/DistrictUI.cs:948"
+  },
+  {
+   "en": "⌜ SURFACE TEMP · SELECTION ⌝",
+   "ar": "⌜ حرارة السطح · التحديد ⌝",
+   "at": "UI/DistrictUI.cs:989"
+  },
+  {
+   "en": "{0} blocks selected · Esc clears",
+   "ar": "{0} مربع محدد · Esc للإلغاء",
+   "at": "UI/DistrictUI.cs:990"
+  },
+  {
+   "en": "person·°C · selection · {0}%",
+   "ar": "شخص·°م · التحديد · {0}%",
+   "at": "UI/DistrictUI.cs:994"
+  },
+  {
+   "en": "person·°C · in the selection",
+   "ar": "شخص·°م · في التحديد",
+   "at": "UI/DistrictUI.cs:995"
+  },
+  {
+   "en": "of {0:N0} in the selection",
+   "ar": "من أصل {0:N0} في التحديد",
+   "at": "UI/DistrictUI.cs:997"
+  },
+  {
+   "en": "⌜ SURFACE TEMP · TREATED ⌝",
+   "ar": "⌜ حرارة السطح · المعالجة ⌝",
+   "at": "UI/DistrictUI.cs:1022"
+  },
+  {
+   "en": "{0} block · up to {1} °C",
+   "ar": "{0} مربع · حتى {1} °م",
+   "at": "UI/DistrictUI.cs:1024"
+  },
+  {
+   "en": "{0} blocks · up to {1} °C",
+   "ar": "{0} مربع · حتى {1} °م",
+   "at": "UI/DistrictUI.cs:1025"
+  },
+  {
+   "en": "today · mean of {0} blocks",
+   "ar": "اليوم · متوسط {0} مربع",
+   "at": "UI/DistrictUI.cs:1032"
+  },
+  {
+   "en": "<color=#FF8A3D>scenario</color>",
+   "ar": "<color=#FF8A3D>سيناريو</color>",
+   "at": "UI/DistrictUI.cs:1049"
+  },
+  {
+   "en": "person·°C",
+   "ar": "شخص·°م",
+   "at": "UI/DistrictUI.cs:1049"
+  },
+  {
+   "en": "person·°C · no plan yet",
+   "ar": "شخص·°م · لا خطة بعد",
+   "at": "UI/DistrictUI.cs:1050"
+  },
+  {
+   "en": "{0} · {1}% ({2})",
+   "ar": "{0} · {1}% ({2})",
+   "at": "UI/DistrictUI.cs:1051"
+  },
+  {
+   "en": "{0} · {1}% vs today",
+   "ar": "{0} · {1}% مقارنة باليوم",
+   "at": "UI/DistrictUI.cs:1052"
+  },
+  {
+   "en": "of {0:N0} residents",
+   "ar": "من أصل {0:N0} من السكان",
+   "at": "UI/DistrictUI.cs:1055"
+  },
+  {
+   "en": "Surface materials (share per block)",
+   "ar": "مواد السطح (النسبة في كل مربع)",
+   "at": "UI/DistrictUI.cs:1136"
+  },
+  {
+   "en": "Data confidence (inputs per block)",
+   "ar": "موثوقية البيانات (المدخلات لكل مربع)",
+   "at": "UI/DistrictUI.cs:1141"
+  },
+  {
+   "en": ", scene {0}",
+   "ar": "، المشهد {0}",
+   "at": "UI/DistrictUI.cs:1162"
+  },
+  {
+   "en": ", hottest days ({0}th pct.)",
+   "ar": "، أشد الأيام حرارة (المئين {0})",
+   "at": "UI/DistrictUI.cs:1163"
+  },
+  {
+   "en": ", summers ~2045",
+   "ar": "، صيف ~2045",
+   "at": "UI/DistrictUI.cs:1164"
+  },
+  {
+   "en": "Night surface temperature, summer",
+   "ar": "درجة حرارة السطح ليلا، الصيف",
+   "at": "UI/DistrictUI.cs:1165"
+  },
+  {
+   "en": "Land surface temperature",
+   "ar": "درجة حرارة سطح الأرض",
+   "at": "UI/DistrictUI.cs:1165"
+  },
+  {
+   "en": "{0}{1} (grey = {2} block, {3:0.0} °C)",
+   "ar": "{0}{1} (الرمادي = المربع {2}، {3:0.0} °م)",
+   "at": "UI/DistrictUI.cs:1167"
+  },
+  {
+   "en": "middle",
+   "ar": "الأوسط",
+   "at": "UI/DistrictUI.cs:1167"
+  },
+  {
+   "en": "typical",
+   "ar": "المعتاد",
+   "at": "UI/DistrictUI.cs:1167"
+  },
+  {
+   "en": "{0} °C",
+   "ar": "{0} °م",
+   "at": "UI/DistrictUI.cs:1170"
+  },
+  {
+   "en": "Heat exposure (person·°C per block), {0}",
+   "ar": "التعرض للحرارة (شخص·°م لكل مربع)، {0}",
+   "at": "UI/DistrictUI.cs:1176"
+  },
+  {
+   "en": "5 fixed steps",
+   "ar": "5 درجات ثابتة",
+   "at": "UI/DistrictUI.cs:1176"
+  },
+  {
+   "en": "5 groups, same block count",
+   "ar": "5 مجموعات بعدد مربعات متساو",
+   "at": "UI/DistrictUI.cs:1176"
+  },
+  {
+   "en": "Heat exposure (person·°C per block)",
+   "ar": "التعرض للحرارة (شخص·°م لكل مربع)",
+   "at": "UI/DistrictUI.cs:1177"
+  },
+  {
+   "en": "{0:0.0} °C → <color=#4CD08A>{1:0.0} °C</color>",
+   "ar": "{0:0.0} °م → <color=#4CD08A>{1:0.0} °م</color>",
+   "at": "UI/DistrictUI.cs:1299"
+  },
+  {
+   "en": "⌜ BLOCK {0:0000} ⌝   R{1:00} · C{2:00}",
+   "ar": "⌜ المربع {0:0000} ⌝   R{1:00} · C{2:00}",
+   "at": "UI/DistrictUI.cs:1307"
+  },
+  {
+   "en": "Morning surface (10:30)",
+   "ar": "حرارة السطح صباحا (10:30)",
+   "at": "UI/DistrictUI.cs:1313"
+  },
+  {
+   "en": "Residents <color=#E8EEF6>{0:N0}</color>  ·  heat exposure <color=#E8EEF6>{1}</color>",
+   "ar": "السكان <color=#E8EEF6>{0:N0}</color>  ·  التعرض للحرارة <color=#E8EEF6>{1}</color>",
+   "at": "UI/DistrictUI.cs:1315"
+  },
+  {
+   "en": "Mostly {0}",
+   "ar": "معظمه {0}",
+   "at": "UI/DistrictUI.cs:1316"
+  },
+  {
+   "en": "<color=#FFB84D>Little to treat here</color>",
+   "ar": "<color=#FFB84D>القليل مما يمكن معالجته هنا</color>",
+   "at": "UI/DistrictUI.cs:1323"
+  },
+  {
+   "en": "<size=90%><color=#8FA3BF>DETAILS or I · all about this block</color></size>",
+   "ar": "<size=90%><color=#8FA3BF>التفاصيل أو I · كل شيء عن هذا المربع</color></size>",
+   "at": "UI/DistrictUI.cs:1324"
+  },
+  {
+   "en": "<size=90%><color=#8FA3BF>Press I for all about this block</color></size>",
+   "ar": "<size=90%><color=#8FA3BF>اضغط I لمعرفة كل شيء عن هذا المربع</color></size>",
+   "at": "UI/DistrictUI.cs:1325"
+  },
+  {
+   "en": "<color=#FF8A3D>PINNED · ESC</color>",
+   "ar": "<color=#FF8A3D>مثبت · ESC</color>",
+   "at": "UI/DistrictUI.cs:1330"
+  },
+  {
+   "en": "<color={0}>{1:+0.0;−0.0;0.0} °C</color>",
+   "ar": "<color={0}>{1:+0.0;−0.0;0.0} °م</color>",
+   "at": "UI/DistrictUI.cs:1365"
+  },
+  {
+   "en": "hotter than {0} %",
+   "ar": "أحر من {0} %",
+   "at": "UI/DistrictUI.cs:1371"
+  },
+  {
+   "en": "cooler than {0} %",
+   "ar": "أبرد من {0} %",
+   "at": "UI/DistrictUI.cs:1372"
+  },
+  {
+   "en": "{0} vs typical {1:0.0} °C  ·  {2}",
+   "ar": "{0} مقارنة بالمعتاد {1:0.0} °م  ·  {2}",
+   "at": "UI/DistrictUI.cs:1373"
+  },
+  {
+   "en": "{0} vs typical block {1:0.0} °C  ·  {2}",
+   "ar": "{0} مقارنة بالمربع المعتاد {1:0.0} °م  ·  {2}",
+   "at": "UI/DistrictUI.cs:1374"
+  },
+  {
+   "en": "<color=#E8EEF6>{0:+0.0;−0.0;0.0} °C</color>",
+   "ar": "<color=#E8EEF6>{0:+0.0;−0.0;0.0} °م</color>",
+   "at": "UI/DistrictUI.cs:1403"
+  },
+  {
+   "en": "<color=#4CD08A>{0:+0.0;−0.0;0.0} °C</color>",
+   "ar": "<color=#4CD08A>{0:+0.0;−0.0;0.0} °م</color>",
+   "at": "UI/DistrictUI.cs:1404"
+  },
+  {
+   "en": "Heat-island index {0} over the district's coolest tenth of blocks ({1:0.0} °C)",
+   "ar": "مؤشر الجزيرة الحرارية {0} فوق أبرد عشر من مربعات الحي ({1:0.0} °م)",
+   "at": "UI/DistrictUI.cs:1405"
+  },
+  {
+   "en": "room for <color=#E8EEF6>{0}</color> street trees",
+   "ar": "متسع لـ <color=#E8EEF6>{0}</color> من أشجار الشوارع",
+   "at": "UI/DistrictUI.cs:1415"
+  },
+  {
+   "en": "open space <color=#E8EEF6>{0:N0} m²</color>",
+   "ar": "مساحة مفتوحة <color=#E8EEF6>{0:N0} م²</color>",
+   "at": "UI/DistrictUI.cs:1416"
+  },
+  {
+   "en": "Streets: {0} <color=#8FA3BF>(OSM)</color>",
+   "ar": "الشوارع: {0} <color=#8FA3BF>(OSM)</color>",
+   "at": "UI/DistrictUI.cs:1418"
+  },
+  {
+   "en": "Walk to a clinic <color=#E8EEF6>{0}</color>  ·  a cool public place <color=#E8EEF6>{1}</color> <color=#8FA3BF>(OSM network)</color>",
+   "ar": "المشي إلى عيادة <color=#E8EEF6>{0}</color>  ·  إلى مكان عام بارد <color=#E8EEF6>{1}</color> <color=#8FA3BF>(شبكة OSM)</color>",
+   "at": "UI/DistrictUI.cs:1421"
+  },
+  {
+   "en": "over 5 km",
+   "ar": "أكثر من 5 كم",
+   "at": "UI/DistrictUI.cs:1425"
+  },
+  {
+   "en": "{0:0.0} km",
+   "ar": "{0:0.0} كم",
+   "at": "UI/DistrictUI.cs:1425"
+  },
+  {
+   "en": "{0:0} m",
+   "ar": "{0:0} م",
+   "at": "UI/DistrictUI.cs:1425"
+  },
+  {
+   "en": "Vulnerable residents <color=#E8EEF6>{0:N0}</color> under 5 · <color=#E8EEF6>{1:N0}</color> aged 65+",
+   "ar": "السكان الأكثر عرضة <color=#E8EEF6>{0:N0}</color> دون 5 سنوات · <color=#E8EEF6>{1:N0}</color> 65 عاما فأكثر",
+   "at": "UI/DistrictUI.cs:1432"
+  },
+  {
+   "en": "{0} ({1:P0})\n<size=85%><color=#8FA3BF>No 1–5 score: the age mix in this data is nearly the same in every block ({2:P1}–{3:P1})</color></size>",
+   "ar": "{0} ({1:P0})\n<size=85%><color=#8FA3BF>لا تقييم من 1 إلى 5: التركيب العمري في هذه البيانات متقارب جدا في كل المربعات ({2:P1}–{3:P1})</color></size>",
+   "at": "UI/DistrictUI.cs:1434"
+  },
+  {
+   "en": "{0} · <color=#8FA3BF>too few residents to score</color>",
+   "ar": "{0} · <color=#8FA3BF>عدد السكان أقل من أن يقيم</color>",
+   "at": "UI/DistrictUI.cs:1435"
+  },
+  {
+   "en": "{0} ({1:P0}) · score <color={2}>{3} of 5</color>",
+   "ar": "{0} ({1:P0}) · التقييم <color={2}>{3} من 5</color>",
+   "at": "UI/DistrictUI.cs:1436"
+  },
+  {
+   "en": "No roofs mapped, though residents live here (likely an OpenStreetMap gap).",
+   "ar": "لا أسطح مرسومة رغم وجود سكان هنا (غالبا نقص في OpenStreetMap).",
+   "at": "UI/DistrictUI.cs:1448"
+  },
+  {
+   "en": "Mostly pale paving and greenery, which these measures do not change.",
+   "ar": "معظمه رصف فاتح وخضرة، ولا تغيرهما هذه الإجراءات.",
+   "at": "UI/DistrictUI.cs:1449"
+  },
+  {
+   "en": "<color=#FFB84D>Little to treat: {0} The measures can change at most {1:P0} of this block.</color>",
+   "ar": "<color=#FFB84D>القليل مما يمكن معالجته: {0} لا يمكن للإجراءات أن تغير أكثر من {1:P0} من هذا المربع.</color>",
+   "at": "UI/DistrictUI.cs:1450"
+  },
+  {
+   "en": "Data confidence  <color={0}>{1}</color>",
+   "ar": "موثوقية البيانات  <color={0}>{1}</color>",
+   "at": "UI/DistrictUI.cs:1467"
+  },
+  {
+   "en": "little built-up area",
+   "ar": "مساحة مبنية قليلة",
+   "at": "UI/DistrictUI.cs:1470"
+  },
+  {
+   "en": "{0:P0} of built-up area mapped",
+   "ar": "{0:P0} من المساحة المبنية مرسومة",
+   "at": "UI/DistrictUI.cs:1470"
+  },
+  {
+   "en": "({0:P0} from Google / Microsoft outlines)",
+   "ar": "({0:P0} من مخططات Google / Microsoft)",
+   "at": "UI/DistrictUI.cs:1473"
+  },
+  {
+   "en": "no buildings",
+   "ar": "لا مبان",
+   "at": "UI/DistrictUI.cs:1476"
+  },
+  {
+   "en": "{0:P0} measured",
+   "ar": "{0:P0} مقيسة",
+   "at": "UI/DistrictUI.cs:1479"
+  },
+  {
+   "en": "{0:P0} GHSL 100 m",
+   "ar": "{0:P0} من GHSL بدقة 100 م",
+   "at": "UI/DistrictUI.cs:1480"
+  },
+  {
+   "en": "{0:P0} default",
+   "ar": "{0:P0} افتراضية",
+   "at": "UI/DistrictUI.cs:1482"
+  },
+  {
+   "en": "<size=90%>Footprints {0} · heights {1} · residents {2}</size>",
+   "ar": "<size=90%>البصمات {0} · الارتفاعات {1} · السكان {2}</size>",
+   "at": "UI/DistrictUI.cs:1486"
+  },
+  {
+   "en": "satellite built-up area",
+   "ar": "المساحة المبنية من الأقمار الصناعية",
+   "at": "UI/DistrictUI.cs:1493"
+  },
+  {
+   "en": "How far each block's numbers can be trusted, from its inputs: OpenStreetMap footprints vs the built-up area seen from space ({0}), measured building heights, and the residents layer.",
+   "ar": "مدى الثقة في أرقام كل مربع، بحسب مدخلاته: بصمات مباني OpenStreetMap مقابل المساحة المبنية المرصودة من الفضاء ({0})، وارتفاعات المباني المقيسة، وطبقة السكان.",
+   "at": "UI/DistrictUI.cs:1494"
+  },
+  {
+   "en": "{0:P0} of buildings fill OpenStreetMap gaps with Google / Microsoft outlines.",
+   "ar": "{0:P0} من المباني تسد نقص OpenStreetMap بمخططات Google / Microsoft.",
+   "at": "UI/DistrictUI.cs:1495"
+  },
+  {
+   "en": "Low means under {0:P0} of buildings mapped or heights mostly guessed. In this district: {1:P0} high, {2:P0} medium, {3:P0} low.",
+   "ar": "المنخفضة تعني أن أقل من {0:P0} من المباني مرسومة أو أن الارتفاعات مخمنة في معظمها. في هذا الحي: {1:P0} مرتفعة، {2:P0} متوسطة، {3:P0} منخفضة.",
+   "at": "UI/DistrictUI.cs:1496"
+  },
+  {
+   "en": "{0} library pixels checked by eye",
+   "ar": "{0} بكسل في المكتبة فحصت بالعين",
+   "at": "UI/DistrictUI.cs:1510"
+  },
+  {
+   "en": " plus three SWIR band depths, seen through Landsat's {0:0} m thermal footprint, the same surfaces in rings 0-150, 150-300 and 300-500 m around the block, terrain height, distance to open desert and the block's share in building shadow at the satellite's 10:30 pass (heat model v{1}: one smooth curve per input, more plants or shade never warm; v2 straight lines: R² {2:0.00})",
+   "ar": " إضافة إلى ثلاثة أعماق في نطاقات SWIR كما تراها البصمة الحرارية لـ Landsat البالغة {0:0} م، والأسطح نفسها في حلقات 0-150 و150-300 و300-500 م حول المربع، وارتفاع التضاريس، والمسافة إلى الصحراء المفتوحة، وحصة المربع الواقعة في ظل المباني عند مرور القمر الصناعي الساعة 10:30 (نموذج الحرارة v{1}: منحنى سلس لكل مدخل، والمزيد من النباتات أو الظل لا يرفع الحرارة أبدا؛ خطوط v2 المستقيمة: R² {2:0.00})",
+   "at": "UI/DistrictUI.cs:1514"
+  },
+  {
+   "en": " plus three SWIR band depths, seen through Landsat's {0:0} m thermal footprint",
+   "ar": " إضافة إلى ثلاثة أعماق في نطاقات SWIR كما تراها البصمة الحرارية لـ Landsat البالغة {0:0} م",
+   "at": "UI/DistrictUI.cs:1516"
+  },
+  {
+   "en": "Block-level (90 m) land surface temperature. Materials: EnMAP ({0}), unmixed with {1}. Heat model on EnMAP fractions{2}: spatial cross-validated R² {3:0.00} (first Sentinel-2 model: {4:0.00}), error ±{5:0.0} °C, same {6:N0} urban blocks.",
+   "ar": "درجة حرارة سطح الأرض على مستوى المربع (90 م). المواد: EnMAP ({0})، مفككة باستخدام {1}. نموذج الحرارة على نسب EnMAP{2}: R² بالتحقق المتقاطع المكاني {3:0.00} (نموذج Sentinel-2 الأول: {4:0.00})، الخطأ ±{5:0.0} °م، على المربعات الحضرية نفسها وعددها {6:N0}.",
+   "at": "UI/DistrictUI.cs:1519"
+  },
+  {
+   "en": "The full EnMAP spectrum ({0} components) is one of its inputs: R² {1:0.00} without it. Planting trees in a plan moves a block's spectrum from asphalt towards vegetation.",
+   "ar": "الطيف الكامل لـ EnMAP ({0} من المكونات) أحد مدخلاته: R² {1:0.00} بدونه. زراعة الأشجار في الخطة تنقل طيف المربع من الأسفلت نحو الغطاء النباتي.",
+   "at": "UI/DistrictUI.cs:1521"
+  },
+  {
+   "en": "Block-level (90 m) land surface temperature. Heat model: spatial cross-validated R² {0:0.00}, error ±{1:0.0} °C, {2:N0} urban blocks.",
+   "ar": "درجة حرارة سطح الأرض على مستوى المربع (90 م). نموذج الحرارة: R² بالتحقق المتقاطع المكاني {0:0.00}، الخطأ ±{1:0.0} °م، عدد المربعات الحضرية {2:N0}.",
+   "at": "UI/DistrictUI.cs:1524"
+  },
+  {
+   "en": "Hyperspectral EnMAP ({0}): the full spectrum explains heat at R² {1:0.00} vs {2:0.00} for the same scene at Sentinel-2's bands.",
+   "ar": "EnMAP فائق الطيفية ({0}): يفسر الطيف الكامل الحرارة بقيمة R² {1:0.00} مقابل {2:0.00} للمشهد نفسه بنطاقات Sentinel-2.",
+   "at": "UI/DistrictUI.cs:1530"
+  },
+  {
+   "en": "Hyperspectral EnMAP ({0}) explains heat at R² {1:0.00} vs {2:0.00} with Sentinel-2.",
+   "ar": "EnMAP فائق الطيفية ({0}) يفسر الحرارة بقيمة R² {1:0.00} مقابل {2:0.00} مع Sentinel-2.",
+   "at": "UI/DistrictUI.cs:1531"
+  },
+  {
+   "en": "<b>Surface ≠ air temperature.</b> Studies suggest city-wide cool roofs lower air temperature by ~0.1–0.33 °C per +0.1 roof albedo (Santamouris 2014, cited in Wang et al. 2020); the effect on air is smaller than on surfaces and spreads beyond the district.",
+   "ar": "<b>درجة حرارة السطح ≠ درجة حرارة الهواء.</b> تشير الدراسات إلى أن الأسطح الباردة على مستوى المدينة تخفض درجة حرارة الهواء بنحو ~0.1–0.33 °م لكل زيادة +0.1 في ألبيدو الأسطح (Santamouris 2014، مقتبس في Wang et al. 2020)؛ والأثر على الهواء أصغر منه على الأسطح ويمتد إلى ما وراء الحي.",
+   "at": "UI/DistrictUI.cs:1533"
+  },
+  {
+   "en": "Plan within the model's data: after the targeted plan, all {0} treated blocks still look like blocks the model learned from ({1} of {2} blocks are unusual already today).",
+   "ar": "الخطة ضمن بيانات النموذج: بعد الخطة الموجهة، لا تزال كل المربعات المعالجة وعددها {0} تشبه مربعات تعلم منها النموذج ({1} من أصل {2} مربع غير مألوفة منذ الآن).",
+   "at": "UI/DistrictUI.cs:1544"
+  },
+  {
+   "en": "Plan within the model's data: after the targeted plan, all {0} treated blocks still look like blocks the model learned from.",
+   "ar": "الخطة ضمن بيانات النموذج: بعد الخطة الموجهة، لا تزال كل المربعات المعالجة وعددها {0} تشبه مربعات تعلم منها النموذج.",
+   "at": "UI/DistrictUI.cs:1545"
+  },
+  {
+   "en": "<color=#FFB547>Plan partly outside the model's data:</color> after the targeted plan, {0} of {1} treated blocks have inputs unlike any block the model learned from ({2} already today); their tree cooling is less certain.",
+   "ar": "<color=#FFB547>الخطة خارج بيانات النموذج جزئيا:</color> بعد الخطة الموجهة، {0} من أصل {1} مربع معالج لها مدخلات لا تشبه أي مربع تعلم منه النموذج ({2} منها كذلك حاليا)؛ لذا فإن تبريد الأشجار فيها أقل يقينا.",
+   "at": "UI/DistrictUI.cs:1546"
+  },
+  {
+   "en": "Street trees: only {0} blocks here have enough paving to plant, too few to measure; Cairo's value is used.",
+   "ar": "أشجار الشوارع: عدد المربعات التي فيها رصف كاف للزراعة هنا {0} فقط، وهو أقل من أن يقاس؛ لذا تستخدم قيمة القاهرة.",
+   "at": "UI/DistrictUI.cs:1548"
+  },
+  {
+   "en": "Pocket parks: only {0} blocks here have enough bare ground, too few to measure; Cairo's value is used.",
+   "ar": "الحدائق الصغيرة: عدد المربعات التي فيها أرض جرداء كافية هنا {0} فقط، وهو أقل من أن يقاس؛ لذا تستخدم قيمة القاهرة.",
+   "at": "UI/DistrictUI.cs:1550"
+  },
+  {
+   "en": "street trees and pocket parks.",
+   "ar": "أشجار الشوارع والحدائق الصغيرة.",
+   "at": "UI/DistrictUI.cs:1553"
+  },
+  {
+   "en": "street trees.",
+   "ar": "أشجار الشوارع.",
+   "at": "UI/DistrictUI.cs:1553"
+  },
+  {
+   "en": "pocket parks.",
+   "ar": "الحدائق الصغيرة.",
+   "at": "UI/DistrictUI.cs:1553"
+  },
+  {
+   "en": "Capped at {0:0} °C per unit area, just beyond Cairo's strongest estimate: {1}",
+   "ar": "حد أقصى {0:0} °م لكل وحدة مساحة، أعلى بقليل من أقوى تقدير للقاهرة: {1}",
+   "at": "UI/DistrictUI.cs:1554"
+  },
+  {
+   "en": "Cool roofs and pavements: {0:0} to {1:0} K per unit albedo here; published studies span {2:0} to {3:0} K, so the stronger published values would cool more.",
+   "ar": "الأسطح والأرصفة الباردة: من {0:0} إلى {1:0} كلفن لكل وحدة ألبيدو هنا؛ وتتراوح الدراسات المنشورة بين {2:0} و{3:0} كلفن، لذا فإن القيم المنشورة الأقوى ستبرد أكثر.",
+   "at": "UI/DistrictUI.cs:1557"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> {0} · {1} SCENE · {2} · {3}",
+   "ar": "<color=#4FD6FF>></color> {0} · {1} مشهد · {2} · {3}",
+   "at": "UI/DistrictUI.cs:1572"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> {0} · {1} SCENES · {2} · {3}",
+   "ar": "<color=#4FD6FF>></color> {0} · {1} مشهد · {2} · {3}",
+   "at": "UI/DistrictUI.cs:1573"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> HEAT MODEL · ENMAP {0} · R² {1:0.00} SPATIAL CV (SENTINEL-2 {2:0.00}) · ±{3:0.0} °C · {4:N0} BLOCKS",
+   "ar": "<color=#4FD6FF>></color> نموذج الحرارة · EnMAP {0} · R² {1:0.00} تحقق متقاطع مكاني (Sentinel-2 {2:0.00}) · ±{3:0.0} °م · {4:N0} مربع",
+   "at": "UI/DistrictUI.cs:1577"
+  },
+  {
+   "en": "MATERIALS + FULL SPECTRUM",
+   "ar": "المواد + الطيف الكامل",
+   "at": "UI/DistrictUI.cs:1577"
+  },
+  {
+   "en": "MATERIAL FRACTIONS",
+   "ar": "نسب المواد",
+   "at": "UI/DistrictUI.cs:1577"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> HEAT MODEL · R² {0:0.00} SPATIAL CV · ±{1:0.0} °C · {2:N0} BLOCKS",
+   "ar": "<color=#4FD6FF>></color> نموذج الحرارة · R² {0:0.00} تحقق متقاطع مكاني · ±{1:0.0} °م · {2:N0} مربع",
+   "at": "UI/DistrictUI.cs:1579"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> {0} · {1:N0} RESIDENTS IN THIS DISTRICT",
+   "ar": "<color=#4FD6FF>></color> {0} · السكان في هذا الحي: {1:N0}",
+   "at": "UI/DistrictUI.cs:1580"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> DATA CONFIDENCE · {0:P0} HIGH · {1:P0} MEDIUM · {2:P0} LOW",
+   "ar": "<color=#4FD6FF>></color> موثوقية البيانات · {0:P0} مرتفعة · {1:P0} متوسطة · {2:P0} منخفضة",
+   "at": "UI/DistrictUI.cs:1582"
+  },
+  {
+   "en": "<color=#4FD6FF>></color> CREDITS · {0}",
+   "ar": "<color=#4FD6FF>></color> المصادر · {0}",
+   "at": "UI/DistrictUI.cs:1583"
+  },
+  {
+   "en": "MEDIUM",
+   "ar": "متوسط",
+   "at": "UI/DistrictUI.cs:ConfidenceNames"
+  },
+  {
+   "en": "HIGH",
+   "ar": "مرتفع",
+   "at": "UI/DistrictUI.cs:ConfidenceNames"
+  },
+  {
+   "en": "footprints missing",
+   "ar": "بصمات مبان ناقصة",
+   "at": "UI/DistrictUI.cs:ConfidenceCause"
+  },
+  {
+   "en": "heights estimated",
+   "ar": "ارتفاعات مقدرة",
+   "at": "UI/DistrictUI.cs:ConfidenceCause"
+  },
+  {
+   "en": "residents estimated",
+   "ar": "أعداد السكان مقدرة",
+   "at": "UI/DistrictUI.cs:ConfidenceCause"
+  },
+  {
+   "en": "Nasr City from the analysis: (a) Sentinel-2 summer photo, (b) surface materials at 10 m, (c) summer surface temperature per 90 m block, (d) heat risk: residents × °C above the typical block. White blocks in (d) are cooler than typical.",
+   "ar": "مدينة نصر من التحليل: (a) صورة Sentinel-2 صيفية، (b) مواد السطح بدقة 10 م، (c) درجة حرارة السطح صيفا لكل مربع 90 م، (d) خطر الحرارة: السكان × الدرجات °م فوق المربع المعتاد. المربعات البيضاء في (d) أبرد من المعتاد.",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "EnMAP: what each 30 m pixel is made of",
+   "ar": "EnMAP: مم يتكون كل بكسل 30 م",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Hyperspectral EnMAP (22 Apr 2025) unmixed with our spectral library of 47 pixels, each checked by eye: the fraction of sand, pale roof, dusty roof, asphalt, vegetation and shade in every pixel, and the residual (bottom right): low across the city, high in the bright south-east desert and construction areas, where our sand spectra do not cover all of Cairo's ground. Contains modified EnMAP data © DLR [2025].",
+   "ar": "بيانات EnMAP فائقة الطيفية (22 أبريل 2025) مفككة باستخدام مكتبتنا الطيفية المؤلفة من 47 بكسل، فحص كل منها بالعين: نسبة الرمال والسطح الفاتح والسطح المغبر والأسفلت والغطاء النباتي والظل في كل بكسل، والمتبقي (أسفل اليمين): منخفض في أنحاء المدينة، ومرتفع في الصحراء الساطعة جنوب شرق المدينة ومناطق الإنشاء، حيث لا تغطي أطياف الرمال لدينا كل أنواع أرض القاهرة. يحتوي على بيانات EnMAP معدلة © DLR [2025].",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "EnMAP material map of east Cairo",
+   "ar": "خريطة مواد EnMAP لشرق القاهرة",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "One class per 30 m pixel: spectral angle plus brightness and three absorption depths (1730, 2310, 2340 nm). Checked on labels the library never saw: 87% leave-one-out, open ground 80% sand, pure OpenStreetMap roofs 68% roof, 6% unclassified. Contains modified EnMAP data © DLR [2025].",
+   "ar": "فئة واحدة لكل بكسل 30 م: الزاوية الطيفية مع السطوع وثلاثة أعماق امتصاص (1730 و2310 و2340 نانومتر). فحصت على عينات لم ترها المكتبة: 87% بطريقة استبعاد عينة واحدة، والأرض المفتوحة 80% رمال، وأسطح OpenStreetMap الخالصة 68% أسطح، و6% غير مصنفة. يحتوي على بيانات EnMAP معدلة © DLR [2025].",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Nasr City: photo, materials, heat and risk",
+   "ar": "مدينة نصر: الصورة والمواد والحرارة والخطر",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "East Cairo: summer surface temperature",
+   "ar": "شرق القاهرة: درجة حرارة السطح صيفا",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "The model area. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature per 90 m block, centred on the typical urban block. Bare desert (orange) is hotter than the built, irrigated city (blue). The box is the Nasr City district shown in this app.",
+   "ar": "منطقة النموذج. (a) صورة Sentinel-2 صيفية؛ (b) درجة حرارة السطح صيفا من Landsat لكل مربع 90 م، متمركزة على المربع الحضري المعتاد. الصحراء الجرداء (البرتقالي) أشد حرارة من المدينة المبنية والمروية (الأزرق). الإطار هو حي مدينة نصر المعروض في هذا التطبيق.",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Measured vs predicted block temperature, with whole 1 km areas hidden while the model learned (spatial cross-validation). Good enough to compare cooling measures, not to predict one block exactly.",
+   "ar": "درجة حرارة المربعات المقيسة مقابل المتوقعة، مع إخفاء مناطق كاملة بمساحة 1 كم أثناء تعلم النموذج (تحقق متقاطع مكاني). دقته كافية لمقارنة إجراءات التبريد، لا للتنبؤ بدرجة مربع واحد بعينه.",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "How well each set of satellite bands explains block surface temperature, tested on hidden 1, 2 and 3 km areas. EnMAP's full spectrum explains heat at R² 0.53 vs 0.33 for the same scene at Sentinel-2's bands. Contains modified EnMAP data © DLR [2025].",
+   "ar": "مدى قدرة كل مجموعة من نطاقات الأقمار الصناعية على تفسير درجة حرارة سطح المربعات، مختبرة على مناطق مخفية بأبعاد 1 و2 و3 كم. يفسر الطيف الكامل لـ EnMAP الحرارة بقيمة R² 0.53 مقابل 0.33 للمشهد نفسه بنطاقات Sentinel-2. يحتوي على بيانات EnMAP معدلة © DLR [2025].",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Surface vs air temperature",
+   "ar": "درجة حرارة السطح مقابل درجة حرارة الهواء",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Our maps are surface temperature at the satellite's 10:30 pass. On an average summer day the district's surface is about 13 °C hotter than the air measured at Cairo Airport at that moment; the air peaks around 35 °C at 15:00. Orange: ERA5-Land ground temperature (Copernicus, 9 km), the shape of the day, not a roof value. Cooling a surface cools the air above it much less (report section 6.1).",
+   "ar": "خرائطنا تمثل درجة حرارة السطح عند مرور القمر الصناعي الساعة 10:30. في يوم صيفي متوسط يكون سطح الحي أشد حرارة بنحو 13 °م من الهواء المقيس في مطار القاهرة في اللحظة نفسها؛ ويبلغ الهواء ذروته نحو 35 °م الساعة 15:00. البرتقالي: درجة حرارة الأرض من ERA5-Land (Copernicus، 9 كم)، يبين شكل اليوم لا قيمة سطح بعينه. تبريد السطح يبرد الهواء فوقه بقدر أقل بكثير (القسم 6.1 من التقرير).",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Change in Nasr City's heat exposure. Blue: each measure at full adoption in every block. Orange: cool roofs and pocket parks on only the riskiest third of blocks.",
+   "ar": "التغير في التعرض للحرارة في مدينة نصر. الأزرق: كل إجراء مطبق بالكامل في كل المربعات. البرتقالي: أسطح باردة وحدائق صغيرة على الثلث الأعلى خطرا من المربعات فقط.",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "Urban growth 2016–2023",
+   "ar": "النمو العمراني 2016–2023",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  },
+  {
+   "en": "From Google Open Buildings Temporal: (a) block classes, same colours as this view; (b) building footprint area per year; (c) mean summer surface temperature of blocks built before 2016, built 2016–2023 and still open.",
+   "ar": "من Google Open Buildings Temporal: (a) فئات المربعات، بألوان هذا العرض نفسها؛ (b) مساحة بصمات المباني لكل سنة؛ (c) متوسط درجة حرارة السطح صيفا للمربعات المبنية قبل 2016، والمبنية بين 2016 و2023، والتي ما زالت مفتوحة.",
+   "at": "Editor/ProjectSetup.cs:AnalysisFigures (scene; DistrictUI.ShowFigure via L.TryExact)"
+  }
+ ]
+}

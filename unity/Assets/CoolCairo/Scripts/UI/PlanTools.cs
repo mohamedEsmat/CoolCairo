@@ -54,7 +54,7 @@ namespace CoolCairo
         {
             var root = (RectTransform)transform;
             const float top = -16 - 56 - 14 - 112 - 10;   // the PLAN RESULTS / ASK row
-            _toggle = _dash.MakeButton(root, ToggleName, "▸  TOOLS", 12, out _toggleLabel);
+            _toggle = _dash.MakeButton(root, ToggleName, L.T("▸  TOOLS"), 12, out _toggleLabel);
             var trt = (RectTransform)_toggle.transform;
             trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(1, 1);
             trt.anchoredPosition = new Vector2(-16 - 190 - 8 - 96 - 8, top);
@@ -66,7 +66,7 @@ namespace CoolCairo
             _panel.anchoredPosition = new Vector2(-16, top - 30 - 8);
             _panel.sizeDelta = new Vector2(PanelWidth, 0);
             PlanDashboard.Column(_panel.gameObject, new RectOffset(16, 16, 12, 14), 6, fit: true);
-            _dash.Section(_panel, "⌜ PLANNING TOOLS ⌝");
+            _dash.Section(_panel, L.T("⌜ PLANNING TOOLS ⌝"));
             BuildSelection(_panel);
             BuildFilter(_panel);
             BuildFiles(_panel);
@@ -118,7 +118,7 @@ namespace CoolCairo
             }
             _panel.gameObject.SetActive(open);
             if (_legend != null) _legend.SetActive(!open && !_dash.Open && (_ask == null || !_ask.Open));
-            _toggleLabel.text = open ? "▾  TOOLS" : "▸  TOOLS";
+            _toggleLabel.text = open ? L.T("▾  TOOLS") : L.T("▸  TOOLS");
             _toggle.targetGraphic.color = open ? HudStyle.Accent : HudStyle.Button;
             _toggleLabel.color = open ? HudStyle.AccentText : HudStyle.Text;
             if (open) _panel.SetAsLastSibling();

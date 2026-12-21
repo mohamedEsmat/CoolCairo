@@ -35,11 +35,22 @@ namespace CoolCairo
             public int CityIndex => City == null ? -1 : Array.IndexOf(CityCatalog.All, City);
 
             public string Status => Analysed
-                ? $"Analysed: {City.Place}. Open the 3D district to plan cooling."
+                ? L.F($"Analysed: {City.PlaceShown}. Open the 3D district to plan cooling.")
                 : City != null
-                    ? $"Not analysed yet: {City.Name} is on the list of next cities. Nearest analysed district: {Nearest.Place} ({NearestKm:N0} km)."
-                    : $"Not analysed yet. Nearest analysed district: {Nearest.Place} ({NearestKm:N0} km).";
+                    ? L.F($"Not analysed yet: {City.NameShown} is on the list of next cities. Nearest analysed district: {Nearest.PlaceShown} ({NearestKm:N0} km).")
+                    : L.F($"Not analysed yet. Nearest analysed district: {Nearest.PlaceShown} ({NearestKm:N0} km).");
+
+            // Name for the screen: our own cities and typed coordinates in the app's language
+            // (Name stays English: it names the analysis and its folder).
+            public string NameShown => Source == "coordinates" ? LatLonShown(Lat, Lon)
+                : Source == "city list" && City != null ? (City.Live ? City.PlaceShown : City.NameShown)
+                : Name;
         }
+
+        // "30.060° N, 31.340° E" in the app's language.
+        public static string LatLonShown(float lat, float lon) =>
+            (lat >= 0 ? L.F($"{Math.Abs(lat):0.000}° N") : L.F($"{Math.Abs(lat):0.000}° S")) + L.T(", ") +
+            (lon >= 0 ? L.F($"{Math.Abs(lon):0.000}° E") : L.F($"{Math.Abs(lon):0.000}° W"));
 
         // "30.06, 31.34", "30.06 31.34", "30.06N 31.34E", "33.58° N, 7.56° W".
         static readonly Regex Coords = new Regex(
@@ -113,7 +124,7 @@ namespace CoolCairo
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success)
                 {
-                    fail("Name search needs internet. Offline, type coordinates, e.g. 30.06, 31.34");
+                    fail(L.T("Name search needs internet. Offline, type coordinates, e.g. 30.06, 31.34"));
                     yield break;
                 }
                 Places found = null;
@@ -124,7 +135,7 @@ namespace CoolCairo
                     !float.TryParse(p.lat, NumberStyles.Float, CultureInfo.InvariantCulture, out float lat) ||
                     !float.TryParse(p.lon, NumberStyles.Float, CultureInfo.InvariantCulture, out float lon))
                 {
-                    fail($"No place found for \"{q.Trim()}\".");
+                    fail(L.F($"No place found for \"{q.Trim()}\"."));
                     yield break;
                 }
                 // "Jeddah, Makkah Province, Saudi Arabia": keep the first and last parts.

@@ -107,7 +107,7 @@ namespace CoolCairo
             string json = CityCatalog.Json(city, districtJson);
             if (json == null)
             {
-                _toast = $"{city.Name}: district data missing from this build.";
+                _toast = L.F($"{city.NameShown}: district data missing from this build.");
                 _toastUntil = Time.time + 3.5f;
                 yield break;
             }
@@ -271,6 +271,7 @@ namespace CoolCairo
             if (Input.GetKeyDown(KeyCode.Space) && GUIUtility.keyboardControl == 0) SkipIntro();
             // H, unless it is being typed into the search field.
             if (AskingExit && Input.GetKeyDown(KeyCode.Escape)) AskExit(false);
+            if (AskingLanguage && Input.GetKeyDown(KeyCode.Escape)) AskLanguage(false);
             if (!Modal && Input.GetKeyDown(KeyCode.H) && GUIUtility.keyboardControl == 0 && _phase == Phase.Globe) SetHudHidden(!HudHidden);
         }
 
@@ -320,7 +321,7 @@ namespace CoolCairo
             if (_phase != Phase.Globe) return;
             var city = Cities[index];
             if (city.Live) StartCoroutine(CityLoading(city));
-            else { _toast = $"{city.Name}: coming soon — the pipeline runs on any city with Landsat and Sentinel-2 coverage."; _toastUntil = Time.time + 3.5f; }
+            else { _toast = L.F($"{city.NameShown}: coming soon — the pipeline runs on any city with Landsat and Sentinel-2 coverage."); _toastUntil = Time.time + 3.5f; }
         }
 
         // ---------- Globe search (app v1.4) ----------
@@ -348,7 +349,7 @@ namespace CoolCairo
             if (r != null) { ShowResult(r); return; }
             if (string.IsNullOrWhiteSpace(_query) || _searching) return;
             // Nominatim asks for at most one request per second.
-            if (Time.time < _nextOnline) { _searchError = "One search per second, please."; return; }
+            if (Time.time < _nextOnline) { _searchError = L.T("One search per second, please."); return; }
             _searching = true;
             _nextOnline = Time.time + 1.1f;
             StartCoroutine(GlobeSearch.Online(_query,
@@ -422,14 +423,14 @@ namespace CoolCairo
         {
             var b = new Rect(panel.xMax - 16 - 44, panel.y + 11, 44, 22);
             Outline(b, new Color(Cyan.r, Cyan.g, Cyan.b, 0.45f));
-            if (GUI.Button(b, folded ? "[+]" : "[−]", _fold)) ToggleFold(id);
+            if (ArabicGui.Button(b, folded ? "[+]" : "[−]", _fold)) ToggleFold(id);
         }
 
         void DrawSearch()
         {
             var r = SearchRect;
             Panel(r);
-            GUI.Label(new Rect(r.x + 16, r.y + 12, 400, 22), "02 // SEARCH A CITY OR COORDINATES", _section);
+            ArabicGui.Label(new Rect(r.x + 16, r.y + 12, 400, 22), L.T("02 // SEARCH A CITY OR COORDINATES"), _section);
             FoldButton(r, SearchFold, SearchFolded);
             if (SearchFolded) return;
             var field = new Rect(r.x + 16, r.y + 38, r.width - 32 - 112, 32);
@@ -447,40 +448,40 @@ namespace CoolCairo
             GUI.SetNextControlName("GlobeSearch");
             _query = GUI.TextField(new Rect(field.x + 4, field.y, field.width - 8, field.height), _query, 80, _input);
             if (_query.Length == 0 && GUI.GetNameOfFocusedControl() != "GlobeSearch")
-                GUI.Label(new Rect(field.x + 10, field.y + 7, field.width - 20, 22),
-                          "City name or lat, lon   e.g.  Jeddah  ·  21.54, 39.17", _placeholder);
+                ArabicGui.Label(new Rect(field.x + 10, field.y + 7, field.width - 20, 22),
+                                L.T("City name or lat, lon   e.g.  Jeddah  ·  21.54, 39.17"), _placeholder);
             Panel(button, brackets: false);
-            if (GUI.Button(button, _searching ? "…" : "SEARCH", _exitStyle)) Search(_query);
+            if (ArabicGui.Button(button, _searching ? "…" : L.T("SEARCH"), _exitStyle)) Search(_query);
 
             if (!HasCard) return;
             var c = CardRect;
             Panel(c);
             if (_searching)
             {
-                GUI.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 24), $"Looking up \"{_query.Trim()}\" on OpenStreetMap…", _body);
+                ArabicGui.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 24), L.F($"Looking up \"{_query.Trim()}\" on OpenStreetMap…"), _body);
                 return;
             }
             if (_searchError != null)
             {
-                GUI.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 48), $"<color=#FFB547>{_searchError}</color>", _body);
+                ArabicGui.Label(new Rect(c.x + 16, c.y + 14, c.width - 32, 48), $"<color=#FFB547>{_searchError}</color>", _body);
                 return;
             }
             var s = LastSearch;
-            GUI.Label(new Rect(c.x + 16, c.y + 10, c.width - 32, 24), s.Name, _bold);
-            string where = $"{Mathf.Abs(s.Lat):0.000}° {(s.Lat >= 0 ? "N" : "S")}, {Mathf.Abs(s.Lon):0.000}° {(s.Lon >= 0 ? "E" : "W")}";
-            string from = s.Source == "OpenStreetMap" ? "place from OpenStreetMap Nominatim, © OpenStreetMap contributors"
-                        : s.Source == "coordinates" ? "coordinates as typed" : "on the CoolCairo city list";
-            GUI.Label(new Rect(c.x + 16, c.y + 34, c.width - 32, 20), $"{where}  ·  {from}", _small);
+            ArabicGui.Label(new Rect(c.x + 16, c.y + 10, c.width - 32, 24), s.NameShown, _bold);
+            string where = GlobeSearch.LatLonShown(s.Lat, s.Lon);
+            string from = s.Source == "OpenStreetMap" ? L.T("place from OpenStreetMap Nominatim, © OpenStreetMap contributors")
+                        : s.Source == "coordinates" ? L.T("coordinates as typed") : L.T("on the CoolCairo city list");
+            ArabicGui.Label(new Rect(c.x + 16, c.y + 34, c.width - 32, 20), $"{where}  ·  {from}", _small);
             string color = s.Analysed ? "#4CD08A" : "#FFB547";
             string status = !s.Analysed && _job?.State == CityAnalysis.Phase.Running
-                ? $"Being analysed on this PC now ({_job.Name}). Nearest analysed district: {s.Nearest.Place} ({s.NearestKm:N0} km)."
+                ? L.F($"Being analysed on this PC now ({_job.Name}). Nearest analysed district: {s.Nearest.PlaceShown} ({s.NearestKm:N0} km).")
                 : s.Status;
-            GUI.Label(new Rect(c.x + 16, c.y + 56, c.width - 32, 40), $"<color={color}>{status}</color>", _body);
+            ArabicGui.Label(new Rect(c.x + 16, c.y + 56, c.width - 32, 40), $"<color={color}>{status}</color>", _body);
             if (s.Analysed)
             {
                 var open = new Rect(c.x + 16, c.yMax - 40, 220, 30);
                 Panel(open, brackets: false);
-                if (GUI.Button(open, "OPEN 3D DISTRICT  ›", _exitStyle) && !globeCamera.Busy) OnCityChosen(s.CityIndex);
+                if (ArabicGui.Button(open, L.T("OPEN 3D DISTRICT  ›"), _exitStyle) && !globeCamera.Busy) OnCityChosen(s.CityIndex);
             }
             else DrawAnalysis(c, s);
         }
@@ -541,7 +542,7 @@ namespace CoolCairo
         {
             var b = new Rect(c.x + 16, c.y + y, width, 30);
             Panel(b, brackets: false);
-            return GUI.Button(b, text, _exitStyle) && !globeCamera.Busy;
+            return ArabicGui.Button(b, text, _exitStyle) && !globeCamera.Busy;
         }
 
         // The free Tanager check: date and cloud of the clearest scene, or none (the pipeline then
@@ -549,11 +550,11 @@ namespace CoolCairo
         static string Tanager(CityAnalysis job)
         {
             if (job.Tanager == null) return "…";
-            if (job.Tanager.Count == 0) return "none here (Sentinel-2 only)";
+            if (job.Tanager.Count == 0) return L.T("none here (Sentinel-2 only)");
             var best = job.Tanager[0];
             string when = best.datetime.Length >= 10 ? best.datetime.Substring(0, 10) : best.datetime;
             string colour = best.cloud <= 20 ? Green : Amber;
-            return $"<color={colour}>{job.Tanager.Count} · best {when}, {best.cloud:0}% cloud</color>";
+            return L.F($"<color={colour}>{job.Tanager.Count} · best {when}, {best.cloud:0}% cloud</color>");
         }
 
         void DrawAnalysis(Rect c, GlobeSearch.Result s)
@@ -565,78 +566,79 @@ namespace CoolCairo
             switch (state)
             {
                 case CityAnalysis.Phase.Idle:
-                    GUI.Label(Line(98), job?.CheckError != null ? $"<color={Amber}>{job.CheckError}</color>"
-                        : CityAnalysis.CanRun ? "ANALYZE checks the satellite archive here, then runs the pipeline on this PC."
-                        : "ANALYZE checks the satellite archive here (this build has no pipeline to run it).", _small);
-                    if (CardButton(c, 126, "ANALYZE THIS PLACE  ›")) Analyze();
+                    ArabicGui.Label(Line(98), job?.CheckError != null ? $"<color={Amber}>{job.CheckError}</color>"
+                        : CityAnalysis.CanRun ? L.T("ANALYZE checks the satellite archive here, then runs the pipeline on this PC.")
+                        : L.T("ANALYZE checks the satellite archive here (this build has no pipeline to run it)."), _small);
+                    if (CardButton(c, 126, L.T("ANALYZE THIS PLACE  ›"))) Analyze();
                     break;
 
                 case CityAnalysis.Phase.Checking:
                 case CityAnalysis.Phase.Checked:
                 case CityAnalysis.Phase.Requested:
-                    Row(Line(96), "Landsat 8/9 · clear summer scenes, 2023–25", Count(job.Landsat, CityAnalysis.MinScenes, "archive did not answer"));
-                    Row(Line(118), "Sentinel-2 · clear summer scenes, 2023–25", Count(job.Sentinel2, CityAnalysis.MinScenes, "archive did not answer"));
-                    Row(Line(140), "OpenStreetMap buildings in the 2.2 km district", Count(job.Buildings, CityAnalysis.MinBuildings, "not counted (OSM servers busy)"));
-                    Row(Line(162), $"Residents · WorldPop 2024{(job.Iso3 != null ? $" ({job.Iso3})" : "")}",
-                        job.WorldPop == 1 ? $"<color={Green}>✓</color>" : job.WorldPop == 0 ? $"<color={Amber}>GHS-POP 2025 instead</color>"
-                        : job.WorldPop == -2 ? "not checked" : "…");
-                    Row(Line(184), "Tanager hyperspectral · Planet free scenes", Tanager(job));
+                    Row(Line(96), L.T("Landsat 8/9 · clear summer scenes, 2023–25"), Count(job.Landsat, CityAnalysis.MinScenes, L.T("archive did not answer")));
+                    Row(Line(118), L.T("Sentinel-2 · clear summer scenes, 2023–25"), Count(job.Sentinel2, CityAnalysis.MinScenes, L.T("archive did not answer")));
+                    Row(Line(140), L.T("OpenStreetMap buildings in the 2.2 km district"), Count(job.Buildings, CityAnalysis.MinBuildings, L.T("not counted (OSM servers busy)")));
+                    Row(Line(162), job.Iso3 != null ? L.F($"Residents · WorldPop 2024 ({job.Iso3})") : L.T("Residents · WorldPop 2024"),
+                        job.WorldPop == 1 ? $"<color={Green}>✓</color>" : job.WorldPop == 0 ? $"<color={Amber}>{L.T("GHS-POP 2025 instead")}</color>"
+                        : job.WorldPop == -2 ? L.T("not checked") : "…");
+                    Row(Line(184), L.T("Tanager hyperspectral · Planet free scenes"), Tanager(job));
                     if (state == CityAnalysis.Phase.Checking) break;
                     if (state == CityAnalysis.Phase.Requested)
                     {
-                        GUI.Label(Line(210, 36), $"<color={Green}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: " +
-                                                 $"the command is in {job.Dir}\\request.json", _small);
-                        if (CardButton(c, 248, "OPEN FOLDER  ›", 180)) Application.OpenURL("file:///" + job.Dir.Replace('\\', '/'));
+                        ArabicGui.Label(Line(210, 36), L.F($"<color={Green}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: the command is in {job.Dir}\\request.json"), _small);
+                        if (CardButton(c, 248, L.T("OPEN FOLDER  ›"), 180)) Application.OpenURL("file:///" + job.Dir.Replace('\\', '/'));
                         break;
                     }
                     if (!job.Ready)
                     {
-                        GUI.Label(Line(210, 36), $"<color={Amber}>{job.CheckError ?? "Too few clear summer scenes or mapped buildings here for a reliable district."}</color>", _small);
-                        if (job.CheckError != null && CardButton(c, 248, "CHECK AGAIN  ›", 180)) StartCoroutine(job.Check());
+                        ArabicGui.Label(Line(210, 36), $"<color={Amber}>{job.CheckError ?? L.T("Too few clear summer scenes or mapped buildings here for a reliable district.")}</color>", _small);
+                        if (job.CheckError != null && CardButton(c, 248, L.T("CHECK AGAIN  ›"), 180)) StartCoroutine(job.Check());
                         break;
                     }
-                    GUI.Label(Line(210, 36), CityAnalysis.CanRun
-                        ? $"<color={Green}>Ready.</color> The pipeline runs here in the background, about 20–30 min the first time " +
-                          "(it downloads the scenes). You can keep using the app."
-                        : $"<color={Green}>Ready.</color> This build has no pipeline: SAVE REQUEST writes the place and the command " +
-                          "to run on a PC with the CoolCairo repository.", _small);
-                    if (CardButton(c, 248, CityAnalysis.CanRun ? "RUN ANALYSIS  ›" : "SAVE REQUEST  ›")) job.Start();
+                    ArabicGui.Label(Line(210, 36), CityAnalysis.CanRun
+                        ? L.F($"<color={Green}>Ready.</color> The pipeline runs here in the background, about 20–30 min the first time (it downloads the scenes). You can keep using the app.")
+                        : L.F($"<color={Green}>Ready.</color> This build has no pipeline: SAVE REQUEST writes the place and the command to run on a PC with the CoolCairo repository."), _small);
+                    if (CardButton(c, 248, CityAnalysis.CanRun ? L.T("RUN ANALYSIS  ›") : L.T("SAVE REQUEST  ›"))) job.Start();
                     break;
 
                 case CityAnalysis.Phase.Running:
-                    GUI.Label(Line(96), $"<color=#E6F1FF>STEP {Mathf.Min(job.Step + 1, job.Steps)} / {job.Steps}</color>  ·  {job.Stage}", _small);
+                    // The stage is one of the pipeline's fixed stage names (analyze_city.py STAGES).
+                    ArabicGui.Label(Line(96), L.F($"<color=#E6F1FF>STEP {Mathf.Min(job.Step + 1, job.Steps)} / {job.Steps}</color>  ·  {L.T(job.Stage)}"), _small);
                     var bar = Line(122, 8);
                     Fill(bar, new Color(0.11f, 0.17f, 0.25f));
                     float frac = Mathf.Clamp01((job.Step + 0.5f) / job.Steps);
                     Fill(new Rect(bar.x, bar.y, bar.width * frac, bar.height), new Color(1f, 0.54f, 0.24f));
-                    GUI.Label(Line(136), Trim(job.Detail, 96), _small);
-                    GUI.Label(Line(160, 30), $"{job.ElapsedSeconds / 60} min so far  ·  runs in the background: keep exploring, " +
-                                             "or even close the app; it is picked up again here.", _small);
+                    ArabicGui.Label(Line(136), Trim(job.Detail, 96), _small);   // the pipeline's own output line
+                    ArabicGui.Label(Line(160, 30), L.F($"{job.ElapsedSeconds / 60} min so far  ·  runs in the background: keep exploring, or even close the app; it is picked up again here."), _small);
                     break;
 
                 case CityAnalysis.Phase.Done:
-                    GUI.Label(Line(98), $"<color={Green}>✓ Analysed</color> in {Mathf.Max(1, job.ElapsedSeconds / 60)} min. The district is on the city list now.", _small);
-                    GUI.Label(Line(120, 36), job.ModelLine, _small);
-                    if (CardButton(c, 160, "OPEN 3D DISTRICT  ›") && job.Result != null)
+                    ArabicGui.Label(Line(98), L.F($"<color={Green}>✓ Analysed</color> in {Mathf.Max(1, job.ElapsedSeconds / 60)} min. The district is on the city list now."), _small);
+                    ArabicGui.Label(Line(120, 36), job.ModelLine, _small);
+                    if (CardButton(c, 160, L.T("OPEN 3D DISTRICT  ›")) && job.Result != null)
                         OnCityChosen(System.Array.IndexOf(CityCatalog.All, job.Result));
                     break;
 
                 case CityAnalysis.Phase.Failed:
-                    GUI.Label(Line(96, 52), $"<color={Amber}>The analysis stopped.</color> {Trim(job.Detail, 220)}", _small);
-                    if (CardButton(c, 146, "RUN AGAIN  ›", 180)) job.Start();
+                    ArabicGui.Label(Line(96, 52), L.F($"<color={Amber}>The analysis stopped.</color> {Trim(job.Detail, 220)}"), _small);
+                    if (CardButton(c, 146, L.T("RUN AGAIN  ›"), 180)) job.Start();
                     break;
             }
         }
 
         void Row(Rect r, string label, string value)
         {
-            GUI.Label(r, label, _small);
-            GUI.Label(new Rect(r.x, r.y, r.width, r.height), value, _rightSmall);
+            ArabicGui.Label(r, label, _small);
+            if (!L.Arabic) { GUI.Label(new Rect(r.x, r.y, r.width, r.height), value, _rightSmall); return; }
+            // Right to left the label sits on the right, so the value goes to the left end.
+            var st = ArabicGui.Styled(_rightSmall);
+            var shown = new GUIContent(ArabicGui.Text(value, _rightSmall, r.width));
+            GUI.Label(new Rect(r.x, r.y, Mathf.Min(r.width, st.CalcSize(shown).x), r.height), shown, st);
         }
 
         static string Count(int n, int min, string failed) =>
             n == -1 ? "…" : n == -2 ? failed
-            : n >= min ? $"<color={Green}>{n:N0}  ✓</color>" : $"<color={Amber}>{n:N0}  (need {min})</color>";
+            : n >= min ? $"<color={Green}>{n:N0}  ✓</color>" : L.F($"<color={Amber}>{n:N0}  (need {min})</color>");
 
         static string Trim(string s, int max) => string.IsNullOrEmpty(s) ? "" : s.Length <= max ? s : s.Substring(0, max - 1) + "…";
 
@@ -649,7 +651,7 @@ namespace CoolCairo
             if (_phase == Phase.CityLoading || _panelAlpha > 0f) DrawLoading(_panelAlpha);
             if (_phase == Phase.Globe && _curtain <= 0f)
             {
-                GUI.enabled = !AskingExit;   // behind the question the panels stay visible but do not react
+                GUI.enabled = !AskingExit && !AskingLanguage;   // behind a question the panels stay visible but do not react
                 if (Choosing) DrawChooser();
                 else if (!HudHidden) DrawGlobeUI();
                 else
@@ -659,18 +661,19 @@ namespace CoolCairo
                     float a = Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(_hiddenAt + 3f - Time.unscaledTime));
                     var prev = GUI.color;
                     GUI.color = new Color(1, 1, 1, a);
-                    GUI.Label(new Rect(Screen.width / 2f - 200, Screen.height - 42, 400, 24), "H  ·  SHOW PANELS", _foldHint);
+                    ArabicGui.Label(new Rect(Screen.width / 2f - 200, Screen.height - 42, 400, 24), L.T("H  ·  SHOW PANELS"), _foldHint);
                     GUI.color = prev;
                 }
                 GUI.enabled = true;
                 if (AskingExit) DrawExitQuestion();
+                if (AskingLanguage) DrawLanguageQuestion();
             }
             if (_showFlyInCaption && _data.flyIn != null)
-                GUI.Label(new Rect(28, Screen.height - 44, 700, 24),
-                          $"Sentinel-2  ·  {_data.flyIn.date}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{_data.flyIn.date.Substring(0, 4)}]", _subtitle);
+                ArabicGui.Label(new Rect(28, Screen.height - 44, 700, 24),
+                                L.F($"Sentinel-2  ·  {_data.flyIn.date}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{_data.flyIn.date.Substring(0, 4)}]"), _subtitle);
             bool intro = _phase != Phase.Globe || _curtain > 0f || !globeCamera.UserControl;
             if (intro && _fadeToBlack <= 0f && _started)
-                GUI.Label(new Rect(Screen.width - 220, Screen.height - 44, 192, 24), "SPACE  ·  skip", _skipHint);
+                ArabicGui.Label(new Rect(Screen.width - 220, Screen.height - 44, 192, 24), L.T("SPACE  ·  skip"), _skipHint);
             if (_fadeToBlack > 0f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, _fadeToBlack));
         }
 
@@ -690,27 +693,30 @@ namespace CoolCairo
             Panel(panel);
 
             GUILayout.BeginArea(new Rect(panel.x + 28, panel.y + 22, w - 56, h - 44));
-            GUILayout.Label($"[ COOLCAIRO <color=#4FD6FF>//</color> {_data.name.ToUpperInvariant()} ]", _title);
-            GUILayout.Label($"Urban heat decision support  ·  {(CityCatalog.CairoSelected ? "East Cairo" : _data.CityName)}", _subtitle);
-            GUILayout.Label(_data.TrustLine, _small);
+            float tw = w - 56;
+            LayoutLabel($"[ COOLCAIRO <color=#4FD6FF>//</color> {L.T(_data.name).ToUpperInvariant()} ]", _title, tw);
+            LayoutLabel(L.F($"Urban heat decision support  ·  {(CityCatalog.CairoSelected ? L.T("East Cairo") : L.T(_data.CityName))}"), _subtitle, tw);
+            LayoutLabel(_data.TrustLine, _small, tw);
             GUILayout.Space(14);
-            GUILayout.Label("01 // SATELLITE ARCHIVE AND DATA FOR THIS CITY", _section);
+            LayoutLabel(L.T("01 // SATELLITE ARCHIVE AND DATA FOR THIS CITY"), _section, tw);
             GUILayout.Space(6);
 
             foreach (var s in syncs) SourceRow(s);
             if (!hasEnmap) // EnMAP was not processed for this city.
-                StaticRow("EnMAP", "HSI", "Hyperspectral heat drivers  ·  no cloud-free EnMAP scene over this district yet",
-                          "Not available", Idle);
+                StaticRow("EnMAP", L.T("HSI"), L.T("Hyperspectral heat drivers  ·  no cloud-free EnMAP scene over this district yet"),
+                          L.T("Not available"), Idle);
             BuildingsRow();
             GrowthRow();
-            StaticRow(_data.ResidentsFromGhsl ? "GHS-POP 2025" : "WorldPop 2024", "POP",
-                      (_data.ResidentsFromGhsl ? "Residents per block (fallback: no WorldPop file for this country)  ·  "
-                                               : "Residents per block (census counts mapped onto satellite-detected buildings)  ·  ") +
-                      $"{_data.blocks.population.Where(p => p > 0).Sum():N0} residents in the district", "✓ Ready", Good);
+            var residents = _data.blocks.population.Where(p => p > 0).Sum();
+            StaticRow(_data.ResidentsFromGhsl ? "GHS-POP 2025" : "WorldPop 2024", L.T("POP"),
+                      _data.ResidentsFromGhsl
+                          ? L.F($"Residents per block (fallback: no WorldPop file for this country)  ·  {residents:N0} residents in the district")
+                          : L.F($"Residents per block (census counts mapped onto satellite-detected buildings)  ·  {residents:N0} residents in the district"),
+                      L.T("✓ Ready"), Good);
             bool ready = _districtLoad.progress >= 0.9f;
-            StaticRow($"{_data.name} district", "3D",
-                $"{_data.BlockCount} blocks · {_data.buildings.count:N0} buildings · model R² {(_data.HasEnmap ? _data.enmap.r2Enmap : _data.model.r2SpatialCv):0.00}",
-                ready ? "✓ Ready" : "Preparing…", ready ? Good : Busy);
+            StaticRow(L.F($"{L.T(_data.name)} district"), "3D",
+                L.F($"{_data.BlockCount} blocks · {_data.buildings.count:N0} buildings · model R² {(_data.HasEnmap ? _data.enmap.r2Enmap : _data.model.r2SpatialCv):0.00}"),
+                ready ? L.T("✓ Ready") : L.T("Preparing…"), ready ? Good : Busy);
 
             GUILayout.FlexibleSpace();
             float done = syncs.Count(s => s.State >= SyncState.Complete) + (ready ? 1 : 0);
@@ -718,10 +724,10 @@ namespace CoolCairo
             Fill(bar, new Color(1, 1, 1, 0.12f));
             Fill(new Rect(bar.x, bar.y, bar.width * done / (syncs.Count + 1), bar.height), Good);
             GUILayout.Space(6);
-            string enmapNote = _data.hyperspectral != null && _data.hyperspectral.available == 1
-                ? $" · DLR EOC Geoservice (EnMAP). {_data.hyperspectral.attribution}." : ".";
-            GUILayout.Label("Sources: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2)" +
-                            enmapNote + " Analysis precomputed from these scenes.", _small);
+            LayoutLabel(_data.hyperspectral != null && _data.hyperspectral.available == 1
+                ? L.F($"Sources: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2) · DLR EOC Geoservice (EnMAP). {_data.hyperspectral.attribution}. Analysis precomputed from these scenes.")
+                : L.T("Sources: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2). Analysis precomputed from these scenes."),
+                _small, tw);
             GUILayout.EndArea();
             GUI.color = prev;
         }
@@ -734,11 +740,11 @@ namespace CoolCairo
             var src = s.Source;
             string status = s.State switch
             {
-                SyncState.Waiting => "Waiting",
-                SyncState.Querying => "Querying archive…",
-                SyncState.Downloading => "Downloading preview…",
-                SyncState.Complete => $"✓ Completed · {s.Found}/{src.sceneIds.Length} scenes",
-                _ => "Offline · using prepared data",
+                SyncState.Waiting => L.T("Waiting"),
+                SyncState.Querying => L.T("Querying archive…"),
+                SyncState.Downloading => L.T("Downloading preview…"),
+                SyncState.Complete => L.F($"✓ Completed · {s.Found}/{src.sceneIds.Length} scenes"),
+                _ => L.T("Offline · using prepared data"),
             };
             var color = s.State switch
             {
@@ -749,10 +755,10 @@ namespace CoolCairo
             };
             var hs = _data.hyperspectral;
             string detail = src.satellite == "EnMAP" && hs != null && hs.available == 1
-                ? $"{src.use}  ·  224 bands  ·  {src.firstDate}  ·  explains heat R² {hs.r2Hyperspectral:0.00} vs {hs.r2Multispectral:0.00} multispectral"
-                : $"{src.use}  ·  {src.sceneIds.Length} scenes  ·  {src.firstDate} → {src.lastDate}";
+                ? L.F($"{L.T(src.use)}  ·  224 bands  ·  {src.firstDate}  ·  explains heat R² {hs.r2Hyperspectral:0.00} vs {hs.r2Multispectral:0.00} multispectral")
+                : L.F($"{L.T(src.use)}  ·  {src.sceneIds.Length} scenes  ·  {src.firstDate} → {src.lastDate}");
             // EnMAP has no preview image: a tile with "HSI" (hyperspectral imager) instead.
-            Row(s.Preview, src.satellite == "EnMAP" ? "HSI" : "SAT", src.satellite, detail, status, color);
+            Row(s.Preview, src.satellite == "EnMAP" ? L.T("HSI") : L.T("SAT"), src.satellite, detail, status, color);
         }
 
         // Where the 3D buildings and their heights come from; heights mostly at the default are
@@ -762,23 +768,23 @@ namespace CoolCairo
             var hs = _data.heightSources;
             float filled = _data.HasQuality ? _data.dataQuality.footprintsFilled : 0f;
             string detail = filled > 0f
-                ? $"{_data.buildings.count:N0} footprints ({1f - filled:P0} OpenStreetMap, {filled:P0} Google / Microsoft via Overture)  ·  heights: "
-                : $"{_data.buildings.count:N0} OpenStreetMap footprints  ·  heights: ";
-            if (!_data.HasHeightSources) { detail += "OSM tags and Google Open Buildings 2.5D"; StaticRow("Buildings", "BLD", detail, "✓ Ready", Good); return; }
+                ? L.F($"{_data.buildings.count:N0} footprints ({1f - filled:P0} OpenStreetMap, {filled:P0} Google / Microsoft via Overture)  ·  heights: ")
+                : L.F($"{_data.buildings.count:N0} OpenStreetMap footprints  ·  heights: ");
+            if (!_data.HasHeightSources) { detail += L.T("OSM tags and Google Open Buildings 2.5D"); StaticRow(L.T("Buildings"), L.T("BLD"), detail, L.T("✓ Ready"), Good); return; }
             var parts = new List<string>();
-            if (hs.openBuildings >= 0.005f) parts.Add($"{hs.openBuildings:P0} Google Open Buildings 2.5D");
-            if (hs.osmHeight + hs.osmLevels >= 0.005f) parts.Add($"{hs.osmHeight + hs.osmLevels:P0} OSM tags");
-            if (hs.ghsl >= 0.005f) parts.Add($"{hs.ghsl:P0} GHSL 100 m");
-            if (hs.@default >= 0.005f) parts.Add($"{hs.@default:P0} default 5 storeys");
-            detail += string.Join(", ", parts);
+            if (hs.openBuildings >= 0.005f) parts.Add(L.F($"{hs.openBuildings:P0} Google Open Buildings 2.5D"));
+            if (hs.osmHeight + hs.osmLevels >= 0.005f) parts.Add(L.F($"{hs.osmHeight + hs.osmLevels:P0} OSM tags"));
+            if (hs.ghsl >= 0.005f) parts.Add(L.F($"{hs.ghsl:P0} GHSL 100 m"));
+            if (hs.@default >= 0.005f) parts.Add(L.F($"{hs.@default:P0} default 5 storeys"));
+            detail += string.Join(L.T(", "), parts);
             // Coarse GHSL heights or the default for most buildings: heights are estimates.
             bool estimated = hs.@default + hs.ghsl > 0.5f;
-            StaticRow("Buildings", "BLD", detail, estimated ? "Heights estimated" : "✓ Ready", estimated ? Warn : Good);
+            StaticRow(L.T("Buildings"), L.T("BLD"), detail, estimated ? L.T("Heights estimated") : L.T("✓ Ready"), estimated ? Warn : Good);
             if (_data.HasQuality)
             {
                 var q = _data.dataQuality;
-                StaticRow("Data confidence", "DQ", $"Per block, from footprints mapped, measured heights and residents  ·  " +
-                          $"{q.high:P0} high, {q.medium:P0} medium, {q.low:P0} low", q.low > 0.25f ? "Gaps flagged" : "✓ Checked",
+                StaticRow(L.T("Data confidence"), L.T("DQ"), L.F($"Per block, from footprints mapped, measured heights and residents  ·  {q.high:P0} high, {q.medium:P0} medium, {q.low:P0} low"),
+                          q.low > 0.25f ? L.T("Gaps flagged") : L.T("✓ Checked"),
                           q.low > 0.25f ? Warn : Good);
             }
         }
@@ -788,18 +794,18 @@ namespace CoolCairo
             if (_data.HasGrowth)
             {
                 var g = _data.growth;
-                StaticRow("Urban growth", "GRW", $"Google Open Buildings Temporal {g.firstYear} → {g.lastYear}  ·  " +
-                          $"{g.newBlocks} new, {g.denserBlocks} denser blocks in the district", "✓ Ready", Good);
+                StaticRow(L.T("Urban growth"), L.T("GRW"), L.F($"Google Open Buildings Temporal {g.firstYear} → {g.lastYear}  ·  {g.newBlocks} new, {g.denserBlocks} denser blocks in the district"),
+                          L.T("✓ Ready"), Good);
             }
             else
             {
                 // Open Buildings covers the city (heights came from it) but its growth layers are
                 // not processed yet; otherwise it has no tiles here at all.
                 bool covered = _data.HasHeightSources && _data.heightSources.openBuildings > 0f;
-                StaticRow("Urban growth", "GRW", covered
-                              ? "Google Open Buildings Temporal covers this city; its 2016–2023 growth layers are not processed yet"
-                              : "Needs Google Open Buildings Temporal, which has no tiles for this city",
-                          "Not available", Idle);
+                StaticRow(L.T("Urban growth"), L.T("GRW"), covered
+                              ? L.T("Google Open Buildings Temporal covers this city; its 2016–2023 growth layers are not processed yet")
+                              : L.T("Needs Google Open Buildings Temporal, which has no tiles for this city"),
+                          L.T("Not available"), Idle);
             }
         }
 
@@ -807,36 +813,82 @@ namespace CoolCairo
             Row(null, code, name, detail, status, color);
 
         // A row: preview thumbnail (or a coded tile when there is none), name and detail, status.
+        // Right to left the row is mirrored: status on the left, the thumbnail on the right.
         void Row(Texture2D thumb, string code, string name, string detail, string status, Color statusColor)
         {
             GUILayout.BeginHorizontal(GUILayout.Height(58));
+            if (L.Arabic)
+            {
+                RowStatus(status, statusColor);
+                GUILayout.FlexibleSpace();
+                RowText(name, detail);
+                GUILayout.Space(12);
+                RowTile(thumb, code);
+            }
+            else
+            {
+                RowTile(thumb, code);
+                GUILayout.Space(12);
+                RowText(name, detail);
+                GUILayout.FlexibleSpace();
+                RowStatus(status, statusColor);
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        void RowTile(Texture2D thumb, string code)
+        {
             var t = GUILayoutUtility.GetRect(52, 52, GUILayout.Width(52));
             if (thumb != null) GUI.DrawTexture(t, thumb, ScaleMode.ScaleAndCrop);
             else
             {
                 Fill(t, new Color(Cyan.r, Cyan.g, Cyan.b, 0.10f));
                 Outline(t, new Color(Cyan.r, Cyan.g, Cyan.b, 0.45f));
-                GUI.Label(t, code, _tile);
+                ArabicGui.Label(t, code, _tile);
             }
-            GUILayout.Space(12);
-            GUILayout.BeginVertical();
-            GUILayout.Label(name, _bold);
-            GUILayout.Label(detail, _small);
+        }
+
+        // Loading panel 860 wide, less margins (56), tile (52), gap (12), status (220) and a little air.
+        const float RowTextWidth = 860f - 56f - 52f - 12f - 220f - 8f;
+
+        void RowText(string name, string detail)
+        {
+            if (!L.Arabic)
+            {
+                GUILayout.BeginVertical();
+                GUILayout.Label(name, _bold);
+                GUILayout.Label(detail, _small);
+                GUILayout.EndVertical();
+                return;
+            }
+            GUILayout.BeginVertical(GUILayout.Width(RowTextWidth));
+            LayoutLabel(name, _bold, RowTextWidth);
+            LayoutLabel(detail, _small, RowTextWidth);
             GUILayout.EndVertical();
-            GUILayout.FlexibleSpace();
+        }
+
+        void RowStatus(string status, Color statusColor)
+        {
             var prev = GUI.contentColor;
             GUI.contentColor = statusColor;
-            GUILayout.Label(status, _body, GUILayout.Width(220));
+            LayoutLabel(status, _body, 220, GUILayout.Width(220));
             GUI.contentColor = prev;
-            GUILayout.EndHorizontal();
+        }
+
+        // GUILayout.Label through ArabicGui: in Arabic the text is shaped, ordered and wrapped to
+        // `width` here (IMGUI cannot), and drawn with the Arabic copy of the style.
+        static void LayoutLabel(string text, GUIStyle style, float width, params GUILayoutOption[] options)
+        {
+            if (!L.Arabic) { GUILayout.Label(text, style, options); return; }
+            GUILayout.Label(ArabicGui.Text(text, style, width), ArabicGui.Styled(style), options);
         }
 
         void DrawGlobeUI()
         {
             var head = HeadRect;
             Panel(head);
-            GUI.Label(new Rect(head.x + 22, head.y + 12, 600, 40), "[ COOLCAIRO <color=#4FD6FF>//</color> MENA ]", _title);
-            GUI.Label(new Rect(head.x + 24, head.y + 54, 600, 30), "Urban heat across the Middle East & North Africa", _subtitle);
+            ArabicGui.Label(new Rect(head.x + 22, head.y + 12, 600, 40), L.T("[ COOLCAIRO <color=#4FD6FF>//</color> MENA ]"), _title);
+            ArabicGui.Label(new Rect(head.x + 24, head.y + 54, 600, 30), L.T("Urban heat across the Middle East & North Africa"), _subtitle);
 
             DrawExitButton();   // bottom right; asks first
             DrawModeButton();
@@ -844,7 +896,7 @@ namespace CoolCairo
             // City list: live districts first, then where the method scales next.
             var list = ListRect;
             Panel(list);
-            GUI.Label(new Rect(list.x + 16, list.y + 12, 320, 22), "01 // CITIES", _section);
+            ArabicGui.Label(new Rect(list.x + 16, list.y + 12, 320, 22), L.T("01 // CITIES"), _section);
             FoldButton(list, ListFold, ListFolded);
             for (int i = 0; i < (ListFolded ? 0 : Cities.Length); i++)
             {
@@ -853,8 +905,8 @@ namespace CoolCairo
                 var prev = GUI.contentColor;
                 GUI.contentColor = c.Live ? new Color(1f, 0.6f, 0.3f) : SoonColor;
                 var cd = c.Live ? CityCatalog.Data(c, districtJson) : null;
-                string tag = cd != null ? $"<color={cd.TrustColor}>{cd.TrustLabel}</color>" : c.Live ? "LIVE" : "coming soon";
-                if (GUI.Button(row, $"{(c.Live ? "●" : "○")}  {c.Label}   {tag}", _body) && !globeCamera.Busy)
+                string tag = cd != null ? $"<color={cd.TrustColor}>{cd.TrustLabel}</color>" : c.Live ? L.T("LIVE") : L.T("coming soon");
+                if (ArabicGui.Button(row, $"{(c.Live ? "●" : "○")}  {c.LabelShown}   {tag}", _body) && !globeCamera.Busy)
                     OnCityChosen(i);
                 GUI.contentColor = prev;
             }
@@ -867,12 +919,11 @@ namespace CoolCairo
 
             var hint = HintRect;
             Panel(hint, brackets: false);
-            GUI.Label(new Rect(hint.x + 16, hint.y + 9, hint.width - 24, 22),
-                      "<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  " +
-                      "<color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  " +
-                      "<color=#E6F1FF>SEARCH</color> any city or lat, lon  ·  <color=#E6F1FF>H</color> hide panels", _section);
+            ArabicGui.Label(new Rect(hint.x + 16, hint.y + 9, hint.width - 24, 22),
+                            L.T("<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  <color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  <color=#E6F1FF>SEARCH</color> any city or lat, lon  ·  <color=#E6F1FF>H</color> hide panels"),
+                            _section);
             if (Time.time < _toastUntil)
-                GUI.Label(new Rect(Screen.width / 2f - 320, Screen.height - 90, 640, 40), _toast, _body);
+                ArabicGui.Label(new Rect(Screen.width / 2f - 320, Screen.height - 90, 640, 40), _toast, _body);
         }
 
         // `placed`: the panels, so no label is drawn over them (empty while H hides them).
@@ -888,8 +939,9 @@ namespace CoolCairo
                 var p = _markers[i].position;
                 if (Vector3.Dot(p.normalized, (cam.transform.position - p).normalized) < 0.1f) continue;
                 var sp = cam.WorldToScreenPoint(p);
-                var style = Cities[i].Live ? _bold : _marker;
-                var content = new GUIContent(Cities[i].Name);
+                // Measured and drawn as shown: in Arabic shaped, with the Arabic copy of the style.
+                var style = ArabicGui.Styled(Cities[i].Live ? _bold : _marker);
+                var content = new GUIContent(ArabicGui.Text(Cities[i].NameShown, Cities[i].Live ? _bold : _marker, 10000f));
                 var size = style.CalcSize(content);
                 float x = sp.x, y = Screen.height - sp.y, lw = size.x + 10, lh = size.y + 2;
                 var spots = new[]

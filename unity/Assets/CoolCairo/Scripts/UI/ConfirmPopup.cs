@@ -11,7 +11,8 @@ namespace CoolCairo
     {
         public const string BackdropName = "ConfirmBackdrop", TitleName = "ConfirmTitle", BodyName = "ConfirmBody",
                             YesName = "ConfirmYes", NoName = "ConfirmNo";
-        public const string ExitTitle = "Exit CoolCairo?", ExitYes = "Exit", ExitNo = "Stay";
+        // Shown texts (not const, so they can be translated; the language is fixed for the run).
+        public static readonly string ExitTitle = L.T("Exit CoolCairo?"), ExitYes = L.T("Exit"), ExitNo = L.T("Stay");
 
         RectTransform _backdrop;
         TextMeshProUGUI _title, _body, _yes, _no;

@@ -33,6 +33,7 @@ namespace CoolCairo
         IEnumerator Run()
         {
             GameDock.OptionsOpenAtStart = true;
+            if (L.Arabic) { yield return ArabicRun(); yield break; }
             Debug.Log("[SelfTest] start");
             IntroController intro = null;
             while ((intro = FindFirstObjectByType<IntroController>()) == null || !intro.ReadyForInput) yield return null;

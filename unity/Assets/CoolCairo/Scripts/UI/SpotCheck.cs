@@ -93,16 +93,16 @@ namespace CoolCairo
             var row = PlanDashboard.Row(_panel, "SpotCheckAnswers", 32, 6);
             foreach (Cover c in Enum.GetValues(typeof(Cover)))
             {
-                var b = _dash.MakeButton(row, AnswerPrefix + c, CoverNames[(int)c], 11, out _);
+                var b = _dash.MakeButton(row, AnswerPrefix + c, L.T(CoverNames[(int)c]), 11, out _);
                 PlanDashboard.Flex(b.gameObject);
                 var cover = c;
                 b.onClick.AddListener(() => AnswerWith(cover));
             }
             var row2 = PlanDashboard.Row(_panel, "SpotCheckMore", 26, 6);
-            var skip = _dash.MakeButton(row2, SkipName, "Can't tell · skip", 10, out _);
+            var skip = _dash.MakeButton(row2, SkipName, L.T("Can't tell · skip"), 10, out _);
             PlanDashboard.Flex(skip.gameObject);
             skip.onClick.AddListener(Next);
-            var stop = _dash.MakeButton(row2, StopName, "Stop", 10, out _);
+            var stop = _dash.MakeButton(row2, StopName, L.T("Stop"), 10, out _);
             PlanDashboard.Flex(stop.gameObject);
             stop.onClick.AddListener(Stop);
             _panel.gameObject.SetActive(false);
@@ -138,10 +138,9 @@ namespace CoolCairo
             var centre = new Vector3((b % d.cols + 0.5f) * d.blockSize, 0f, (b / d.cols + 0.5f) * d.blockSize);
             FindFirstObjectByType<OrbitCamera>()?.SetView(centre, 0f, 89f, d.blockSize * 4.5f);
             FindFirstObjectByType<BlockHighlight>()?.Focus(b, float.PositiveInfinity);
-            string photo = _district.HasPhoto ? "Sentinel-2 photo, 10 m pixels" : "no photo for this city: judge from the map's ground";
-            _text.text = $"<b>SPOT CHECK</b>  block {_at + 1} of {_queue.Count}   <color=#8FA3BF>({photo}; buildings hidden; north up)</color>\n" +
-                         "What covers <b>most</b> of the outlined block?" +
-                         (_sessionAnswered > 0 ? $"   <color=#8FA3BF>so far you agree with the map on {_sessionAgree} of {_sessionAnswered}</color>" : "");
+            string photo = _district.HasPhoto ? L.T("Sentinel-2 photo, 10 m pixels") : L.T("no photo for this city: judge from the map's ground");
+            string sofar = _sessionAnswered > 0 ? L.F($"   <color=#8FA3BF>so far you agree with the map on {_sessionAgree} of {_sessionAnswered}</color>") : "";
+            _text.text = L.F($"<b>SPOT CHECK</b>  block {_at + 1} of {_queue.Count}   <color=#8FA3BF>({photo}; buildings hidden; north up)</color>\nWhat covers <b>most</b> of the outlined block?{sofar}");
         }
 
         public void AnswerWith(Cover cover)
@@ -187,7 +186,7 @@ namespace CoolCairo
         public string Summary()
         {
             var (agree, n) = Totals();
-            return n == 0 ? "" : $"your spot check: {agree} of {n} blocks agree ({agree / (float)n:P0})";
+            return n == 0 ? "" : L.F($"your spot check: {agree} of {n} blocks agree ({agree / (float)n:P0})");
         }
 
         // The trust line (next to the TESTED / CHECKS PENDING badge) carries the user's own result.

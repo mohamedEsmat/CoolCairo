@@ -26,7 +26,7 @@ namespace CoolCairo
         };
         static readonly int[] BuildingsPerSide = { 4, 3, 4, 2, 0, 0 };   // drawn as boxes, n x n per block
         static readonly Color TreeColor = new Color(0.22f, 0.50f, 0.24f), CoolRoofColor = new Color(0.86f, 0.97f, 1f);
-        static readonly string[] ReasonNames = { "greenery", "bare sand", "dark paving", "buildings" };
+        static readonly string[] ReasonNames = { L.T("greenery"), L.T("bare sand"), L.T("dark paving"), L.T("buildings") };
 
         DistrictView _district;
         PlanDashboard _dash;
@@ -95,10 +95,10 @@ namespace CoolCairo
             _start = _dash.Glass(transform, StartName + "Box");
             TopRight(_start, -16 - 56 - 14 - 112 - 12, 360);   // under the result cards
             PlanDashboard.Column(_start.gameObject, new RectOffset(10, 10, 10, 10), 6, fit: true);
-            var b = _dash.MakeButton(_start, StartName, "PLAN REVIEW  <size=74%><alpha=#B8>in development</size>", 13, out _);
+            var b = _dash.MakeButton(_start, StartName, L.T("PLAN REVIEW  <size=74%><alpha=#B8>in development</size>"), 13, out _);
             PlanDashboard.Fixed(b.gameObject, -1, 38);
             b.onClick.AddListener(Begin);
-            var t = _dash.Label(_start, "Hint", "Draw a future compound on empty land and score it.", 11, HudStyle.Muted, wrap: true);
+            var t = _dash.Label(_start, "Hint", L.T("Draw a future compound on empty land and score it."), 11, HudStyle.Muted, wrap: true);
             t.alignment = TextAlignmentOptions.Center;
         }
 
@@ -117,28 +117,28 @@ namespace CoolCairo
             PlanDashboard.Column(_panel.gameObject, new RectOffset(16, 16, 12, 12), 7, fit: true);
 
             var head = PlanDashboard.Row(_panel, "PlanReviewHead", 26, 8);
-            var title = _dash.Label(head, "Title", "PLAN REVIEW  <size=72%><color=#FFB547>IN DEVELOPMENT</color></size>", 14, HudStyle.ChromeBright, mono: true, bold: true);
+            var title = _dash.Label(head, "Title", L.T("PLAN REVIEW  <size=72%><color=#FFB547>IN DEVELOPMENT</color></size>"), 14, HudStyle.ChromeBright, mono: true, bold: true);
             PlanDashboard.Flex(title.gameObject);
             var close = _dash.MakeButton(head, CloseName, "×", 14, out _);
             PlanDashboard.Fixed(close.gameObject, 32, 26);
             close.onClick.AddListener(Stop);
 
-            _dash.Section(_panel, "1 · OPEN A MASTERPLAN, OR DRAW ONE");
+            _dash.Section(_panel, L.T("1 · OPEN A MASTERPLAN, OR DRAW ONE"));
             var draw = Group("PlanReviewDrawRows");
             _drawRows = draw.gameObject;
-            var open = _dash.MakeButton(draw, OpenName, "Open a masterplan (DXF, GeoJSON)", 11.5f, out _);
+            var open = _dash.MakeButton(draw, OpenName, L.T("Open a masterplan (DXF, GeoJSON)"), 11.5f, out _);
             PlanDashboard.Fixed(open.gameObject, -1, 36);
             open.onClick.AddListener(ChooseDrawing);
             _dash.Tab(open, true);
             var keys = _dash.Label(draw, "PlanReviewKeys", "", 11, HudStyle.Muted, wrap: true, align: TextAlignmentOptions.TopLeft);
             keys.overflowMode = TextOverflowModes.Overflow;
-            keys.text = "Or pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.";
+            keys.text = L.T("Or pick a block type and left-drag on empty land; right-drag erases. One block is 90 m. M switches to moving the map.");
             for (int k = 0; k < _model.Data.types.Length; k += 2)
             {
                 var row = PlanDashboard.Row(draw, "PlanReviewTypes", 28, 6);
                 for (int i = k; i < Mathf.Min(k + 2, _model.Data.types.Length); i++)
                 {
-                    var b = _dash.MakeButton(row, TypePrefix + i, _model.Data.types[i].name, 10.5f, out _);
+                    var b = _dash.MakeButton(row, TypePrefix + i, L.T(_model.Data.types[i].name), 10.5f, out _);
                     PlanDashboard.Layout(b.gameObject).preferredWidth = 0;
                     PlanDashboard.Flex(b.gameObject);
                     var swatch = _dash.Img(b.transform, "Swatch", TypeColors[i]).rectTransform;
@@ -153,10 +153,10 @@ namespace CoolCairo
                 }
             }
             var more = PlanDashboard.Row(draw, "PlanReviewMore", 26, 6);
-            var example = _dash.MakeButton(more, ExampleName, "Example plan", 10, out _);
+            var example = _dash.MakeButton(more, ExampleName, L.T("Example plan"), 10, out _);
             PlanDashboard.Flex(example.gameObject);
             example.onClick.AddListener(DrawExample);
-            var clear = _dash.MakeButton(more, ClearName, "Clear", 10, out _);
+            var clear = _dash.MakeButton(more, ClearName, L.T("Clear"), 10, out _);
             PlanDashboard.Flex(clear.gameObject);
             clear.onClick.AddListener(() => { _model.Clear(); Refresh(); });
             var file = Group("PlanReviewFileRows");
@@ -164,19 +164,19 @@ namespace CoolCairo
             BuildFileRows(file);
 
             _dash.Divider(_panel);
-            _dash.Section(_panel, "2 · SCORE");
+            _dash.Section(_panel, L.T("2 · SCORE"));
             _score = Text(ScoreName, 13, HudStyle.Text);
             _reason = Text(ReasonName, 12, HudStyle.Text);
             var views = PlanDashboard.Row(_panel, "PlanReviewViews", 26, 6);
-            _planView = _dash.MakeButton(views, PlanViewName, "Show plan", 10, out _);
+            _planView = _dash.MakeButton(views, PlanViewName, L.T("Show plan"), 10, out _);
             PlanDashboard.Flex(_planView.gameObject);
             _planView.onClick.AddListener(() => ShowHeat(false));
-            _heatView = _dash.MakeButton(views, HeatViewName, "Show hot spots", 10, out _);
+            _heatView = _dash.MakeButton(views, HeatViewName, L.T("Show hot spots"), 10, out _);
             PlanDashboard.Flex(_heatView.gameObject);
             _heatView.onClick.AddListener(() => ShowHeat(true));
 
             _dash.Divider(_panel);
-            _dash.Section(_panel, "3 · TRY A CHANGE, SEE THE NEW SCORE");
+            _dash.Section(_panel, L.T("3 · TRY A CHANGE, SEE THE NEW SCORE"));
             foreach (PlanFix f in Enum.GetValues(typeof(PlanFix)))
             {
                 var b = _dash.MakeButton(_panel, FixPrefix + f, "", 11, out var label);
@@ -194,10 +194,10 @@ namespace CoolCairo
             _dash.Divider(_panel);
             _note = Text(NoteName, 10.5f, HudStyle.Muted);
             var t = _model.Data.test;
-            _note.text = $"A ranking, not a temperature forecast: summer mornings, surface heat, 90 m blocks. On {t.developments} real " +
-                         $"New Cairo developments hidden from the model, it picked the hotter of two {t.pairsRight * 100:0}% of the time when " +
-                         "they differed by 1 °C or more. Layouts close in score are not really different. Whether following the suggestions " +
-                         "cools a finished compound is not tested yet.";
+            _note.text = L.T("A ranking, not a temperature forecast: summer mornings, surface heat, 90 m blocks.") + " " +
+                         L.F($"On {t.developments} real New Cairo developments hidden from the model, it picked the hotter of two {t.pairsRight * 100:0}% of the time when they differed by 1 °C or more.") + " " +
+                         L.T("Layouts close in score are not really different.") + " " +
+                         L.T("Whether following the suggestions cools a finished compound is not tested yet.");
             _drawNote = _note.text;
             Pick(0);
             _panel.gameObject.SetActive(false);
@@ -278,7 +278,7 @@ namespace CoolCairo
             if (brush == null || brush.HoverBlock < 0) return;
             _stroke = true;
             if (_model.Set(brush.HoverBlock, left ? _type : -1)) Draw();
-            else if (left && !_model.CanBuild(brush.HoverBlock)) _score.text = "<color=#FFB547>That block is already built. Draw on empty land.</color>";
+            else if (left && !_model.CanBuild(brush.HoverBlock)) _score.text = L.T("<color=#FFB547>That block is already built. Draw on empty land.</color>");
         }
 
         // For the example button, the self-test and the screenshots.
@@ -318,7 +318,7 @@ namespace CoolCairo
         // ---------- showing the result ----------
 
         public static string Verdict(int score) =>
-            score >= 75 ? "among the coolest" : score >= 50 ? "cooler than most" : score >= 25 ? "hotter than most" : "among the hottest";
+            score >= 75 ? L.T("among the coolest") : score >= 50 ? L.T("cooler than most") : score >= 25 ? L.T("hotter than most") : L.T("among the hottest");
 
         void Refresh()
         {
@@ -328,22 +328,23 @@ namespace CoolCairo
             if (r == null)
             {
                 int left = _model.Data.minBlocks - _model.Count;
-                _score.text = _import != null ? $"Only {_model.Count} blocks of this drawing can be scored; it takes {_model.Data.minBlocks} (about 6 hectares)." : $"Draw {left} more block{(left == 1 ? "" : "s")} to get a score.";
+                _score.text = _import != null ? L.F($"Only {_model.Count} blocks of this drawing can be scored; it takes {_model.Data.minBlocks} (about 6 hectares).")
+                            : left == 1 ? L.T("Draw 1 more block to get a score.") : L.F($"Draw {left} more blocks to get a score.");
                 _reason.text = "";
                 _total.text = "";
             }
             else
             {
                 string color = r.Score >= 50 ? "#4CD08A" : r.Score >= 25 ? "#FFB547" : "#FF6B4A";
-                string before = _model.AnyFix ? $"   <color=#A9B8CC>as drawn: {r.ScoreAsDrawn}</color>" : "";
+                string before = _model.AnyFix ? L.F($"   <color=#A9B8CC>as drawn: {r.ScoreAsDrawn}</color>") : "";
                 _score.text = $"<size=230%><b><color={color}>{r.Score}</color></b></size> / 100   <b>{Verdict(r.Score)}</b>{before}\n" +
-                              $"Cooler than {r.Score} of every 100 finished New Cairo neighbourhoods, if each stood on this same site.";
+                              L.F($"Cooler than {r.Score} of every 100 finished New Cairo neighbourhoods, if each stood on this same site.");
                 _reason.text = Reasons(r.Reasons);
                 var on = r.Fixes.Where(f => f.On).ToList();
                 _total.text = on.Count == 0 ? "" :
-                    $"<b>All changes:</b> score {r.ScoreAsDrawn} → <color={color}><b>{r.Score}</b></color>   " +
-                    $"{PlanSummary.MoneyRange(on.Sum(f => f.CostLow), on.Sum(f => f.CostHigh))}" +
-                    (on.Sum(f => f.WaterHigh) > 0.5f ? $"   {on.Sum(f => f.WaterLow):N0}–{on.Sum(f => f.WaterHigh):N0} m³ water a day" : "");
+                    L.F($"<b>All changes:</b> score {r.ScoreAsDrawn} → <color={color}><b>{r.Score}</b></color>") + "   " +
+                    PlanSummary.MoneyRange(on.Sum(f => f.CostLow), on.Sum(f => f.CostHigh)) +
+                    (on.Sum(f => f.WaterHigh) > 0.5f ? L.F($"   {on.Sum(f => f.WaterLow):N0}–{on.Sum(f => f.WaterHigh):N0} m³ water a day") : "");
             }
             foreach (var kv in _fixes)
             {
@@ -351,10 +352,10 @@ namespace CoolCairo
                 kv.Value.button.gameObject.SetActive(f != null);
                 if (f == null) continue;
                 kv.Value.button.targetGraphic.color = f.On ? new Color(0.08f, 0.30f, 0.20f, 0.95f) : HudStyle.Button;
-                string water = f.WaterHigh > 0.5f ? $" · {f.WaterLow:N0}–{f.WaterHigh:N0} m³ water a day" : "";
+                string water = f.WaterHigh > 0.5f ? L.F($" · {f.WaterLow:N0}–{f.WaterHigh:N0} m³ water a day") : "";
                 int with = f.On ? r.Score : f.ScoreWith, without = f.On ? f.ScoreWith : r.Score;
                 kv.Value.label.text = $"<b>{FixName(f)}</b>   {without} → <b>{with}</b>\n" +
-                                      $"<size=88%><color=#A9B8CC>{(f.On ? "<color=#4CD08A><b>ON</b></color> · " : "")}{PlanSummary.MoneyRange(f.CostLow, f.CostHigh)}{water}{(f.Kind == PlanFix.CoolRoofs ? " · low estimate of the effect" : "")}</color></size>";
+                                      $"<size=88%><color=#A9B8CC>{(f.On ? L.T("<color=#4CD08A><b>ON</b></color> · ") : "")}{PlanSummary.MoneyRange(f.CostLow, f.CostHigh)}{water}{(f.Kind == PlanFix.CoolRoofs ? L.T(" · low estimate of the effect") : "")}</color></size>";
             }
             Draw();
             LayoutRebuilder.ForceRebuildLayoutImmediate(_panel);
@@ -362,13 +363,13 @@ namespace CoolCairo
 
         static string FixName(PlanReviewModel.Fix f)
         {
-            string n = f.Blocks == 1 ? "1 block" : $"{f.Blocks} blocks";
+            string n = f.Blocks == 1 ? L.T("1 block") : L.F($"{f.Blocks} blocks");
             return f.Kind switch
             {
-                PlanFix.Plant => $"Plant half the bare sand, {n}",
-                PlanFix.Trees => $"Trees over paving, {n}",
-                PlanFix.CoolRoofs => $"Cool white roofs, {n}",
-                _ => "Turn the hottest block into a park",
+                PlanFix.Plant => L.F($"Plant half the bare sand, {n}"),
+                PlanFix.Trees => L.F($"Trees over paving, {n}"),
+                PlanFix.CoolRoofs => L.F($"Cool white roofs, {n}"),
+                _ => L.T("Turn the hottest block into a park"),
             };
         }
 
@@ -376,14 +377,14 @@ namespace CoolCairo
         static string Reasons(double[] d)
         {
             const double small = 0.05;   // °C: too little to name
-            string List(IEnumerable<int> k) => string.Join(", ", k.Select(i => ReasonNames[i]));
+            string List(IEnumerable<int> k) => string.Join(L.T(", "), k.Select(i => ReasonNames[i]));
             var helps = Enumerable.Range(0, d.Length).Where(i => d[i] < -small).OrderBy(i => d[i]).ToList();
             var hurts = Enumerable.Range(0, d.Length).Where(i => d[i] > small).OrderByDescending(i => d[i]).ToList();
             var lines = new List<string>();
-            if (helps.Count > 0) lines.Add($"<color=#4CD08A>Helps:</color> {List(helps)}");
-            if (hurts.Count > 0) lines.Add($"<color=#FF8A3D>Hurts:</color> {List(hurts)}");
-            return lines.Count > 0 ? string.Join("     ", lines) + "  <color=#A9B8CC>(against the average)</color>"
-                                   : "Much like the average finished neighbourhood.";
+            if (helps.Count > 0) lines.Add(L.F($"<color=#4CD08A>Helps:</color> {List(helps)}"));
+            if (hurts.Count > 0) lines.Add(L.F($"<color=#FF8A3D>Hurts:</color> {List(hurts)}"));
+            return lines.Count > 0 ? string.Join("     ", lines) + L.T("  <color=#A9B8CC>(against the average)</color>")
+                                   : L.T("Much like the average finished neighbourhood.");
         }
 
         // Blue (cooler than the typical neighbourhood here) to orange and red (hotter).

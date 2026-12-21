@@ -149,7 +149,7 @@ namespace CoolCairo
             }
             if (string.IsNullOrEmpty(Iso2))
             {
-                CheckError = "No internet, or no country at this point (the sea?). The check needs internet.";
+                CheckError = L.T("No internet, or no country at this point (the sea?). The check needs internet.");
                 State = Phase.Idle;
                 yield break;
             }
@@ -172,7 +172,7 @@ namespace CoolCairo
             if (!stacOk)
             {
                 Landsat = Sentinel2 = -2;
-                CheckError = "The satellite archive (Planetary Computer) did not answer; try again.";
+                CheckError = L.T("The satellite archive (Planetary Computer) did not answer; try again.");
             }
 
             var b = Bbox(Lat, Lon, 1.1f);
@@ -385,14 +385,14 @@ namespace CoolCairo
             {
                 Process.Start(info);
                 State = Phase.Running;
-                Stage = "Starting the pipeline";
+                Stage = "Starting the pipeline";   // English, as the pipeline writes its stages: translated where shown
                 Detail = "";
                 Step = 0;
             }
             catch (Exception e)
             {
                 State = Phase.Failed;
-                Detail = "Could not start Python: " + e.Message;
+                Detail = L.F($"Could not start Python: {e.Message}");
             }
         }
 
@@ -439,10 +439,10 @@ namespace CoolCairo
             {
                 if (ModelR2 < 0f) return "";
                 string colour = ModelR2 >= 0.5f ? "#4CD08A" : ModelR2 >= 0.3f ? "#FFB547" : "#FF7A59";
-                string verdict = ModelR2 >= 0.5f ? "good for comparing plans" : ModelR2 >= 0.3f ? "fair: compare plans, not single blocks"
-                               : "rough: treat the numbers as indicative";
-                string name = HeatModel == "v3-sentinel2" ? "Heat model v3" : "Heat model (straight-line)";
-                return $"{name}: <color={colour}>R² {ModelR2:0.00}</color>, ±{ModelMae:0.0} °C on hidden 1 km areas · {verdict}";
+                string verdict = ModelR2 >= 0.5f ? L.T("good for comparing plans") : ModelR2 >= 0.3f ? L.T("fair: compare plans, not single blocks")
+                               : L.T("rough: treat the numbers as indicative");
+                string name = HeatModel == "v3-sentinel2" ? L.T("Heat model v3") : L.T("Heat model (straight-line)");
+                return L.F($"{name}: <color={colour}>R² {ModelR2:0.00}</color>, ±{ModelMae:0.0} °C on hidden 1 km areas · {verdict}");
             }
         }
 
@@ -465,13 +465,13 @@ namespace CoolCairo
                 Result = CityCatalog.AddUser(Dir);
                 ReadModelScore();
                 State = Result != null ? Phase.Done : Phase.Failed;
-                if (Result == null) Detail = "Finished, but the district could not be read: " + Dir;
+                if (Result == null) Detail = L.F($"Finished, but the district could not be read: {Dir}");
             }
             else if (s.state == "failed") State = Phase.Failed;
             else if (s.pid > 0 && !Alive(s.pid))
             {
                 State = Phase.Failed;
-                Detail = "The analysis stopped (closed or the PC restarted). Run it again; downloads are cached.";
+                Detail = L.T("The analysis stopped (closed or the PC restarted). Run it again; downloads are cached.");
             }
         }
 

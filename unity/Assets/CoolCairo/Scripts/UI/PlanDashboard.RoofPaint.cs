@@ -14,9 +14,9 @@ namespace CoolCairo
         public void AddRoofPaint(Transform parent)
         {
             var row = Row(parent, "RoofPaintRow", 26, 6);
-            Fixed(Label(row, "RoofPaintLabel", "ROOF PAINT", 10, HudStyle.Muted, mono: true, bold: true).gameObject, 76, 26);
-            var white = MakeButton(row, RoofPaintPrefix + RoofCoating.Standard, "White", 10, out _);
-            var cooling = MakeButton(row, RoofPaintPrefix + RoofCoating.CoolingPaint, "Cooling paint", 10, out _);
+            Fixed(Label(row, "RoofPaintLabel", L.T("ROOF PAINT"), 10, HudStyle.Muted, mono: true, bold: true).gameObject, 76, 26);
+            var white = MakeButton(row, RoofPaintPrefix + RoofCoating.Standard, L.T("White"), 10, out _);
+            var cooling = MakeButton(row, RoofPaintPrefix + RoofCoating.CoolingPaint, L.T("Cooling paint"), 10, out _);
             Flex(white.gameObject);
             Flex(cooling.gameObject);
             white.onClick.AddListener(() => _district.Model.Coating = RoofCoating.Standard);

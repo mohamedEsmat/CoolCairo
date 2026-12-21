@@ -33,10 +33,10 @@ namespace CoolCairo
         void BuildMediaRow(RectTransform panel)
         {
             var row = PlanDashboard.Row(panel, "ToolsExportRow2", 26, 6);
-            var tif = _dash.MakeButton(row, GeoTiffButton, "Grid GeoTIFF", 10, out _);
+            var tif = _dash.MakeButton(row, GeoTiffButton, L.T("Grid GeoTIFF"), 10, out _);
             PlanDashboard.Flex(tif.gameObject);
             tif.onClick.AddListener(() => ExportGeoTiff());
-            var video = _dash.MakeButton(row, VideoButton, "Flythrough video", 10, out _);
+            var video = _dash.MakeButton(row, VideoButton, L.T("Flythrough video"), 10, out _);
             PlanDashboard.Flex(video.gameObject);
             video.onClick.AddListener(() => { if (!Capturing) StartCoroutine(Flythrough()); });
         }
@@ -47,7 +47,7 @@ namespace CoolCairo
             var d = _district.Data;
             if (!TryEpsg(d.crs, out int epsg))
             {
-                ExportSay($"<color=#FF6B5B>No GeoTIFF:</color> the grid's coordinate system {d.crs} has no EPSG code.");
+                ExportSay(L.F($"<color=#FF6B5B>No GeoTIFF:</color> the grid's coordinate system {d.crs} has no EPSG code."));
                 return null;
             }
             try
@@ -56,13 +56,12 @@ namespace CoolCairo
                 path ??= Path.Combine(PlanDashboard.ExportDir, ExportStamp + "_grid.tif");
                 File.WriteAllBytes(path, GeoTiffBytes(epsg));
                 LastGeoTiff = path;
-                ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.cols}×{d.rows} blocks of {d.blockSize:0} m, " +
-                          $"{GeoTiffBands.Length} bands, {d.crs}\nin {PlanDashboard.ExportDir}");
+                ExportSay(L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.cols}×{d.rows} blocks of {d.blockSize:0} m, {GeoTiffBands.Length} bands, {d.crs}\nin {PlanDashboard.ExportDir}"));
                 return path;
             }
             catch (Exception e)
             {
-                ExportSay($"<color=#FF6B5B>Could not save the GeoTIFF:</color> {e.Message}");
+                ExportSay(L.F($"<color=#FF6B5B>Could not save the GeoTIFF:</color> {e.Message}"));
                 return null;
             }
         }
@@ -238,13 +237,12 @@ namespace CoolCairo
             Capturing = false;
             if (error != null)
             {
-                ExportSay($"<color=#FF6B5B>Could not save the video:</color> {error}");
+                ExportSay(L.F($"<color=#FF6B5B>Could not save the video:</color> {error}"));
                 yield break;
             }
             LastVideo = path;
             LastVideoFrames = index.Count;
-            ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {index.Count / (float)VideoFps:0.#} s, " +
-                      $"{width}×{height}, {VideoFps} fps (Motion JPEG)\nin {PlanDashboard.ExportDir}");
+            ExportSay(L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {index.Count / (float)VideoFps:0.#} s, {width}×{height}, {VideoFps} fps (Motion JPEG)\nin {PlanDashboard.ExportDir}"));
         }
 
         // RIFF AVI with one Motion-JPEG video stream; sizes and counts are patched in FinishAvi.

@@ -1,0 +1,769 @@
+{
+ "items": [
+  {
+   "en": "No internet, or no country at this point (the sea?). The check needs internet.",
+   "ar": "لا يوجد اتصال بالإنترنت، أو لا توجد دولة عند هذه النقطة (البحر؟). يحتاج الفحص إلى الإنترنت.",
+   "at": "Intro/CityAnalysis.cs:152"
+  },
+  {
+   "en": "The satellite archive (Planetary Computer) did not answer; try again.",
+   "ar": "لم يستجب أرشيف الأقمار الصناعية (Planetary Computer)؛ حاول مرة أخرى.",
+   "at": "Intro/CityAnalysis.cs:175"
+  },
+  {
+   "en": "Could not start Python: {0}",
+   "ar": "تعذر تشغيل Python: {0}",
+   "at": "Intro/CityAnalysis.cs:395"
+  },
+  {
+   "en": "good for comparing plans",
+   "ar": "جيد لمقارنة الخطط",
+   "at": "Intro/CityAnalysis.cs:442"
+  },
+  {
+   "en": "fair: compare plans, not single blocks",
+   "ar": "مقبول: قارن الخطط لا المربعات المفردة",
+   "at": "Intro/CityAnalysis.cs:442"
+  },
+  {
+   "en": "rough: treat the numbers as indicative",
+   "ar": "تقريبي: تعامل مع الأرقام كمؤشرات",
+   "at": "Intro/CityAnalysis.cs:443"
+  },
+  {
+   "en": "Heat model v3",
+   "ar": "نموذج الحرارة v3",
+   "at": "Intro/CityAnalysis.cs:444"
+  },
+  {
+   "en": "Heat model (straight-line)",
+   "ar": "نموذج الحرارة (خطي)",
+   "at": "Intro/CityAnalysis.cs:444"
+  },
+  {
+   "en": "{0}: <color={1}>R² {2:0.00}</color>, ±{3:0.0} °C on hidden 1 km areas · {4}",
+   "ar": "{0}: <color={1}>R² {2:0.00}</color>، ±{3:0.0} °م في مناطق محجوبة بحجم 1 كم · {4}",
+   "at": "Intro/CityAnalysis.cs:445"
+  },
+  {
+   "en": "Finished, but the district could not be read: {0}",
+   "ar": "اكتمل التحليل، لكن تعذرت قراءة الحي: {0}",
+   "at": "Intro/CityAnalysis.cs:468"
+  },
+  {
+   "en": "The analysis stopped (closed or the PC restarted). Run it again; downloads are cached.",
+   "ar": "توقف التحليل (أغلق أو أعيد تشغيل الحاسوب). شغله مرة أخرى؛ التنزيلات محفوظة.",
+   "at": "Intro/CityAnalysis.cs:474"
+  },
+  {
+   "en": "Analysed: {0}. Open the 3D district to plan cooling.",
+   "ar": "تم التحليل: {0}. افتح الحي ثلاثي الأبعاد لتخطيط التبريد.",
+   "at": "Intro/GlobeSearch.cs:38"
+  },
+  {
+   "en": "Not analysed yet: {0} is on the list of next cities. Nearest analysed district: {1} ({2:N0} km).",
+   "ar": "لم يحلل بعد: {0} ضمن قائمة المدن التالية. أقرب حي محلل: {1} ({2:N0} كم).",
+   "at": "Intro/GlobeSearch.cs:40"
+  },
+  {
+   "en": "Not analysed yet. Nearest analysed district: {0} ({1:N0} km).",
+   "ar": "لم يحلل بعد. أقرب حي محلل: {0} ({1:N0} كم).",
+   "at": "Intro/GlobeSearch.cs:41"
+  },
+  {
+   "en": "{0:0.000}° N",
+   "ar": "{0:0.000}° ش",
+   "at": "Intro/GlobeSearch.cs:52"
+  },
+  {
+   "en": "{0:0.000}° S",
+   "ar": "{0:0.000}° ج",
+   "at": "Intro/GlobeSearch.cs:52"
+  },
+  {
+   "en": "{0:0.000}° E",
+   "ar": "{0:0.000}° ق",
+   "at": "Intro/GlobeSearch.cs:53"
+  },
+  {
+   "en": "{0:0.000}° W",
+   "ar": "{0:0.000}° غ",
+   "at": "Intro/GlobeSearch.cs:53"
+  },
+  {
+   "en": "Name search needs internet. Offline, type coordinates, e.g. 30.06, 31.34",
+   "ar": "البحث بالاسم يحتاج إلى الإنترنت. دون اتصال، اكتب الإحداثيات، مثل 30.06, 31.34",
+   "at": "Intro/GlobeSearch.cs:127"
+  },
+  {
+   "en": "No place found for \"{0}\".",
+   "ar": "لم يعثر على مكان باسم \"{0}\".",
+   "at": "Intro/GlobeSearch.cs:138"
+  },
+  {
+   "en": "{0}: district data missing from this build.",
+   "ar": "{0}: بيانات الحي غير موجودة في هذا الإصدار.",
+   "at": "Intro/IntroController.cs:110"
+  },
+  {
+   "en": "{0}: coming soon — the pipeline runs on any city with Landsat and Sentinel-2 coverage.",
+   "ar": "{0}: قريبا — تعمل سلسلة المعالجة على أي مدينة تغطيها Landsat و Sentinel-2.",
+   "at": "Intro/IntroController.cs:324"
+  },
+  {
+   "en": "One search per second, please.",
+   "ar": "بحث واحد في الثانية من فضلك.",
+   "at": "Intro/IntroController.cs:352"
+  },
+  {
+   "en": "02 // SEARCH A CITY OR COORDINATES",
+   "ar": "02 // ابحث عن مدينة أو إحداثيات",
+   "at": "Intro/IntroController.cs:433"
+  },
+  {
+   "en": "City name or lat, lon   e.g.  Jeddah  ·  21.54, 39.17",
+   "ar": "اسم مدينة أو إحداثيات   مثل  جدة  ·  21.54, 39.17",
+   "at": "Intro/IntroController.cs:452"
+  },
+  {
+   "en": "SEARCH",
+   "ar": "بحث",
+   "at": "Intro/IntroController.cs:454"
+  },
+  {
+   "en": "Looking up \"{0}\" on OpenStreetMap…",
+   "ar": "جار البحث عن \"{0}\" في OpenStreetMap…",
+   "at": "Intro/IntroController.cs:461"
+  },
+  {
+   "en": "place from OpenStreetMap Nominatim, © OpenStreetMap contributors",
+   "ar": "مكان من OpenStreetMap Nominatim، © OpenStreetMap contributors",
+   "at": "Intro/IntroController.cs:472"
+  },
+  {
+   "en": "coordinates as typed",
+   "ar": "الإحداثيات كما كتبت",
+   "at": "Intro/IntroController.cs:473"
+  },
+  {
+   "en": "on the CoolCairo city list",
+   "ar": "ضمن قائمة مدن CoolCairo",
+   "at": "Intro/IntroController.cs:473"
+  },
+  {
+   "en": "Being analysed on this PC now ({0}). Nearest analysed district: {1} ({2:N0} km).",
+   "ar": "يجري تحليله الآن على هذا الحاسوب ({0}). أقرب حي محلل: {1} ({2:N0} كم).",
+   "at": "Intro/IntroController.cs:477"
+  },
+  {
+   "en": "OPEN 3D DISTRICT  ›",
+   "ar": "فتح الحي ثلاثي الأبعاد  ›",
+   "at": "Intro/IntroController.cs:484"
+  },
+  {
+   "en": "none here (Sentinel-2 only)",
+   "ar": "لا يوجد هنا (Sentinel-2 فقط)",
+   "at": "Intro/IntroController.cs:553"
+  },
+  {
+   "en": "<color={0}>{1} · best {2}, {3:0}% cloud</color>",
+   "ar": "<color={0}>{1} · الأفضل {2}، غيوم {3:0}%</color>",
+   "at": "Intro/IntroController.cs:557"
+  },
+  {
+   "en": "ANALYZE checks the satellite archive here, then runs the pipeline on this PC.",
+   "ar": "يفحص زر \"تحليل\" أرشيف الأقمار الصناعية هنا، ثم يشغل سلسلة المعالجة على هذا الحاسوب.",
+   "at": "Intro/IntroController.cs:570"
+  },
+  {
+   "en": "ANALYZE checks the satellite archive here (this build has no pipeline to run it).",
+   "ar": "يفحص زر \"تحليل\" أرشيف الأقمار الصناعية هنا (لا يتضمن هذا الإصدار سلسلة المعالجة لتشغيله).",
+   "at": "Intro/IntroController.cs:571"
+  },
+  {
+   "en": "ANALYZE THIS PLACE  ›",
+   "ar": "تحليل هذا المكان  ›",
+   "at": "Intro/IntroController.cs:572"
+  },
+  {
+   "en": "Landsat 8/9 · clear summer scenes, 2023–25",
+   "ar": "Landsat 8/9 · مشاهد صيفية صافية، 2023–25",
+   "at": "Intro/IntroController.cs:578"
+  },
+  {
+   "en": "archive did not answer",
+   "ar": "لم يستجب الأرشيف",
+   "at": "Intro/IntroController.cs:578"
+  },
+  {
+   "en": "Sentinel-2 · clear summer scenes, 2023–25",
+   "ar": "Sentinel-2 · مشاهد صيفية صافية، 2023–25",
+   "at": "Intro/IntroController.cs:579"
+  },
+  {
+   "en": "OpenStreetMap buildings in the 2.2 km district",
+   "ar": "مباني OpenStreetMap في الحي بعرض 2.2 كم",
+   "at": "Intro/IntroController.cs:580"
+  },
+  {
+   "en": "not counted (OSM servers busy)",
+   "ar": "لم تحص (خوادم OSM مشغولة)",
+   "at": "Intro/IntroController.cs:580"
+  },
+  {
+   "en": "Residents · WorldPop 2024 ({0})",
+   "ar": "السكان · WorldPop 2024 ({0})",
+   "at": "Intro/IntroController.cs:581"
+  },
+  {
+   "en": "Residents · WorldPop 2024",
+   "ar": "السكان · WorldPop 2024",
+   "at": "Intro/IntroController.cs:581"
+  },
+  {
+   "en": "GHS-POP 2025 instead",
+   "ar": "GHS-POP 2025 بدلا منه",
+   "at": "Intro/IntroController.cs:582"
+  },
+  {
+   "en": "not checked",
+   "ar": "لم يفحص",
+   "at": "Intro/IntroController.cs:583"
+  },
+  {
+   "en": "Tanager hyperspectral · Planet free scenes",
+   "ar": "Tanager فائق الطيفية · مشاهد Planet المجانية",
+   "at": "Intro/IntroController.cs:584"
+  },
+  {
+   "en": "<color={0}>Request saved.</color> Run it on a PC with the CoolCairo pipeline: the command is in {1}\\request.json",
+   "ar": "<color={0}>تم حفظ الطلب.</color> شغله على حاسوب فيه سلسلة معالجة CoolCairo: الأمر موجود في {1}\\request.json",
+   "at": "Intro/IntroController.cs:588"
+  },
+  {
+   "en": "OPEN FOLDER  ›",
+   "ar": "فتح المجلد  ›",
+   "at": "Intro/IntroController.cs:589"
+  },
+  {
+   "en": "Too few clear summer scenes or mapped buildings here for a reliable district.",
+   "ar": "المشاهد الصيفية الصافية أو المباني المرسومة هنا قليلة جدا لحي موثوق.",
+   "at": "Intro/IntroController.cs:594"
+  },
+  {
+   "en": "CHECK AGAIN  ›",
+   "ar": "إعادة الفحص  ›",
+   "at": "Intro/IntroController.cs:595"
+  },
+  {
+   "en": "<color={0}>Ready.</color> The pipeline runs here in the background, about 20–30 min the first time (it downloads the scenes). You can keep using the app.",
+   "ar": "<color={0}>جاهز.</color> تعمل سلسلة المعالجة هنا في الخلفية، نحو 20–30 دقيقة في المرة الأولى (تنزل المشاهد). يمكنك مواصلة استخدام التطبيق.",
+   "at": "Intro/IntroController.cs:599"
+  },
+  {
+   "en": "<color={0}>Ready.</color> This build has no pipeline: SAVE REQUEST writes the place and the command to run on a PC with the CoolCairo repository.",
+   "ar": "<color={0}>جاهز.</color> لا يتضمن هذا الإصدار سلسلة المعالجة: يكتب زر \"حفظ الطلب\" المكان والأمر لتشغيله على حاسوب فيه مستودع CoolCairo.",
+   "at": "Intro/IntroController.cs:600"
+  },
+  {
+   "en": "RUN ANALYSIS  ›",
+   "ar": "تشغيل التحليل  ›",
+   "at": "Intro/IntroController.cs:601"
+  },
+  {
+   "en": "SAVE REQUEST  ›",
+   "ar": "حفظ الطلب  ›",
+   "at": "Intro/IntroController.cs:601"
+  },
+  {
+   "en": "<color=#E6F1FF>STEP {0} / {1}</color>  ·  {2}",
+   "ar": "<color=#E6F1FF>الخطوة {0} / {1}</color>  ·  {2}",
+   "at": "Intro/IntroController.cs:606"
+  },
+  {
+   "en": "{0} min so far  ·  runs in the background: keep exploring, or even close the app; it is picked up again here.",
+   "ar": "{0} دقيقة حتى الآن  ·  يعمل في الخلفية: واصل الاستكشاف، أو أغلق التطبيق؛ وسيستأنف هنا.",
+   "at": "Intro/IntroController.cs:612"
+  },
+  {
+   "en": "<color={0}>✓ Analysed</color> in {1} min. The district is on the city list now.",
+   "ar": "<color={0}>✓ تم التحليل</color> في {1} دقيقة. الحي الآن ضمن قائمة المدن.",
+   "at": "Intro/IntroController.cs:616"
+  },
+  {
+   "en": "<color={0}>The analysis stopped.</color> {1}",
+   "ar": "<color={0}>توقف التحليل.</color> {1}",
+   "at": "Intro/IntroController.cs:623"
+  },
+  {
+   "en": "RUN AGAIN  ›",
+   "ar": "تشغيل مجددا  ›",
+   "at": "Intro/IntroController.cs:624"
+  },
+  {
+   "en": "<color={0}>{1:N0}  (need {2})</color>",
+   "ar": "<color={0}>{1:N0}  (المطلوب {2})</color>",
+   "at": "Intro/IntroController.cs:641"
+  },
+  {
+   "en": "H  ·  SHOW PANELS",
+   "ar": "H  ·  إظهار اللوحات",
+   "at": "Intro/IntroController.cs:664"
+  },
+  {
+   "en": "Sentinel-2  ·  {0}  ·  10 m resolution  ·  Contains modified Copernicus Sentinel data [{1}]",
+   "ar": "Sentinel-2  ·  {0}  ·  دقة 10 م  ·  Contains modified Copernicus Sentinel data [{1}]",
+   "at": "Intro/IntroController.cs:673"
+  },
+  {
+   "en": "SPACE  ·  skip",
+   "ar": "SPACE  ·  تخطي",
+   "at": "Intro/IntroController.cs:676"
+  },
+  {
+   "en": "Urban heat decision support  ·  {0}",
+   "ar": "دعم القرار بشأن الحرارة الحضرية  ·  {0}",
+   "at": "Intro/IntroController.cs:698"
+  },
+  {
+   "en": "East Cairo",
+   "ar": "شرق القاهرة",
+   "at": "Intro/IntroController.cs:698"
+  },
+  {
+   "en": "01 // SATELLITE ARCHIVE AND DATA FOR THIS CITY",
+   "ar": "01 // أرشيف الأقمار الصناعية وبيانات هذه المدينة",
+   "at": "Intro/IntroController.cs:701"
+  },
+  {
+   "en": "HSI",
+   "ar": "طيفي",
+   "at": "Intro/IntroController.cs:706"
+  },
+  {
+   "en": "Hyperspectral heat drivers  ·  no cloud-free EnMAP scene over this district yet",
+   "ar": "عوامل الحرارة فائقة الطيفية  ·  لا يوجد بعد مشهد EnMAP خال من الغيوم فوق هذا الحي",
+   "at": "Intro/IntroController.cs:706"
+  },
+  {
+   "en": "Not available",
+   "ar": "غير متاح",
+   "at": "Intro/IntroController.cs:707"
+  },
+  {
+   "en": "POP",
+   "ar": "سكان",
+   "at": "Intro/IntroController.cs:711"
+  },
+  {
+   "en": "Residents per block (fallback: no WorldPop file for this country)  ·  {0:N0} residents in the district",
+   "ar": "السكان لكل مربع (بديل: لا يوجد ملف WorldPop لهذه الدولة)  ·  {0:N0} من السكان في الحي",
+   "at": "Intro/IntroController.cs:713"
+  },
+  {
+   "en": "Residents per block (census counts mapped onto satellite-detected buildings)  ·  {0:N0} residents in the district",
+   "ar": "السكان لكل مربع (أعداد التعداد موزعة على المباني المرصودة بالأقمار الصناعية)  ·  {0:N0} من السكان في الحي",
+   "at": "Intro/IntroController.cs:714"
+  },
+  {
+   "en": "✓ Ready",
+   "ar": "✓ جاهز",
+   "at": "Intro/IntroController.cs:715"
+  },
+  {
+   "en": "{0} district",
+   "ar": "حي {0}",
+   "at": "Intro/IntroController.cs:717"
+  },
+  {
+   "en": "{0} blocks · {1:N0} buildings · model R² {2:0.00}",
+   "ar": "{0} مربع · {1:N0} مبنى · R² النموذج {2:0.00}",
+   "at": "Intro/IntroController.cs:718"
+  },
+  {
+   "en": "Preparing…",
+   "ar": "جار التحضير…",
+   "at": "Intro/IntroController.cs:719"
+  },
+  {
+   "en": "Sources: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2) · DLR EOC Geoservice (EnMAP). {0}. Analysis precomputed from these scenes.",
+   "ar": "المصادر: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2) · DLR EOC Geoservice (EnMAP). {0}. التحليل محسوب مسبقا من هذه المشاهد.",
+   "at": "Intro/IntroController.cs:728"
+  },
+  {
+   "en": "Sources: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2). Analysis precomputed from these scenes.",
+   "ar": "المصادر: Microsoft Planetary Computer (USGS Landsat Collection 2, ESA Copernicus Sentinel-2). التحليل محسوب مسبقا من هذه المشاهد.",
+   "at": "Intro/IntroController.cs:729"
+  },
+  {
+   "en": "Waiting",
+   "ar": "في الانتظار",
+   "at": "Intro/IntroController.cs:743"
+  },
+  {
+   "en": "Querying archive…",
+   "ar": "جار الاستعلام من الأرشيف…",
+   "at": "Intro/IntroController.cs:744"
+  },
+  {
+   "en": "Downloading preview…",
+   "ar": "جار تنزيل المعاينة…",
+   "at": "Intro/IntroController.cs:745"
+  },
+  {
+   "en": "✓ Completed · {0}/{1} scenes",
+   "ar": "✓ اكتمل · {0}/{1} مشهد",
+   "at": "Intro/IntroController.cs:746"
+  },
+  {
+   "en": "Offline · using prepared data",
+   "ar": "دون اتصال · استخدام البيانات المعدة",
+   "at": "Intro/IntroController.cs:747"
+  },
+  {
+   "en": "{0}  ·  224 bands  ·  {1}  ·  explains heat R² {2:0.00} vs {3:0.00} multispectral",
+   "ar": "{0}  ·  224 نطاقا  ·  {1}  ·  يفسر الحرارة R² {2:0.00} مقابل {3:0.00} متعدد الأطياف",
+   "at": "Intro/IntroController.cs:758"
+  },
+  {
+   "en": "{0}  ·  {1} scenes  ·  {2} → {3}",
+   "ar": "{0}  ·  {1} مشهد  ·  من {2} إلى {3}",
+   "at": "Intro/IntroController.cs:759"
+  },
+  {
+   "en": "SAT",
+   "ar": "قمر",
+   "at": "Intro/IntroController.cs:761"
+  },
+  {
+   "en": "{0:N0} footprints ({1:P0} OpenStreetMap, {2:P0} Google / Microsoft via Overture)  ·  heights: ",
+   "ar": "{0:N0} مسقط مبنى ({1:P0} OpenStreetMap، {2:P0} Google / Microsoft عبر Overture)  ·  الارتفاعات: ",
+   "at": "Intro/IntroController.cs:771"
+  },
+  {
+   "en": "{0:N0} OpenStreetMap footprints  ·  heights: ",
+   "ar": "{0:N0} مسقط مبنى من OpenStreetMap  ·  الارتفاعات: ",
+   "at": "Intro/IntroController.cs:772"
+  },
+  {
+   "en": "OSM tags and Google Open Buildings 2.5D",
+   "ar": "وسوم OSM و Google Open Buildings 2.5D",
+   "at": "Intro/IntroController.cs:773"
+  },
+  {
+   "en": "Buildings",
+   "ar": "المباني",
+   "at": "Intro/IntroController.cs:773"
+  },
+  {
+   "en": "BLD",
+   "ar": "مبان",
+   "at": "Intro/IntroController.cs:773"
+  },
+  {
+   "en": "{0:P0} Google Open Buildings 2.5D",
+   "ar": "{0:P0} من Google Open Buildings 2.5D",
+   "at": "Intro/IntroController.cs:775"
+  },
+  {
+   "en": "{0:P0} OSM tags",
+   "ar": "{0:P0} من وسوم OSM",
+   "at": "Intro/IntroController.cs:776"
+  },
+  {
+   "en": "{0:P0} default 5 storeys",
+   "ar": "{0:P0} افتراضي 5 طوابق",
+   "at": "Intro/IntroController.cs:778"
+  },
+  {
+   "en": "Heights estimated",
+   "ar": "الارتفاعات تقديرية",
+   "at": "Intro/IntroController.cs:782"
+  },
+  {
+   "en": "DQ",
+   "ar": "جودة",
+   "at": "Intro/IntroController.cs:786"
+  },
+  {
+   "en": "Per block, from footprints mapped, measured heights and residents  ·  {0:P0} high, {1:P0} medium, {2:P0} low",
+   "ar": "لكل مربع، من المساقط المرسومة والارتفاعات المقيسة والسكان  ·  {0:P0} عالية، {1:P0} متوسطة، {2:P0} منخفضة",
+   "at": "Intro/IntroController.cs:786"
+  },
+  {
+   "en": "Gaps flagged",
+   "ar": "توجد ثغرات",
+   "at": "Intro/IntroController.cs:787"
+  },
+  {
+   "en": "✓ Checked",
+   "ar": "✓ تم الفحص",
+   "at": "Intro/IntroController.cs:787"
+  },
+  {
+   "en": "Urban growth",
+   "ar": "النمو العمراني",
+   "at": "Intro/IntroController.cs:797"
+  },
+  {
+   "en": "GRW",
+   "ar": "نمو",
+   "at": "Intro/IntroController.cs:797"
+  },
+  {
+   "en": "Google Open Buildings Temporal {0} → {1}  ·  {2} new, {3} denser blocks in the district",
+   "ar": "Google Open Buildings Temporal من {0} إلى {1}  ·  {2} مربعا جديدا، {3} مربعا أكثف في الحي",
+   "at": "Intro/IntroController.cs:797"
+  },
+  {
+   "en": "Google Open Buildings Temporal covers this city; its 2016–2023 growth layers are not processed yet",
+   "ar": "تغطي Google Open Buildings Temporal هذه المدينة؛ لم تعالج طبقات النمو 2016–2023 بعد",
+   "at": "Intro/IntroController.cs:806"
+  },
+  {
+   "en": "Needs Google Open Buildings Temporal, which has no tiles for this city",
+   "ar": "يحتاج إلى Google Open Buildings Temporal، ولا توجد منه بلاطات لهذه المدينة",
+   "at": "Intro/IntroController.cs:807"
+  },
+  {
+   "en": "[ COOLCAIRO <color=#4FD6FF>//</color> MENA ]",
+   "ar": "[ COOLCAIRO <color=#4FD6FF>//</color> الشرق الأوسط وشمال أفريقيا ]",
+   "at": "Intro/IntroController.cs:890"
+  },
+  {
+   "en": "Urban heat across the Middle East & North Africa",
+   "ar": "الحرارة الحضرية في الشرق الأوسط وشمال أفريقيا",
+   "at": "Intro/IntroController.cs:891"
+  },
+  {
+   "en": "01 // CITIES",
+   "ar": "01 // المدن",
+   "at": "Intro/IntroController.cs:899"
+  },
+  {
+   "en": "LIVE",
+   "ar": "متاحة",
+   "at": "Intro/IntroController.cs:908"
+  },
+  {
+   "en": "coming soon",
+   "ar": "قريبا",
+   "at": "Intro/IntroController.cs:908"
+  },
+  {
+   "en": "<color=#E6F1FF>DRAG</color> rotate  ·  <color=#E6F1FF>SCROLL</color> zoom  ·  <color=#E6F1FF>CLICK A LIVE CITY</color> open its 3D district  ·  <color=#E6F1FF>SEARCH</color> any city or lat, lon  ·  <color=#E6F1FF>H</color> hide panels",
+   "ar": "<color=#E6F1FF>اسحب</color> للتدوير  ·  <color=#E6F1FF>عجلة الفأرة</color> للتكبير  ·  <color=#E6F1FF>انقر مدينة متاحة</color> لفتح حيها ثلاثي الأبعاد  ·  <color=#E6F1FF>بحث</color> عن أي مدينة أو إحداثيات  ·  <color=#E6F1FF>H</color> لإخفاء اللوحات",
+   "at": "Intro/IntroController.cs:923"
+  },
+  {
+   "en": "CHANGE MODE",
+   "ar": "تغيير الوضع",
+   "at": "Intro/IntroController.Modes.cs:66"
+  },
+  {
+   "en": "COOLCAIRO <color=#4FD6FF>//</color> WHAT DO YOU WANT TO DO?",
+   "ar": "COOLCAIRO <color=#4FD6FF>//</color> ماذا تريد أن تفعل؟",
+   "at": "Intro/IntroController.Modes.cs:102"
+  },
+  {
+   "en": "01 // EXISTING CITIES",
+   "ar": "01 // مدن قائمة",
+   "at": "Intro/IntroController.Modes.cs:104"
+  },
+  {
+   "en": "Explore a city",
+   "ar": "استكشاف مدينة",
+   "at": "Intro/IntroController.Modes.cs:104"
+  },
+  {
+   "en": "See how hot each block of a built district is and why. Paint trees, cool roofs and cool pavements, and see how much heat they remove.",
+   "ar": "اعرف مدى حرارة كل مربع في حي مبني وسبب ذلك. ارسم الأشجار والأسطح الباردة والرصف البارد، وشاهد مقدار الحرارة التي تزيلها.",
+   "at": "Intro/IntroController.Modes.cs:105"
+  },
+  {
+   "en": "Cairo, Casablanca, Algiers, Dubai, Riyadh, or search for another place.",
+   "ar": "القاهرة، الدار البيضاء، الجزائر، دبي، الرياض، أو ابحث عن مكان آخر.",
+   "at": "Intro/IntroController.Modes.cs:106"
+  },
+  {
+   "en": "EXPLORE CITIES",
+   "ar": "استكشاف المدن",
+   "at": "Intro/IntroController.Modes.cs:106"
+  },
+  {
+   "en": "02 // FUTURE COMPOUNDS  <color=#FFB547>IN DEVELOPMENT</color>",
+   "ar": "02 // مجمعات سكنية مستقبلية  <color=#FFB547>قيد التطوير</color>",
+   "at": "Intro/IntroController.Modes.cs:107"
+  },
+  {
+   "en": "Review a plan",
+   "ar": "مراجعة مخطط",
+   "at": "Intro/IntroController.Modes.cs:107"
+  },
+  {
+   "en": "Open your masterplan (DXF or GeoJSON) or draw one. Get a heat score out of 100, the hot spots, and changes with their cost and new score.",
+   "ar": "افتح مخططك العام (DXF أو GeoJSON) أو ارسم واحدا. احصل على تقييم حراري من 100، والنقاط الساخنة، والتعديلات مع تكلفتها وتقييمها الجديد.",
+   "at": "Intro/IntroController.Modes.cs:108"
+  },
+  {
+   "en": "Works in New Cairo for now.",
+   "ar": "متاح في القاهرة الجديدة حاليا.",
+   "at": "Intro/IntroController.Modes.cs:109"
+  },
+  {
+   "en": "REVIEW A PLAN",
+   "ar": "مراجعة مخطط",
+   "at": "Intro/IntroController.Modes.cs:109"
+  },
+  {
+   "en": "The app will close.",
+   "ar": "سيغلق التطبيق.",
+   "at": "Intro/IntroController.Modes.cs:135"
+  },
+  {
+   "en": "CoolCairo starts again in English.",
+   "ar": "سيعاد تشغيل CoolCairo بالإنجليزية.",
+   "at": "Intro/IntroController.Modes.cs:153"
+  },
+  {
+   "en": "CoolCairo starts again in Arabic.",
+   "ar": "سيعاد تشغيل CoolCairo بالعربية.",
+   "at": "Intro/IntroController.Modes.cs:153"
+  },
+  {
+   "en": "Cairo",
+   "ar": "القاهرة",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Nasr City",
+   "ar": "مدينة نصر",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "New Cairo",
+   "ar": "القاهرة الجديدة",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Casablanca",
+   "ar": "الدار البيضاء",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Hay Mohammadi",
+   "ar": "الحي المحمدي",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Algiers",
+   "ar": "الجزائر",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Bab El Oued",
+   "ar": "باب الوادي",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Dubai",
+   "ar": "دبي",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Al Karama",
+   "ar": "الكرامة",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Riyadh",
+   "ar": "الرياض",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Al Malaz",
+   "ar": "الملز",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Abu Dhabi",
+   "ar": "أبوظبي",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Doha",
+   "ar": "الدوحة",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Kuwait City",
+   "ar": "مدينة الكويت",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Muscat",
+   "ar": "مسقط",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Amman",
+   "ar": "عمان",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Beirut",
+   "ar": "بيروت",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Baghdad",
+   "ar": "بغداد",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Tunis",
+   "ar": "تونس",
+   "at": "CityCatalog.cs"
+  },
+  {
+   "en": "Surface temperature",
+   "ar": "درجة حرارة السطح",
+   "at": "Intro/IntroController.cs (district.json sources[].use)"
+  },
+  {
+   "en": "Surface materials, vegetation",
+   "ar": "مواد السطح، الغطاء النباتي",
+   "at": "Intro/IntroController.cs (district.json sources[].use)"
+  },
+  {
+   "en": "Hyperspectral heat drivers",
+   "ar": "عوامل الحرارة فائقة الطيفية",
+   "at": "Intro/IntroController.cs (district.json sources[].use)"
+  },
+  {
+   "en": "Starting the pipeline",
+   "ar": "بدء سلسلة المعالجة",
+   "at": "Intro/CityAnalysis.cs (Stage)"
+  },
+  {
+   "en": "Writing the city config",
+   "ar": "كتابة إعدادات المدينة",
+   "at": "Intro/IntroController.cs (analyze_city.py STAGES)"
+  },
+  {
+   "en": "Downloading Landsat, Sentinel-2, buildings and residents; building 90 m blocks",
+   "ar": "تنزيل Landsat و Sentinel-2 والمباني والسكان؛ بناء مربعات 90 م",
+   "at": "Intro/IntroController.cs (analyze_city.py STAGES)"
+  },
+  {
+   "en": "Fitting the heat model (spatial cross-validation)",
+   "ar": "ضبط نموذج الحرارة (تحقق متقاطع مكاني)",
+   "at": "Intro/IntroController.cs (analyze_city.py STAGES)"
+  },
+  {
+   "en": "Heat exposure and export",
+   "ar": "التعرض للحرارة والتصدير",
+   "at": "Intro/IntroController.cs (analyze_city.py STAGES)"
+  }
+ ]
+}

@@ -33,10 +33,10 @@ namespace CoolCairo
 
             var cur = plans[0];
             string date = DateTime.Now.ToString("d MMMM yyyy");
-            Text(root, mono, 48, 34, 1200, 46, "[ COOLCAIRO <color=#4FD6FF>//</color> PLAN REPORT ]", 34, HudStyle.Text, bold: true);
+            string materials = cur.Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2";
+            Text(root, mono, 48, 34, 1200, 46, L.T("[ COOLCAIRO <color=#4FD6FF>//</color> PLAN REPORT ]"), 34, HudStyle.Text, bold: true);
             Text(root, sans, 50, 84, 1820, 28,
-                 $"{d.name}, {d.CityName}  ·  {date}  ·  materials {(cur.Source == MaterialSource.Enmap ? "EnMAP" : "Sentinel-2")}  ·  " +
-                 $"<color={d.TrustColor}>{d.TrustLabel}</color>: {d.TrustReason}", 18, HudStyle.Muted);
+                 L.F($"{L.Place(d.name)}, {L.Place(d.CityName)}  ·  {date}  ·  materials {materials}  ·  <color={d.TrustColor}>{d.TrustLabel}</color>: {d.TrustReason}"), 18, HudStyle.Muted);
 
             // The district as planned.
             const float mx = 48, my = 130, mw = 1100, mh = 619;
@@ -51,40 +51,41 @@ namespace CoolCairo
                 : new Rect(0f, (1f - aspect / want) / 2f, 1f, aspect / want);
             Place(raw.GetComponent<RectTransform>(), mx, my, mw, mh);
             Text(root, sans, mx, my + mh + 10, mw, 48,
-                 "The 3D district as planned: block colours show the current view, coloured rings show where each measure is. " +
-                 "Temperatures are land surface temperature from Landsat (satellite, ~10:30 local), not air temperature.",
+                 L.T("The 3D district as planned: block colours show the current view, coloured rings show where each measure is.") + " " +
+                 L.T("Temperatures are land surface temperature from Landsat (satellite, ~10:30 local), not air temperature."),
                  15, HudStyle.Muted, wrap: true);
 
             // What each map layer is: dates, resolution and known error (the app's (i) cards).
-            Section(root, mono, mx, my + mh + 62, mw, "⌜ LAYERS ⌝");
+            Section(root, mono, mx, my + mh + 62, mw, L.T("⌜ LAYERS ⌝"));
             Text(root, sans, mx, my + mh + 86, mw, 104, LayerInfo.Strip(d, cur.Source == MaterialSource.Enmap),
                  12, HudStyle.Muted, wrap: true);
 
             // The plan in numbers.
             const float rx = 1190, rw = 682;
             float y = 130;
-            Section(root, mono, rx, y, rw, "⌜ THIS PLAN ⌝"); y += 30;
+            Section(root, mono, rx, y, rw, L.T("⌜ THIS PLAN ⌝")); y += 30;
             Text(root, mono, rx, y, 260, 76, cur.HasPlan ? $"−{cur.Pct:0}%" : "0%", 64, cur.HasPlan ? HudStyle.Good : HudStyle.Text, bold: true);
             Text(root, sans, rx + 270, y + 6, rw - 270, 70,
-                 $"of today's heat exposure removed\n{cur.ExposureBefore:N0} → {cur.ExposureAfter:N0} person·°C" +
+                 L.T("of today's heat exposure removed") + "\n" + L.F($"{cur.ExposureBefore:N0} → {cur.ExposureAfter:N0} person·°C") +
                  (cur.HasPlan && Mathf.RoundToInt(cur.WeakPct) != Mathf.RoundToInt(cur.StrongPct)
-                     ? $"\nrange −{cur.WeakPct:0} to −{cur.StrongPct:0}%, weak to strong evidence" : ""),
+                     ? "\n" + L.F($"range −{cur.WeakPct:0} to −{cur.StrongPct:0}%, weak to strong evidence") : ""),
                  17, HudStyle.Muted, wrap: true);
             y += 86;
             float abovePct = cur.AboveBefore > 0f ? 100f * cur.AboveRemoved / cur.AboveBefore : 0f;
+            int validBlocks = Enumerable.Range(0, d.BlockCount).Count(b => d.blocks.valid[b] == 1);
             Text(root, sans, rx, y, rw, 110,
-                 $"<color=#E6F1FF>Measures:</color> {cur.Measures}\n" +
-                 $"<color=#E6F1FF>Residents in above-typical heat:</color> {cur.AboveBefore:N0} → {cur.AboveAfter:N0} (−{abovePct:0}%)\n" +
-                 $"<color=#E6F1FF>Blocks treated:</color> {cur.TreatedBlocks} of {Enumerable.Range(0, d.BlockCount).Count(b => d.blocks.valid[b] == 1)}  ·  " +
-                 $"<color=#E6F1FF>district mean:</color> {cur.MeanBefore:0.00} → {cur.MeanAfter:0.00} °C\n" +
-                 $"<color=#E6F1FF>Model:</color> {cur.SourceLabel}",
+                 L.F($"<color=#E6F1FF>Measures:</color> {cur.Measures}") + "\n" +
+                 L.F($"<color=#E6F1FF>Residents in above-typical heat:</color> {cur.AboveBefore:N0} → {cur.AboveAfter:N0} (−{abovePct:0}%)") + "\n" +
+                 L.F($"<color=#E6F1FF>Blocks treated:</color> {cur.TreatedBlocks} of {validBlocks}") + "  ·  " +
+                 L.F($"<color=#E6F1FF>district mean:</color> {cur.MeanBefore:0.00} → {cur.MeanAfter:0.00} °C") + "\n" +
+                 L.F($"<color=#E6F1FF>Model:</color> {cur.SourceLabel}"),
                  16, HudStyle.Muted, wrap: true);
             y += 122;
 
             var costs = UnitCosts.Load();
-            Section(root, mono, rx, y, rw, $"AREAS AND CAPITAL COST · {costs.PriceLabel}"); y += 26;
+            Section(root, mono, rx, y, rw, L.F($"AREAS AND CAPITAL COST · {costs.PriceLabel}")); y += 26;
             var sb = new StringBuilder();
-            sb.AppendLine($"<color=#8FA3BF>{"measure",-15}{"quantity",12}{"unit cost",17}{"cost low – high",22}</color>");
+            sb.AppendLine($"<color=#8FA3BF>{L.T("measure"),-15}{L.T("quantity"),12}{L.T("unit cost"),17}{L.T("cost low – high"),22}</color>");
             int extra = 0;
             for (int k = 0; k < PlanSummary.Count; k++)
             {
@@ -92,18 +93,18 @@ namespace CoolCairo
                 float qty = k == (int)Intervention.Trees ? cur.Trees : cur.AreaM2[k];
                 if (k >= 4 && qty < 0.5f) continue;   // the scenario measures only when used
                 if (k >= 4) extra++;
-                string q = qty < 0.5f ? "–" : k == (int)Intervention.Trees ? $"{qty:N0} trees" : $"{qty:N0} m²";
-                string unit = item == null ? "–" : $"{item.low:0.#}–{item.high:0.#}/{(item.unit == "tree" ? "tree" : "m²")}";
-                string cost = qty < 0.5f ? "–" : item == null ? "not priced" : $"{PlanSummary.Money(cur.CostLow[k])} – {PlanSummary.Money(cur.CostHigh[k])}";
-                sb.AppendLine($"{PlanSummary.MeasureNames[k],-15}{q,12}{unit,17}{cost,22}");
+                string q = qty < 0.5f ? "–" : k == (int)Intervention.Trees ? L.F($"{qty:N0} trees") : L.F($"{qty:N0} m²");
+                string unit = item == null ? "–" : item.unit == "tree" ? L.F($"{item.low:0.#}–{item.high:0.#}/tree") : L.F($"{item.low:0.#}–{item.high:0.#}/m²");
+                string cost = qty < 0.5f ? "–" : item == null ? L.T("not priced") : $"{PlanSummary.Money(cur.CostLow[k])} – {PlanSummary.Money(cur.CostHigh[k])}";
+                sb.AppendLine($"{L.T(PlanSummary.MeasureNames[k]),-15}{q,12}{unit,17}{cost,22}");
             }
-            sb.Append($"<color=#4CD08A><b>{"total",-15}{"",12}{"",17}{cur.CostText,22}</b></color>");
+            sb.Append($"<color=#4CD08A><b>{L.T("total"),-15}{"",12}{"",17}{cur.CostText,22}</b></color>");
             Text(root, mono, rx, y, rw, 130 + 20 * extra, sb.ToString(), 15, HudStyle.Text, wrap: false);
             y += 132 + 20 * extra;
             if (cur.CostPerResident > 0f)
             {
                 Text(root, sans, rx, y, rw, 24,
-                     $"Central estimate {PlanSummary.Money(cur.TotalCentral)}: about {PlanSummary.Money(cur.CostPerResident)} per resident taken out of above-typical heat.",
+                     L.F($"Central estimate {PlanSummary.Money(cur.TotalCentral)}: about {PlanSummary.Money(cur.CostPerResident)} per resident taken out of above-typical heat."),
                      15, HudStyle.Muted, wrap: true);
                 y += 30;
             }
@@ -111,7 +112,7 @@ namespace CoolCairo
             if (plans.Length > 1)
             {
                 y += 6;
-                Section(root, mono, rx, y, rw, "PLANS COMPARED"); y += 26;
+                Section(root, mono, rx, y, rw, L.T("PLANS COMPARED")); y += 26;
                 sb.Clear();
                 sb.Append($"<color=#8FA3BF>{"",-20}");
                 foreach (var p in plans) sb.Append($"{p.Name,20}");
@@ -122,13 +123,13 @@ namespace CoolCairo
                     foreach (var p in plans) sb.Append($"{v(p),20}");
                     sb.AppendLine();
                 }
-                Row("exposure removed", p => p.HasPlan ? $"−{p.Pct:0}%" : "0%");
-                Row("weak – strong", p => p.RangeText);
-                Row("residents in heat", p => $"{p.AboveAfter:N0}");
-                Row("blocks treated", p => $"{p.TreatedBlocks}");
-                Row("roof paint", p => p.PaintText);
-                Row("capital cost", p => p.CostText);
-                Row("per resident", p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–");
+                Row(L.T("exposure removed"), p => p.HasPlan ? $"−{p.Pct:0}%" : "0%");
+                Row(L.T("weak – strong"), p => p.RangeText);
+                Row(L.T("residents in heat"), p => $"{p.AboveAfter:N0}");
+                Row(L.T("blocks treated"), p => $"{p.TreatedBlocks}");
+                Row(L.T("roof paint"), p => p.PaintText);
+                Row(L.T("capital cost"), p => p.CostText);
+                Row(L.T("per resident"), p => p.CostPerResident > 0f ? PlanSummary.Money(p.CostPerResident) : "–");
                 Text(root, mono, rx, y, rw, 170, sb.ToString().TrimEnd(), 14, HudStyle.Text, wrap: false);
             }
 
@@ -136,13 +137,14 @@ namespace CoolCairo
             string unitSources = string.Join("; ", (costs.items ?? new UnitCosts.Item[0]).Select(i => i.source).Distinct());
             Box(root, 48, 948, 1824, 1, Line, solid);
             Text(root, sans, 48, 958, 1824, 110,
-                 $"<color=#E6F1FF>Unit costs</color> (capital only, published; local prices differ): {unitSources}." +
-                 (costs.treeCanopyM2 > 0f ? $" Trees counted at {costs.treeCanopyM2:0.#} m² canopy each ({costs.treeCanopySource})." : "") + "\n" +
-                 "<color=#E6F1FF>Data:</color> Landsat 8/9 surface temperature (USGS Collection 2), Sentinel-2 (contains modified Copernicus Sentinel data), " +
-                 (d.HasEnmap ? "EnMAP (contains modified EnMAP data © DLR), " : "") +
-                 "residents WorldPop 2024, buildings OpenStreetMap / Google / Microsoft. Heat exposure = residents × °C above the typical block. " +
-                 "<color=#FFB84D>For screening, not detailed design:</color> 90 m block averages of satellite surface temperature and modelled effects, not site measurements; check a site before you build. " +
-                 "Made with CoolCairo v1.4.",
+                 L.F($"<color=#E6F1FF>Unit costs</color> (capital only, published; local prices differ): {unitSources}.") +
+                 (costs.treeCanopyM2 > 0f ? " " + L.F($"Trees counted at {costs.treeCanopyM2:0.#} m² canopy each ({costs.treeCanopySource}).") : "") + "\n" +
+                 (d.HasEnmap
+                     ? L.T("<color=#E6F1FF>Data:</color> Landsat 8/9 surface temperature (USGS Collection 2), Sentinel-2 (contains modified Copernicus Sentinel data), EnMAP (contains modified EnMAP data © DLR), residents WorldPop 2024, buildings OpenStreetMap / Google / Microsoft.")
+                     : L.T("<color=#E6F1FF>Data:</color> Landsat 8/9 surface temperature (USGS Collection 2), Sentinel-2 (contains modified Copernicus Sentinel data), residents WorldPop 2024, buildings OpenStreetMap / Google / Microsoft.")) + " " +
+                 L.T("Heat exposure = residents × °C above the typical block.") + " " +
+                 L.T("<color=#FFB84D>For screening, not detailed design:</color> 90 m block averages of satellite surface temperature and modelled effects, not site measurements; check a site before you build.") + " " +
+                 L.T("Made with CoolCairo v1.4."),
                  13, HudStyle.Muted, wrap: true);
             return go;
         }

@@ -42,14 +42,12 @@ namespace CoolCairo
             _residentsText.gameObject.SetActive(_residents.Shown);
             if (!_residents.Shown) return;
             var sums = _residents.ResidentsByBin();
-            string Part(int k) => $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.BinColors[k])}>●</color> {sums[k]:N0} {ResidentLayer.BinNames[k]}";
-            _residentsText.text = $"1 dot = {ResidentLayer.PerDot} residents, on their block's roofs (WorldPop per block; spots symbolic)\n" +
+            string Part(int k) => $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.BinColors[k])}>●</color> {sums[k]:N0} {L.T(ResidentLayer.BinNames[k])}";
+            _residentsText.text = L.F($"1 dot = {ResidentLayer.PerDot} residents, on their block's roofs (WorldPop per block; spots symbolic)") + "\n" +
                                   $"{Part(0)}   {Part(1)}\n{Part(2)}   {Part(3)}";
             var d = _district.Data;
             if (d.HasHelpPlaces)
-                _residentsText.text += $"\n<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.ClinicColor)}>◆</color> clinics  " +
-                                       $"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.CoolColor)}>◆</color> cool public places (OSM): " +
-                                       $"{d.helpPlaces.residentsNearClinic:P0} and {d.helpPlaces.residentsNearCool:P0} of residents within a {d.helpPlaces.nearM:0} m walk";
+                _residentsText.text += "\n" + L.F($"<color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.ClinicColor)}>◆</color> clinics  <color=#{ColorUtility.ToHtmlStringRGB(ResidentLayer.CoolColor)}>◆</color> cool public places (OSM): {d.helpPlaces.residentsNearClinic:P0} and {d.helpPlaces.residentsNearCool:P0} of residents within a {d.helpPlaces.nearM:0} m walk");
         }
 
         partial void UpdateExport()
@@ -67,12 +65,12 @@ namespace CoolCairo
         partial void BuildExport(RectTransform panel)
         {
             _dash.Divider(panel);
-            _dash.Section(panel, "EXPORT · SHOW");
+            _dash.Section(panel, L.T("EXPORT · SHOW"));
             var row = PlanDashboard.Row(panel, "ToolsExportRow", 26, 6);
-            var png = _dash.MakeButton(row, SnapshotButton, "Map PNG", 10, out _);
+            var png = _dash.MakeButton(row, SnapshotButton, L.T("Map PNG"), 10, out _);
             PlanDashboard.Flex(png.gameObject);
             png.onClick.AddListener(() => { if (!Capturing) StartCoroutine(Snapshot()); });
-            var geo = _dash.MakeButton(row, GeoJsonButton, "Blocks GeoJSON", 10, out _);
+            var geo = _dash.MakeButton(row, GeoJsonButton, L.T("Blocks GeoJSON"), 10, out _);
             PlanDashboard.Flex(geo.gameObject);
             geo.onClick.AddListener(() => ExportGeoJson());
             BuildMediaRow(panel);
@@ -83,11 +81,11 @@ namespace CoolCairo
             _residents = _district.GetComponent<ResidentLayer>();
             if (_residents != null)
             {
-                _residentsButton = _dash.MakeButton(show, ResidentsButton, "Residents (R)", 10, out _residentsLabel);
+                _residentsButton = _dash.MakeButton(show, ResidentsButton, L.T("Residents (R)"), 10, out _residentsLabel);
                 PlanDashboard.Flex(_residentsButton.gameObject);
                 _residentsButton.onClick.AddListener(() => SetResidentDots(!ResidentDotsShown));
             }
-            var present = _dash.MakeButton(show, PresentButton, "Present (F5)", 10, out _);
+            var present = _dash.MakeButton(show, PresentButton, L.T("Present (F5)"), 10, out _);
             PlanDashboard.Flex(present.gameObject);
             present.onClick.AddListener(() => GetComponent<PresentMode>()?.Begin());
             if (_residents != null)
@@ -122,11 +120,11 @@ namespace CoolCairo
                 path ??= Path.Combine(PlanDashboard.ExportDir, ExportStamp + "_map.png");
                 File.WriteAllBytes(path, shot.EncodeToPNG());
                 LastSnapshot = path;
-                ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)} ({shot.width}×{shot.height})\nin {PlanDashboard.ExportDir}");
+                ExportSay(L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)} ({shot.width}×{shot.height})\nin {PlanDashboard.ExportDir}"));
             }
             catch (Exception e)
             {
-                ExportSay($"<color=#FF6B5B>Could not save the PNG:</color> {e.Message}");
+                ExportSay(L.F($"<color=#FF6B5B>Could not save the PNG:</color> {e.Message}"));
             }
             finally
             {
@@ -141,7 +139,7 @@ namespace CoolCairo
             var d = _district.Data;
             if (!TryUtmZone(d.crs, out _, out _))
             {
-                ExportSay($"<color=#FF6B5B>No GeoJSON:</color> the grid is in {d.crs}, not a UTM zone.");
+                ExportSay(L.F($"<color=#FF6B5B>No GeoJSON:</color> the grid is in {d.crs}, not a UTM zone."));
                 return null;
             }
             try
@@ -150,12 +148,12 @@ namespace CoolCairo
                 path ??= Path.Combine(PlanDashboard.ExportDir, ExportStamp + "_blocks.geojson");
                 File.WriteAllText(path, BlocksGeoJson(), new UTF8Encoding(false));
                 LastGeoJson = path;
-                ExportSay($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.BlockCount} blocks, WGS 84\nin {PlanDashboard.ExportDir}");
+                ExportSay(L.F($"<color=#4CD08A>Saved</color> {Path.GetFileName(path)}: {d.BlockCount} blocks, WGS 84\nin {PlanDashboard.ExportDir}"));
                 return path;
             }
             catch (Exception e)
             {
-                ExportSay($"<color=#FF6B5B>Could not save the GeoJSON:</color> {e.Message}");
+                ExportSay(L.F($"<color=#FF6B5B>Could not save the GeoJSON:</color> {e.Message}"));
                 return null;
             }
         }
