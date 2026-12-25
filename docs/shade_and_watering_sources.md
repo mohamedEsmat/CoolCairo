@@ -49,3 +49,8 @@ higher, because it reflects sunlight onto them. The app now says so on the ROAD 
 - **Reflective walls:** up to 25 °C, but only in computer models of streets, and a satellite hardly sees walls.
 - **Green roofs and green walls:** results vary widely between studies and both need water; no figure we trust for Cairo.
 - **Solar panels:** useful for power, but studies find they can warm the air around them by day.
+- **"Sweating" roof tiles (PNIPAM hydrogel, ETH Zurich, Rotzetter et al. 2012, Advanced Materials):** the gel soaks up water and
+  releases it above about 32 °C. In lab tests under simulated sun it was 15 °C cooler than another gel (not than a normal roof) and
+  25 °C cooler than bare ground. It must be refilled, by rain in the original idea, and Cairo has very little. We found no price, no
+  product and no long-term test on a real roof in a hot, dry city. Cooling paint needs no irrigation. (From search summaries and
+  Chemistry World, not the full paper.)
