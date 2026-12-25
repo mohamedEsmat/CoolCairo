@@ -134,6 +134,10 @@ namespace CoolCairo
 
             AskRouting();
 
+            FindFirstObjectByType<BlockDetails>()?.Close();   // it would cover the label
+            d.Model.Coating = RoofCoating.CoolingPaint;
+            yield return RoofAndBlockLabel(d.Model, Enumerable.Range(0, d.Data.BlockCount).OrderByDescending(d.Model.RoofCoatedFrac).First());
+
             var shown = english.OrderBy(kv => kv.Value).Take(40).Select(kv => $"[{kv.Value}] {kv.Key}");
             Check("arabic: no text on the screens visited is still in English", english.Count == 0,
                   $"{english.Count} texts:\n  " + string.Join("\n  ", shown));

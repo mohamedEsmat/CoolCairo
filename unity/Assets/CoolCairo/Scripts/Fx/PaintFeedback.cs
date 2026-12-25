@@ -7,6 +7,7 @@ namespace CoolCairo
 {
     // What a planner sees while painting: the blocks under the brush pulse green and fade out
     // after the stroke, and the centre block's cooling rises off the map as "−0.6 °C".
+    // Cooling paint shows two numbers: the painted roofs themselves and the block average.
     public class PaintFeedback : MonoBehaviour
     {
         [SerializeField] DistrictView district;
@@ -16,7 +17,7 @@ namespace CoolCairo
         [SerializeField] RectTransform labelTemplate; // HUD "FloatLabel", inactive
 
         const float FlashSeconds = 0.9f;
-        const float LabelEvery = 0.35f, LabelSeconds = 1.3f, LabelRise = 80f;
+        const float LabelEvery = 0.35f, LabelSeconds = 1.3f, TwoLineSeconds = 2.4f, LabelRise = 80f;
         const float Lift = 1.0f;                      // metres above the ground plane
 
         readonly Dictionary<int, float> _painted = new Dictionary<int, float>();   // block -> last time
@@ -29,7 +30,7 @@ namespace CoolCairo
         int _lastLabelBlock = -1;
         float _lastLabelValue = float.NaN;
 
-        class Label { public RectTransform rt; public TextMeshProUGUI text; public Vector3 world; public float born; }
+        class Label { public RectTransform rt; public TextMeshProUGUI text; public Vector3 world; public float born, seconds; }
 
         // Labels shown so far (the self-test checks one appears after painting).
         public int LabelsSpawned { get; private set; }
@@ -84,7 +85,13 @@ namespace CoolCairo
             label.world = district.transform.TransformPoint(district.Data.BlockCentre(block) + Vector3.up * (roof + 10f));
             label.born = Time.time;
             bool cooler = delta < -0.005f;
-            label.text.text = L.F($"{(cooler ? "−" : "+")}{Mathf.Abs(delta):0.0} °C");
+            float roofDelta = brush.Tool == Intervention.CoolRoof ? district.Model.PaintedRoofDelta(block) : 0f;
+            bool both = cooler && roofDelta < 0f;
+            label.seconds = both ? TwoLineSeconds : LabelSeconds;
+            label.text.textWrappingMode = TextWrappingModes.NoWrap;
+            label.text.text = both
+                ? L.F($"Roof −{-roofDelta:0} °C\nBlock −{-delta:0.0} °C")
+                : L.F($"{(cooler ? "−" : "+")}{Mathf.Abs(delta):0.0} °C");
             label.text.color = cooler ? HudStyle.Good : HudStyle.Accent;
             label.rt.gameObject.SetActive(true);
             label.rt.SetAsLastSibling();
@@ -138,7 +145,7 @@ namespace CoolCairo
             foreach (var l in _labels)
             {
                 if (!l.rt.gameObject.activeSelf) continue;
-                float age = (Time.time - l.born) / LabelSeconds;
+                float age = (Time.time - l.born) / l.seconds;
                 var screen = cam.WorldToScreenPoint(l.world);
                 if (age >= 1f || screen.z < 0f) { l.rt.gameObject.SetActive(false); continue; }
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out var local);

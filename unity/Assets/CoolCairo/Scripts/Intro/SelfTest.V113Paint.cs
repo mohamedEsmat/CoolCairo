@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 
 namespace CoolCairo
@@ -36,10 +37,35 @@ namespace CoolCairo
             float block = model.MeasureDelta(Intervention.CoolRoof, most), roofs = model.PaintedRoofDelta(most);
             Check("paint: a block cools less than its roofs do",
                   roofs < -10f && block < 0f && block > roofs, $"block {most}: {block:0.0} °C, its roofs {roofs:0.0} °C");
+            yield return RoofAndBlockLabel(model, most);
             Button(button + RoofCoating.Standard).onClick.Invoke();
             yield return null;
             Check("paint: white gives the standard plan back exactly",
                   model.Coating == RoofCoating.Standard && Mathf.Abs(model.TotalExposure() - standardExposure) < 1e-3f);
+        }
+
+        // Painting with cooling paint floats two lines off the map: the roof itself, then the block average.
+        // Needs cooling paint chosen; paints one block and leaves its roofs fully coated. Also run in Arabic.
+        IEnumerator RoofAndBlockLabel(InterventionModel model, int block)
+        {
+            var d = FindFirstObjectByType<DistrictView>();
+            var brush = FindFirstObjectByType<InterventionBrush>();
+            FindFirstObjectByType<OrbitCamera>().FocusOn(d.transform.TransformPoint(d.Data.BlockCentre(block)));
+            yield return new WaitForSeconds(2.5f);   // the camera arrives, older labels fade
+            var (tool, radius) = (brush.Tool, brush.Radius);
+            brush.Tool = Intervention.CoolRoof;
+            brush.Radius = 1;
+            brush.PaintAround(block, 1f);
+            yield return null;
+            yield return null;
+            var label = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>()
+                .FirstOrDefault(t => t.name.StartsWith(HudStyle.FloatLabel) && t.gameObject.activeInHierarchy);
+            string roof = $"−{-model.PaintedRoofDelta(block):0} °", all = $"−{model.BaselineLst(block) - model.Lst(block):0.0} °";
+            var lines = (label != null ? label.text : "").Split('\n');
+            Check("paint: with cooling paint the label shows the roof and the block average, one line each",
+                  lines.Length == 2 && lines[0].Contains(roof) && lines[1].Contains(all) && label.textInfo.lineCount == 2,
+                  $"{label?.text.Replace("\n", " / ")} (expected {roof}, {all}; {label?.textInfo.lineCount} lines)");
+            (brush.Tool, brush.Radius) = (tool, radius);
         }
     }
 }

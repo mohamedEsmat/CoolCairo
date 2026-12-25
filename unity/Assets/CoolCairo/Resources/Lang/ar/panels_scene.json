@@ -191,9 +191,14 @@
    "at": "DistrictView.Layers.cs:257"
   },
   {
+   "en": "Roof −{0:0} °C\nBlock −{1:0.0} °C",
+   "ar": "السطح −{0:0} °م\nالمربع −{1:0.0} °م",
+   "at": "Fx/PaintFeedback.cs:93"
+  },
+  {
    "en": "{0}{1:0.0} °C",
    "ar": "{0}{1:0.0} °م",
-   "at": "Fx/PaintFeedback.cs:87"
+   "at": "Fx/PaintFeedback.cs:94"
   },
   {
    "en": "<color=#4CD08A>the streets of those {0} blocks have room for {1:N0}</color>",
