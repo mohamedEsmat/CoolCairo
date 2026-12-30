@@ -44,9 +44,19 @@ namespace CoolCairo
             Check("v1.12 scenes: ◀ ▶ step and wrap round", d.Scene == data.scenePlayback.dates.Length - 1, $"scene {d.Scene}");
             Button(DistrictUI.ScenePlay).onClick.Invoke();
             int start = d.Scene;
-            float t = 0f;
-            while (d.Scene == start && t < DistrictUI.SceneSeconds * 3f) { t += Time.unscaledDeltaTime; yield return null; }
-            Check("v1.12 scenes: ▶ Play moves on by itself", ui.PlayingScenes && d.Scene == 0, $"scene {d.Scene} after {t:0.0} s");
+            // Wait first, then count: the frame before the click can be long on a busy PC and is not playing time.
+            float t = 0f, before = Time.unscaledDeltaTime, longest = 0f;
+            int frames = 0;
+            while (d.Scene == start && t < DistrictUI.SceneSeconds * 3f)
+            {
+                yield return null;
+                t += Time.unscaledDeltaTime;
+                longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+                frames++;
+            }
+            string timing = $"scene {d.Scene} after {t:0.00} s in {frames} frames, longest {longest:0.00} s, frame before {before:0.00} s, playing {ui.PlayingScenes}";
+            Debug.Log("[SelfTest] scene play: " + timing);
+            Check("v1.12 scenes: ▶ Play moves on by itself", ui.PlayingScenes && d.Scene == 0, timing);
             Button(DistrictUI.ScenePlay).onClick.Invoke();
             // Scenes need >= 80 % clear coverage; any cloudy district block must show grey, not a number.
             int cloudy = Enumerable.Range(0, data.scenePlayback.dates.Length)
