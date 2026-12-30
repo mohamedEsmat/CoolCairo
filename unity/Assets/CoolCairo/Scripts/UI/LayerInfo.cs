@@ -19,6 +19,7 @@ namespace CoolCairo
         TextMeshProUGUI _title, _body, _label;
         ViewMode _shownMode;
         MaterialSource _shownSource;
+        bool _shownTanager;
 
         public bool Open => _card.gameObject.activeSelf;
 
@@ -76,17 +77,20 @@ namespace CoolCairo
             // The colour key hides while the plan panel is open (or when folded away by H): follow it.
             if (!_legend.gameObject.activeInHierarchy) { SetOpen(false); return; }
             if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
-            if (_district.Mode != _shownMode || _district.Model.Source != _shownSource) Refresh();
+            if (_district.Mode != _shownMode || _district.Model.Source != _shownSource || TanagerOn != _shownTanager) Refresh();
             Place();
         }
 
+        bool TanagerOn => _district.Mode == ViewMode.Materials && _district.MaterialLayer == MaterialLayer.Tanager;
+
         void Refresh()
         {
+            _shownTanager = TanagerOn;
             _shownMode = _district.Mode;
             _shownSource = _district.Model.Source;
             bool enmap = _district.Model.UsesEnmap;
-            _title.text = $"(i)  {LayerName(_shownMode, enmap).ToUpperInvariant()}";
-            var r = Rows(_district.Data, _shownMode, enmap);
+            _title.text = $"(i)  {(_shownTanager ? L.T("Materials (Tanager)") : LayerName(_shownMode, enmap)).ToUpperInvariant()}";
+            var r = _shownTanager ? TanagerRows(_district.Data.tanagerMaterials) : Rows(_district.Data, _shownMode, enmap);
             _body.text = L.F($"<color=#E6F1FF>Source</color>  {r[0]}\n<color=#E6F1FF>Dates</color>  {r[1]}\n<color=#E6F1FF>Resolution</color>  {r[2]}\n<color=#E6F1FF>Known error</color>  {r[3]}");
             Place();
         }
@@ -105,6 +109,14 @@ namespace CoolCairo
             ViewMode.Risk => L.T("Heat risk"),
             ViewMode.Growth => L.T("Growth"),
             _ => L.T("Data confidence"),
+        };
+
+        static string[] TanagerRows(TanagerInfo t) => new[]
+        {
+            L.F($"Planet Tanager hyperspectral, 1 scene, our own atmospheric correction, unmixed into 6 materials with {t.libraryPixels} pixels of the EnMAP library. © 2025 Planet Labs PBC"),
+            t.acquired,
+            L.T("30 m pixels, averaged to 90 m blocks"),
+            L.F($"main or second material right at {t.blindEither:P0} of {t.blindPoints} points checked by eye (EnMAP {t.blindEitherEnmap:P0}); seen from {t.tiltDeg:0}° to the side under a low winter sun"),
         };
 
         // Source, dates, resolution, known error.

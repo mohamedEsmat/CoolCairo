@@ -153,7 +153,7 @@ namespace CoolCairo
             }
             district.SetMode(ViewMode.Materials);
             foreach (var (layer, name) in new[] { (MaterialLayer.LandCover, "13_landcover"), (MaterialLayer.Canopy, "14_canopy"),
-                                                  (MaterialLayer.Shade, "15_shade") })
+                                                  (MaterialLayer.Shade, "15_shade"), (MaterialLayer.Tanager, "15_tanager") })
             {
                 if (!district.HasMaterialLayer(layer)) continue;
                 FindButton(DistrictUI.LayerButtonPrefix + layer)?.onClick.Invoke();

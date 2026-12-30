@@ -143,7 +143,8 @@ namespace CoolCairo
         }
 
         // The colour key's option rows (data, roof coat, tree age, colours, days, compare) fold
-        // under MORE OPTIONS, so the key itself is small. TIME (morning / night) stays in sight.
+        // under MORE OPTIONS, so the key itself is small. TIME (morning / night) and LAYER (materials,
+        // Tanager, land cover, ...) stay in sight: each shows in one view only.
         public const string OptionsToggle = "LegendOptionsToggle", OptionsBox = "LegendOptions";
         GameObject _options;
         TextMeshProUGUI _optionsLabel;
@@ -156,15 +157,18 @@ namespace CoolCairo
             if (_legend == null) return;
             var rows = _legend.GetComponentsInChildren<TextMeshProUGUI>(true).Where(t => t.name == "PaletteLabel")
                               .Select(t => t.transform.parent).Distinct().ToList();
-            var time = rows.FirstOrDefault(r => r.name == DistrictUI.TimeRow);
-            rows.Remove(time);
+            var pinned = rows.Where(r => r.name == DistrictUI.TimeRow || r.name == DistrictUI.LayerRow || r.name == DistrictUI.LayerRow2).ToList();
+            rows.RemoveAll(pinned.Contains);
             if (rows.Count == 0) return;
             var parent = rows[0].parent;
             int at = rows.Min(r => r.GetSiblingIndex());
             var toggle = _dash.MakeButton(parent, OptionsToggle, "", 10, out _optionsLabel);
             PlanDashboard.Fixed(toggle.gameObject, -1, 24);
             toggle.transform.SetSiblingIndex(at);
-            if (time != null) { time.SetSiblingIndex(at); at = toggle.transform.GetSiblingIndex(); }
+            foreach (var row in pinned) row.SetSiblingIndex(toggle.transform.GetSiblingIndex());
+            // A row below the toggle moving up shifts it down; one above leaves it just after the row.
+            if (pinned.Count > 0) toggle.transform.SetSiblingIndex(pinned.Max(r => r.GetSiblingIndex()) + 1);
+            at = toggle.transform.GetSiblingIndex();
             var box = new GameObject(OptionsBox, typeof(RectTransform));
             box.transform.SetParent(parent, false);
             box.transform.SetSiblingIndex(at + 1);

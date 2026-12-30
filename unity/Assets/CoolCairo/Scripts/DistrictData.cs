@@ -45,6 +45,7 @@ namespace CoolCairo
         public GhslContextInfo ghslContext;      // built-up 1975-2020, degree of urbanisation
         public UhiCardInfo uhiCard;              // surface urban heat island, Yale method, our Landsat
         public SensorAgreementInfo sensorAgreement;  // EnMAP vs Sentinel-2 vs Landsat (make_sensor_agreement.py)
+        public TanagerInfo tanagerMaterials;     // Planet Tanager materials, for comparison only (make_tanager_layer.py)
         public Climate2050Info climate2050;      // CMIP6 summers around 2045 (make_climate_2050.py)
 
         public bool HasScenes => scenePlayback != null && scenePlayback.available == 1 && scenePlayback.dates != null &&
@@ -63,6 +64,8 @@ namespace CoolCairo
                                  blocks.canopyCover.Length == BlockCount;
         public bool HasAgreement => sensorAgreement != null && sensorAgreement.available == 1 &&
                                     blocks.agreeClass != null && blocks.agreeClass.Length == BlockCount;
+        public bool HasTanager => tanagerMaterials != null && tanagerMaterials.available == 1 && blocks.tanagerSand != null &&
+                                  blocks.tanagerSand.Length == BlockCount && blocks.tanagerShade != null;
         public bool HasClimate => climate2050 != null && climate2050.available == 1;
 
         public bool HasVulnerability => vulnerability != null && vulnerability.available == 1 &&
@@ -208,6 +211,8 @@ namespace CoolCairo
         public float[] wcTree, wcGreen, wcBuilt, wcBare, wcWater;
         public float[] canopyCover, canopyHeightM;
         public float[] landsatVeg, landsatSand, agreeSpread;
+        // Planet Tanager shares, as the EnMAP ones above; -999 where not seen. No plan number uses them.
+        public float[] tanagerSand, tanagerPaleRoof, tanagerDustyRoof, tanagerAsphalt, tanagerVegetation, tanagerShade;
         public int[] agreeClass;             // 2 agree, 1 partly, 0 disagree, -1 not measured
     }
 
@@ -279,6 +284,18 @@ namespace CoolCairo
         public float[] correlations;
         public string[] correlationNames;
         public string method;
+    }
+
+    // Tanager's materials map and its scores beside EnMAP's, on the same points and pixels.
+    [Serializable]
+    public class TanagerInfo
+    {
+        public int available;
+        public string acquired;
+        public int bands, libraryPixels, blocksSeen, blindPoints, roofPixels;
+        public float tiltDeg, blindMatch, blindMatchEnmap, blindEither, blindEitherEnmap, roofFound, roofFoundEnmap;
+        public float vegetationR, roofShare, roofShareEnmap;
+        public string source, method;
     }
 
     [Serializable]

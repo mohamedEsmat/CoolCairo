@@ -1009,6 +1009,71 @@
    "en": "Cairo International Airport",
    "ar": "مطار القاهرة الدولي",
    "at": "dynamic: L.T(variable) in UI/ChartView.cs, UI/ReportPage.cs, UI/DistrictUI.Layers.cs"
+  },
+  {
+   "en": "<color=#E6F1FF>Planet's Tanager satellite, {0}</color> ({1} bands, 30 m), unmixed with the same spectral library as EnMAP.",
+   "ar": "<color=#E6F1FF>القمر الصناعي Tanager من شركة Planet، {0}</color> ({1} نطاقا، 30 م)، مفكك بالمكتبة الطيفية نفسها المستخدمة مع EnMAP.",
+   "at": "UI/DistrictUI.Layers.cs:292"
+  },
+  {
+   "en": "<color=#FFB547>For comparison only: plans and every number still use EnMAP or Sentinel-2.</color>",
+   "ar": "<color=#FFB547>للمقارنة فقط: ما زالت الخطط وكل الأرقام تعتمد على Sentinel-2 أو EnMAP.</color>",
+   "at": "UI/DistrictUI.Layers.cs:293"
+  },
+  {
+   "en": "At {0} points checked by eye its main material is right at {1:P0}, EnMAP's at {2:P0}.",
+   "ar": "في {0} نقطة فحصت بالعين، المادة الرئيسية صحيحة في {1:P0} منها، مقابل {2:P0} مع EnMAP.",
+   "at": "UI/DistrictUI.Layers.cs:294"
+  },
+  {
+   "en": "It finds {0:P0} of known roofs, EnMAP {1:P0}; missed roofs mostly show as asphalt.",
+   "ar": "يتعرف على {0:P0} من الأسطح المعروفة، مقابل {1:P0} مع EnMAP؛ ومعظم الأسطح التي لم يتعرف عليها تظهر كأسفلت.",
+   "at": "UI/DistrictUI.Layers.cs:295"
+  },
+  {
+   "en": "Greenery matches EnMAP well (r {0:0.00}).",
+   "ar": "يتفق الغطاء النباتي جيدا مع EnMAP (r {0:0.00}).",
+   "at": "UI/DistrictUI.Layers.cs:296"
+  },
+  {
+   "en": "Why it misses roofs is not settled yet.",
+   "ar": "لم يحسم بعد سبب عدم تعرفه على الأسطح.",
+   "at": "UI/DistrictUI.Layers.cs:297"
+  },
+  {
+   "en": "Materials seen by Tanager (share per block)",
+   "ar": "المواد كما يراها Tanager (النسبة في كل مربع)",
+   "at": "UI/DistrictUI.Layers.cs:336"
+  },
+  {
+   "en": "Tanager: <color=#8FA3BF>not seen here</color>",
+   "ar": "Tanager: <color=#8FA3BF>غير مرصود هنا</color>",
+   "at": "UI/DistrictUI.Layers.cs:372"
+  },
+  {
+   "en": "Tanager / EnMAP: roofs <color=#E8EEF6>{0:P0} / {1:P0}</color>, asphalt {2:P0} / {3:P0}, sand {4:P0} / {5:P0}, green {6:P0} / {7:P0}",
+   "ar": "Tanager / EnMAP: أسطح <color=#E8EEF6>{0:P0} / {1:P0}</color>، أسفلت {2:P0} / {3:P0}، رمال {4:P0} / {5:P0}، غطاء نباتي {6:P0} / {7:P0}",
+   "at": "UI/DistrictUI.Layers.cs:373"
+  },
+  {
+   "en": "Materials (Tanager)",
+   "ar": "المواد (Tanager)",
+   "at": "UI/LayerInfo.cs:92"
+  },
+  {
+   "en": "Planet Tanager hyperspectral, 1 scene, our own atmospheric correction, unmixed into 6 materials with {0} pixels of the EnMAP library. © 2025 Planet Labs PBC",
+   "ar": "بيانات Planet Tanager فائقة الطيفية، مشهد واحد، بتصحيح جوي من عملنا، مفككة إلى 6 مواد باستخدام {0} بكسل من مكتبة EnMAP. © 2025 Planet Labs PBC",
+   "at": "UI/LayerInfo.cs:116"
+  },
+  {
+   "en": "main or second material right at {0:P0} of {1} points checked by eye (EnMAP {2:P0}); seen from {3:0}° to the side under a low winter sun",
+   "ar": "المادة الأولى أو الثانية صحيحة في {0:P0} من {1} نقطة فحصت بالعين (EnMAP {2:P0})؛ التقط بزاوية ميل {3:0}° وتحت شمس شتوية منخفضة",
+   "at": "UI/LayerInfo.cs:119"
+  },
+  {
+   "en": "Buildings take the whole block's mix here, so they look darker than in Materials.",
+   "ar": "تأخذ المباني هنا لون خليط المربع كله، فتبدو أغمق من طبقة المواد.",
+   "at": "UI/DistrictUI.Layers.cs:298"
   }
  ]
 }

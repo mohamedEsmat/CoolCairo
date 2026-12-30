@@ -4,8 +4,9 @@ using UnityEngine;
 namespace CoolCairo
 {
     // What the Materials view shows (app v1.12): our materials, ESA WorldCover land cover, Meta /
-    // WRI tree canopy, or building shade at an hour of a summer day.
-    public enum MaterialLayer { Materials, LandCover, Canopy, Shade }
+    // WRI tree canopy, building shade at an hour of a summer day, or the materials as Planet's
+    // Tanager satellite sees them (for comparison: plans never use them).
+    public enum MaterialLayer { Materials, LandCover, Canopy, Shade, Tanager }
 
     // What the Data confidence view shows: how good the inputs are, or whether three satellites agree.
     public enum ConfidenceLayer { Inputs, Sensors }
@@ -111,6 +112,7 @@ namespace CoolCairo
             MaterialLayer.LandCover => Data.HasLandCover,
             MaterialLayer.Canopy => Data.HasCanopy,
             MaterialLayer.Shade => Data.HasShade,
+            MaterialLayer.Tanager => Data.HasTanager,
             _ => true,
         };
 
@@ -218,6 +220,18 @@ namespace CoolCairo
                     return b.canopyCover[i] < -100f ? noData : CanopyColor(b.canopyCover[i]);
                 case MaterialLayer.Shade:
                     return ShadeColor(Data.ShadeShare(ShadeHourIndex, i));
+                case MaterialLayer.Tanager:
+                {
+                    // The colours of the EnMAP materials, so the two maps can be compared by eye.
+                    if (b.tanagerSand[i] < -100f) return noData;
+                    float sum = b.tanagerSand[i] + b.tanagerPaleRoof[i] + b.tanagerDustyRoof[i] + b.tanagerAsphalt[i] +
+                                b.tanagerVegetation[i] + b.tanagerShade[i];
+                    var c = (soil * b.tanagerSand[i] + brightSurface * b.tanagerPaleRoof[i] + DustyRoof * b.tanagerDustyRoof[i] +
+                             darkSurface * b.tanagerAsphalt[i] + vegetation * b.tanagerVegetation[i] + Shade * b.tanagerShade[i]) /
+                            Mathf.Max(1e-4f, sum);
+                    c.a = 1f;
+                    return c;
+                }
             }
             return noData;
         }
@@ -255,6 +269,14 @@ namespace CoolCairo
                 case MaterialLayer.Shade:
                     foreach (float f in new[] { 0f, 0.25f, 0.5f, 0.75f, 1f })
                         yield return (f >= 1f ? L.T("100% of the block in building shade") : $"{f:P0}", ShadeColor(f));
+                    break;
+                case MaterialLayer.Tanager:
+                    yield return (L.T("Pale roof (concrete, light paint)"), brightSurface);
+                    yield return (L.T("Dusty roof"), DustyRoof);
+                    yield return (L.T("Asphalt / paved"), darkSurface);
+                    yield return (L.T("Sand / bare ground"), soil);
+                    yield return (L.T("Vegetation"), vegetation);
+                    yield return (L.T("Shade (shadow, material unseen)"), Shade);
                     break;
             }
         }

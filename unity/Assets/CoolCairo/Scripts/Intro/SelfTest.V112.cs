@@ -98,6 +98,46 @@ namespace CoolCairo
                   $"{m.TotalExposure(false):N0}");
         }
 
+        // Tanager materials (v1.15): own colours, key and scores, and no plan number moves.
+        IEnumerator TanagerLayer(DistrictView d)
+        {
+            var b = d.Data.blocks;
+            var t = d.Data.tanagerMaterials;
+            Check("v1.15 Tanager: Cairo has its shares, and they add up to 1 in every block", d.Data.HasTanager &&
+                  Enumerable.Range(0, d.Data.BlockCount).Where(d.Model.IsValid).All(i => b.tanagerSand[i] < -100f || Mathf.Abs(
+                      b.tanagerSand[i] + b.tanagerPaleRoof[i] + b.tanagerDustyRoof[i] + b.tanagerAsphalt[i] + b.tanagerVegetation[i] + b.tanagerShade[i] - 1f) < 0.02f), "");
+            if (!d.Data.HasTanager) yield break;
+            float exposure = d.Model.TotalExposure();
+            var source = d.Model.Source;
+            Button(DistrictUI.LayerButtonPrefix + MaterialLayer.Tanager).onClick.Invoke();
+            yield return null;
+            int green = Enumerable.Range(0, d.Data.BlockCount).Where(d.Model.IsValid).OrderByDescending(i => b.tanagerVegetation[i]).First();
+            int road = Enumerable.Range(0, d.Data.BlockCount).Where(d.Model.IsValid).OrderByDescending(i => b.tanagerAsphalt[i]).First();
+            Color cg = MaterialsColor(d, green), cr = MaterialsColor(d, road);
+            string note = Text(DistrictUI.LayerNote);
+            Check("v1.15 Tanager: the map takes Tanager's shares, with its own key and its lower scores beside EnMAP's",
+                  d.MaterialLayer == MaterialLayer.Tanager && cg.g > cg.r && cg.g > cr.g && cr.maxColorComponent < 0.6f &&
+                  Find(DistrictUI.LayerKeys) != null && Find(DistrictUI.LayerKeys).activeInHierarchy && !Find(HudStyle.LegendSwatches).activeInHierarchy &&
+                  note.Contains(t.acquired) && note.Contains($"{t.blindMatch:P0}") && note.Contains($"{t.roofFoundEnmap:P0}") && note.Contains("Planet Labs"),
+                  $"green {cg} road {cr}: {note}");
+            var info = Object.FindFirstObjectByType<LayerInfo>(FindObjectsInactive.Include);
+            info.SetOpen(true);
+            Check("v1.15 Tanager: (i) names Tanager as the source, not EnMAP", info.BodyText.Contains("Planet Tanager"), info.BodyText);
+            info.SetOpen(false);
+            var dock = Object.FindFirstObjectByType<GameDock>();
+            bool wasOpen = dock.OptionsOpen;
+            dock.SetOptions(false);
+            Check("v1.15 Tanager: the LAYER row stays in sight when MORE OPTIONS is folded",
+                  Find(DistrictUI.LayerRow).activeInHierarchy && !Find(DistrictUI.LayerRow).transform.IsChildOf(Find(GameDock.OptionsBox).transform), "");
+            yield return null;
+            var cut = System.Enum.GetValues(typeof(MaterialLayer)).Cast<MaterialLayer>()
+                .Where(l => Button(DistrictUI.LayerButtonPrefix + l).GetComponentInChildren<TMPro.TextMeshProUGUI>().isTextTruncated).ToList();
+            Check("v1.15 Tanager: all five layer names fit their buttons", cut.Count == 0, string.Join(", ", cut));
+            dock.SetOptions(wasOpen);
+            Check("v1.15 Tanager: for viewing only, so heat exposure and the data choice stay the same",
+                  d.Model.Source == source && Mathf.Abs(d.Model.TotalExposure() - exposure) < 0.01f, $"{exposure:N0} → {d.Model.TotalExposure():N0}");
+        }
+
         IEnumerator MaterialLayers(DistrictView d)
         {
             var b = d.Data.blocks;
@@ -113,6 +153,7 @@ namespace CoolCairo
                   Find(DistrictUI.LayerKeys) != null && Find(DistrictUI.LayerKeys).activeInHierarchy &&
                   !Find(HudStyle.LegendSwatches).activeInHierarchy && Text(DistrictUI.LayerNote).Contains("WorldCover") &&
                   Text(DistrictUI.LayerNote).Contains("GHSL"), $"{cBuilt}");
+            yield return TanagerLayer(d);
             Button(DistrictUI.LayerButtonPrefix + MaterialLayer.Canopy).onClick.Invoke();
             yield return null;
             int tree = Enumerable.Range(0, d.Data.BlockCount).Where(d.Model.IsValid).OrderByDescending(i => b.canopyCover[i]).First();

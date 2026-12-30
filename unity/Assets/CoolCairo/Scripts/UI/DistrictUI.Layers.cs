@@ -10,12 +10,12 @@ namespace CoolCairo
     // App v1.12: option rows on the colour key for the new layers, built like the DAYS row.
     //   Surface heat: TIME (morning / night), SCENE (step or play the clear summer scenes) and SUMMERS (today / ~2045).
     //   Heat risk:    SUMMERS.
-    //   Materials:    LAYER (materials / land cover / tree canopy / shade) and HOUR (shade).
+    //   Materials:    LAYER (materials / Tanager / land cover / tree canopy / shade) and HOUR (shade).
     //   Data confidence: CHECK (inputs / do the three satellites agree).
     // A short note under the keys gives each layer's source and its district numbers.
     public partial class DistrictUI
     {
-        public const string SceneRow = "LegendScene", ClimateRow = "LegendClimate", LayerRow = "LegendLayer",
+        public const string SceneRow = "LegendScene", ClimateRow = "LegendClimate", LayerRow = "LegendLayer", LayerRow2 = "LegendLayer2",
                             HourRow = "LegendHour", CheckRow = "LegendCheck", LayerNote = "LegendLayerNote",
                             LayerKeys = "LayerKeys", ScenePrev = "Scene_Prev", ScenePlay = "Scene_Play",
                             SceneNext = "Scene_Next", HourPrev = "Hour_Prev", HourPlay = "Hour_Play", HourNext = "Hour_Next",
@@ -24,7 +24,7 @@ namespace CoolCairo
                             LayerButtonPrefix = "Layer_", CheckButtonPrefix = "Check_";
         public const float SceneSeconds = 0.8f, HourSeconds = 1.0f;
 
-        GameObject _sceneRow, _climateRow, _layerRow, _hourRow, _checkRow, _layerKeys;
+        GameObject _sceneRow, _climateRow, _layerRow, _layerRow2, _hourRow, _checkRow, _layerKeys;
         TextMeshProUGUI _layerNote, _scenePlayLabel, _hourPlayLabel;
         Button _climateToday, _climateFuture;
         readonly Dictionary<MaterialLayer, Button> _layerButtons = new Dictionary<MaterialLayer, Button>();
@@ -101,15 +101,22 @@ namespace CoolCairo
                 _climateFuture = ButtonIn(_climateRow, ClimateFutureButton);
                 after++;
             }
-            var layers = new[] { (MaterialLayer.Materials, L.T("Materials")), (MaterialLayer.LandCover, L.T("Land cover")),
+            var layers = new[] { (MaterialLayer.Materials, L.T("Materials")), (MaterialLayer.Tanager, "Tanager"), (MaterialLayer.LandCover, L.T("Land cover")),
                                  (MaterialLayer.Canopy, L.T("Tree canopy")), (MaterialLayer.Shade, L.T("Shade")) }
                 .Where(l => district.HasMaterialLayer(l.Item1)).ToArray();
             if (layers.Length > 1)
             {
-                _layerRow = OptionRow(LayerRow, L.T("LAYER"), after,
-                    layers.Select(l => (LayerButtonPrefix + l.Item1, l.Item2, (Action)(() => district.SetMaterialLayer(l.Item1)))).ToArray());
-                foreach (var (l, _) in layers) _layerButtons[l] = ButtonIn(_layerRow, LayerButtonPrefix + l);
-                after++;
+                GameObject Row(string name, string label, (MaterialLayer, string)[] shown)
+                {
+                    var row = OptionRow(name, label, after++,
+                        shown.Select(l => (LayerButtonPrefix + l.Item1, l.Item2, (Action)(() => district.SetMaterialLayer(l.Item1)))).ToArray());
+                    foreach (var (l, _) in shown) _layerButtons[l] = ButtonIn(row, LayerButtonPrefix + l);
+                    return row;
+                }
+                // Five names do not fit one row: the two materials maps first, the other layers below.
+                int first = layers.Length > 4 ? 2 : layers.Length;
+                _layerRow = Row(LayerRow, L.T("LAYER"), layers.Take(first).ToArray());
+                if (first < layers.Length) _layerRow2 = Row(LayerRow2, "", layers.Skip(first).ToArray());
             }
             if (d.HasShade)
             {
@@ -190,6 +197,7 @@ namespace CoolCairo
                 Highlight(_climateFuture, district.Model.Future);
             }
             if (_layerRow != null) _layerRow.SetActive(mode == ViewMode.Materials);
+            if (_layerRow2 != null) _layerRow2.SetActive(mode == ViewMode.Materials);
             foreach (var kv in _layerButtons) Highlight(kv.Value, kv.Key == district.MaterialLayer);
             if (_hourRow != null) _hourRow.SetActive(mode == ViewMode.Materials && district.MaterialLayer == MaterialLayer.Shade);
             if (_checkRow != null) _checkRow.SetActive(mode == ViewMode.Confidence);
@@ -286,6 +294,17 @@ namespace CoolCairo
                            L.T("The scene's sun turns to the same position; the ground colours show the shade.") + " " +
                            L.T("Open Buildings 2.5D heights; trees and awnings not included.");
                 }
+                case MaterialLayer.Tanager:
+                {
+                    var t = d.tanagerMaterials;
+                    return L.F($"<color=#E6F1FF>Planet's Tanager satellite, {t.acquired}</color> ({t.bands} bands, 30 m), unmixed with the same spectral library as EnMAP.") + "\n" +
+                           L.T("<color=#FFB547>For comparison only: plans and every number still use EnMAP or Sentinel-2.</color>") + " " +
+                           L.F($"At {t.blindPoints} points checked by eye its main material is right at {t.blindMatch:P0}, EnMAP's at {t.blindMatchEnmap:P0}.") + " " +
+                           L.F($"It finds {t.roofFound:P0} of known roofs, EnMAP {t.roofFoundEnmap:P0}; missed roofs mostly show as asphalt.") + " " +
+                           L.F($"Greenery matches EnMAP well (r {t.vegetationR:0.00}).") + " " +
+                           L.T("Why it misses roofs is not settled yet.") + "\n" +
+                           L.T("Buildings take the whole block's mix here, so they look darker than in Materials.") + "\n© 2025 Planet Labs PBC";
+                }
             }
             return "";
         }
@@ -323,6 +342,7 @@ namespace CoolCairo
                 MaterialLayer.LandCover => L.T("Land cover, ESA WorldCover 2021 (share per block)"),
                 MaterialLayer.Canopy => L.T("Tree canopy ≥ 3 m (share of each block)"),
                 MaterialLayer.Shade => L.F($"Building shade at {district.ShadeHour:00}:00, {district.Data.shadeByHour.date}"),
+                MaterialLayer.Tanager => L.T("Materials seen by Tanager (share per block)"),
                 _ => null,
             };
         }
@@ -357,6 +377,9 @@ namespace CoolCairo
                     ? L.F($"Tree canopy <color=#E8EEF6>{b.canopyCover[h]:P0}</color> of the block, {b.canopyHeightM[h]:0.0} m tall")
                     : L.T("No tree canopy ≥ 3 m here"),
                 MaterialLayer.Shade => L.F($"Building shade at {district.ShadeHour:00}:00 <color=#E8EEF6>{d.ShadeShare(district.ShadeHourIndex, h):P0}</color>"),
+                MaterialLayer.Tanager => b.tanagerSand[h] < -100f
+                    ? L.T("Tanager: <color=#8FA3BF>not seen here</color>")
+                    : L.F($"Tanager / EnMAP: roofs <color=#E8EEF6>{b.tanagerPaleRoof[h] + b.tanagerDustyRoof[h]:P0} / {b.enmapPaleRoof[h] + b.enmapDustyRoof[h]:P0}</color>, asphalt {b.tanagerAsphalt[h]:P0} / {b.enmapAsphalt[h]:P0}, sand {b.tanagerSand[h]:P0} / {b.enmapSand[h]:P0}, green {b.tanagerVegetation[h]:P0} / {b.enmapVegetation[h]:P0}"),
                 _ => "",
             };
         }

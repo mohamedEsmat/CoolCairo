@@ -268,6 +268,12 @@ namespace CoolCairo
                 district.SetNight(view == "night");
                 FindFirstObjectByType<DistrictUI>()?.PinBlock(district.Model.RiskiestBlocks(1)[0]);
             }
+            else if (view == "tanager" || view == "materials_same")   // the two maps from the same camera
+            {
+                district.SetMode(ViewMode.Materials);
+                district.SetMaterialLayer(view == "tanager" ? MaterialLayer.Tanager : MaterialLayer.Materials);
+                FindFirstObjectByType<DistrictUI>()?.PinBlock(district.Model.RiskiestBlocks(1)[0]);
+            }
             else if (view == "hotdays")
             {
                 district.SetHotDays(true);
