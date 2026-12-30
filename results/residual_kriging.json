@@ -4,20 +4,20 @@
  "folds": 5,
  "tileM": 1000,
  "heldOut": {
-  "r2": 0.7466,
-  "mae_c": 0.6798
+  "r2": 0.7516,
+  "mae_c": 0.6734
  },
  "moransI": {
-  "I": 0.6919,
-  "z": 156.6,
+  "I": 0.7006,
+  "z": 158.6,
   "neighbourMaxM": 130
  },
  "variogram": {
   "model": "exponential",
-  "nugget": 0.0118,
-  "partialSill": 0.6934,
-  "practicalRangeM": 935.0,
-  "structuredShare": 0.983,
+  "nugget": 0.0276,
+  "partialSill": 0.6623,
+  "practicalRangeM": 1019.0,
+  "structuredShare": 0.96,
   "lagM": [
    108.0,
    194.0,
@@ -33,18 +33,18 @@
    2757.0
   ],
   "gamma": [
-   0.1938,
-   0.3462,
-   0.4394,
-   0.5074,
-   0.5615,
-   0.6041,
-   0.6497,
-   0.6792,
-   0.6959,
-   0.7144,
-   0.7162,
-   0.7178
+   0.1848,
+   0.3306,
+   0.4164,
+   0.479,
+   0.5345,
+   0.5836,
+   0.625,
+   0.6576,
+   0.6798,
+   0.6971,
+   0.7002,
+   0.6988
   ],
   "pairs": [
    8201,
@@ -62,13 +62,13 @@
   ]
  },
  "regressionKriging": {
-  "r2": 0.8374,
-  "mae_c": 0.5301,
+  "r2": 0.8451,
+  "mae_c": 0.517,
   "neighbours": 40,
   "nearEdge300m": {
    "blocks": 9277,
-   "r2": 0.7537,
-   "r2_kriged": 0.8665
+   "r2": 0.7603,
+   "r2_kriged": 0.8741
   }
  },
  "note": "Diagnostic only: plans change surfaces, not location, so a kriged location term changes no plan result. Inner-CV residuals are used for kriging, so the gain is honest."

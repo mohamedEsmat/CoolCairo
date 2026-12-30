@@ -4,13 +4,13 @@ Sentinel-2 materials + buildings,linear,100,11315,0.3874,1.0849,0.0052,0.63
 Sentinel-2 materials + buildings,linear,200,10575,0.3856,1.0875,0.0086,0.6282
 Sentinel-2 materials + buildings,linear,300,9586,0.3831,1.0906,0.0043,0.626
 Sentinel-2 materials + buildings,linear,500,7629,0.3787,1.0963,0.008,0.6212
-EnMAP materials + buildings,linear,0,11989,0.4191,1.0622,-0.0043,0.6604
-EnMAP materials + buildings,linear,100,11315,0.4167,1.0653,0.0039,0.6585
-EnMAP materials + buildings,linear,200,10575,0.4141,1.0681,0.007,0.6567
-EnMAP materials + buildings,linear,300,9586,0.4109,1.0711,0.0024,0.6544
-EnMAP materials + buildings,linear,500,7629,0.4028,1.0793,0.0032,0.6485
-Our features + EnMAP spectra,ridge,0,11989,0.6659,0.7976,-0.0059,0.8129
-Our features + EnMAP spectra,ridge,100,11315,0.6621,0.8026,-0.0009,0.8106
-Our features + EnMAP spectra,ridge,200,10575,0.6579,0.8079,0.0005,0.8081
-Our features + EnMAP spectra,ridge,300,9586,0.651,0.816,-0.0051,0.8048
-Our features + EnMAP spectra,ridge,500,7629,0.638,0.832,-0.0039,0.7984
+EnMAP materials + buildings,linear,0,11989,0.4356,1.0479,-0.0034,0.6745
+EnMAP materials + buildings,linear,100,11315,0.433,1.051,0.0049,0.6725
+EnMAP materials + buildings,linear,200,10575,0.4305,1.0537,0.0076,0.6707
+EnMAP materials + buildings,linear,300,9586,0.4269,1.0569,0.0029,0.6681
+EnMAP materials + buildings,linear,500,7629,0.4177,1.0654,0.0015,0.6603
+Our features + EnMAP spectra,ridge,0,11989,0.6786,0.7839,-0.0071,0.8161
+Our features + EnMAP spectra,ridge,100,11315,0.6738,0.7896,-0.0024,0.8134
+Our features + EnMAP spectra,ridge,200,10575,0.6701,0.7945,-0.0016,0.8112
+Our features + EnMAP spectra,ridge,300,9586,0.6632,0.8021,-0.0086,0.8082
+Our features + EnMAP spectra,ridge,500,7629,0.652,0.8154,-0.0097,0.8029

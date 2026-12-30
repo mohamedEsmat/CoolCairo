@@ -3,11 +3,11 @@ Sentinel-2 materials + buildings,linear,0,0.3892,1.0819,-0.0035,0.6316
 Sentinel-2 materials + buildings,linear,200,0.3856,1.0875,0.0086,0.6282
 Sentinel-2 materials + buildings,random forest,0,0.5108,0.9663,-0.0023,0.7116
 Sentinel-2 materials + buildings,random forest,200,0.5016,0.9771,0.0105,0.7057
-EnMAP materials + buildings,linear,0,0.4191,1.0622,-0.0043,0.6604
-EnMAP materials + buildings,linear,200,0.4141,1.0681,0.007,0.6567
-EnMAP materials + buildings,random forest,0,0.5389,0.9275,0.0022,0.7332
-EnMAP materials + buildings,random forest,200,0.527,0.9407,0.0131,0.7259
-Our features + EnMAP spectra,ridge,0,0.6659,0.7976,-0.0059,0.8129
-Our features + EnMAP spectra,ridge,200,0.6579,0.8079,0.0005,0.8081
-Our features + EnMAP spectra,random forest,0,0.5837,0.8821,-0.0059,0.7612
-Our features + EnMAP spectra,random forest,200,0.5663,0.9021,0.0065,0.7497
+EnMAP materials + buildings,linear,0,0.4356,1.0479,-0.0034,0.6745
+EnMAP materials + buildings,linear,200,0.4305,1.0537,0.0076,0.6707
+EnMAP materials + buildings,random forest,0,0.5501,0.9178,0.0014,0.7385
+EnMAP materials + buildings,random forest,200,0.5374,0.9317,0.0096,0.731
+Our features + EnMAP spectra,ridge,0,0.6786,0.7839,-0.0071,0.8161
+Our features + EnMAP spectra,ridge,200,0.6701,0.7945,-0.0016,0.8112
+Our features + EnMAP spectra,random forest,0,0.5903,0.8747,-0.0037,0.7648
+Our features + EnMAP spectra,random forest,200,0.5748,0.8931,0.0078,0.7553
