@@ -2,12 +2,12 @@ features,tile_m,r2_spatial_cv,mae_c
 PoC (Sentinel-2 shares + buildings),1000,0.3892,1.0819
 PoC (Sentinel-2 shares + buildings),2000,0.3852,1.0834
 PoC (Sentinel-2 shares + buildings),3000,0.379,1.0923
-EnMAP fractions + buildings,1000,0.4191,1.0622
-EnMAP fractions + buildings,2000,0.4137,1.0675
-EnMAP fractions + buildings,3000,0.411,1.0748
-EnMAP fractions only,1000,0.2805,1.1948
-EnMAP fractions only,2000,0.276,1.1984
-EnMAP fractions only,3000,0.2735,1.2037
-PoC + EnMAP fractions,1000,0.4328,1.0542
-PoC + EnMAP fractions,2000,0.4245,1.0613
-PoC + EnMAP fractions,3000,0.4252,1.0648
+EnMAP fractions + buildings,1000,0.4356,1.0479
+EnMAP fractions + buildings,2000,0.4301,1.0529
+EnMAP fractions + buildings,3000,0.4293,1.0592
+EnMAP fractions only,1000,0.2987,1.1798
+EnMAP fractions only,2000,0.2945,1.1829
+EnMAP fractions only,3000,0.2941,1.1858
+PoC + EnMAP fractions,1000,0.4382,1.0502
+PoC + EnMAP fractions,2000,0.4299,1.0573
+PoC + EnMAP fractions,3000,0.433,1.0594

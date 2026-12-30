@@ -367,8 +367,8 @@ namespace CoolCairo.EditorTools
                   "areas, where our sand spectra do not cover all of Cairo's ground. Contains modified EnMAP data © DLR [2025]."),
                 F(ViewMode.Materials, "fig7_material_map.png", "EnMAP material map of east Cairo",
                   "One class per 30 m pixel: spectral angle plus brightness and three absorption depths (1730, 2310, " +
-                  "2340 nm). Checked on labels the library never saw: 87% leave-one-out, open ground 80% sand, pure " +
-                  "OpenStreetMap roofs 68% roof, 6% unclassified. Contains modified EnMAP data © DLR [2025]."),
+                  "2340 nm). Checked on labels the library never saw: 87% leave-one-out, open ground 82% sand, pure " +
+                  "OpenStreetMap roofs 71% roof, 10% unclassified. Contains modified EnMAP data © DLR [2025]."),
                 F(ViewMode.Materials, "fig2_district.png", "Nasr City: photo, materials, heat and risk", district),
                 F(ViewMode.Heat, "fig1_study_area.png", "East Cairo: summer surface temperature",
                   "The model area. (a) Sentinel-2 summer photo; (b) Landsat summer surface temperature per 90 m block, " +

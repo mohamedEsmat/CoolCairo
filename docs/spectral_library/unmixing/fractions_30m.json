@@ -1,6 +1,6 @@
 {
  "product": "EnMAP material fractions, 30 m (CoolCairo)",
- "created": "2026-12-16",
+ "created": "2026-12-30",
  "inputs": {
   "enmap_scene": "ENMAP01-____L2A-DT0000127221_20250422T091720Z_006_V010502_20250424T200249Z",
   "enmap_acquired": "2025-04-22",
@@ -344,11 +344,11 @@
   ]
  },
  "quality": {
-  "land_pixels": 207899,
-  "pixels_with_fractions": 207899,
+  "land_pixels": 206925,
+  "pixels_with_fractions": 206925,
   "share": 1.0,
   "gate_minimum": 0.9,
-  "median_residual_x1000": 5.0,
+  "median_residual_x1000": 4.0,
   "blind_check": "150 random points (Dec 2026): main material right at 31 %, main or second at 47 %; sand and vegetation F1 0.71 / 0.72, roofs and asphalt 0.30-0.33 (README, Validation)"
  },
  "versions": {
@@ -357,7 +357,7 @@
   "xarray": "2026.7.0",
   "rioxarray": "0.23.0",
   "rasterio": "1.5.1",
-  "coolcairo_commit": "c5906ea + local changes"
+  "coolcairo_commit": "3120a4e + local changes"
  },
  "attribution": "Contains modified EnMAP data \u00a9 DLR [2025]"
 }

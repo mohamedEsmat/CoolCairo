@@ -3015,8 +3015,8 @@ MonoBehaviour:
     title: EnMAP material map of east Cairo
     caption: "One class per 30 m pixel: spectral angle plus brightness and three
       absorption depths (1730, 2310, 2340 nm). Checked on labels the library never
-      saw: 87% leave-one-out, open ground 80% sand, pure OpenStreetMap roofs 68%
-      roof, 6% unclassified. Contains modified EnMAP data \xA9 DLR [2025]."
+      saw: 87% leave-one-out, open ground 82% sand, pure OpenStreetMap roofs 71%
+      roof, 10% unclassified. Contains modified EnMAP data \xA9 DLR [2025]."
   - view: 0
     image: {fileID: 2800000, guid: c2dcd199a5957ee468873f3adec4988f, type: 3}
     title: 'Nasr City: photo, materials, heat and risk'

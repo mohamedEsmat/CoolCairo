@@ -1,48 +1,48 @@
 class,predicted,dist_own
-Sand / bare ground,Sand / bare ground,0.328
-Sand / bare ground,Sand / bare ground,0.854
-Sand / bare ground,Sand / bare ground,1.108
-Sand / bare ground,Sand / bare ground,0.211
-Sand / bare ground,Sand / bare ground,0.565
-Sand / bare ground,Sand / bare ground,0.785
-Sand / bare ground,Sand / bare ground,0.562
-Sand / bare ground,Sand / bare ground,0.341
-Sand / bare ground,Sand / bare ground,0.306
-Sand / bare ground,Dusty roof,0.73
-Sand / bare ground,Sand / bare ground,0.303
-Pale roof,Pale roof,2.148
-Pale roof,Pale roof,0.458
-Pale roof,Pale roof,2.41
-Pale roof,Sand / bare ground,1.727
-Pale roof,Pale roof,0.416
-Pale roof,Dusty roof,1.309
-Pale roof,Sand / bare ground,1.578
-Pale roof,Dusty roof,0.847
-Pale roof,Dusty roof,1.143
-Pale roof,Dusty roof,1.766
-Dusty roof,Asphalt / paved,0.83
-Dusty roof,Dusty roof,0.647
-Dusty roof,Sand / bare ground,0.76
-Dusty roof,Dusty roof,0.682
-Asphalt / paved,Asphalt / paved,0.369
-Asphalt / paved,Asphalt / paved,0.319
-Asphalt / paved,Asphalt / paved,0.955
-Asphalt / paved,Dusty roof,1.057
-Asphalt / paved,Asphalt / paved,1.955
-Asphalt / paved,Asphalt / paved,0.723
-Asphalt / paved,Asphalt / paved,1.405
-Asphalt / paved,Asphalt / paved,1.949
-Asphalt / paved,Dusty roof,1.221
-Vegetation,Vegetation,1.162
-Vegetation,Vegetation,1.375
-Vegetation,Vegetation,0.697
-Vegetation,Vegetation,1.071
-Vegetation,Vegetation,0.81
-Vegetation,Vegetation,0.886
-Vegetation,Vegetation,0.414
-Vegetation,Vegetation,1.865
-Vegetation,Vegetation,1.5
-Vegetation,Vegetation,0.685
-Vegetation,Vegetation,1.536
-Dusty roof,Pale roof,0.665
-Dusty roof,Pale roof,1.515
+Sand / bare ground,Sand / bare ground,0.335
+Sand / bare ground,Dusty roof,0.784
+Sand / bare ground,Sand / bare ground,0.888
+Sand / bare ground,Sand / bare ground,0.261
+Sand / bare ground,Sand / bare ground,0.642
+Sand / bare ground,Sand / bare ground,0.792
+Sand / bare ground,Sand / bare ground,0.694
+Sand / bare ground,Sand / bare ground,0.381
+Sand / bare ground,Sand / bare ground,0.282
+Sand / bare ground,Dusty roof,0.659
+Sand / bare ground,Sand / bare ground,0.204
+Pale roof,Pale roof,1.854
+Pale roof,Dusty roof,0.702
+Pale roof,Pale roof,1.916
+Pale roof,Sand / bare ground,1.357
+Pale roof,Dusty roof,0.681
+Pale roof,Dusty roof,1.399
+Pale roof,Dusty roof,1.232
+Pale roof,Asphalt / paved,2.3
+Pale roof,Pale roof,1.242
+Pale roof,Dusty roof,1.201
+Dusty roof,Sand / bare ground,1.25
+Dusty roof,Dusty roof,0.543
+Dusty roof,Dusty roof,0.38
+Dusty roof,Pale roof,1.332
+Asphalt / paved,Asphalt / paved,0.375
+Asphalt / paved,Asphalt / paved,1.242
+Asphalt / paved,Asphalt / paved,0.612
+Asphalt / paved,Dusty roof,0.996
+Asphalt / paved,Asphalt / paved,1.267
+Asphalt / paved,Asphalt / paved,0.658
+Asphalt / paved,Asphalt / paved,1.171
+Asphalt / paved,Asphalt / paved,1.587
+Asphalt / paved,Dusty roof,1.215
+Vegetation,Vegetation,1.993
+Vegetation,Vegetation,1.246
+Vegetation,Vegetation,1.449
+Vegetation,Vegetation,1.037
+Vegetation,Vegetation,0.472
+Vegetation,Vegetation,0.993
+Vegetation,Vegetation,0.637
+Vegetation,Vegetation,0.952
+Vegetation,Vegetation,1.691
+Vegetation,Vegetation,1.213
+Vegetation,Vegetation,1.563
+Dusty roof,Dusty roof,0.645
+Dusty roof,Pale roof,1.478

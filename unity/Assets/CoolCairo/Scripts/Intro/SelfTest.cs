@@ -1272,10 +1272,10 @@ namespace CoolCairo
                   Find("Dusty roof") != null && Find("Shade (shadow, material unseen)") != null &&
                   Text(HudStyle.ViewHint).Contains("EnMAP") && Text(HudStyle.ViewHint).Contains("checked by eye"),
                   Text(HudStyle.ViewHint));
-            Check("enmap: model notes give R² 0.81 vs 0.39 (model v4: full spectrum, rings, terrain, building shadow; v3 0.75 and v2 0.52 shown) and the 0.61 vs 0.29 spectrum test",
+            Check("enmap: model notes give R² 0.81 vs 0.39 (model v4: full spectrum, rings, terrain, building shadow; v3 0.75 and v2 0.54 shown) and the 0.63 vs 0.30 spectrum test",
                   Text(HudStyle.ModelText).Contains("R² 0.81") && Text(HudStyle.ModelText).Contains("R² 0.75 without it") && Text(HudStyle.ModelText).Contains("band depths") && Text(HudStyle.ModelText).Contains("0.39") &&
-                  Text(HudStyle.ModelText).Contains("heat model v4") && Text(HudStyle.ModelText).Contains("building shadow") && Text(HudStyle.ModelText).Contains("R² 0.52") &&
-                  Text(HudStyle.ModelText).Contains("0.61 vs 0.29"), Text(HudStyle.ModelText));
+                  Text(HudStyle.ModelText).Contains("heat model v4") && Text(HudStyle.ModelText).Contains("building shadow") && Text(HudStyle.ModelText).Contains("R² 0.54") &&
+                  Text(HudStyle.ModelText).Contains("0.63 vs 0.30"), Text(HudStyle.ModelText));
 
             // Same figures as the analysis (enmap_materials.plan_figures).
             float before = model.TotalExposure(false);
