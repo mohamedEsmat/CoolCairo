@@ -87,7 +87,14 @@ namespace CoolCairo
             _text = GetComponent<TMP_Text>();
             if (_text == null) return;
             _text.textPreprocessor = this;
+            // A text whose box still has Unity's starting size (200 x 50) has not been laid out yet;
+            // wrapping a long note into it makes TextMesh Pro log a line-breaking error. Draw it
+            // unwrapped this once: setting the wrapping back redraws it after the layout, same frame.
+            var wrap = _text.textWrappingMode;
+            bool early = wrap != TextWrappingModes.NoWrap && _text.rectTransform.rect.size == new Vector2(200f, 50f);
+            if (early) _text.textWrappingMode = TextWrappingModes.NoWrap;
             _text.ForceMeshUpdate(true, true);
+            if (early) _text.textWrappingMode = wrap;
         }
 
         public string PreprocessText(string text)
