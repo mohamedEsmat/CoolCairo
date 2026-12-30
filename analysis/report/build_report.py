@@ -395,12 +395,12 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             "After the NSA Space Academy hyperspectral course (November 2026) the app's model runs "
             "on EnMAP material fractions instead of Sentinel-2 classes (Section 5.7); since app v1.4 "
             "(December 2026) its heat model v2 sees those fractions at Landsat's 100 m thermal "
-            "footprint and adds three short-wave-infrared absorption depths, and since app v1.9 heat model v3 (app v1.9) adds the neighbouring blocks' surfaces in three rings (0–150, 150–300, 300–500 m), terrain height, height relative to the surroundings and distance to open desert, with one smooth curve per input. Heat model v4 (20 December 2026, for app v1.13, in testing) also takes the full EnMAP spectrum. The course's refinement "
+            "footprint and adds three short-wave-infrared absorption depths, and since app v1.9 heat model v3 (app v1.9) adds the neighbouring blocks' surfaces in three rings (0–150, 150–300, 300–500 m), terrain height, height relative to the surroundings and distance to open desert, with one smooth curve per input. Heat model v4 (app v1.13, 21 December 2026) also takes the full EnMAP spectrum, and app v1.14 (30 December 2026) lines the EnMAP map up with Sentinel-2 first (Section 6.4). The course's refinement "
             "checks are in Section 6.4."),
           p("<b>Key results</b>"),
           bullets([
               f"<b>App's heat model (EnMAP materials, heat model v4, Section 5.7):</b> "
-              f"spatial R² <b>{en['r2Enmap']:.2f}</b> against {en['r2EnmapV3']:.2f} for heat model v3 (the released app v1.12), {en['r2EnmapV2']:.2f} for v2, "
+              f"spatial R² <b>{en['r2Enmap']:.2f}</b> against {en['r2EnmapV3']:.2f} for heat model v3 (app v1.10–v1.12), {en['r2EnmapV2']:.2f} for v2, "
               f"{en['r2EnmapV1']:.2f} for the first EnMAP "
               f"model (November 2026) and {en['r2Sentinel2']:.2f} for the first Sentinel-2 model, on the same blocks "
               f"and tiles. Up to v3 most of that rise is the better model: with v3 on both, "
@@ -614,7 +614,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               ["5 · Heat model v3 (app v1.9; shadow v1.10)",
                "Step 4 plus the neighbours' surfaces in three rings, terrain, distance to desert and "
                "building shadow at the overpass; one smooth curve per input (Section 5.7)", f"{f.n_blocks:,}", m(en.get("r2EnmapV3", float("nan")))],
-              ["6 · Heat model v4 (app v1.13, in testing)",
+              ["6 · Heat model v4 (app v1.13; map realigned in v1.14)",
                "Step 5 plus the full EnMAP spectrum as 20 principal components, with the same "
                "footprint and rings (Section 5.7)", f"{f.n_blocks:,}", m(en["r2Enmap"])],
               ["Reference · full EnMAP spectrum",
@@ -865,7 +865,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             f"changing only the surface inputs, over {evs_all['repeats']} random splits of the 1 km "
             "tiles (Table 4b; <i>check_enmap_vs_s2.py</i>). The app's EnMAP materials gain "
             f"{evs_app['r2_gain']:+.3f} R² over Sentinel-2 unmixed with the same library (95% range "
-            f"{evs_app['range95'][0]:+.3f} to {evs_app['range95'][1]:+.3f}): no measurable "
+            f"{evs_app['range95'][0]:+.3f} to {evs_app['range95'][1]:+.3f}): no clear "
             "difference. EnMAP's full spectrum, as 20 principal components, gains "
             f"{evs_full['r2_gain']:+.3f} ({evs_full['range95'][0]:+.3f} to "
             f"{evs_full['range95'][1]:+.3f}) over everything Sentinel-2 offers together, and the "
@@ -1099,7 +1099,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
           ]),
           table([
               [f"Same {en['modelBlocks']:,} blocks", "Sentinel-2 classes", "EnMAP fractions v1 (app v1.3)",
-               "Heat model v2 (app v1.4)", "Heat model v3 (app v1.10)", "Heat model v4 (app v1.13, testing)",
+               "Heat model v2 (app v1.4)", "Heat model v3 (app v1.10)", "Heat model v4 (app v1.14)",
                "EnMAP spectra + our features, ridge"],
               ["Spatial R², 1 km tiles", m(en["r2Sentinel2"]), m(en["r2EnmapV1"]), m(en["r2EnmapV2"]),
                m(v3_scores["1000"]["r2"]), m(en["r2Enmap"]), m(val["split_r2"]["Our features + EnMAP spectra"]["1 km tiles"])],
@@ -1120,9 +1120,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
                m(val["split_r2"]["EnMAP materials + buildings"]["random 5-fold"]), "–", "–", "–",
                m(val["split_r2"]["Our features + EnMAP spectra"]["random 5-fold"])],
           ], [0.19, 0.13, 0.14, 0.13, 0.13, 0.14, 0.14]),
-          p("<b>Table 10.</b> Heat model with each material source. Released app v1.12 "
-            "uses heat model v3, the test build v4: the fractions and the full spectrum together, "
-            "with a plan moving both (Section 4.6, step 6). The agreement checks of Section 6.3 "
+          p("<b>Table 10.</b> Heat model with each material source. All EnMAP columns use the "
+            "realigned map (Section 6.4). The app uses heat model v4 since v1.13: the fractions and the "
+            "full spectrum together, with a plan moving both (Section 4.6, step 6). The agreement checks of Section 6.3 "
             "(last two rows) were run before heat models v2 to v4.", CAPTION),
           table([["EnMAP fraction", "°C if the whole block were this material, vs sand"]]
                 + [[k, m(v)] for k, v in enc.items()
@@ -1194,13 +1194,13 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "<b>Data provenance</b>: the app's start-up screen queries the archives for the exact "
               "scene IDs used here and shows a live preview from each satellite; scene lists are "
               "exported with the data.",
-              "<b>64 unit tests</b> (pytest) cover classification rules, block aggregation, the model, "
+              "<b>66 unit tests</b> (pytest) cover classification rules, block aggregation, the model, "
               "intervention arithmetic, the export format, the footprint fill, the station-data parsing, the MNF transform, the target detectors, the buffered cross-validation, the agreement metrics and the quick example's numbers.",
               "<b>Data confidence per block</b> (high / medium / low) in the app: the weakest of "
               "footprint completeness (against Google Open Buildings 2023 presence), the share of "
               "measured heights, and the population source; machine-learned footprints cap a "
               "block at medium.",
-              "<b>316 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
+              "<b>354 automated checks run inside the built app</b> (<i>CoolCairo.exe -selftest</i>), "
               "including that every test city's data and maps load; all pass in the build from "
               "this commit, and the app exits with an error if any fails.",
               f"<b>Material classes (milestone M2).</b> {m2_text}",
@@ -1501,10 +1501,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
     mc = refi["monte_carlo"]["pct_removed"]
     ts = refi["threshold_sensitivity"]
     co = refi["coregistration"]
-    sh = co["heat_model_shift_test"]
     s += [CondPageBreak(80 * mm), p("6.4  Refinement checks (course week 4)", H2),
           p("Checks from the course's advanced-analytics session, first run on 25 November 2026 with "
-            "the app v1.3 model and rerun on 20 December 2026 with heat model v4, street trees drawn "
+            "the app v1.3 model and rerun on 30 December 2026 with heat model v4 on the realigned map, street trees drawn "
             "from its bootstrap (<i>analysis/make_refinement.py</i>, <i>docs/refinement/</i>, "
             "notebook 07 §6). The app also shows the plan's "
             f"uncertainty as a range: −{-en['targetedPctWeak']:.0f} to "
@@ -1544,12 +1543,19 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               f"<b>Masks.</b> The scene metadata report 0% cloud, haze, cirrus and snow; the land/water "
               f"layer removes {refi['masks']['removed_as_water']} of "
               f"{refi['masks']['pixels_on_grid']:,} pixels as water.",
-              f"<b>Co-registration.</b> Phase correlation against the Sentinel-2 composite finds "
-              f"EnMAP offset by about {co['tile_shift_m_median']:.0f} m (median of "
-              f"{co['tiles']} tiles). Correcting it moves the heat model's R² from "
-              f"{sh['as delivered']['r2_spatial_cv']:.2f} to {sh['measured shift (interpolated)']['r2_spatial_cv']:.2f}, "
-              f"but smoothing alone, with no net shift, gives {sh['smoothing only (no net shift)']['r2_spatial_cv']:.2f}; "
-              "the gain is mostly smoothing, so the app keeps the scene as delivered.",
+              "<b>Co-registration (corrected in app v1.14, 30 December 2026).</b> Phase correlation "
+              "against the Sentinel-2 composite found the delivered EnMAP scene offset by about 34 m "
+              "(median of 9 tiles). The first test, on heat model v2, credited most of the gain to "
+              "smoothing, so app v1.13 and earlier kept the scene as delivered. Repeated on heat "
+              "model v4 with a rule fixed before the run, on the same 14,713 blocks: moving the scene "
+              "0.6 pixel south and 0.85 pixel east raises R² from 0.808 to 0.816 with 1 km tiles "
+              "(+0.004 to +0.011, 95% range), and by about 0.008 with 2 and 3 km tiles; the same move "
+              "the wrong way, with the same smoothing, lowers it to 0.794. Known past changes are predicted "
+              "slightly better too, so the app now moves the scene before anything else is computed. "
+              f"In the app's pipeline R² is {en['r2Enmap']:.3f} (0.808 before). The offset left is about "
+              f"{co['tile_shift_m_median']:.0f} m. Against the 150 blind-checked points the materials map "
+              "agrees strictly at 34.7% (30.7% before) and leniently at 50.0% (47.3%), which is within "
+              "chance.",
               "<b>Street-tree effect, two independent checks (16 December 2026).</b> (1) A ridge model "
               "on each block's full EnMAP spectrum (203 bands) + roof cover + height (R² 0.65), with "
               "the plan's change written into the spectra as library mixes, gives −3.9 °C per unit "
@@ -1574,7 +1580,8 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "were compared with v3 by a rule fixed before the run: R² at least 0.02 higher on "
               "hidden 1 km tiles with the 95% range above zero, and higher with 2 and 3 km tiles; "
               "past-change gaps no more than 0.05 °C worse; and tree and park effects inside v3's "
-              "range. Twenty components with rings passed all three with the best score: "
+              "range. Twenty components with rings passed all three with the best score (rerun on the realigned "
+              "map, 30 December 2026, with the same choice): "
               f"{sm4['scores']['1000']['gain']:+.3f} R² ({sm4['scores']['1000']['range95'][0]:+.3f} to "
               f"{sm4['scores']['1000']['range95'][1]:+.3f}, {smj['repeats']} random splits). Its average gap to "
               f"the measured change fell from {sm3['past_change']['green_gap_c']:.2f} to "
@@ -1650,9 +1657,9 @@ def story(r: Results, figs: dict[str, Path]) -> list:
               "vulnerability such as age, housing quality and access to cooling, and WorldPop "
               "counts are modelled, not census.",
               "<b>Costs are capital only.</b> Since v1.4 the app prices each plan from published "
-              "unit costs (<i>docs/unit_costs_sources.md</i>; about US$6.4–20.0 million for the "
-              "targeted Nasr City plan and US$2.5–7.9 million for the lean plan on its 82 hottest "
-              "blocks). The app shows summer irrigation water separately, as a volume (about 590–830 m³ "
+              "unit costs (<i>docs/unit_costs_sources.md</i>; about US$6.5–21.0 million for the "
+              "targeted Nasr City plan and US$2.6–8.5 million for the lean plan on its 82 hottest "
+              "blocks). The app shows summer irrigation water separately, as a volume (about 640–890 m³ "
               "a day for the targeted plan), not as a cost. Maintenance and Egyptian supplier quotes "
               "are not included. Researched ranges are in <i>docs/intervention_research.md</i>.",
           ]),
@@ -1785,7 +1792,7 @@ def story(r: Results, figs: dict[str, Path]) -> list:
             return [label, f"{v['pairs_ranked_right']:.0%}", f"±{v['mae_c']:.2f} °C", m(v["r2"])]
 
         s += [CondPageBreak(60 * mm), p("8.2  Plan Review: scoring a compound before it is built", H2),
-              p("<b>In development, not in a public release yet</b> (December 2026). A developer's "
+              p("<b>First version, in the app since v1.13</b> (December 2026; still being improved). A developer's "
                 "plan for empty land in New Cairo is drawn from six block types, or opened as a "
                 "masterplan drawing (DXF or GeoJSON), and heat model v3, fitted on the Sentinel-2 "
                 "inputs a drawing can state, predicts its summer surface heat. The <b>score</b> (0–100) is the share of 142 "

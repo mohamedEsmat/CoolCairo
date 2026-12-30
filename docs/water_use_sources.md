@@ -38,13 +38,13 @@ The low end is roughly the water the plants use. The high end is what a well-run
 allowed, including losses. A park that is all lawn needs more than the high end. Trees with drip
 irrigation and mulch move toward the low end.
 
-## Nasr City, app v1.10.1 + water use
+## Nasr City, app v1.14
 
 | Plan | Summer water |
 |---|---|
-| Targeted plan (roofs + trees + pavements, 192 blocks; ≈ 5,139 trees of 6 m crowns) | **590–830 m³/day**, about 115–160 litres per tree per day |
-| Lean plan (82 blocks) | about 240–330 m³/day |
-| Roofs + pavements only (−88 % of heat exposure) | none |
+| Targeted plan (roofs + trees + pavements, 192 blocks; ≈ 5,540 trees of 6 m crowns) | **640–890 m³/day**, about 115–160 litres per tree per day |
+| Lean plan (82 blocks) | about 270–380 m³/day |
+| Roofs + pavements only (−90 % of heat exposure) | none |
 
 ## Limits
 
